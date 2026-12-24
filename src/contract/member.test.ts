@@ -328,6 +328,17 @@ for (const [engine, there] of ENGINES)
       });
     });
 
+    it("keeps whoever signed in when the tab is loaded again, and forgets them when they sign out", async () => {
+      await co.inBrowser(async (page) => {
+        await signIn(page, "ivo");
+        const load = async () => (await livePublic({ baseUrl: co.base, publishableKey: co.keys()["customer"]! }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: co.base } }) }))!;
+        const again = await load();
+        expect([again.holds("customer"), (await readFamily(again))!.people.map((p) => p.first)]).toEqual([true, ["Ivo", "Lia"]]);
+        await again.signOut();
+        expect((await load()).holds("customer")).toBe(false);
+      });
+    });
+
     it("ends after half an hour and says so; what a stranger may read is still there", async () => {
       await co.inBrowser(async (page) => {
         await signIn(page, "otto");

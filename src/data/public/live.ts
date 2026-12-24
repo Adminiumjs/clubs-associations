@@ -29,34 +29,49 @@ const linkOf = (one: PublicGuardianLink): FamilyLink => ({
   id: one.id, person: one.person.key, name: one.person.name ?? "", reaches: one.reaches, ended: one.ended, proved: one.guardianProved, checked: one.officeConfirmed, endsUnlessAgreed: one.endsUnlessAgreed ?? null,
 });
 
+/** What the tab kept of a session; nothing when it is over, or is none. */
+function heldIn(text: string | null): HeldSession | null {
+  try {
+    const held = JSON.parse(text ?? "null") as HeldSession | null;
+    return typeof held?.token === "string" && held.expiresAt > Date.now() ? held : null;
+  } catch {
+    return null;
+  }
+}
 interface Options { framed?: boolean; fetchImpl?: typeof fetch; wait?: (ms: number) => Promise<unknown> }
 /** Null when the page has no key to ask with. */
-export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys">, { framed = false, fetchImpl, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }: Options = {}): Promise<PublicPort | null> {
+export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys" | "rehearsal">, { framed = false, fetchImpl, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }: Options = {}): Promise<PublicPort | null> {
   const send: typeof fetch = fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   const clients = new Map<KeyName, PublicClient>();
   const configs = new Map<KeyName, PublicConfig>();
   /** One more for each child, on the same session: every request of it says whom it is for. */
   const children = new Map<string, PublicClient>();
-  let session: HeldSession | null = null;
-  // A tab that is loaded again keeps the row it was opened on: the link's own key, in this tab only.
+  // A tab that is loaded again, or comes back from the pay page, keeps who signed in and the row it was opened on: in this tab only.
   const store = frameStore();
   const kept = (key: KeyName) => `${APP_KEY}-link-${key}`;
+  const SIGNED_IN = `${APP_KEY}-signed-in`;
+  let session = heldIn(store.get(SIGNED_IN));
   const made = (options: Parameters<typeof createPublicClient>[0]): PublicClient => {
     const next = createPublicClient(options);
     if (next === null) throw new Refused(404, "PUBLIC_KEY_MISSING", "this page has no key to ask with");
     return next;
   };
+  /** Somebody of the club who rehearses paying: Adminium gives their own token to them alone, and a payment is then a trial. */
+  const csrfToken = () => config.rehearsal?.csrfToken;
   const client = (key: KeyName): PublicClient => {
     const there = clients.get(key);
     if (there !== undefined) return there;
     const next = made({
-      baseUrl: config.baseUrl, publishableKey: (key === "customer" ? config.publishableKey : config.publicKeys?.[key]) ?? "", humanCheck: { claim: true }, framed, fetch: send,
+      baseUrl: config.baseUrl, publishableKey: (key === "customer" ? config.publishableKey : config.publicKeys?.[key]) ?? "", humanCheck: { claim: true }, framed, fetch: send, csrfToken,
       ...(key === "customer"
         ? {
             onSessionChange: (held: HeldSession | null) => {
               session = held;
+              if (held === null) store.remove(SIGNED_IN);
+              else store.set(SIGNED_IN, JSON.stringify(held));
               children.clear();
             },
+            ...(session === null ? {} : { session }),
           }
         : {}),
     });

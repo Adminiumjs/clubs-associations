@@ -109,3 +109,15 @@ export function papers(w: World): void {
 export function twoInOneGroup(w: World): void {
   for (const child of ["Zofia Nowak", "Jan Nowak"]) w.update(ADMINIUM, "guardian_links", String(make(w, "guardian_links", { guardian_id: person(w, "Agnieszka Nowak")["id"], person_id: person(w, child)["id"] })["id"]), { state: "active" });
 }
+/** A child on a link that nobody has checked yet. */
+export function waiting(w: World): void {
+  make(w, "guardian_links", { guardian_id: person(w, "Agnieszka Nowak")["id"], person_id: person(w, "Zofia Nowak")["id"] });
+}
+/** Zofia came of age two weeks ago, and both parents still see her page. */
+export function ofAge(w: World): void {
+  twoInOneGroup(w);
+  const zofia = person(w, "Zofia Nowak");
+  make(w, "guardian_links", { guardian_id: person(w, "Piotr Nowak")["id"], person_id: zofia["id"] });
+  w.update(ADMINIUM, "guardian_links", String(oneOf(w, "guardian_links", { guardian_id: person(w, "Piotr Nowak")["id"] })["id"]), { state: "active" });
+  w.update(ADMINIUM, "people", String(zofia["id"]), { born_on: "2009-02-14", sign_in_email: "zofia@example.com" });
+}

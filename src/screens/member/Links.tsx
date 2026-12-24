@@ -90,8 +90,8 @@ export function ParentLinks({ port, links, onDone }: { port: PublicPort; links: 
         <li key={l.id} className="col">
           <p>{l.endsUnlessAgreed === null ? rich("mb.parents.sees", { name: <b><bdi>{l.name}</bdi></b> }) : rich("mb.parents.until", { name: <b><bdi>{l.name}</bdi></b>, d: <b>{f.date(l.endsUnlessAgreed)}</b> })}</p>
           <div className="row wrap" style={{ gap: 8 }}>
-            {l.endsUnlessAgreed === null ? null : <Btn busy={proved.saving.busy} onClick={() => proved.run(() => port.accept(l.id))}>{t("mb.parents.mayGoOn")}</Btn>}
-            <Btn busy={proved.saving.busy} onClick={() => proved.run(() => port.end(l.id))}>{t("mb.parents.end")}</Btn>
+            {l.endsUnlessAgreed === null ? null : <Btn busy={proved.saving.busy} aria-label={t("mb.parents.mayGoOnLabel", { name: l.name })} onClick={() => proved.run(() => port.accept(l.id))}>{t("mb.parents.mayGoOn")}</Btn>}
+            <Btn busy={proved.saving.busy} aria-label={t("mb.parents.endLabel", { name: l.name })} onClick={() => proved.run(() => port.end(l.id))}>{t("mb.parents.end")}</Btn>
           </div>
         </li>
       ))}

@@ -455,5 +455,7 @@
   "mb.proof.disabled": "Disability",
   "mb.hours.unknown": "The club has not worked out yet how many hours you owe.",
   "mb.me.inFileNow": "The next debit still goes to the account on file.",
-  "mb.train.until": "until {t}"
+  "mb.train.until": "until {t}",
+  "mb.parents.mayGoOnLabel": "They may go on: {name}",
+  "mb.parents.endLabel": "End it now: {name}"
 }

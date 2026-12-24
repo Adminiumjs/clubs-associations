@@ -23,6 +23,8 @@ interface Entry {
   methods: string[];
   select?: string[];
   filters?: Filter[];
+  filterable?: string[];
+  orderable?: string[];
   writable?: string[];
   writableValues?: Record<string, unknown[]>;
   writableWhen?: { state: string[] };
@@ -92,6 +94,9 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
   const rows = async (door: Door, { where = [], order, limit, child }: DoorQuery = {}): Promise<Row[]> => {
     await Promise.resolve();
     if (!DOORS[door].methods.includes("GET")) no(404, "PUBLIC_REF_NOT_FOUND");
+    // A door sorts and narrows only by the columns it names; Adminium refuses the rest, and so does the sample.
+    if (order !== undefined && DOORS[door].orderable?.includes(order.split(".")[0]!) !== true) no(400, "PUBLIC_QUERY_REFUSED", `"${door}" is not sorted by a page`);
+    if (where.some((w) => DOORS[door].filterable?.includes(w.column) !== true)) no(400, "PUBLIC_QUERY_REFUSED", `"${door}" is not narrowed by a page`);
     const [column, way] = (order ?? "id.asc").split(".") as [string, string];
     const found = within(door, child).filter((r) => where.every((w) => holds(r, w)));
     found.sort((a, b) => (way === "desc" ? -1 : 1) * String(a[column] ?? "").localeCompare(String(b[column] ?? ""), "en", { numeric: true }));

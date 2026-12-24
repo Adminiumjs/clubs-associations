@@ -2,7 +2,7 @@
 import { ageOn, joinPrice, spanOf, termAt, toCents, type Club, type FeeRule, type Joiner, type JoinPrice, type Kind } from "../../fees/index.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../rows.ts";
 import { ADULT, dayOf } from "./people.ts";
-import type { PublicPort } from "./port.ts";
+import type { Door, PublicPort } from "./port.ts";
 
 export interface Group { id: string; name: string; from: number | null; to: number | null; weekday: string | null; starts: string | null; place: string | null }
 export interface Department { id: string; row: Row; groups: Group[] }
@@ -18,9 +18,10 @@ const cents = (v: unknown): number => toCents((num(v) ?? 0).toFixed(2));
 
 export async function readPrices(port: PublicPort): Promise<Prices> {
   const sport = port.has("sport");
+  // The doors take no order from a page: the club's own is worked out here.
+  const inOrder = async (door: Door) => (await port.rows(door)).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0));
   const [rules, steps, kinds, departments, groups, slots] = await Promise.all([
-    port.rows("fees", { order: "position.asc" }), port.rows("steps"), port.rows("kinds", { order: "position.asc" }), port.rows("departments", { order: "position.asc" }),
-    sport ? port.rows("groups", { order: "position.asc" }) : [], sport ? port.rows("slots") : [],
+    inOrder("fees"), port.rows("steps"), inOrder("kinds"), inOrder("departments"), sport ? inOrder("groups") : [], sport ? port.rows("slots") : [],
   ]);
   const bands = groupBy(steps, "rule_id");
   const [groupsOf, slotsOf] = [groupBy(groups, "department_id"), groupBy(slots, "group_id")];

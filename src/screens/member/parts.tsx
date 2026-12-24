@@ -1,10 +1,11 @@
 /** What the members' screens share: a page, who it is for, rows that lead on, and the small print. */
 import "./member.css";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { memberHref } from "../../app/address.ts";
 import { MemberPage } from "../../components/MemberPage.tsx";
+import { NextTo, Shirt } from "../../components/club.tsx";
 import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { classes, Go, Icon, type IconName } from "../../components/ui.tsx";
@@ -193,3 +194,21 @@ export function Steps({ now, of }: { now: number; of: number }) {
   );
 }
 export const nameOf = (row: Record<string, unknown>): string => str(row["name"]) ?? "";
+/** Something opened on the same address: its heading is read out, and what stood there before gets the reader back. */
+export function SubPage({ title, onBack, children }: { title: ReactNode; onBack: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const look = () => document.querySelector<HTMLElement>(".mb-signed:not([hidden]) #main h1, #main h1")?.focus({ preventScroll: true });
+    look();
+    window.scrollTo?.(0, 0);
+    return () => void setTimeout(() => (document.activeElement === document.body ? look() : undefined), 0);
+  }, []);
+  return <MemberPage title={title} onBack={onBack}>{children}</MemberPage>;
+}
+/** The sum on a shirt, in the club's colour, and the whole field leads on. */
+export const Needs = ({ name, sum, line, href, onGo, children }: { name: string; sum: string; line: ReactNode; href: string; onGo: () => void; children: ReactNode }) => (
+  <div className="mb-needs"><NextTo href={href} onGo={onGo} line={<><Shirt name={name} no={sum} size={70} /><span className="mb-lead">{line}</span></>}>{children}</NextTo></div>
+);
+/** The sum in ink: nothing is to be done. */
+export const Calm = ({ name, sum, hollow, line, act }: { name: ReactNode; sum: string; hollow?: boolean; line: ReactNode; act?: ReactNode }) => (
+  <div className="mb-calm"><Shirt name={name} no={sum} size={70} {...(hollow === true ? { hollow } : {})} /><div className="col" style={{ alignItems: "flex-start" }}><p className="mb-lead">{line}</p>{act}</div></div>
+);

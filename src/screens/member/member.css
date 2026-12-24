@@ -207,6 +207,45 @@
   font: 850 64px/0.95 var(--font-heading);
   font-stretch: 125%;
 }
+.jy .mb-needs .next {
+  gap: 14px;
+  padding: 20px 16px 18px;
+}
+.jy .mb-needs .next > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jy .mb-needs .shirt .out {
+  color: inherit;
+}
+.jy .mb-needs .go {
+  padding-top: 13px;
+  border-top: 2px solid currentcolor;
+}
+.jy .mb-calm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jy :is(.mb-needs, .mb-calm) .shirt .nm {
+  font-size: 21px;
+}
+.jy .mb-who {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 12px 0;
+}
+.jy .mb-who > .more {
+  grid-column: 2;
+}
+.jy .mb-done {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 16px;
+}
 @media (max-width: 359px) {
   .jy .mb-photo {
     grid-template-columns: minmax(0, 1fr);
@@ -263,6 +302,28 @@
   }
   .jy .mb-big {
     font-size: 96px;
+  }
+  .jy .mb-two.even {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+  .jy .mb-calm {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 52px;
+    align-items: end;
+  }
+  .jy .mb-calm .mb-lead {
+    font-size: 24px;
+  }
+  .jy :is(.mb-needs, .mb-calm) .shirt {
+    --want: 118px !important;
+  }
+  .jy :is(.mb-needs, .mb-calm) .shirt .nm {
+    font-size: 27px;
+  }
+  .jy .mb-needs .next {
+    gap: 20px;
+    padding: 30px 32px 26px;
   }
 }
 @media print {

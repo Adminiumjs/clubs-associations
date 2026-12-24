@@ -1,0 +1,187 @@
+/** The members' port on a live Adminium: a public client for each browser key, made when its first door is asked. */
+import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type PublicClient, type PublicConfig, type PublicGuardianLink, type TreeRows } from "@adminiumjs/public-client";
+import type { CustomerConfig } from "@adminiumjs/public-client/config";
+import { frameStore } from "@adminiumjs/public-client/frame";
+
+import { APP_KEY } from "../../surface-nav.ts";
+import { idOf, str, type Row } from "../rows.ts";
+import { keyOf, refOf } from "./doors.ts";
+import { LEGAL_KINDS, Refused, type Door, type DoorQuery, type FamilyLink, type KeyName, type PublicPort } from "./port.ts";
+
+/** The most rows a door gives at once. */
+const PAGE = 100;
+/** A save that got no answer, or was told to wait, is sent again by itself: after so many milliseconds, with the same key. */
+export const AGAIN = [2_000, 5_000, 15_000] as const;
+/** The keys whose way in is a link in a mail. */
+const BY_LINK = ["bill", "mandate"] as const;
+
+const said = (error: unknown): never => {
+  if (error instanceof PublicApiError) throw new Refused(error.status, error.code, error.message, (error as { params?: Record<string, unknown> }).params ?? {});
+  throw error;
+};
+const below = (children: Record<string, readonly Row[]> | undefined): TreeRows | undefined => (children === undefined ? undefined : Object.fromEntries(Object.entries(children).map(([ref, rows]) => [ref, rows.map((values) => ({ values }))])));
+/** A key is text everywhere in this app, as it stands in an address. */
+const keyed = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "number" && (k === "id" || k.endsWith("_id")) ? String(v) : v]));
+const linkOf = (one: PublicGuardianLink): FamilyLink => ({
+  id: one.id, person: one.person.key, name: one.person.name ?? "", reaches: one.reaches, ended: one.ended, proved: one.guardianProved, checked: one.officeConfirmed, endsUnlessAgreed: one.endsUnlessAgreed ?? null,
+});
+
+interface Options { framed?: boolean; fetchImpl?: typeof fetch; wait?: (ms: number) => Promise<unknown> }
+/** Null when the page has no key to ask with. */
+export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys">, { framed = false, fetchImpl, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }: Options = {}): Promise<PublicPort | null> {
+  const send: typeof fetch = fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+  const clients = new Map<KeyName, PublicClient>();
+  const configs = new Map<KeyName, PublicConfig>();
+  /** One more for each child, on the same session: every request of it says whom it is for. */
+  const children = new Map<string, PublicClient>();
+  let session: HeldSession | null = null;
+  // A tab that is loaded again keeps the row it was opened on: the link's own key, in this tab only.
+  const store = frameStore();
+  const kept = (key: KeyName) => `${APP_KEY}-link-${key}`;
+  const made = (options: Parameters<typeof createPublicClient>[0]): PublicClient => {
+    const next = createPublicClient(options);
+    if (next === null) throw new Refused(404, "PUBLIC_KEY_MISSING", "this page has no key to ask with");
+    return next;
+  };
+  const client = (key: KeyName): PublicClient => {
+    const there = clients.get(key);
+    if (there !== undefined) return there;
+    const next = made({
+      baseUrl: config.baseUrl, publishableKey: (key === "customer" ? config.publishableKey : config.publicKeys?.[key]) ?? "", humanCheck: { claim: true }, framed, fetch: send,
+      ...(key === "customer"
+        ? {
+            onSessionChange: (held: HeldSession | null) => {
+              session = held;
+              children.clear();
+            },
+          }
+        : {}),
+    });
+    clients.set(key, next);
+    return next;
+  };
+  const forChild = (child: string): PublicClient => {
+    const there = children.get(child);
+    if (there !== undefined) return there;
+    const next = made({
+      baseUrl: config.baseUrl, publishableKey: config.publishableKey, framed,
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        headers.set("x-adminium-public-for", child);
+        return send(input, { ...init, headers });
+      },
+      ...(session === null ? {} : { session }),
+    });
+    children.set(child, next);
+    return next;
+  };
+  if (config.publishableKey === "") return null;
+  const site = await client("customer").config();
+  configs.set("customer", site);
+  const offset = site.now === undefined ? 0 : Date.parse(site.now) - Date.now();
+
+  const open = async (key: KeyName, token: string): Promise<boolean> => {
+    // A sign-in link by mail is one thing, the link a row carries another.
+    const opened = await (key === "customer" ? client(key).openLink(token).then((home) => home !== false) : client(key).openShared(token).then((how) => how === "opened")).catch((error: unknown) => {
+      if (error instanceof PublicApiError && error.status < 500 && error.status !== 429) return false;
+      return said(error);
+    });
+    if (!opened) return false;
+    if (key !== "customer") store.set(kept(key), token);
+    configs.set(key, await client(key).config().catch(said));
+    return true;
+  };
+  /** A link opens its row for half an hour. A page left open longer opens it once more by itself, and asks again. */
+  const still = async <T>(door: Door, child: string | null | undefined, run: (at: PublicClient) => Promise<T>): Promise<T> => {
+    const key = keyOf(door);
+    if (child !== null && child !== undefined) return run(forChild(child)).catch(said);
+    try {
+      return await run(client(key));
+    } catch (error) {
+      const token = key === "customer" ? null : store.get(kept(key));
+      if (!(error instanceof PublicApiError) || error.code !== "PUBLIC_REF_NOT_FOUND" || token === null || !(await open(key, token))) return said(error);
+      return run(client(key)).catch(said);
+    }
+  };
+
+  const rows = async (door: Door, { where = [], order, limit = Number.POSITIVE_INFINITY, child }: DoorQuery = {}): Promise<Row[]> => {
+    const out: Row[] = [];
+    for (;;) {
+      const ask = Math.min(PAGE, limit - out.length);
+      const { data } = await still(door, child, (at) => at.list<Row>(refOf(door), { limit: ask, offset: out.length, ...(order === undefined ? {} : { order }), ...(where.length === 0 ? {} : { where: { and: [...where] } as never }) }));
+      out.push(...data.map(keyed));
+      if (data.length < ask || out.length >= limit) return out;
+    }
+  };
+  const [company = {}] = await rows("settings").catch((error: unknown) => {
+    // A page that may not read them says nothing of the club; anything else is a fault, and is heard.
+    if (error instanceof Refused) return [] as Row[];
+    throw error;
+  });
+  for (const key of BY_LINK) {
+    const token = store.get(kept(key));
+    if (token !== null && config.publicKeys?.[key] !== undefined && !(await open(key, token).catch(() => true))) store.remove(kept(key));
+  }
+  await client("customer").resume().catch(() => false);
+  const family = () => client("customer").family;
+
+  return {
+    source: "live",
+    now: () => Date.now() + offset,
+    zone: () => site.timezone,
+    currency: () => str(company["currency"]) ?? site.currency ?? "EUR",
+    company: () => company,
+    rows,
+    row: async (door, id, whom) => (await rows(door, whom)).find((r) => String(r["id"]) === id) ?? null,
+    picture: (door, row, column) => {
+      const site = configs.get(keyOf(door));
+      const id = idOf(row["id"]);
+      return site === undefined || id === null ? null : pictureUrl(config.baseUrl, site, refOf(door), id, column, row[column]);
+    },
+    make: async (door, values, { children: under, clientKey, child } = {}) => {
+      const all = clientKey === undefined ? values : { ...values, client_key: clientKey };
+      const save = () => still(door, child, async (at) => (under === undefined ? at.create<Row>(refOf(door), all) : (await at.createTree<Row>(refOf(door), { values: all, children: below(under)! })).data));
+      for (let tries = 0; ; tries += 1) {
+        try {
+          return keyed(await save());
+        } catch (error) {
+          // Only a save that carries a key may be sent twice: the second finds the first one's row.
+          const status = error instanceof Refused ? error.status : 0;
+          const lost = status === 0 || status === 429 || status >= 500;
+          if (clientKey === undefined || !lost || tries === AGAIN.length) throw error;
+          await wait(AGAIN[tries]!);
+        }
+      }
+    },
+    change: async (door, id, patch, whom) => keyed(await still(door, whom?.child, (at) => at.update<Row>(refOf(door), id, patch))),
+    family: async () => {
+      const { following, followedBy } = await family().links().catch(said);
+      return { children: following.map(linkOf), parents: followedBy.map(linkOf) };
+    },
+    prove: async (link) => void (await family().prove(link).catch(said)),
+    accept: async (link) => void (await family().accept(link).catch(said)),
+    end: async (link) => void (await family().end(link).catch(said)),
+    sendCode: async () => void (await client("customer").requestCode({ purpose: "verify" }).catch(said)),
+    proveMailbox: async (code) => {
+      await client("customer").verifyCode({ purpose: "verify", code }).catch(said);
+      return true;
+    },
+    open,
+    holds: (key) => clients.get(key)?.isClaimed() ?? false,
+    sendLink: async (email, lang) => void (await client("customer").requestLink({ email, lang }).catch(said)),
+    openSignIn: (token) => open("customer", token),
+    enterCode: async (email, code) => (await client("customer").verifyLinkCode({ email, code }).catch(said)).ok,
+    signOut: async () => {
+      await client("customer").signOut().catch(said);
+      for (const key of BY_LINK) store.remove(kept(key));
+    },
+    canPay: async () => (await client(clients.has("bill") ? "bill" : "customer").payments.available().catch(() => ({ online: false }))).online,
+    pay: async (door, id) => (await still(door, null, (at) => at.payments.start(refOf(door), id))).payUrl,
+    payment: async (door, id) => (await still(door, null, (at) => at.payments.state(refOf(door), id))).state,
+    myData: async () => (await client("customer").downloadMyData().catch(said)).blob,
+    legal: async () => {
+      const { version, publishedAt, texts } = await client("customer").legal().catch(said);
+      return { version, publishedAt, texts: Object.fromEntries(LEGAL_KINDS.flatMap((kind) => (texts[kind] === undefined ? [] : [[kind, { body: texts[kind].body, language: texts[kind].language ?? null }]]))) };
+    },
+  };
+}

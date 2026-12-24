@@ -14,12 +14,16 @@ import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts
 import { hrefOf } from "../app/address.ts";
 import { menuOf, underOf, type StaffItem } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
+import { clubStyle } from "../lib/clubColour.ts";
 import { asksSecondFactor } from "./roles.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
 
+/** Before there is a port: no part of the app is offered. */
+const NO_PARTS = { has: () => false };
 function Brand() {
   const { t } = useI18n();
-  return <bdi className="brand">{str(useStaff((s) => s.company)["name"]) ?? t("app.name")}</bdi>;
+  const club = useStaff((s) => s.club);
+  return <bdi className="brand club hd">{str(club["short_name"]) ?? str(club["club_name"]) ?? t("app.name")}</bdi>;
 }
 const Entry = ({ item, here, icon = false }: { item: StaffItem; here: boolean; icon?: boolean }) => {
   const { t } = useI18n();
@@ -66,13 +70,13 @@ function More({ label, items, at }: { label: string; items: readonly StaffItem[]
 function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
   const { t, locale } = useI18n();
   const { port, view, theme, embedded } = useStaff((s) => s);
-  const menu = menuOf(embedded ? [] : me.roles);
-  const at = underOf(me.roles, view);
+  const menu = menuOf(embedded || port === null ? [] : me.roles, port ?? NO_PARTS);
+  const at = underOf(me.roles, port ?? NO_PARTS, view);
   return (
     <Sheet title={me.name === "" ? t("common.menu") : me.name} onClose={onClose}>
       {me.roles.length > 0 ? <p className="mut">{me.roles.map((r) => t(`role.${r}`)).join(" · ")}</p> : null}
       <nav className="menu" aria-label={t("common.menu")}>
-        {[...menu.bar, ...menu.money, ...menu.more].map((i) => (
+        {[...menu.bar, ...menu.more].map((i) => (
           <Entry key={i.view} item={i} here={i.view === at} icon />
         ))}
       </nav>
@@ -90,11 +94,11 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
 
 export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
   const { t, locale, dir } = useI18n();
-  const { view, embedded, theme, menuOpen } = useStaff((s) => s);
-  const menu = menuOf(me.roles);
-  const at = underOf(me.roles, view);
+  const { port, view, embedded, theme, menuOpen, club } = useStaff((s) => s);
+  const menu = menuOf(me.roles, port ?? NO_PARTS);
+  const at = underOf(me.roles, port ?? NO_PARTS, view);
   return (
-    <div className="ln of staff" data-side="staff" data-role={me.roles[0]} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
+    <div className="jy of staff" data-side="staff" data-role={me.roles[0]} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale} style={clubStyle(club["color"])}>
       {embedded ? null : (
         <header className="top">
           <Brand />
@@ -103,14 +107,13 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
               {menu.bar.map((i) => (
                 <Entry key={i.view} item={i} here={i.view === at} />
               ))}
-              {menu.money.length > 0 ? <More label={t("nav.money")} items={menu.money} at={at} /> : null}
               {menu.more.length > 0 ? <More label={t("nav.more")} items={menu.more} at={at} /> : null}
             </nav>
           ) : null}
           <span className="grow" />
           <button type="button" className="me" aria-label={`${t("common.menu")}: ${me.name}`} aria-expanded={menuOpen} onClick={() => staff.set({ menuOpen: true })}>
-            <Initials name={me.name} size={36} />
-            <span>{me.name.split(" ")[0]}</span>
+            <Icon name="user-round" size={21} />
+            <span>{me.name}</span>
           </button>
         </header>
       )}

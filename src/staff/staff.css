@@ -1,57 +1,54 @@
-/* The frame of the staff screens: a bar on top; on a phone a bar of the few pages used all day at the bottom. */
-.ln .top {
+/* The frame of the staff screens: a bar on top; on a phone the few pages used all day stand in a bar at the bottom. */
+.jy .top {
   position: sticky;
   top: 0;
   z-index: 6;
   display: flex;
   align-items: stretch;
   gap: 20px;
-  height: 60px;
+  height: 64px;
   flex-shrink: 0;
-  padding: 0 32px;
-  background: var(--surface);
+  padding: 0 64px;
+  background: var(--bg);
   border-bottom: 1px solid var(--border-strong);
 }
-.ln .brand {
+.jy .brand {
   align-self: center;
   overflow: hidden;
   max-width: 220px;
-  font: 800 18px/1.15 var(--font-heading);
-  text-overflow: ellipsis;
+    text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ln .top nav {
+.jy .top nav {
   display: flex;
   gap: 2px;
 }
-.ln .top nav :is(a, .office > button) {
+.jy .top nav :is(a, .office > button) {
   display: flex;
   align-items: center;
   gap: 4px;
   height: 100%;
-  padding: 4px 11px 0;
+  padding: 0 14px;
   border: 0;
-  border-bottom: 4px solid transparent;
   background: transparent;
-  color: var(--fg-muted);
-  font: 600 15px/1 var(--font-text);
+  color: var(--fg);
+  font: 600 17px/1 var(--font-text);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-.ln .top nav :is(a[aria-current], .office > button[aria-current]) {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-  font-weight: 700;
+.jy .top nav :is(a[aria-current], .office > button[aria-current]) {
+  background: var(--accent);
+  color: var(--accent-fg);
 }
-.ln .top :is(a, button):focus-visible {
+.jy .top :is(a, button):focus-visible {
   outline-offset: -5px;
   box-shadow: none;
 }
-.ln .office {
+.jy .office {
   position: relative;
 }
-.ln .office .menu {
+.jy .office .menu {
   position: absolute;
   inset-inline-start: 0;
   top: calc(100% - 6px);
@@ -60,8 +57,8 @@
   padding: 6px;
   box-shadow: var(--shadow-md);
 }
-.ln .menu :is(a, button),
-.ln .top nav .office .menu a {
+.jy .menu :is(a, button),
+.jy .top nav .office .menu a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -78,12 +75,12 @@
   text-decoration: none;
   cursor: pointer;
 }
-.ln .menu a[aria-current],
-.ln .top nav .office .menu a[aria-current] {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+.jy .menu a[aria-current],
+.jy .top nav .office .menu a[aria-current] {
+  background: var(--accent);
+  color: var(--accent-fg);
 }
-.ln .me {
+.jy .me {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -95,41 +92,41 @@
   font: 600 15px/1 var(--font-text);
   cursor: pointer;
 }
-.ln .tabs {
+.jy .tabs {
   display: none;
 }
-.ln .page {
-  --pad: 32px;
+.jy .page {
+  --pad: 64px;
   flex: 1;
   display: flex;
   flex-direction: column;
 }
-.ln .page:focus,
-.ln .page h1:focus {
+.jy .page:focus,
+.jy .page h1:focus {
   outline: none;
   box-shadow: none;
 }
-.ln .p-head {
+.jy .p-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 16px;
-  padding: 22px var(--pad) 0;
+  padding: 32px var(--pad) 0;
 }
-.ln .p-head .sub-line {
+.jy .p-head .sub-line {
   font-size: 17px;
   color: var(--fg-muted);
 }
-.ln .p-head .narrow {
+.jy .p-head .narrow {
   display: none;
 }
-.ln .p-body {
+.jy .p-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 18px var(--pad) 28px;
+  gap: 32px;
+  padding: 24px var(--pad) 48px;
 }
-.ln .p-foot {
+.jy .p-foot {
   position: sticky;
   bottom: 0;
   z-index: 4;
@@ -138,79 +135,71 @@
   gap: 12px;
   margin-top: auto;
   padding: 12px var(--pad);
-  background: var(--surface);
-  border-top: 2px solid var(--fg);
+  background: var(--bg);
+  border-top: 4px solid var(--fg);
 }
 @media (max-width: 1199px) {
-  .ln .page {
-    --pad: 20px;
+  .jy .page {
+    --pad: 32px;
   }
-  .ln .top {
+  .jy .top {
     gap: 12px;
-    padding-inline: 20px;
+    padding-inline: 32px;
   }
-  .ln .top nav :is(a, .office > button) {
+  .jy .top nav :is(a, .office > button) {
     padding-inline: 8px;
   }
-  .ln .brand {
+  .jy .brand {
     max-width: 130px;
   }
 }
-/* The full menu asks for this much; under it a sky head, the bar at the bottom, and the rest behind the face. */
+/* The full menu asks for this much; under it the bar at the bottom, and the rest behind the face. */
 @media (max-width: 899px) {
-  .ln .top {
+  .jy .top {
     display: none;
   }
-  .ln .page {
+  .jy .page {
     --pad: 16px;
   }
-  .ln .p-head {
-    min-height: 60px;
-    padding: 10px 16px;
+  .jy .p-head {
+    min-height: 56px;
+    padding: 8px 16px 0;
     gap: 4px 10px;
-    background: var(--accent-2);
-    color: var(--accent-2-fg);
   }
-  .ln .p-head :is(.sub-line, .me, .btn.q) {
-    color: var(--accent-2-fg);
-  }
-  .ln .p-head h1 {
+  .jy .p-head h1 {
     flex: 1;
     min-width: 0;
-    font-size: 23px;
+    font-size: 26px;
   }
-  .ln .p-head > .grow {
+  .jy .p-head > .grow {
     display: none;
   }
-  .ln .p-head .narrow {
+  .jy .p-head .narrow {
     display: inline-flex;
   }
-  .ln .p-head .sub-line {
+  .jy .p-head .sub-line {
     order: 3;
     flex-basis: 100%;
   }
-  .ln .p-head .me .ini {
-    background: var(--surface);
+  .jy .p-body {
+    gap: 26px;
+    padding-block: 18px 28px;
   }
-  .ln .p-body {
-    gap: 14px;
-    padding-block: 14px 20px;
-  }
-  .ln .p-foot {
+  .jy .p-foot {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
     padding: 12px 16px;
   }
-  .ln .tabs {
+  .jy .tabs {
     position: sticky;
     bottom: 0;
     z-index: 5;
     display: flex;
-    background: var(--surface);
+    background: var(--bg);
     border-top: 1px solid var(--border-strong);
   }
-  .ln .tabs a {
+  .jy .tabs a {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -218,62 +207,60 @@
     justify-content: center;
     gap: 3px;
     min-width: 0;
-    min-height: 58px;
+    min-height: 64px;
     padding: 0 2px;
-    border-top: 4px solid transparent;
-    color: var(--fg-muted);
-    font: 600 14px/1.1 var(--font-text);
+    color: var(--fg);
+    font: 600 15px/1.1 var(--font-text);
     text-align: center;
     text-decoration: none;
   }
-  .ln .tabs a[aria-current] {
-    color: var(--accent);
-    border-top-color: var(--accent);
-    font-weight: 700;
+  .jy .tabs a[aria-current] {
+    background: var(--accent);
+    color: var(--accent-fg);
   }
-  .ln .tabs a:focus-visible {
+  .jy .tabs a:focus-visible {
     outline-offset: -5px;
     box-shadow: none;
   }
   /* A page with a main act of its own has that at the bottom, and no menu under it. */
-  .ln:has(.p-foot) .tabs {
+  .jy:has(.p-foot) .tabs {
     display: none;
   }
 }
 /* Little height, as at 200% zoom: the bars scroll away with the page, or nothing is left to read in. */
 @media (max-height: 520px) {
-  .ln :is(.top, .p-foot, .tabs) {
+  .jy :is(.top, .p-foot, .tabs) {
     position: static;
   }
 }
 /* What was just done is said above the bars, never over their buttons. */
-.ln:has(.p-foot) .toast {
+.jy:has(.p-foot) .toast {
   bottom: 96px;
 }
 @media (max-width: 899px) {
-  .ln.of .toast {
+  .jy.of .toast {
     bottom: 76px;
   }
-  .ln:has(.p-foot) .toast {
+  .jy:has(.p-foot) .toast {
     bottom: 152px;
   }
 }
 /* Adminium's assistant has a round button in the page's bottom corner, its own or its dashboard's: 16 px in, 48 px wide. The
    bar's last button, and the last line of a page without a bar, keep clear of it. */
-:is(body:has([data-milo-host]) .ln, .ln[data-embedded="true"]) .p-foot {
+:is(body:has([data-milo-host]) .jy, .jy[data-embedded="true"]) .p-foot {
   padding-inline-end: 76px;
 }
-:is(body:has([data-milo-host]) .ln, .ln[data-embedded="true"]) .page:not(:has(> .p-foot)) .p-body {
+:is(body:has([data-milo-host]) .jy, .jy[data-embedded="true"]) .page:not(:has(> .p-foot)) .p-body {
   padding-bottom: 80px;
 }
-:is(body:has([data-milo-host]) .ln, .ln[data-embedded="true"]):not(:has(.p-foot)) .toast {
+:is(body:has([data-milo-host]) .jy, .jy[data-embedded="true"]):not(:has(.p-foot)) .toast {
   bottom: 80px;
 }
-.ln[data-embedded="true"] :is(.top, .tabs, .p-head .me) {
+.jy[data-embedded="true"] :is(.top, .tabs, .p-head .me) {
   display: none;
 }
 @media print {
-  .ln :is(.top, .tabs, .p-head, .p-foot, .toast) {
+  .jy :is(.top, .tabs, .p-head, .p-foot, .toast) {
     display: none;
   }
 }

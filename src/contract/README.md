@@ -1,0 +1,23 @@
+# The contract tests
+
+They install this app on a built Adminium and act as each person at each door. `ADMINIUM_REPO` names a built checkout of the release in `.github/workflows/contract.yml`, `ADD_ONS_REPO` one of the add-ons; `TEST_POSTGRES_URL` and `TEST_MYSQL_URL` add the other two databases. Without them the files are skipped; `ADMINIUM_REQUIRE_CONTRACT=1` makes that a failure.
+
+Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/club.ts`, and takes its ports, a few a database, from its place in `src/testing/files.ts`. A new file goes last in that list.
+
+| File | What it holds |
+|---|---|
+| `base` | The app installs whole and lists its public doors |
+| `install` | The sample is added with every sum as the sample in memory says it, and taken away again |
+| `first-day` | An empty install set up by each role and used for a first day, through the calls their pages make |
+| `blockers` | Money never taken twice, no child shown without a yes, no line of the book changed after the fact |
+| `doors`, `roles` | Who reads and writes what: at every public door, and in every role |
+| `keeping` | What the night deletes, and what it leaves alone |
+| `large` | A year's fees for two thousand members. Only with `CONTRACT_LARGE=1` |
+| `office`, `money`, `meetings`, `book`, `sport`, `member`, `import` | One a part of the app, with its screens |
+
+| Variable | |
+|---|---|
+| `CONTRACT_ENGINES=sqlite` | Runs one database only |
+| `CONTRACT_DB_SUFFIX` | Keeps two runs on one machine apart |
+| `CONTRACT_PORT_BASE` | The first port (6241) |
+| `CONTRACT_WAITING=all` | Also runs what waits for a later Adminium (`src/manifest/pending.ts`) |

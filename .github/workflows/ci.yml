@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+#
+# Types, bundle and the tests that need no server. The contract tests are in `contract.yml`, the browser in `visual.yml`.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: build & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: The manifest and the sample in the repo are the ones the source writes
+        run: |
+          npm run manifest
+          npm run sample
+          git diff --exit-code manifest.json seeds
+
+      - name: Test
+        run: npm test
+
+      - name: Both sides, as Adminium serves them
+        run: npm run build:surface

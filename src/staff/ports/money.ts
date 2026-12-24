@@ -3,7 +3,7 @@
  * `src/fees`, the file is `src/sepa`; here they meet the rows. Its screens read and save through here.
  */
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { checkSheet, fromCents, goOn, inParts, nextSheet, readChargeKey, spanOf, toCents, workOut, type Answers, type Bill, type Charge, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Line, type Part, type Raise, type Run, type SheetProblem } from "../../fees/index.ts";
+import { chargeKey, checkSheet, fromCents, goOn, inParts, nextSheet, readChargeKey, spanOf, textsOf, toCents, workOut, type Answers, type Bill, type Charge, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Line, type Part, type Raise, type Run, type SheetProblem } from "../../fees/index.ts";
 import { addDays, centsOf, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
 import { refusalOf, today, type StaffPort } from "../port.ts";
 
@@ -52,7 +52,10 @@ function chargesOf(dues: readonly Row[]): Charge[] {
   return dues.filter((d) => str(d["charge_key"]) !== null).map((d) => {
     const corrected = right.get(place(d)) ?? 0;
     right.delete(place(d));
-    return { key: id(d["charge_key"]), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
+    // Whose line it is says its row: the key of a sample's line names a member of the sample's own list.
+    const key = readChargeKey(id(d["charge_key"]));
+    const member = idOf(d["member_id"]);
+    return { key: key === null || member === null ? id(d["charge_key"]) : chargeKey(member, key.code, key.term), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
   });
 }
 /** Everything a run is worked out from, read once. */
@@ -100,28 +103,11 @@ const billsOf = (part: Part, dueOn: string, nameOf: (bill: Bill, at: number) => 
     payer_id: bill.payerId, way: bill.way, due_on: dueOn,
     children: { dues: bill.lines.map((line, i) => ({ member_id: line.memberId, rule_id: line.ruleId, charge_key: line.key, kind: line.kind, text: nameOf(bill, i), amount: fromCents(line.amount) })) },
   }));
-/**
- * What each line says on the bill, in the club's own words for its fees: "Football: Jonas", "Family: Selin, Jonas, Mila" for
- * the line that carries the household's price, "Member: Mila (Family)" for one inside it, "Member: Nora, 10/12" for a part of the year.
- */
 async function lineTexts(port: StaffPort, result: FeeResult): Promise<(line: Line) => string> {
-  const all = result.bills.flatMap((b) => b.lines);
-  const [rules, people] = await Promise.all([port.rows("fee_rules"), port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(all.map((l) => l.personId))] }] })]);
+  const [rules, people] = await Promise.all([port.rows("fee_rules"), port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(result.bills.flatMap((b) => b.lines.map((l) => l.personId)))] }] })]);
   const fee = new Map(rules.map((r) => [id(r["id"]), id(r["name"])]));
-  const byCode = new Map(rules.map((r) => [id(r["code"]), id(r["name"])]));
   const first = new Map(people.map((p) => [id(p["id"]), str(p["first_name"]) ?? str(p["name"]) ?? ""]));
-  const who = new Map(all.map((l) => [l.memberId, first.get(l.personId) ?? ""]));
-  const family = new Map<string, string>();
-  for (const l of all) for (const w of l.why) if (w.step === "household") for (const m of w.members) family.set(`${m}/${l.code}/${l.term}`, fee.get(w.ruleId) ?? byCode.get(w.code) ?? "");
-  return (line) => {
-    const name = fee.get(line.ruleId) ?? "";
-    const mine = who.get(line.memberId) ?? "";
-    const price = line.why.find((w) => w.step === "household");
-    if (price !== undefined) return `${fee.get(price.ruleId) ?? name}: ${price.members.map((m) => who.get(m) ?? "").filter((x) => x !== "").join(", ")}`.slice(0, 160);
-    const inside = line.why.some((w) => w.step === "with" || w.step === "share") ? family.get(`${line.memberId}/${line.code}/${line.term}`) : undefined;
-    const part = line.why.find((w) => w.step === "part");
-    return `${name}: ${mine}${inside === undefined ? "" : ` (${inside})`}${part === undefined || part.parts === part.of ? "" : `, ${String(part.parts)}/${String(part.of)}`}`.slice(0, 160);
-  };
+  return textsOf(result, (rule) => fee.get(rule) ?? "", (person) => first.get(person) ?? "");
 }
 /** How many bills each save of this run will hold: what the page draws while it saves. */
 export const partSizes = (result: FeeResult): number[] => inParts("run", result.bills, PART).map((p) => p.bills.length);

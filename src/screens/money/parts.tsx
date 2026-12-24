@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import "./money.css";
 
-import { Shirt } from "../../components/club.tsx";
+import { Saving, Shirt } from "../../components/club.tsx";
 import { useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, classes, Icon, type IconName } from "../../components/ui.tsx";
@@ -84,14 +84,14 @@ export const Sect = ({ title, small = false, right, id, children }: { title?: Re
   </section>
 );
 /**
- * A money page. `side` stands beside it where there is room, below it where there is none; `act` is the one next step: at the
+ * A money page. Its name is only read out where the number says it already; `shown` puts it on the page. `side` stands beside it where there is room, below it where there is none; `act` is the one next step: at the
  * end of the narrow column, or in the bar at the bottom with `brief` before it.
  */
-export function MoneyPage({ title, onBack, actions, side, act, brief, top, children }: { title: string; onBack?: () => void; actions?: ReactNode; side?: ReactNode; act?: ReactNode; brief?: ReactNode; top?: ReactNode; children: ReactNode }) {
+export function MoneyPage({ title, onBack, actions, side, act, brief, top, shown = false, children }: { title: string; shown?: boolean; onBack?: () => void; actions?: ReactNode; side?: ReactNode; act?: ReactNode; brief?: ReactNode; top?: ReactNode; children: ReactNode }) {
   const wide = useWide();
   const beside = side !== undefined || act !== undefined;
   return (
-    <Page title={<span className="mo-t">{title}</span>} onBack={onBack} actions={actions} {...(wide || act === undefined ? {} : { act: <div className="mo-bar">{brief}<div className="mo-act">{act}</div></div> })}>
+    <Page title={shown ? title : <span className="mo-t">{title}</span>} onBack={onBack} actions={actions} {...(wide || act === undefined ? {} : { act: <div className="mo-bar">{brief}<div className="mo-act">{act}</div></div> })}>
       {top}
       <div className={classes("mo-two", wide && beside && "with")}>
         <div className="mo-main">{children}</div>
@@ -126,6 +126,11 @@ export function Ask({ who, why, right, answered, icon = "check", onChange, child
   if (lines) return <li><div><h3>{who}</h3><div style={{ marginTop: 3 }}>{why}</div></div><div className="sum">{right}</div><div className="answers">{children}</div></li>;
   return <li><h3>{who}</h3><p>{why}</p><div className="answers">{children}</div></li>;
 }
+/** How far a long change has come, drawn in its calls: twenty rows each, or line by line. */
+export const Going = ({ done, of, by = 20 }: { done: number; of: number; by?: number }) => {
+  const parts = Math.max(1, Math.ceil(of / by));
+  return <Saving parts={parts} size={(i) => Math.min(by, of - i * by)} done={done >= of ? parts : Math.floor(done / by)} saved={done} of={of} />;
+};
 /** Copies a link to this page of the app, to be sent by whoever wants to send it. */
 export function CopyLink({ href, children }: { href: string; children: ReactNode }) {
   const { t } = useI18n();

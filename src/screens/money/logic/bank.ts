@@ -7,7 +7,7 @@
 import { compare, match, readBankList, reasonOf, type AccountList, type Booking, type BankList, type CsvWish, type OpenBill, type Part, type Proposal, type Reason, type SentFile } from "../../../bank-list/index.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
 import { addDays, dueAfterNotice } from "../../../sepa/index.ts";
-import { booked, cameBack, cents, day, keyOf, moveDue } from "../../../staff/ports/money.ts";
+import { booked, cameBack, cents, day, keyOf, moveDue, noteRefund } from "../../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../../staff/port.ts";
 
 const euros = (c: number): string => (c / 100).toFixed(2);
@@ -25,10 +25,13 @@ export interface Found {
 export type Next = "again" | "transfer" | "new-mandate" | "stop" | "later";
 /** Where a line goes. */
 export type Answer =
-  | { do: "pay"; parts: readonly Part[] }
+  /** `back`: what is too much is noted to be paid back, and does not wait as a credit. */
+  | { do: "pay"; parts: readonly Part[]; back?: { billId: string; cents: number } }
   | { do: "file"; fileId: string; refused: readonly string[] }
   | { do: "debit"; lineId: string }
   | { do: "returned"; lineId: string; fileId: string; reason: string; charge: number; next: Next }
+  /** What the bank took for a debit that came back, booked on its own: on the payer's bill, or the club's to bear. */
+  | { do: "charge"; lineId: string; cents: number; ask: boolean }
   /** No fee: a line of the book, to be sorted there. */
   | { do: "entry" }
   /** Read already from another kind of list, or nothing the club keeps. */
@@ -112,6 +115,19 @@ export async function read(port: StaffPort, bytes: Uint8Array, account: Row, wis
   const proposals = match(fresh, know.bills, know.files);
   return { ok: true, account: mine, again: mine.bookings.length - fresh.length, found: fresh.map((booking, i) => ({ booking, proposal: proposals[i]!, row: null, maybe: maybe.has(booking.mark) })) };
 }
+/** The accounts a bank keeps for the club, the main one first. */
+export async function bankAccounts(port: StaffPort, club: Row): Promise<Row[]> {
+  const main = idOf(club["main_account_id"]);
+  return (await port.rows("accounts")).filter((a) => a["kind"] === "bank" && yes(a["active"])).sort((a, b) => Number(id(b["id"]) === main) - Number(id(a["id"]) === main));
+}
+export type ReadOf = { account: Row; read: Read } | { stranger: string };
+/** Reads a list for the account it names. A list of an account the club has not entered is not put on another one. */
+export async function readFor(port: StaffPort, bytes: Uint8Array, banks: readonly Row[], wish?: CsvWish): Promise<ReadOf> {
+  const list = readBankList(bytes, wish);
+  const named = list.ok ? list.accounts.flatMap((a) => a.iban?.slice(-4) ?? []) : [];
+  const fits = banks.find((b) => named.includes(str(b["iban_last4"]) ?? "")) ?? (named.length === 0 ? banks[0] : banks.find((b) => str(b["iban_last4"]) === null));
+  return fits === undefined ? { stranger: named[0] ?? "" } : { account: fits, read: await read(port, bytes, fits, wish) };
+}
 /** Lines that were kept and still have no place, matched again with what is open today. */
 export async function waiting(port: StaffPort, know: Known): Promise<Found[]> {
   const rows = await port.rows("bank_lines", { where: [{ column: "state", op: "eq", value: "new" }], order: "day.asc" });
@@ -126,6 +142,8 @@ export function byItself(one: Found): Answer | null {
   if (one.maybe) return null;
   if (p.kind === "bills" && p.sure) return { do: "pay", parts: p.parts };
   if (p.kind === "file" && p.sure && p.missingCents === 0) return { do: "file", fileId: p.fileId, refused: [] };
+  // Marked already, by hand or from an earlier list: the line only finds its place.
+  if (p.kind === "returned" && p.state === "already") return { do: "returned", lineId: p.lineId, fileId: p.fileId, reason: p.reason.code, charge: 0, next: "later" };
   if (p.kind === "debit" && p.sure) return { do: "debit", lineId: p.lineId };
   // The bank's own charge has no payer and no bill.
   if (one.booking.kind === "charge" && p.kind === "none") return { do: "entry" };
@@ -151,13 +169,19 @@ export interface GiveBack {
 }
 /** A debit that came back: its charge on the bill first, so that the one mail names the whole sum; then the debit, then what comes next. */
 export async function giveBack(port: StaffPort, club: Row, { line, reason, on, took, next, words }: GiveBack): Promise<void> {
-  const charge = chargeOn(club, took);
-  const mine = [{ column: "returned_line_id", op: "eq" as const, value: line["id"] }];
-  if (charge > 0 && (await port.rows("dues", { where: mine })).length === 0)
-    await port.save("dues", { bill_id: line["bill_id"], kind: "returned", text: words, amount: euros(charge), returned_line_id: line["id"] });
-  const now = (await port.row("debit_lines", id(line["id"])))!;
-  if (now["state"] === "booked") await cameBack(port, id(line["id"]), reason, on, took);
+  let now = (await port.row("debit_lines", id(line["id"])))!;
+  // Money a bank takes back it had booked before, whether the club has said so or not.
+  if (now["state"] === "sent") now = await port.update("debit_lines", id(line["id"]), { state: "booked" }, { state: "sent" });
+  if (now["state"] === "booked") {
+    await putCharge(port, line, chargeOn(club, took), words);
+    await cameBack(port, id(line["id"]), reason, on, took);
+    await closeFile(port, id(line["file_id"]));
+  }
   await comesNext(port, club, now, next, on);
+}
+async function putCharge(port: StaffPort, line: Row, charge: number, words: string): Promise<void> {
+  if (charge > 0 && (await port.rows("dues", { where: [{ column: "returned_line_id", op: "eq", value: line["id"] }] })).length === 0)
+    await port.save("dues", { bill_id: line["bill_id"], kind: "returned", text: words, amount: euros(charge), returned_line_id: line["id"] });
 }
 /** What follows a debit that came back. Each step looks first whether it is done. */
 export async function comesNext(port: StaffPort, club: Row, line: Row, next: Next, on: string): Promise<void> {
@@ -191,7 +215,7 @@ export interface Keep {
   club: Row;
   account: Row;
   /** What stands on the bill of a debit that came back, and in the book. */
-  words: { returned: (on: string) => string };
+  words: { returned: (on: string) => string; tooMuch: string };
   onLine?: (done: number, of: number) => void;
 }
 /**
@@ -199,7 +223,7 @@ export interface Keep {
  * finds its file booked. Broken off, the rest is still there: a line that has its row and its place is passed over.
  */
 export async function keep(port: StaffPort, lines: readonly { found: Found; answer: Answer }[], { club, account, words, onLine }: Keep): Promise<void> {
-  const rank = { file: 0, debit: 1, returned: 2, pay: 3, entry: 4, ignore: 5, later: 6 } as const;
+  const rank = { file: 0, debit: 1, returned: 2, charge: 3, pay: 4, entry: 5, ignore: 6, later: 7 } as const;
   const order = [...lines].sort((a, b) => rank[a.answer.do] - rank[b.answer.do]);
   let done = 0;
   for (const { found, answer } of order) {
@@ -223,7 +247,10 @@ async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row,
   const row = await rowOf(port, found, account);
   if (row["state"] !== "new" || answer.do === "later") return;
   const { booking } = found;
-  if (answer.do === "pay") await place(port, row, answer.parts, booking.day, account);
+  if (answer.do === "pay") {
+    await place(port, row, answer.parts, booking.day, account);
+    if (answer.back !== undefined) await noteRefund(port, answer.back.billId, answer.back.cents, words.tooMuch, keyOf("too-much", row["mark"], answer.back.billId));
+  }
   if (answer.do === "file" && (await port.row("debit_files", answer.fileId))?.["state"] === "sent") await booked(port, answer.fileId, answer.refused, booking.day);
   if (answer.do === "debit") {
     const line = await port.row("debit_lines", answer.lineId);
@@ -234,7 +261,11 @@ async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row,
     const line = await port.row("debit_lines", answer.lineId);
     if (line !== null) await giveBack(port, club, { line, reason: answer.reason, on: booking.day, took: answer.charge, next: answer.next, words: words.returned(booking.day) });
   }
-  if (answer.do === "entry" && idOf(club["open_year_id"]) !== null && (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).length === 0)
+  if (answer.do === "charge" && answer.ask) {
+    const line = await port.row("debit_lines", answer.lineId);
+    if (line !== null) await putCharge(port, line, answer.cents, words.returned(booking.day));
+  }
+  if ((answer.do === "entry" || answer.do === "charge") && idOf(club["open_year_id"]) !== null && (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).length === 0)
     await port.save("entries", { account_id: account["id"], day: booking.day, amount: euros(booking.cents), text: [booking.name, booking.text].filter((x) => x !== "").join(", ").slice(0, 200), bank_line_id: row["id"], sorted: false });
   const left = answer.do === "pay" ? booking.cents - answer.parts.reduce((all, p) => all + p.cents, 0) : 0;
   // What is left of a transfer keeps it on the list until somebody has said where it goes.
@@ -267,9 +298,10 @@ export async function readUntil(port: StaffPort, account: Row, until: string | n
 }
 /** The account the bank's list belongs to: the club's main one, or its first at a bank. */
 export async function bankAccount(port: StaffPort, club: Row): Promise<Row | null> {
-  const accounts = (await port.rows("accounts")).filter((a) => a["kind"] === "bank" && yes(a["active"]));
-  return accounts.find((a) => id(a["id"]) === idOf(club["main_account_id"])) ?? accounts[0] ?? null;
+  return (await bankAccounts(port, club))[0] ?? null;
 }
+/** The club's bank in the list of accounts, made from its settings: a list has to belong to one. */
+export const addAccount = (port: StaffPort, name: string, last4: string | null): Promise<Row> => port.save("accounts", { name, kind: "bank", ...(last4 === null ? {} : { iban_last4: last4 }) });
 /** The day until which the bank's list has been read, on whichever account that was last. */
 export const readTo = (account: Row | null): string | null => (account === null ? null : day(account["list_until"]));
 export const reasonFor = (code: string | null): Reason => reasonOf(code);

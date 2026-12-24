@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Saving, Sum, Way } from "../../components/club.tsx";
+import { Next, NextTo, Sum, Way } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, Go, Say, Tick } from "../../components/ui.tsx";
 import { num, str } from "../../data/rows.ts";
@@ -14,7 +14,7 @@ import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { Checked, FileSteps, FileSums } from "./FileSteps.tsx";
 import { clubAccount, installOf, newDay, readyFor, type Apart } from "./logic/file.ts";
-import { BigDay, Ends, Head, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
+import { BigDay, Ends, Going, Head, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
 import { useRunSteps } from "./steps.tsx";
 
 export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: string; due?: string } }) {
@@ -86,7 +86,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
     <MoneyPage title={title} onBack={back} top={ready.run === null ? undefined : <Way label={t("mo.way.label")} now={3} steps={steps} />} act={one.act} side={<><BigDay label={one.dayLabel ?? t("mo.file.debitedOn")} at={due}>{one.dayNote}</BigDay>{sums}</>}>
       {one.head}
       <Failed saving={saving} onRetry={moment === "too-late" ? late : make} />
-      {moving === null ? null : <Saving parts={1} size={() => moving.of} done={moving.done === moving.of ? 1 : 0} saved={moving.done} of={moving.of} />}
+      {moving === null ? null : <Going done={moving.done} of={moving.of} />}
       {one.body}
     </MoneyPage>
   );

@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Saving, StateChip, Sum } from "../../components/club.tsx";
+import { Next, NextTo, StateChip, Sum } from "../../components/club.tsx";
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Btn, Empty, Go, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { byId, idOf, num, str, type Row } from "../../data/rows.ts";
@@ -17,7 +17,7 @@ import { FileSteps, FileSums } from "./FileSteps.tsx";
 import { nameOfFile, newDay } from "./logic/file.ts";
 import { fold } from "./logic/find.ts";
 import { settleBy } from "./logic/settle.ts";
-import { BigDay, Ends, Head, keepHere, kept, MoneyPage, NotYet, Note, Sect, useRows, useStay } from "./parts.tsx";
+import { BigDay, Ends, Going, Head, keepHere, kept, MoneyPage, NotYet, Note, Sect, useRows, useStay } from "./parts.tsx";
 
 interface Read { file: Row; lines: Row[]; same: Row[]; people: Map<string, Row> }
 async function readFile(port: StaffPort, id: string): Promise<Read | null> {
@@ -105,7 +105,7 @@ function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort;
       {one.head}
       <Failed saving={saving} onRetry={changed} />
       {fault === null ? null : <Say tone="danger" icon="circle-alert" title={t(fault === "other" ? "mo.file.otherText" : "mo.file.unwritable")}>{t(fault === "other" ? "mo.file.otherTextSub" : "mo.file.unwritableSub")}</Say>}
-      {part === null ? null : <Saving parts={1} size={() => part.of} done={part.done === part.of ? 1 : 0} saved={part.done} of={part.of} />}
+      {part === null ? null : <Going done={part.done} of={part.of} />}
       {one.body}
     </MoneyPage>
   );

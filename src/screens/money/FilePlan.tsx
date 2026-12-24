@@ -11,7 +11,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { fileDays, fileMoment, LINES_IN_A_FILE } from "../../sepa/index.ts";
 import { cents, makeFiles, moveDue, NoAnswer, openForFile } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { changed, goStaff, useStaff } from "../../staff/state.ts";
+import { changed, goStaff } from "../../staff/state.ts";
 import { Checked, FileSteps, FileSums } from "./FileSteps.tsx";
 import { clubAccount, installOf, newDay, readyFor, type Apart } from "./logic/file.ts";
 import { BigDay, Ends, Going, Head, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
@@ -20,19 +20,20 @@ import { RunWay } from "./steps.tsx";
 export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: string; due?: string } }) {
   const { t, rich, list } = useI18n();
   const f = useFormat();
-  const club = useStaff((s) => s.club);
   const read = useRows(async () => {
+    // The club as it stands now, not as it was when this page was opened: money goes into this account.
+    const club = (await port.rows("settings"))[0] ?? {};
     const [ready, account, who] = await Promise.all([readyFor(port, asked), clubAccount(port, club), namesOf(port)]);
-    return { ready, account, who };
-  }, [port, asked.run, asked.due, club]);
+    return { club, ready, account, who };
+  }, [port, asked.run, asked.due]);
   const saving = useSaving();
   const [sure, setSure] = useState(false);
   const [tried, setTried] = useState(false);
-  const [quiet, setQuiet] = useState<"looking" | "unknown" | null>(null);
+  const [quiet, setQuiet] = useState<"looking" | "unknown" | "changed" | null>(null);
   const [moving, setMoving] = useState<{ done: number; of: number } | null>(null);
   useStay(saving.busy);
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
-  const { ready, account, who } = read.value;
+  const { club, ready, account, who } = read.value;
   const title = t("nav.bankfile");
   const back = () => (asked.run === undefined ? goStaff("bankfile", "all") : goStaff("run", asked.run));
   const to = (rest: string) => ({ href: hrefOf("bankfile", rest), onGo: () => goStaff("bankfile", rest) });
@@ -60,6 +61,12 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
     if (account.before !== null && !sure) return setTried(true);
     void saving.run(async () => {
       setQuiet(null);
+      const newest = (await port.rows("settings"))[0] ?? {};
+      if (["creditor_iban", "creditor_name", "creditor_id"].some((c) => String(newest[c] ?? "") !== String(club[c] ?? ""))) {
+        setSure(false);
+        setQuiet("changed");
+        return changed();
+      }
       // Asked once more: what was paid or changed since this page was read is not debited.
       const still = new Set((await openForFile(port, due)).map((b) => String(b["id"])));
       const now = bills.filter((b) => still.has(String(b["id"])));
@@ -115,7 +122,13 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
 
   const by = who.get(account.changedBy ?? "");
   const parts = Math.ceil(bills.length / LINES_IN_A_FILE);
+  // Above the steps: on a phone the button covers what stands below them.
   const body = (
+    <>
+      {quiet === "changed" && !saving.busy ? <Say tone="warn" icon="shield-alert" title={t("mo.file.justChanged")}>{t("mo.file.justChangedSub")}</Say> : null}
+      {quiet === "looking" && saving.busy ? <Say tone="n" icon="hourglass" title={t("mo.file.looking")}>{t("mo.file.lookingSub")}</Say> : null}
+      {saving.busy && quiet === null && moving === null ? <p role="status">{t("mo.file.making")}</p> : null}
+      {quiet === "unknown" && !saving.busy ? <Say tone="warn" icon="wifi-off" title={t("mo.file.unknown")} act={<Btn icon="refresh-cw" onClick={() => { setQuiet(null); changed(); }}>{t("mo.file.lookAgain")}</Btn>}>{t("mo.file.unknownSub")}</Say> : null}
     <FileSteps now={1} open={
       <>
         <p>{t(unfit.length + account.missing.length === 0 ? "mo.file.checked" : "mo.file.checkedBut")}</p>
@@ -135,14 +148,12 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
         ) : null}
         {aparts}
         {unfits}
-        {quiet === "looking" && saving.busy ? <Say tone="n" icon="hourglass" title={t("mo.file.looking")}>{t("mo.file.lookingSub")}</Say> : null}
-        {saving.busy && quiet === null && moving === null ? <p role="status">{t("mo.file.making")}</p> : null}
-        {quiet === "unknown" && !saving.busy ? <Say tone="warn" icon="wifi-off" title={t("mo.file.unknown")} act={<Btn icon="refresh-cw" onClick={() => { setQuiet(null); changed(); }}>{t("mo.file.lookAgain")}</Btn>}>{t("mo.file.unknownSub")}</Say> : null}
       </>
     } />
+    </>
   );
   const act = file !== undefined ? <><NextTo {...to(String(file["id"]))} line={t("mo.file.already")}>{t("mo.after.openFile")}</NextTo><Btn wide busy={saving.busy} onClick={make}>{t("mo.file.makeMore", { n: bills.length })}</Btn></>
     : account.missing.length > 0 ? <NextTo href={hrefOf("settings")} onGo={() => goStaff("settings")} line={t("mo.file.before")}>{t("mo.file.fill")}</NextTo>
-      : <Next line={t("mo.file.thenFixed")} busy={saving.busy} onPress={make}>{t(parts > 1 ? "mo.file.makeTwo" : "mo.file.make", { n: parts })}</Next>;
+      : <Next line={t(quiet === "looking" && saving.busy ? "mo.file.looking" : "mo.file.thenFixed")} busy={saving.busy} onPress={make}>{t(parts > 1 ? "mo.file.makeTwo" : "mo.file.make", { n: parts })}</Next>;
   return shell({ head: <Head name={title} no={bills.length} hollow icon="landmark" note={t("mo.file.nothingMoves")}>{rich("mo.file.sum", { n: bills.length, m: <b>{f.money(total / 100)}</b>, d: f.day(due), u: <b>{f.day(days.until)}</b> })}</Head>, act, body, dayNote: t("mo.file.untilThen") });
 }

@@ -5,10 +5,10 @@
 import { useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Past, Saving, Sum, type Happened } from "../../components/club.tsx";
+import { Next, NextTo, Past, Sum, type Happened } from "../../components/club.tsx";
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Empty, TextArea } from "../../components/ui.tsx";
+import { Btn, Empty, Say, TextArea } from "../../components/ui.tsx";
 import { groupBy, idOf, num, str, type Row } from "../../data/rows.ts";
 import type { Run } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -164,7 +164,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     return page({
       head: <Head name={title} no={wanted} fill={0} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.savedOf", { a: payers, b: wanted })} {t("mo.run.stopped")}</Head>,
       act: treasurer ? <><Next line={t("mo.run.missing", { n: Math.max(0, wanted - payers) })} busy={saving.busy} onPress={goOn}>{t("mo.run.goOn")}</Next>{dropBtn}</> : undefined,
-      children: <><Saving parts={2} size={(i) => (i === 0 ? payers : Math.max(0, wanted - payers))} done={payers > 0 ? 1 : 0} saved={payers} of={wanted} /><p>{t("mo.run.stoppedSub")}</p></>,
+      children: <Say tone="info" icon="info">{t("mo.run.stoppedSub")}</Say>,
     });
   }
   const all = <BillTable title={t("mo.bills.all", { n: live.length })} bills={bills} names={names} beside={(b) => (state === "writing" || state === "checked" || b.row === null ? null : <BillActs port={port} bill={b.row} who={nameOf(names.people, b.payer)} />)} />;

@@ -125,6 +125,32 @@ describe("the bank file", () => {
     await vi.waitFor(() => expect(textOf(next(page))).toContain("Download the bank file"));
     expect(world.rows.get("debit_files")).toHaveLength(1);
   });
+  it("makes nothing for an account that was changed while the page stood open", async () => {
+    const { page, world } = await at("told", "murat", "bankfile", (id) => `run-${id}`);
+    world.rows.get("settings")![0]!["creditor_iban"] = "DE89370400440532013000";
+    await press(next(page));
+    await vi.waitFor(() => expect(textOf(page)).toContain("The club's account has just been changed."));
+    expect(world.rows.get("debit_files")).toEqual([]);
+    expect(textOf(page)).toContain("3000");
+    await press(next(page));
+    await vi.waitFor(() => expect(world.rows.get("debit_files")).toHaveLength(1), 20_000);
+  });
+  it("asks for a second pair of eyes when the account is not the one of the last file", async () => {
+    const { page, world } = await at("march", "murat", "bankfile", () => "due-2027-03-15");
+    const back = world.rows.get("debit_lines")!.filter((l) => l["state"] === "returned").at(-1)!;
+    world.rows.get("settings")![0]!["creditor_iban"] = "DE89370400440532013000";
+    billOf(world, "Sven Lüders")["due_on"] = "2027-03-15";
+    expect(String(back["bill_id"])).toBe(String(billOf(world, "Sven Lüders")["id"]));
+    await act(async () => staff.set({ version: staff.get().version + 1 }));
+    await settle();
+    expect(textOf(page)).toMatch(/It was …0815, now it is …3000/);
+    await press(next(page));
+    expect(textOf(page)).toContain("Compare it first, then tick this.");
+    expect(world.rows.get("debit_files")).toHaveLength(2);
+    await act(async () => field(page, /^Another person and I/).click());
+    await press(next(page));
+    await vi.waitFor(() => expect(world.rows.get("debit_files")).toHaveLength(3), 20_000);
+  });
   it("asks for the missing one when the bank credited less", async () => {
     const { page, world } = await at("list", "murat", "bankfile", () => "1");
     expect(textOf(next(page))).toContain("The bank booked");

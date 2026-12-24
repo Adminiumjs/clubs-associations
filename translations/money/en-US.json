@@ -687,6 +687,8 @@
   "mo.short.noReason": "The bill of a debit that is missing is open again. The payer hears nothing of it as a fault: nobody knows the reason yet.",
   "mo.short.notYet": "The ticked debits leave {a}, but the bank shows {b}.",
   "mo.short.line": "{a} booked, {n} open",
+  "mo.file.justChanged": "The club's account has just been changed.",
+  "mo.file.justChangedSub": "Nothing was made. Look at the account below once more, then press again.",
   "mo.bank.title": "The bank's list",
   "mo.bank.put": "Put the bank's list here",
   "mo.bank.putSub": "At your bank it is called “Export” or “Download transactions”. Take the format CAMT or CSV, from {d} until today.",

@@ -147,7 +147,7 @@ export function readCsv(text: string, wish?: CsvWish): CsvResult {
   }
   if (broken === SEPARATORS.length) return { ok: false, fault: "broken" };
   if (wish && isUsable(wish)) return { ok: true, accounts: readList(widest, wish.firstRow, wish.columns, wish.monthFirst ?? false) };
-  return { ok: false, fault: "columns", rows: widest.slice(0, 20).map((row) => row.slice(0, 30).map((cell) => plain(cell, 80))) };
+  return { ok: false, fault: "columns", rows: widest.slice(0, 20).map((row) => row.slice(0, 30).map(shown)) };
 }
 
 function isUsable({ columns, firstRow }: CsvWish): boolean {
@@ -166,6 +166,8 @@ function accountAbove(rows: readonly string[][], before: number): string | null 
   return null;
 }
 
+/** A cell as a person is shown it: a sum keeps its sign, for that is what they are asked about. */
+const shown = (cell: string): string => (/^\s*[-+\u2212]?\s?\d[\d.,' ]*[-+]?\s*$/.test(cell) ? cell.trim().slice(0, 80) : plain(cell, 80));
 function readList(rows: readonly string[][], from: number, columns: Columns, monthFirst: boolean): AccountList[] {
   const above = accountAbove(rows, from);
   const accounts = new Map<string, { iban: string | null; raw: RawBooking[]; unread: Unread[]; pending: number; foreign: number }>();

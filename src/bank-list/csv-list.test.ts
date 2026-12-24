@@ -135,6 +135,7 @@ describe("lists of German banks", () => {
     expect(first).toMatchObject({ ok: false, fault: "columns" });
     expect(!first.ok && first.rows?.[0]?.slice(0, 2)).toEqual(["03.11.2027", "Gutschrift Test Person 1 B-1042"]);
     expect(!first.ok && first.rows?.[1]?.[1]).toBe("1+1");
+    expect(!first.ok && first.rows?.[1]?.[3], "a sum keeps its sign").toBe("-10");
     const second = readBankList(file, { columns: { day: 0, text: 1, amount: 3, iban: 6 }, firstRow: 0 });
     expect(second.ok && second.accounts[0]!.bookings.map((one) => [one.day, one.cents, one.iban])).toEqual([["2027-11-03", 8_316, A], ["2027-11-04", -1_000, null]]);
     expect(readBankList(file, { columns: { text: 1 }, firstRow: 0 })).toMatchObject({ ok: false, fault: "columns" });

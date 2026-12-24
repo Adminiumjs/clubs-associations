@@ -15,7 +15,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { lookAtFirstFault, Read, Sect, Signed, SubPage, useNames, useSigned, Why } from "./parts.tsx";
+import { lookAtFirstFault, Read, Sect, Signed, SubPage, takesFocus, useNames, useSigned, Why } from "./parts.tsx";
 
 const inHours = (minutes: number): number => Math.round((minutes / 60) * 100) / 100;
 /** "2", "1.5": minutes as people say them. */
@@ -41,7 +41,7 @@ function Mine({ port, family, back }: { port: PublicPort; family: Family; back: 
             <>
               {helping.hour === null ? <div className="rule" style={{ paddingTop: 16 }}><p className="mb-lead">{t("mb.hours.notCounted")}</p></div> : <Counted helping={helping} />}
               {saved ? <div role="status"><Why icon="check">{t("mb.hours.saved")}</Why></div> : null}
-              <div><Btn wide icon="plus" onClick={() => { setSaved(false); setForm(true); }}>{t("mb.hours.put")}</Btn></div>
+              <div style={{ maxWidth: 420 }}><Btn wide icon="plus" onClick={() => { setSaved(false); setForm(true); }}>{t("mb.hours.put")}</Btn></div>
               <div className="mb-two half">
                 <div className="mb-col"><Wanted port={port} people={family.people} duties={helping.duties} onSaid={read.reload} /></div>
                 <div className="mb-col">{helping.people.map((p) => <Done key={keyOf(p.who)} of={p} alone={helping.people.length === 1} />)}</div>
@@ -114,7 +114,7 @@ function DutyRow({ port, people, duty, onSaid }: { port: PublicPort; people: rea
       {asked.length === 0 ? null : <p className="mut">{t("mb.hours.asked")}</p>}
       <Failed saving={saving} />
       {left === 0 || free.length === 0 ? null : asking ? (
-        <fieldset>
+        <fieldset tabIndex={-1} ref={takesFocus}>
           <legend className="lbl">{t("mb.hours.who")}</legend>
           <div className="row wrap" style={{ gap: 8 }}>{free.map((p) => <Btn key={keyOf(p)} busy={saving.busy} onClick={() => go(p)}><bdi>{p.first}</bdi></Btn>)}<Btn kind="quiet" onClick={() => setAsking(false)}>{t("mb.notNow")}</Btn></div>
         </fieldset>

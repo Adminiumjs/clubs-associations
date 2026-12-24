@@ -198,9 +198,11 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
     },
     holds: (key) => claimed.has(key),
     sendLink: async () => undefined,
+    // A mail's link holds eight letters or more, so the person's id is filled up with noughts: `#00000001`.
     openSignIn: async (token) => {
-      const person = table("people").find((p) => idOf(p["id"]) === token && str(p["sign_in_email"]) !== null);
-      if (person !== undefined) claimed.set("customer", token);
+      const id = token.replace(/^0+/, "");
+      const person = table("people").find((p) => idOf(p["id"]) === id && str(p["sign_in_email"]) !== null);
+      if (person !== undefined) claimed.set("customer", id);
       return person !== undefined;
     },
     enterCode: async (email, code) => {

@@ -35,7 +35,7 @@ function Found({ port, family, id }: { port: PublicPort; family: Family; id: str
 }
 const LINK = /(https?:\/\/[^\s<>"]+)/g;
 /** The club's own words, with an address in them to press. */
-const Words = ({ children }: { children: string }) => <p style={{ whiteSpace: "pre-line" }}>{children.split(LINK).map((x, i) => (i % 2 === 1 ? <a key={i} href={x} rel="noopener noreferrer"><bdi dir="ltr">{x}</bdi></a> : <bdi key={i}>{x}</bdi>))}</p>;
+const Words = ({ children }: { children: string }) => <p style={{ whiteSpace: "pre-line" }}><bdi>{children.split(LINK).map((x, i) => (i % 2 === 1 ? <a key={i} href={x} rel="noopener noreferrer"><bdi dir="ltr">{x}</bdi></a> : x))}</bdi></p>;
 
 function Shown({ port, one }: { port: PublicPort; one: Invitation }) {
   const { t, locale } = useI18n();
@@ -88,7 +88,7 @@ function Shown({ port, one }: { port: PublicPort; one: Invitation }) {
           <ol className="rows">
             {agenda.map((a, i) => (
               <li key={String(a["id"])} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
-                <b className="hd" style={{ width: 28, fontSize: 19 }} aria-hidden="true">{i + 1}</b>
+                <b className="hd" style={{ flex: "0 0 28px", fontSize: 19 }} aria-hidden="true">{i + 1}</b>
                 <div className="grow"><p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{str(a["title"]) ?? ""}</bdi></b></p>{str(a["text"]) === null ? null : <Words>{str(a["text"])!}</Words>}</div>
               </li>
             ))}

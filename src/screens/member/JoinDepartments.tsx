@@ -49,7 +49,7 @@ export function JoinDepartments({ port, prices }: { port: PublicPort; prices: Pr
     const tooYoung = places.length > 0 && places.every((x) => x.place.young !== null);
     const student = ageOn(born, start) >= ADULT && ageOn(born, start) < STUDY_UNTIL ? withProof(prices, wanting(p), start) : null;
     return (
-      <Sect key={p.key} title={<bdi>{p.first}</bdi>} right={<span className="mut">{t("mb.bornIn", { y: String(year) })}</span>}>
+      <Sect key={p.key} title={<><bdi>{p.first}</bdi> <span className="mut mb-born">{t("mb.bornIn", { y: String(year) })}</span></>}>
         {prices.kinds.length > 1 && ageOn(born, start) >= ADULT ? (
           <div style={{ padding: "12px 0" }}><SelectField label={t("mb.joinsAs")} value={p.kind ?? prices.kinds[0]!.id} onChange={(e) => changePerson(p.key, { kind: e.target.value })} options={prices.kinds.map((k) => ({ value: k.id, label: k.name }))} /></div>
         ) : null}

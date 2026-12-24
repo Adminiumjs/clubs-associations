@@ -40,7 +40,7 @@ function Which({ port, family, asked }: { port: PublicPort; family: Family; aske
           <div className="mb-col">
             {people.length === 1 ? null : (
               <Sect title={t("mb.leave.who")}>
-                <Radios label={t("mb.leave.who")} value={key} onPick={setKey} error={tried && one === null ? t("mb.fault.way") : undefined} list={people.map((p) => ({ value: keyOf(p), label: <bdi>{p.first}</bdi>, sub: notices.get(keyOf(p)) == null ? (p.year ?? undefined) : t("mb.leave.given") }))} />
+                <Radios label={t("mb.leave.who")} value={key} onPick={setKey} error={tried && one === null ? t("mb.fault.way") : undefined} list={people.map((p) => ({ value: keyOf(p), label: <><bdi>{p.first}</bdi>{p.year === null ? null : <span className="mut" style={{ fontWeight: 400 }}> {p.year}</span>}</>, ...(notices.get(keyOf(p)) == null ? {} : { sub: t("mb.leave.given") }) }))} />
               </Sect>
             )}
             {one === null ? <Btn kind="main" size="big" onClick={() => { setTried(true); lookAtFirstFault(); }}>{t("mb.leave.go")}</Btn> : null}

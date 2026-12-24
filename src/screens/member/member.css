@@ -1,6 +1,7 @@
 /* What only the members' screens have: the rest is `styles/jersey.css` and `styles/member.css`. */
 .jy .m-main:has(.mb-two, .mb-wide) {
-  max-width: 1200px;
+  /* 1200 of its own, and the room at its sides: it starts under the club's name. */
+  max-width: 1264px;
 }
 /* A page whose heading is a shirt, a day or a sum: the words for a reader stand in the heading all the same. */
 .jy .m-head:has(h1 > .vh):not(:has(button)) {
@@ -118,7 +119,7 @@
   gap: 10px;
   margin: 0 -16px -32px;
   padding: 12px 16px 14px;
-  border-top: 1px solid var(--border-strong);
+  border-top: 3px solid var(--fg);
   background: var(--bg);
 }
 .jy:has(.m-tabs) .mb-foot {
@@ -137,7 +138,20 @@
   justify-content: space-between;
   gap: 4px 8px;
 }
+.jy .mb-how > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.jy .mb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
 .jy .mb-sum .btn {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding-inline: 0;
   min-height: 44px;
 }
 .jy .mb-lines {
@@ -163,10 +177,10 @@
   gap: 14px;
   padding: 4px 0;
 }
-.jy .mb-bill > div {
+.jy .mb-bill > * {
   padding-block: 10px;
 }
-.jy .mb-bill > div + div {
+.jy .mb-bill > * + * {
   border-top: 1px solid var(--border-strong);
 }
 .jy .mb-bill > .all {
@@ -181,6 +195,11 @@
   flex-direction: column;
   gap: 18px;
 }
+.jy .mb-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
 /* A big number with its words beside it. */
 .jy .mb-day {
   display: flex;
@@ -192,7 +211,22 @@
   padding: 12px 0;
 }
 .jy .mb-train > .col + .col {
-  margin-top: 10px;
+  margin-top: 14px;
+}
+.jy .mb-train.one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+.jy .mb-train.one:has([role="group"], [role="status"], .mb-why) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.jy .mb-train.one > .col + .col {
+  margin-top: 0;
+}
+.jy .mb-born {
+  margin-inline-start: 4px;
+  font: 400 16px/1.4 var(--font-text);
 }
 /* A department to tick: its stripes over the whole height, its name, the group for this child, the price of a year. */
 .jy .mb-dep {
@@ -270,9 +304,15 @@
 }
 .jy .mb-who {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: minmax(60px, max-content) minmax(0, 1fr);
   gap: 12px 14px;
   padding: 12px 0;
+}
+.jy .m-main p bdi.m:not(.mb-ref) {
+  font: inherit;
+}
+.jy .patch {
+  white-space: nowrap;
 }
 .jy .mb-who > .more {
   grid-column: 2;
@@ -283,7 +323,23 @@
   align-items: flex-start;
   padding-top: 16px;
 }
+/* On a phone the club's colour goes from edge to edge. */
+@media (max-width: 719px) {
+  .jy .mb-needs {
+    margin-inline: -16px;
+  }
+  .jy .mb-needs .next {
+    border-radius: 0;
+  }
+}
 @media (max-width: 359px) {
+  .jy .mb-dep {
+    padding-block: 8px;
+  }
+  .jy .mb-train.one {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
   .jy .mb-photo {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -367,7 +423,7 @@
   .jy .mb-two.even {
     grid-template-columns: minmax(0, 1fr) 440px;
   }
-  .jy .mb-calm {
+  .jy .m-main:has(.mb-two) .mb-calm {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 52px;

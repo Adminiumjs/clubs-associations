@@ -24,7 +24,7 @@ export function JoinSent({ sent }: { port: PublicPort; sent: Sent }) {
       {sent.no === null ? null : <Shirt name={t("mb.sent.yours")} no={`A-${sent.no}`} size={104} />}
       <p className="mb-lead">{rich("mb.sent.for", { k: who })}</p>
       <Sect title={t("mb.next.title")}>
-        <ol className="rows">{steps.map((x, i) => <li key={x} className="row" style={{ alignItems: "flex-start", gap: 14 }}><b className="hd" style={{ width: 22 }} aria-hidden="true">{i + 1}</b><span>{x}</span></li>)}</ol>
+        <ol className="rows">{steps.map((x, i) => <li key={x} className="row" style={{ alignItems: "flex-start", gap: 14 }}><b className="hd" style={{ flex: "0 0 22px" }} aria-hidden="true">{i + 1}</b><span>{x}</span></li>)}</ol>
       </Sect>
       <Why icon="mail">{rich("mb.sent.copy", { m: <b><bdi dir="ltr">{sent.mail}</bdi></b> })}</Why>
       <p className="mut">{t("mb.sent.again")}</p>

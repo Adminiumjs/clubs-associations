@@ -212,3 +212,7 @@ export const Needs = ({ name, sum, line, href, onGo, children }: { name: string;
 export const Calm = ({ name, sum, hollow, line, act }: { name: ReactNode; sum: string; hollow?: boolean; line: ReactNode; act?: ReactNode }) => (
   <div className="mb-calm"><Shirt name={name} no={sum} size={70} {...(hollow === true ? { hollow } : {})} /><div className="col" style={{ alignItems: "flex-start" }}><p className="mb-lead">{line}</p>{act}</div></div>
 );
+/** A number the bank knows, in the figures' face; what else stands in a sentence keeps the sentence's own. */
+export const Ref = ({ children }: { children: ReactNode }) => <bdi className="m mb-ref" dir="ltr">{children}</bdi>;
+/** What takes the focus when it appears, because the button that opened it has gone. */
+export const takesFocus = (el: HTMLElement | null): void => el?.focus({ preventScroll: true });

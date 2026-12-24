@@ -3,14 +3,13 @@ import type { MemberProps } from "../../app/memberScreens.ts";
 import { MemberPage } from "../../components/MemberPage.tsx";
 import { Next } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Mono } from "../../components/ui.tsx";
 import { dayOf } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { useAsync } from "../../state/useAsync.ts";
-import { Read, Why, WriteTo } from "./parts.tsx";
+import { Read, Ref, Why, WriteTo } from "./parts.tsx";
 
 export default function Stop({ port }: MemberProps) {
   const { t, rich } = useI18n();
@@ -47,7 +46,7 @@ function Shown({ port, row, onDone }: { port: PublicPort; row: Row; onDone: () =
   return (
     <>
       <p className="mb-lead">{signed === null ? rich("mb.stop.sub", { a: last }) : rich("mb.stop.subOn", { a: last, d: <b>{f.date(signed)}</b> })}</p>
-      <p>{t("mb.owe.mandate")} <Mono>{str(row["reference"]) ?? ""}</Mono></p>
+      <p>{t("mb.owe.mandate")} <Ref>{str(row["reference"]) ?? ""}</Ref></p>
       <Failed saving={saving} onRetry={stop} />
       <Next busy={saving.busy} icon="ban" line={t("mb.stop.line")} onPress={stop}>{t("mb.stop.go")}</Next>
       <p>{t("mb.stop.wasMe")}</p>

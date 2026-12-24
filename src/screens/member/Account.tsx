@@ -5,7 +5,7 @@ import type { MemberProps } from "../../app/memberScreens.ts";
 import { MemberPage } from "../../components/MemberPage.tsx";
 import { Account as AccountLine } from "../../components/club.tsx";
 import { Failed } from "../../components/saving.tsx";
-import { Btn, Icon, Mono, Say, TextField, Tick } from "../../components/ui.tsx";
+import { Btn, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { accountFaults, earliestDebit, isOpen, readOwing, useAccount as takeAccount, type AccountFault, type NewAccount, type Owing } from "../../data/public/owe.ts";
 import { clubMail, dayOf, today, type Family } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
@@ -16,7 +16,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { dueAfterNotice, mandateLapsesOn } from "../../sepa/days.ts";
 import { customer, goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { LinkTo, lookAtFirstFault, Opens, Read, Sample, Sect, Signed, useSigned, Wrong } from "./parts.tsx";
+import { LinkTo, lookAtFirstFault, Opens, Read, Ref, Sample, Sect, Signed, useSigned, Wrong } from "./parts.tsx";
 
 export default function Account({ port }: MemberProps) {
   const { t } = useI18n();
@@ -60,10 +60,10 @@ function Now({ owing, old }: { owing: Owing; old: Row | null }) {
     <Sect title={t("mb.me.from")}>
       <div style={{ paddingTop: 14 }}>
         <AccountLine last={m?.["last4"]}>
-          {m === null ? t("mb.me.fromNone") : <>{t("mb.owe.mandate")} <Mono>{str(m["reference"]) ?? ""}</Mono>{signed === null ? null : <><br />{t("mb.me.since", { d: f.date(signed) })}</>}</>}
+          {m === null ? t("mb.me.fromNone") : <>{t("mb.owe.mandate")} <Ref>{str(m["reference"]) ?? ""}</Ref>{signed === null ? null : <><br />{t("mb.me.since", { d: f.date(signed) })}</>}</>}
         </AccountLine>
         {signed === null ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{t("mb.me.lapses", { d: f.date(mandateLapsesOn(signed)) })}</p>}
-        {old === null ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{rich("mb.me.until", { a: <bdi dir="ltr">… {str(old["last4"]) ?? ""}</bdi>, r: <Mono>{str(old["reference"]) ?? ""}</Mono> })}</p>}
+        {old === null ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{rich("mb.me.until", { a: <bdi dir="ltr">… {str(old["last4"]) ?? ""}</bdi>, r: <Ref>{str(old["reference"]) ?? ""}</Ref> })}</p>}
       </div>
     </Sect>
   );

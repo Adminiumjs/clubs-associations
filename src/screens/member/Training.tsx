@@ -5,7 +5,7 @@ import type { MemberProps } from "../../app/memberScreens.ts";
 import { MemberPage } from "../../components/MemberPage.tsx";
 import { Patch, Strip } from "../../components/club.tsx";
 import { Failed } from "../../components/saving.tsx";
-import { Btn, Icon, TextField } from "../../components/ui.tsx";
+import { Btn, classes, Icon, TextField } from "../../components/ui.tsx";
 import { keyOf, numberOf, type Family, type Someone } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { DAYS_SHOWN, readTrainings, type Training as One } from "../../data/public/training.ts";
@@ -42,7 +42,7 @@ function Weeks({ port, family, again }: { port: PublicPort; family: Family; agai
             <>
               {[...days].map(([day, its]) => (
                 <Sect key={day} title={f.day(day)}>
-                  <ul className="rows">{[...its.values()].map((of) => <li key={of[0]!.id} className="mb-train"><Session port={port} of={of} onSaid={read.reload} /></li>)}</ul>
+                  <ul className="rows">{[...its.values()].map((of) => <li key={of[0]!.id} className={classes("mb-train", of.length === 1 && "one")}><Session port={port} of={of} onSaid={read.reload} /></li>)}</ul>
                 </Sect>
               ))}
               <Phones port={port} people={trained} onSaved={again} />
@@ -64,13 +64,14 @@ function Session({ port, of, onSaid }: { port: PublicPort; of: readonly One[]; o
           <div key={x.spot} className="row" style={{ alignItems: "flex-start" }}>
             <Patch no={numberOf(x.who)} small />
             <div className="grow">
-              <p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{x.who.first}</bdi></b> <span style={x.cancelled ? { textDecoration: "line-through" } : undefined}>{f.span(x.starts, x.ends)}</span></p>
-              <p className="row" style={{ gap: 8 }}><Strip kind={x.department?.["strip"]} height={20} /><span><bdi>{x.group}</bdi>{x.place === null ? null : <>{" · "}<bdi>{x.place}</bdi></>}</span></p>
+              <p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{x.who.first}</bdi></b> <span style={x.cancelled ? { textDecoration: "line-through" } : undefined}>{f.time(x.starts)}</span></p>
+              <p className="row" style={{ gap: 8 }}><Strip kind={x.department?.["strip"]} height={20} /><bdi>{x.group}</bdi></p>
+              {x === of.at(-1) ? <p className="mut">{x.place === null ? null : <><bdi>{x.place}</bdi>{", "}</>}<span style={{ whiteSpace: "nowrap" }}>{t("mb.train.until", { t: f.time(x.ends) })}</span></p> : null}
             </div>
           </div>
         ))}
       </div>
-      {one.cancelled ? <p className="mb-why" style={{ paddingTop: 8 }}><Icon name="calendar-x" size={22} /><span><b>{t("mb.train.cancelled")}</b> <bdi>{one.why}</bdi></span></p> : <CantCome port={port} of={of} line={false} onSaid={onSaid} />}
+      {one.cancelled ? <p className="mb-why" style={{ paddingTop: 8 }}><Icon name="calendar-x" size={22} /><span><b>{t("mb.train.cancelled")}</b> <bdi>{one.why}</bdi></span></p> : <CantCome port={port} of={of} line={false} open={of.length > 1} onSaid={onSaid} />}
     </>
   );
 }

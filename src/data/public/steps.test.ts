@@ -31,6 +31,7 @@ describe("joining", () => {
   it("begins on the first of a month, and the bank is asked two weeks later at the earliest", () => {
     expect([startOf("2027-03-01"), startOf("2027-03-02"), startOf("2027-12-24")]).toEqual(["2027-03-01", "2027-04-01", "2028-01-01"]);
     expect(firstDebit(DAY)).toBe("2027-03-15");
+    expect(firstDebit("2027-01-11")).toBe("2027-02-01");
   });
   it("has nothing ticked and nothing answered before", () => {
     const d = emptyDraft();

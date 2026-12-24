@@ -131,7 +131,8 @@ export function payFaults(d: Draft, day: string): Faults {
 export function startOf(day: string): string {
   return day.endsWith("-01") ? day : firstOf(monthOf(day) + 1);
 }
-export const firstDebit = (day: string): string => addDays(day, 14);
+/** Two weeks from today, and never before the membership begins. */
+export const firstDebit = (day: string): string => [addDays(day, 14), startOf(day)].sort().at(-1)!;
 export const wanting = (p: JoiningPerson): Wanting => ({ bornOn: birthdayOf(p.born) ?? "1990-01-01", kind: p.kind, departments: p.departments });
 export const draftPrice = (p: Prices, d: Draft, day: string) => priceFor(p, joining(d).map(wanting), startOf(day));
 export const priceIn = (p: Prices, one: JoiningPerson, department: string, day: string) => departmentPrice(p, wanting(one), department, startOf(day));

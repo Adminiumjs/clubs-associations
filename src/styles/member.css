@@ -24,7 +24,8 @@
     letter-spacing: 0;
   }
   .jy .m-bar .m-lang {
-    max-width: 104px;
+    max-width: 128px;
+    padding-inline-start: 4px;
   }
 }
 .jy .m-bar .m-lang {

@@ -24,7 +24,7 @@ export function fileNow(files: readonly Row[], waits: readonly Waits[], now: str
 export function FileList({ port }: { port: StaffPort }) {
   const { t } = useI18n();
   const f = useFormat();
-  const read = useRows(async () => ({ files: await port.rows("debit_files", { order: "id.desc" }), waits: await waitsFor(port) }), [port]);
+  const read = useRows(async () => ({ files: await port.rows("debit_files", { order: "id.desc" }), waits: (await waitsFor(port)).days }), [port]);
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
   const { files, waits } = read.value;
   const now = fileNow(files, waits, today(port));

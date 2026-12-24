@@ -31,6 +31,18 @@ export interface Ready {
   /** Names a bank could not read, and how the file writes them. */
   written: { from: string; to: string }[];
 }
+/**
+ * Bills whose last debit came back and about which nobody has said yet what follows. They go into no file: whoever tries again
+ * gives the bill a new day first.
+ */
+export async function undecided(port: StaffPort, bills: readonly Row[]): Promise<Set<string>> {
+  const tried = bills.filter((b) => (num(b["tries"]) ?? 0) > 0);
+  if (tried.length === 0) return new Set();
+  const back = await port.rows("debit_lines", { where: [{ column: "bill_id", op: "in", value: tried.map((b) => b["id"]) }, { column: "state", op: "in", value: ["returned", "refused"] }] });
+  const last = new Map<string, string>();
+  for (const l of back) if ((last.get(id(l["bill_id"])) ?? "") < day(l["due_on"])!) last.set(id(l["bill_id"]), day(l["due_on"])!);
+  return new Set(tried.filter((b) => (last.get(id(b["id"])) ?? "") >= day(b["due_on"])!).map((b) => id(b["id"])));
+}
 /** `run-7` and `due-2027-02-22`: a file that does not exist yet is known by the day it is for. */
 export async function readyFor(port: StaffPort, asked: { run?: string; due?: string }): Promise<Ready | null> {
   const run = asked.run === undefined ? null : await port.row("fee_runs", asked.run);
@@ -40,7 +52,8 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
     port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] }),
     port.rows("debit_files", { where: [{ column: "due_on", op: "eq", value: due }] }),
   ]);
-  const open = all.filter((b) => yes(b["can_pay"]));
+  const back = await undecided(port, all);
+  const open = all.filter((b) => yes(b["can_pay"]) && !back.has(id(b["id"])));
   const mine = open.filter((b) => day(b["due_on"]) === due);
   const mandates = byId(mine.length === 0 ? [] : await port.rows("mandates", { where: [{ column: "id", op: "in", value: [...new Set(mine.flatMap((b) => idOf(b["mandate_id"]) ?? []))] }] }));
   const people = byId(mine.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(mine.map((b) => b["payer_id"]))] }] }));
@@ -106,8 +119,11 @@ export const nameOfFile = (club: Row, file: Row, same: readonly Row[]): string =
 export const newDay = (port: StaffPort): string => nextDue(today(port), today(port));
 
 export interface Waits { key: string; due: string; count: number; total: number; from: string; until: string }
-/** Every day for which debits wait without a file, the nearest first. */
-export async function waitsFor(port: StaffPort): Promise<Waits[]> {
-  const bills = (await port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] })).filter((b) => yes(b["can_pay"]));
-  return [...groupBy(bills.map((b) => ({ ...b, on: day(b["due_on"]) })), "on")].map(([due, list]) => ({ key: `due-${due}`, due, count: list.length, total: list.reduce((n, b) => n + cents(b["balance"]), 0), ...fileDays(due) })).sort((a, b) => (a.due < b.due ? -1 : 1));
+/** Every day for which debits wait without a file, the nearest first; and how many came back and wait for an answer. */
+export async function waitsFor(port: StaffPort): Promise<{ days: Waits[]; back: number }> {
+  const open = (await port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] })).filter((b) => yes(b["can_pay"]));
+  const back = await undecided(port, open);
+  const bills = open.filter((b) => !back.has(id(b["id"])));
+  const days = [...groupBy(bills.map((b) => ({ ...b, on: day(b["due_on"]) })), "on")].map(([due, list]) => ({ key: `due-${due}`, due, count: list.length, total: list.reduce((n, b) => n + cents(b["balance"]), 0), ...fileDays(due) })).sort((a, b) => (a.due < b.due ? -1 : 1));
+  return { days, back: back.size };
 }

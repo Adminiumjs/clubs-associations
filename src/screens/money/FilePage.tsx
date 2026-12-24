@@ -32,7 +32,7 @@ export function FilePage({ port, id }: { port: StaffPort; id: string }) {
   const read = useRows(() => readFile(port, id), [port, id]);
   useEvery(60_000, read.reload);
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
-  if (read.value === null) return <MoneyPage title={t("nav.bankfile")} onBack={() => goStaff("bankfile")}><Empty act={<Btn onClick={() => goStaff("bankfile")}>{t("mo.files.all")}</Btn>}>{t("mo.file.gone")}</Empty></MoneyPage>;
+  if (read.value === null) return <MoneyPage title={t("nav.bankfile")} onBack={() => goStaff("bankfile", "all")}><Empty act={<Btn onClick={() => goStaff("bankfile", "all")}>{t("mo.files.all")}</Btn>}>{t("mo.file.gone")}</Empty></MoneyPage>;
   return <Stage key={String(read.value.file["state"])} port={port} read={read.value} />;
 }
 function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort; read: Read }) {
@@ -99,7 +99,7 @@ function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort;
     changed();
     goStaff("bankfile", `due-${next}`);
   });
-  const back = () => (run === null ? goStaff("bankfile") : goStaff("run", run));
+  const back = () => (run === null ? goStaff("bankfile", "all") : goStaff("run", run));
   const shell = (one: { head: ReactNode; act?: ReactNode; body?: ReactNode; day?: string; note?: string }) => (
     <MoneyPage title={title} onBack={view === "plain" ? back : () => setView("plain")} act={one.act} side={<><BigDay label={one.day ?? t("mo.file.debitedOn")} at={due}>{one.note}</BigDay><FileSums lines={[{ key: "in", text: rich("mo.file.inThis", { n: <b>{count}</b> }), cents: total }]} />{same.length > 1 ? <div className="col"><p>{t("mo.file.ofFiles", { a: at + 1, b: same.length })}</p>{same.filter((x) => String(x["id"]) !== id).map((x) => <p key={String(x["id"])} className="row wrap"><Go href={hrefOf("bankfile", String(x["id"]))} onGo={() => goStaff("bankfile", String(x["id"]))}>{t("mo.file.otherFile", { n: num(x["count"]) ?? 0 })}</Go><StateChip of="files" state={x["state"]} /></p>)}</div> : null}</>}>
       {one.head}
@@ -112,7 +112,7 @@ function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort;
   const row = <div className="row" style={{ gap: 14 }}><Icon name="file-text" size={26} /><span><span className="m">{name}</span><br /><span className="mut">{t("mo.file.has", { n: count, m })}</span></span></div>;
 
   if (state === "withdrawn")
-    return shell({ head: <Head name={title} no={count} hollow icon="undo-2" note={t("mo.file.noMoney")}>{t("mo.file.withdrawn")}</Head>, day: t("mo.file.wasFor"), act: <NextTo href={hrefOf("bankfile")} onGo={() => goStaff("bankfile")}>{t("mo.files.toAll")}</NextTo> });
+    return shell({ head: <Head name={title} no={count} hollow icon="undo-2" note={t("mo.file.noMoney")}>{t("mo.file.withdrawn")}</Head>, day: t("mo.file.wasFor"), act: <NextTo href={hrefOf("bankfile", "all")} onGo={() => goStaff("bankfile", "all")}>{t("mo.files.toAll")}</NextTo> });
   if (view === "back")
     return shell({
       head: <Head name={title} no={count} hollow icon="undo-2" note={t("mo.file.backNote")}>{t("mo.file.back")}</Head>,

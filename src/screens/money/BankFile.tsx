@@ -8,7 +8,7 @@ import { FilePlan } from "./FilePlan.tsx";
 import { FileList } from "./FileList.tsx";
 
 export default function BankFile({ port, rest }: ScreenProps) {
-  if (rest === null) return <FileList port={port} />;
+  if (rest === null || rest === "all") return <FileList port={port} />;
   const [, what, of] = /^(run|due)-(.+)$/.exec(rest) ?? [];
   if (of !== undefined) return <FilePlan key={rest} port={port} asked={what === "run" ? { run: of } : { due: of }} />;
   return <FilePage key={rest} port={port} id={rest} />;

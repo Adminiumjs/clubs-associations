@@ -37,7 +37,7 @@ interface Read {
   before: number | null;
   /** Payers the run leaves out, and how many things stood out that were left as they are. */
   out: string[];
-  left: { who: string | null; kind: string }[];
+  left: { who: string | null; kind: string; n: number }[];
 }
 /** The run as it would be worked out today, with what was said before it was saved. */
 async function askAgain(port: StaffPort, run: Row, bills: readonly Shown[]): Promise<{ plan: Run; said: Said }> {
@@ -71,7 +71,7 @@ async function readRun(port: StaffPort, id: string): Promise<Read | null> {
       out.push(...now.bills.filter((b) => !there.has(b.payerId)).map((b) => b.payerId));
       const last = now.bills.filter((b) => there.has(b.payerId) && b.last !== undefined);
       if (last.length * 2 > bills.length) before = last.reduce((all, b) => all + (b.last ?? 0), 0);
-      left = questionsOf(now).filter((q) => q.one.payerId === undefined || there.has(q.one.payerId)).map((q) => ({ kind: q.kind, who: q.all.length > 1 ? null : nameOf(names.people, names.members.get(q.one.memberId ?? "")?.["person_id"] ?? q.one.payerId) }));
+      left = questionsOf(now).filter((q) => q.one.payerId === undefined || there.has(q.one.payerId)).map((q) => ({ kind: q.kind, n: q.all.length, who: q.all.length > 1 ? null : nameOf(names.people, names.members.get(q.one.memberId ?? "")?.["person_id"] ?? q.one.payerId) }));
     }
   }
   return { run, bills, names, who, exceptions: early ? exceptions : [], files, before, out, left, last4: new Map(mandates.map((m) => [String(m["id"]), str(m["last4"]) ?? "–"])) };
@@ -114,8 +114,8 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const live = bills.filter((b) => b.row?.["state"] !== "cancelled");
   const post = live.filter((b) => isPost(names.people.get(b.payer)));
   const mails = payers - post.length;
-  const way = (w: string) => { const some = live.filter((b) => b.way === w); return { payers: some.length, total: some.reduce((n, b) => n + b.total, 0) }; };
-  const totals = { payers: live.length, total: live.reduce((n, b) => n + b.total, 0), lines: 0, debit: way("debit"), transfer: way("transfer") };
+  const way = (w: string) => { const some = live.filter((b) => b.way === w); return { payers: some.length, total: some.reduce((n, b) => n + b.total - (b.later ?? 0), 0) }; };
+  const totals = { payers: live.length, total: live.reduce((n, b) => n + b.total - (b.later ?? 0), 0), lines: 0, debit: way("debit"), transfer: way("transfer") };
   const go = (what: Doing, work: () => Promise<void>) => {
     setDoing(what);
     void saving.run(work).then(() => { setPart(null); changed(); });
@@ -267,7 +267,7 @@ function Decided({ read, maker }: { read: Read; maker: string }) {
       <ul className="mo-rows">
         {exceptions.map((e) => <li key={String(e["id"])}><span className="grow">{rich("mo.look.price", { who: <b><bdi>{person(e["member_id"])}</bdi></b>, fee: str(names.rules.get(String(idOf(e["rule_id"])))?.["name"]) ?? t("mo.look.anyFee"), why: str(e["reason"]) ?? "" })}</span>{e["amount"] === null ? <span>{f.money(0)}</span> : <Sum of={e["amount"]} />}</li>)}
         {out.map((p) => <li key={p}><span className="grow">{rich("mo.look.out", { who: <b><bdi>{nameOf(names.people, p)}</bdi></b> })}</span></li>)}
-        {left.slice(0, 12).map((q, i) => <li key={`${q.kind}-${String(i)}`}><span className="grow">{q.who === null ? null : <><b><bdi>{q.who}</bdi></b>{colon}</>}{t(`mo.stands.${q.kind}` as "mo.stands.far_off_last")}</span></li>)}
+        {left.slice(0, 12).map((q, i) => <li key={`${q.kind}-${String(i)}`}><span className="grow">{q.n > 1 ? t(`mo.many.${q.kind}` as "mo.many.far_off_last", { n: q.n }) : <>{q.who === null ? null : <><b><bdi>{q.who}</bdi></b>{colon}</>}{t(`mo.stands.${q.kind}` as "mo.stands.far_off_last")}</>}</span></li>)}
       </ul>
     </Sect>
   );

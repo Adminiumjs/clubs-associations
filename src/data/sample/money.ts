@@ -68,7 +68,7 @@ function mandates(s: Sample): Map<string, Pays> {
   let n = 0;
   const add = (label: string, p: Pays, more: Record<string, string>) => {
     n += 1;
-    s.add("mandates", { payer_id: named(p.payer), reference: p.mandate, typed_holder: full(p.payer), typed_iban: madeUpIban(n * 10_000 + Number(p.last4)), typed_last4: p.last4, signed_on: p.since, how: "imported", state: "active", ...more }, label);
+    s.add("mandates", { payer_id: named(p.payer), reference: p.mandate, typed_holder: full(p.payer), typed_iban: madeUpIban(n * 10_000 + Number(p.last4)), typed_last4: p.last4, signed_on: p.since, how: "imported", state: "active", created_at: `${p.since} 18:00`, ...more }, label);
   };
   for (const [name, p] of all) {
     const moved = name === NADIA.name;

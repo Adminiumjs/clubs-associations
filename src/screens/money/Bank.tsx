@@ -33,7 +33,7 @@ async function readPage(port: StaffPort, club: Row) {
     known(port), bankAccounts(port, club), port.rows("bank_lines", { where: [{ column: "state", op: "in", value: ["matched", "ignored"] }], order: "day.desc", limit: 60 }), port.rows("debit_files", { order: "id.desc" }), waitsFor(port),
   ]);
   const payments = recent.length === 0 ? [] : await port.rows("payments", { where: [{ column: "bank_line_id", op: "in", value: recent.map((r) => r["id"]) }] });
-  return { know, banks, recent, files, waits, waiting: await waiting(port, know), payments: groupBy(payments.filter((p) => !yes(p["voided"])), "bank_line_id") };
+  return { know, banks, recent, files, waits: waits.days, unanswered: waits.back, waiting: await waiting(port, know), payments: groupBy(payments.filter((p) => !yes(p["voided"])), "bank_line_id") };
 }
 export default function Bank({ port }: ScreenProps) {
   const { t, rich, list: listed, comma } = useI18n();
@@ -55,7 +55,7 @@ export default function Bank({ port }: ScreenProps) {
   useStay(saving.busy || (list !== null && list.read.found.length > 0));
   const title = t("mo.bank.title");
   if (read.status !== "ready") return <NotYet title={title} read={read} />;
-  const { know, banks, recent, files, waits, payments } = read.value;
+  const { know, banks, recent, files, waits, unanswered, payments } = read.value;
   const account = list?.account ?? banks[0];
   const until = day(account?.["list_until"]);
 
@@ -110,7 +110,7 @@ export default function Bank({ port }: ScreenProps) {
   // ── a list was read ──
   if (list !== null) {
     const { read: got } = list;
-    const total = back.reduce((n, x) => n - x.booking.cents, 0);
+    const total = back.reduce((n, x) => n + (x.proposal.kind === "returned" ? x.proposal.cents : -x.booking.cents), 0);
     return (
       <MoneyPage title={title} onBack={() => { setList(null); setSaid(new Map()); }}
         side={<Facts rows={[[t("mo.bank.new"), <b key="n">{fresh.length}</b>], [t("mo.bank.fits"), <b key="f">{fits.length}</b>], [t("mo.bank.look"), <b key="l">{back.length + look.length}</b>], [t("mo.bank.other"), <b key="o">{other.length}</b>]]} />}
@@ -166,6 +166,7 @@ export default function Bank({ port }: ScreenProps) {
         </div>
       )}
       <Note icon="lock">{t("mo.bank.moves")}</Note>
+      {unanswered === 0 ? null : <Say tone="info" icon="undo-2" title={t("mo.bank.backOpen", { n: unanswered })} act={<Go className="btn" href={hrefOf("returned", "all")} onGo={() => goStaff("returned", "all")}>{t("mo.back.decide")}</Go>} />}
       {file === null ? null : <Say tone="info" icon="landmark" title={t(`mo.files.${file.what}Say`, { n: file.count, d: f.day(file.due) })} act={<Go className="btn" href={hrefOf("bankfile", file.rest)} onGo={() => goStaff("bankfile", file.rest)}>{t(`mo.files.${file.what}`)}</Go>} />}
       {old.length === 0 ? null : <Sect title={t("mo.bank.waitTitle", { n: old.length })}><ul className="mo-lines">{old.map(ask)}</ul></Sect>}
       {taken.length === 0 ? null : (
@@ -174,7 +175,7 @@ export default function Bank({ port }: ScreenProps) {
           {taken.length > 8 && !all ? <p style={{ paddingTop: 12 }}><Btn onClick={() => setAll(true)}>{t("mo.bank.more")}</Btn></p> : null}
         </Sect>
       )}
-      <p className="row wrap" style={{ gap: 24 }}><Go href={hrefOf("bankfile")} onGo={() => goStaff("bankfile")}>{t("mo.files.all")}</Go><Go href={hrefOf("returned")} onGo={() => goStaff("returned")}>{t("mo.bank.toReturned")}</Go></p>
+      <p className="row wrap" style={{ gap: 24 }}><Go href={hrefOf("bankfile", "all")} onGo={() => goStaff("bankfile", "all")}>{t("mo.files.all")}</Go><Go href={hrefOf("returned", "all")} onGo={() => goStaff("returned", "all")}>{t("mo.bank.toReturned")}</Go></p>
     </MoneyPage>
   );
 }

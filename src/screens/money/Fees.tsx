@@ -19,14 +19,14 @@ import { fold } from "./logic/find.ts";
 import { closeGap, groupOf, nextYear, pricesOf, setPriceOf, sheetOn, withId, yearsOf, type Fee, type Group, type Price } from "./logic/sheet.ts";
 import { firstOf, Head, keepHere, kept, MoneyPage, nameOf, NotYet, Sect, useRows } from "./parts.tsx";
 
-interface Read { input: FeeInput; departments: Row[]; kinds: Row[]; people: Map<string, Row>; members: Map<string, Row>; told: Map<string, number> }
+interface Read { input: FeeInput; departments: Row[]; kinds: Row[]; people: Map<string, Row>; told: Map<string, number> }
 async function readSheet(port: StaffPort, term: string): Promise<Read> {
-  const [input, departments, kinds, people, members, runs] = await Promise.all([
-    feeInput(port, { term, dueOn: today(port) }), port.rows("departments", { order: "position.asc" }), port.rows("member_kinds"), port.rows("people"), port.rows("members"), port.rows("fee_runs", { where: [{ column: "state", op: "in", value: ["announced", "closed"] }] }),
+  const [input, departments, kinds, people, runs] = await Promise.all([
+    feeInput(port, { term, dueOn: today(port) }), port.rows("departments", { order: "position.asc" }), port.rows("member_kinds"), port.rows("people"), port.rows("fee_runs", { where: [{ column: "state", op: "in", value: ["announced", "closed"] }] }),
   ]);
   const told = new Map<string, number>();
   for (const r of runs) { const year = String(r["term"]).slice(0, 4); told.set(year, (told.get(year) ?? 0) + (num(r["payers"]) ?? 0)); }
-  return { input, departments, kinds, people: byId(people), members: byId(members), told };
+  return { input, departments, kinds, people: byId(people), told };
 }
 export default function Fees({ port }: ScreenProps) {
   const { t } = useI18n();
@@ -159,14 +159,15 @@ function Under({ fee, price }: { fee: Fee; price: Price }) {
   return said.length === 0 ? null : <span className="mut" style={{ display: "block" }}>{said.join(comma)}</span>;
 }
 /** What a household pays by this sheet, worked out as a run would, whether it was billed before or not. */
-function TryIt({ read: { input, people, members }, rows, term }: { read: Read; rows: ReturnType<typeof withId>; term: string }) {
+function TryIt({ read: { input, people }, rows, term }: { read: Read; rows: ReturnType<typeof withId>; term: string }) {
   const { t } = useI18n();
   const [find, setFind] = useState("");
   const [payer, setPayer] = useState<string | null>(null);
   const result = useMemo(() => workOut({ ...input, sheet: rows, charges: [], run: { term, dueOn: `${term.slice(0, 4)}-12-31` } }), [input, rows, term]);
   const wanted = fold(find);
-  const hits = wanted.length < 2 || payer !== null ? [] : [...new Map([...members.values()].filter((m) => m["payer_id"] !== null && fold(nameOf(people, m["person_id"])).includes(wanted)).map((m) => [String(m["payer_id"]), m])).keys()].slice(0, 6);
-  const bill = [...result.bills, ...result.nothing].find((b) => b.payerId === payer);
+  const all = [...result.bills, ...result.nothing];
+  const hits = wanted.length < 2 || payer !== null ? [] : all.filter((b) => [b.payerId, ...b.lines.map((l) => l.personId)].some((p) => fold(nameOf(people, p)).includes(wanted))).map((b) => b.payerId).slice(0, 6);
+  const bill = all.find((b) => b.payerId === payer);
   const rule = byId(rows as unknown as Row[]);
   const lines = (bill?.lines ?? []).filter((l) => l.amount !== 0);
   const total = lines.reduce((n, l) => n + l.amount, 0);

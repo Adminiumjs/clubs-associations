@@ -53,7 +53,18 @@ describe("transfers", () => {
     expect(one({ iban: madeUpIban(1042) }, bills)).toMatchObject({ sure: true, why: ["account", "amount"], parts: [{ billId: "b1042" }] });
     const named = [bill(1, { payerName: "Jörg Müller", ibans: [] })];
     for (const name of ["MUELLER, JOERG", "Joerg Mueller und Anna Mueller", "Herr Jörg Müller"]) expect(one({ name }, named), name).toMatchObject({ kind: "bills", sure: false, why: ["name", "amount"] });
-    expect(one({ name: "Müller" }, named)).toEqual({ kind: "none" });
+  });
+  it("asks who it was when half a name and the exact sum are all there is", () => {
+    const some = [bill(1, { payerName: "Walter Novak" }), bill(2, { payerName: "Walter Pereira" }), bill(3, { payerName: "Walter Fuchs", openCents: 3_600 })];
+    expect(one({ name: "Walter", text: "Walter, Beitrag" }, some)).toMatchObject({ kind: "choose", sure: false, billIds: ["b1", "b2"], leftCents: 12_000 });
+    expect(one({ name: "Walter", cents: 11_000 }, some)).toEqual({ kind: "none" });
+  });
+  it("sees one transfer for two in the names of its text, and asks", () => {
+    const some = [bill(1, { payerName: "Eva Schäfer" }), bill(2, { payerName: "Claudia Möller" }), bill(3, { payerName: "Jan Beck" })];
+    const said = { name: "Eva Schaefer", text: "Beitrag 2027 Schäfer und Möller", cents: 24_000 };
+    expect(one(said, some)).toMatchObject({ kind: "bills", sure: false, why: ["name", "amount"], leftCents: 0, parts: [{ billId: "b1", cents: 12_000 }, { billId: "b2", cents: 12_000 }] });
+    // Two Möllers owe the same: it can't know which, so it stays with the one who paid.
+    expect(one(said, [...some, bill(4, { payerName: "Udo Möller" })])).toMatchObject({ parts: [{ billId: "b1" }], leftCents: 12_000 });
   });
   it("finds the only bills of a payer that make the amount, else lets a person choose", () => {
     const mine = { payerId: "p", ibans: [madeUpIban(1)] };

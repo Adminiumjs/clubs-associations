@@ -30,6 +30,8 @@ export interface Shown {
   way: string;
   total: number;
   last?: number;
+  /** Charges that came later, for a debit that came back or a reminder: no part of what the run asked for. */
+  later?: number;
   lines: ShownLine[];
   row: Row | null;
 }
@@ -39,7 +41,7 @@ export const shownOf = (bill: Bill): Shown => ({
 });
 export function shownRows(bills: readonly Row[], dues: ReadonlyMap<string, readonly Row[]>, { members }: Names): Shown[] {
   return bills.map((b) => ({
-    key: String(b["id"]), payer: String(b["payer_id"]), way: String(b["way"]), total: cents(b["total"]), row: b,
+    key: String(b["id"]), payer: String(b["payer_id"]), way: String(b["way"]), total: cents(b["total"]), row: b, later: (dues.get(String(b["id"])) ?? []).filter((d) => d["kind"] === "returned" || d["kind"] === "reminder").reduce((n, d) => n + cents(d["amount"]), 0),
     lines: (dues.get(String(b["id"])) ?? []).map((d) => ({ key: String(d["id"]), person: idOf(members.get(String(d["member_id"]))?.["person_id"]), rule: idOf(d["rule_id"]), text: str(d["text"]), cents: cents(d["amount"]), why: [] })),
   }));
 }
@@ -54,7 +56,7 @@ export function BillTable({ bills, names, title, beside, tools = true, start = S
   const [open, setOpen] = useState<string | null>(opened ?? null);
   const family = (b: Shown) => new Set(b.lines.map((l) => l.person)).size > 1;
   const wanted = fold(find);
-  const list = bills.filter((b) => (wanted === "" || [b.payer, ...b.lines.map((l) => l.person ?? "")].some((p) => fold(nameOf(names.people, p)).includes(wanted))) && (only === null || (only === "family" ? family(b) : isPost(names.people.get(b.payer)))));
+  const list = [...bills].sort((a, b) => b.total - a.total || nameOf(names.people, a.payer).localeCompare(nameOf(names.people, b.payer))).filter((b) => (wanted === "" || [b.payer, ...b.lines.map((l) => l.person ?? "")].some((p) => fold(nameOf(names.people, p)).includes(wanted))) && (only === null || (only === "family" ? family(b) : isPost(names.people.get(b.payer)))));
   return (
     <Sect title={title} {...(tools ? {
       right: (
@@ -76,7 +78,7 @@ export function BillTable({ bills, names, title, beside, tools = true, start = S
                   <td><button type="button" className="bare row" aria-expanded={open === b.key} style={{ gap: 8, minHeight: 44 }} onClick={() => setOpen(open === b.key ? null : b.key)}><Icon name={open === b.key ? "chevron-down" : "chevron-right"} size={19} /><b><bdi>{nameOf(names.people, b.payer)}</bdi></b></button></td>
                   <td className="wide">{joined([...new Set(b.lines.flatMap((l) => l.person ?? []))].map((p) => <bdi key={p}>{firstOf(names.people, p)}</bdi>), comma)}</td>
                   <td className="wide"><WhatFor bill={b} names={names} /></td>
-                  <td>{off ? <StateChip of="bills" state="cancelled" /> : <>{t(b.way === "debit" ? "mo.debit" : "mo.transfer")}{isPost(names.people.get(b.payer)) ? <span className="row" style={{ display: "inline-flex", gap: 5, marginInlineStart: 8, verticalAlign: -4 }}><Icon name="mail-x" size={18} />{t("mo.byPost")}</span> : null}</>}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{off ? <StateChip of="bills" state="cancelled" /> : <>{t(b.way === "debit" ? "mo.debit" : "mo.transfer")}{isPost(names.people.get(b.payer)) ? <span className="row" style={{ display: "inline-flex", gap: 5, marginInlineStart: 8, verticalAlign: -4 }}><Icon name="mail-x" size={18} />{t("mo.byPost")}</span> : null}</>}</td>
                   <td className="end">{off ? <s><Sum of={b.total / 100} /></s> : <Sum of={b.total / 100} />}</td>
                 </tr>
                 {open === b.key ? <tr><td colSpan={5} className="wide" style={{ border: 0, padding: "0 0 22px" }}><OpenBill bill={b} names={names}>{beside?.(b)}</OpenBill></td></tr> : null}
@@ -103,6 +105,7 @@ function WhatFor({ bill, names }: { bill: Shown; names: Names }) {
     else if (rule !== undefined && l.cents !== 0 && rule["for_what"] !== "club") others.push(str(rule["name"]) ?? "");
     else if (l.cents !== 0 && l.text !== null && l.text.includes(":") && !l.text.startsWith(`${String(rule?.["name"])}:`)) others.push(l.text.split(":")[0]!);
   }
+  if (others.length + counts.size === 0) others.push(...bill.lines.filter((l) => l.cents !== 0).slice(0, 1).map((l) => str(names.rules.get(l.rule ?? "")?.["name"]) ?? ""));
   return (
     <span className="row wrap" style={{ gap: "6px 18px" }}>
       {[...new Set(others)].map((x) => <span key={x}><bdi>{x}</bdi></span>)}
@@ -116,10 +119,11 @@ export function OpenBill({ bill, names, children }: { bill: Shown; names: Names;
   const words = useWhy();
   const row = bill.row;
   const reasons = bill.lines.flatMap((l) => l.why.filter((w) => w.step !== "rule" && w.step !== "with").map((w) => ({ line: l, w })));
+  const family = reasons.flatMap(({ w }) => (w.step === "household" ? [w.ruleId] : []))[0];
   const balance = row === null ? null : num(row["balance"]);
   return (
     <div className="mo-open">
-      <BillLines total={bill.total / 100} {...(balance !== null && row?.["state"] === "announced" && cents(balance) !== bill.total ? { open: balance } : {})} lines={bill.lines.map((l) => ({ key: l.key, who: l.person === null ? "" : firstOf(names.people, l.person), text: l.text ?? <bdi>{ruleName(names, l)}</bdi>, amount: l.cents / 100 }))} />
+      <BillLines total={bill.total / 100} {...(balance !== null && row?.["state"] === "announced" && cents(balance) !== bill.total ? { open: balance } : {})} lines={bill.lines.map((l, i) => ({ key: l.key, who: l.person === null || l.person === bill.lines[i - 1]?.person ? "" : firstOf(names.people, l.person), text: l.text ?? (l.cents === 0 && family !== undefined && l.why.some((w) => w.step === "with") ? t("mo.why.inside", { fee: str(names.rules.get(family)?.["name"]) ?? "" }) : <bdi>{ruleName(names, l)}</bdi>), amount: l.cents / 100 }))} />
       <div className="col">
         {reasons.map(({ line, w }, i) => { const said = words(w); return said === null ? null : <p key={i}>{line.person === null || w.step === "household" ? null : <><b><bdi>{firstOf(names.people, line.person)}</bdi></b>{colon}</>}{said}</p>; })}
         {bill.last === undefined ? null : <p>{t("mo.bills.last", { m: f.money(bill.last / 100) })}</p>}

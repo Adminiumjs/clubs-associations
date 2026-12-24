@@ -72,3 +72,9 @@
 @media print {
   .jy:has(.mo-print) .page > .p-body > :not(.mo-print) { display: none; }
 }
+
+/* A figure inside a sentence is set like the sentence. */
+.jy .mo-two :is(p, dt, li, h2, h3, span, b) > bdi.m,
+.jy .mo-print :is(p, dt, li, h2, h3, span, b) > bdi.m {
+  font: inherit;
+}

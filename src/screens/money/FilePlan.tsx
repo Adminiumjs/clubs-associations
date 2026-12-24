@@ -35,7 +35,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
   const { ready, account, who } = read.value;
   const title = t("nav.bankfile");
-  const back = () => (asked.run === undefined ? goStaff("bankfile") : goStaff("run", asked.run));
+  const back = () => (asked.run === undefined ? goStaff("bankfile", "all") : goStaff("run", asked.run));
   const to = (rest: string) => ({ href: hrefOf("bankfile", rest), onGo: () => goStaff("bankfile", rest) });
   const file = ready?.files[0];
   if (ready === null || ready.bills.length + ready.apart.length + ready.unfit.length === 0)

@@ -374,7 +374,10 @@
     "one": "{n} payer told",
     "other": "{n} payers told"
   },
-  "mo.past.file": "Bank file made, {n} debits, {m}",
+  "mo.past.file": {
+    "one": "Bank file made, {n} debit, {m}",
+    "other": "Bank file made, {n} debits, {m}"
+  },
   "mo.runs.none": "There was no run yet.",
   "mo.runs.noneSub": "A run works out what everybody owes, and shows it to you before anything is saved.",
   "mo.runs.line": "You see everything first",
@@ -461,6 +464,13 @@
   "mo.letter.ref": "Reference: bill {n}",
   "mo.letter.wrong": "Is something not right? Please tell us before that day, and we will put it in order together.",
   "mo.letter.bye": "Kind regards, {club}",
+  "mo.know.more": {
+    "one": "{who} and {n} more",
+    "other": "{who} and {n} more"
+  },
+  "mo.odd.mandate_ends_soon": "{first}'s permission to debit was last used long ago and ends on {d}. The debit on {due} renews it.",
+  "mo.odd.turned_18_self": "{first} turned 18 on {d} and pays without a parent from now on. Is that right?",
+  "mo.odd.account": "Another account, or a transfer",
   "mo.debits": {
     "one": "{n} debit",
     "other": "{n} debits"
@@ -951,6 +961,10 @@
   "mo.iban.shape": "The account number is too short or too long.",
   "mo.iban.digits": "The check digits don't fit. One digit is probably wrong.",
   "mo.iban.country": "Accounts of this country can't be debited. This payer has to transfer.",
+  "mo.bank.backOpen": {
+    "one": "{n} debit came back and waits for your answer.",
+    "other": "{n} debits came back and wait for your answer."
+  },
   "mo.late.sum": {
     "one": "{n} payer owes {m} from {k} bills.",
     "other": "{n} payers owe {m} from {k} bills."

@@ -22,7 +22,7 @@ import { nextsFor, reasonKey } from "./LineAsk.tsx";
 import { Ends, Head, MoneyPage, nameOf, Note, NotYet, Sect, useRows } from "./parts.tsx";
 
 export default function Returned({ port, rest }: ScreenProps) {
-  if (rest === null) return <All port={port} />;
+  if (rest === null || rest === "all") return <All port={port} />;
   if (rest.startsWith("payer-")) return <Payer key={rest} port={port} payer={rest.slice(6)} />;
   return <One key={rest} port={port} id={rest} />;
 }
@@ -73,7 +73,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
     return { line, bill, payer: payer ?? undefined, mandate };
   }, [port, id]);
   if (read.status !== "ready") return <NotYet title={t("nav.returned")} read={read} />;
-  if (read.value === null) return <MoneyPage title={t("nav.returned")} onBack={() => goStaff("returned")}><Empty>{t("mo.back.gone")}</Empty></MoneyPage>;
+  if (read.value === null) return <MoneyPage title={t("nav.returned")} onBack={() => goStaff("returned", "all")}><Empty>{t("mo.back.gone")}</Empty></MoneyPage>;
   const { line, bill, payer, mandate } = read.value;
   const now = today(port);
   const name = str(payer?.["name"]) ?? str(line["holder"]) ?? "–";
@@ -84,7 +84,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   const again = againOn(port, club);
   const go = (next: Next) => void saving.run(async () => { await comesNext(port, club, line, next, day(line["returned_on"]) ?? now); changed(); tell(t(`mo.said.${next}`, { d: f.day(again) })); });
   return (
-    <MoneyPage title={t("nav.returned")} onBack={() => goStaff("returned")} side={<Facts rows={[
+    <MoneyPage title={t("nav.returned")} onBack={() => goStaff("returned", "all")} side={<Facts rows={[
       [t("mo.file.debitedOn"), f.day(day(line["due_on"])!)],
       ...(back && day(line["returned_on"]) !== null ? [[t("mo.back.on"), f.day(day(line["returned_on"])!)] as const] : []),
       [t("mo.sum"), <Sum key="s" of={line["amount"]} />],
@@ -120,7 +120,7 @@ function Payer({ port, payer }: { port: StaffPort; payer: string }) {
   const { person, mandates } = read.value;
   const name = str(person?.["name"]) ?? "–";
   return (
-    <MoneyPage shown title={t("mo.back.accountsOf", { who: name })} onBack={() => goStaff("bankfile")} act={<NextStep onPress={() => setAccount(true)}>{t("mo.file.newMandate")}</NextStep>}>
+    <MoneyPage shown title={t("mo.back.accountsOf", { who: name })} onBack={() => goStaff("bankfile", "all")} act={<NextStep onPress={() => setAccount(true)}>{t("mo.file.newMandate")}</NextStep>}>
       {mandates.length === 0 ? <p>{t("mo.back.noMandate")}</p> : <ul className="mo-rows">{mandates.map((m) => <li key={String(m["id"])}><span className="grow"><Ends last={m["last4"]} /><br /><span className="mut">{t("mo.back.signedOn", { d: f.dayYear(day(m["signed_on"])!) })}</span></span><StateChip of="mandates" state={m["state"]} /></li>)}</ul>}
       {account ? <AccountSheet port={port} payer={payer} name={name} onClose={() => setAccount(false)} /> : null}
     </MoneyPage>

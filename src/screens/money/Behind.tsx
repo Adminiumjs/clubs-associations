@@ -99,6 +99,7 @@ export default function Behind({ port }: ScreenProps) {
       : post.length > 0 ? <Next icon="printer" line={t("mo.after.inTime")} onPress={() => setView("letters")}>{t("mo.after.print", { n: post.length })}</Next>
         : who.payers > 0 && !fresh ? old : undefined;
   const nobody = who.payers === 0;
+  const theirs = who.board.length === 0 ? null : <Sect title={t("mo.late.board")}><ul className="mo-lines">{who.board.map((l) => <BoardOne key={String(l.payer["id"])} late={l} mine={mine} titles={titles} onWait={() => setWait(l)} />)}</ul>{mine ? null : <p className="mut" style={{ paddingTop: 12 }}>{t("mo.late.strikes")}</p>}</Sect>;
   return (
     <MoneyPage title={title} act={act}>
       <Head name={title} no={who.payers} {...(nobody ? { icon: "check" as const } : { icon: "landmark" as const })} note={until === null ? t("mo.late.noList") : t(until === now ? "mo.late.listToday" : "mo.late.listOld", { d: f.day(until) })}>{nobody ? t("mo.late.nobody") : rich("mo.late.sum", { n: who.payers, m: <b>{f.money(who.open / 100)}</b>, k: who.bills })}</Head>
@@ -106,8 +107,9 @@ export default function Behind({ port }: ScreenProps) {
       {quicker ? <Say tone="n" icon="users" title={t("mo.late.quicker")}>{t("mo.late.quickerSub")}</Say> : null}
       {sent.length === 0 ? null : <Say tone="pos" icon="check" title={t("mo.late.today", { n: new Set(sent.map((x) => String(x.payer["id"]))).size })} {...(mine && post.length > 0 && who.remind.length > 0 ? { act: <Btn icon="printer" onClick={() => setView("letters")}>{t("mo.after.print", { n: post.length })}</Btn> } : {})}>{who.next === null ? null : t("mo.late.nextFrom", { d: f.day(who.next) })}</Say>}
       {nobody ? <p>{t(read.value.runs === 0 ? "mo.late.noRun" : "mo.late.nothing")}</p> : null}
-      {who.board.length === 0 ? null : <Sect title={t("mo.late.board")}><ul className="mo-lines">{who.board.map((l) => <BoardOne key={String(l.payer["id"])} late={l} mine={mine} titles={titles} onWait={() => setWait(l)} />)}</ul>{mine ? null : <p className="mut" style={{ paddingTop: 12 }}>{t("mo.late.strikes")}</p>}</Sect>}
+      {mine ? null : theirs}
       {who.remind.length === 0 ? null : <Sect title={t(mine ? "mo.late.toRemind" : "mo.late.treasurerReminds", { n: who.remind.length })}>{payers}</Sect>}
+      {mine ? theirs : null}
       {who.soon.length + who.again.length === 0 ? null : (
         <Sect title={t("mo.late.notYet")}><ul className="mo-rows">{[...who.soon, ...who.again].map((l) => { const b = l.bills.find((x) => x.again !== null) ?? l.bills[0]!; return <li key={String(l.payer["id"])}><span className="grow"><b><bdi>{str(l.payer["name"])}</bdi></b><br /><span className="mut">{what(l)}. {b.again === null ? t(b.level === 0 ? "mo.late.from" : "mo.late.lastFrom", { d: f.day(b.level >= 2 ? addDays(b.told ?? now, num(club["first_after_days"]) ?? 14) : b.from) }) : t("mo.late.debitOn", { d: f.day(b.again) })}</span></span><Sum of={l.open / 100} /></li>; })}</ul></Sect>
       )}

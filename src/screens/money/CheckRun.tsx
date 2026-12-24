@@ -20,7 +20,7 @@ import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { BillTable, readNames, shownOf, type Names, type Shown } from "./Bills.tsx";
 import { again, free, isAnswered, later, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing, type Question, type Said } from "./logic/check.ts";
-import { Ask, BigDay, firstOf, Head, keepHere, kept, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
+import { Ask, BigDay, firstOf, Head, keepHere, kept, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay, useWide } from "./parts.tsx";
 import { useRunSteps } from "./steps.tsx";
 
 /** The usual day: weeks after the term begins, or as soon as everybody can be told in time. Always one the banks work. */
@@ -75,6 +75,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
   const [day, setDay] = useState(false);
   const first = useRef<HTMLDivElement>(null);
   const steps = useRunSteps(run.dueOn);
+  const wide = useWide();
   const sizes = useMemo(() => partSizes(result), [result]);
   useStay(saving.busy);
 
@@ -121,6 +122,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
   const waiting = said.later.length;
 
   const known = result.findings.filter((x) => x.level === "note" || free(result, x));
+  const notes = known.length === 0 || others.length > 0 ? null : <Known notes={known} names={names} />;
   const other = others[0];
   const errors = result.problems.filter((p) => p.level === "error");
   const missing = missingFees(input, names, run.term);
@@ -142,7 +144,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
   );
   return (
     <MoneyPage title={title} onBack={() => goStaff("runs")} top={<Way label={t("mo.way.label")} now={0} steps={steps} />} side={side}
-      act={act === null ? undefined : <>{act}{open.length === 0 && totals.payers > 0 && other === undefined && errors.length === 0 ? <p className="sm">{t("mo.check.savingMails")}</p> : null}</>}
+      act={act === null ? undefined : <>{act}{(wide || open.length === 0) && totals.payers > 0 && other === undefined && errors.length === 0 ? <p className="sm">{t("mo.check.savingMails")}</p> : null}{wide ? notes : null}</>}
       brief={<span>{t("mo.check.paidOn")}<br /><b className="hd" style={{ fontSize: 19 }}>{f.day(run.dueOn)}</b></span>}>
       <Head name={title} no={totals.payers} hollow note={t(other === undefined ? "mo.check.draft" : "mo.check.draftSaved")}>{said2}{waiting > 0 ? <> {t("mo.check.waiting", { n: waiting })}</> : null}</Head>
       {stage === null ? null : <Sect><Saving parts={sizes.length} size={(i) => sizes[i] ?? 0} done={doneParts(sizes, stage.saved)} saved={stage.saved} of={stage.of} /></Sect>}
@@ -156,12 +158,12 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
       ) : (
         <div ref={first}>
           <Sect title={open.length === 0 ? t("mo.check.answered", { n: questions.length }) : open.length === questions.length ? t("mo.check.questions", { n: open.length }) : t("mo.check.questionsLeft", { n: open.length, of: questions.length })}>
-            <ol className="mo-asks">{questions.map((q) => <OneQuestion key={q.id} q={q} names={names} result={result} said={said} say={(next) => say({ ...said, ...next })} onPrice={(payer, member) => setPriceFor({ payer, ...(member === undefined ? {} : { member }) })} />)}</ol>
+            <ol className="mo-asks">{questions.map((q) => <OneQuestion key={q.id} q={q} due={run.dueOn} names={names} result={result} said={said} say={(next) => say({ ...said, ...next })} onPrice={(payer, member) => setPriceFor({ payer, ...(member === undefined ? {} : { member }) })} />)}</ol>
           </Sect>
         </div>
       )}
-      {known.length === 0 || other !== undefined ? null : <Known notes={known} names={names} />}
-      {other !== undefined || totals.payers === 0 ? null : <BillTable title={t("mo.bills.all", { n: totals.payers })} bills={result.bills.map(shownOf)} names={names} beside={(b) => <><div><Btn onClick={() => setPriceFor({ payer: b.payer })}>{t("mo.price.other")}</Btn></div><p className="sm mut">{t("mo.price.asked")}</p></>} />}
+      {wide ? null : notes}
+      {other !== undefined || totals.payers === 0 ? null : <BillTable title={t("mo.bills.all", { n: totals.payers })} bills={result.bills.map(shownOf)} names={names} open={[...result.bills].sort((a, b) => b.total - a.total)[0]?.payerId ?? ""} beside={(b) => <><div><Btn onClick={() => setPriceFor({ payer: b.payer })}>{t("mo.price.other")}</Btn></div><p className="sm mut">{t("mo.price.asked")}</p></>} />}
       {price === null ? null : <PriceSheet port={port} bill={[...result.bills.map(shownOf), ...result.nothing.map((n) => shownOf({ ...n, way: "transfer", total: 0 }))].find((b) => b.payer === price.payer)} member={price.member} names={names} term={run.term} onClose={() => setPriceFor(null)} />}
       {day ? <DaySheet port={port} due={run.dueOn} onClose={() => setDay(false)} onDay={(d) => { say({ ...said, due: d }); setDay(false); }} /> : null}
     </MoneyPage>
@@ -196,13 +198,13 @@ function Known({ notes, names }: { notes: readonly Finding[]; names: Names }) {
   const lines = [...count].flatMap(([kind, all]) => {
     const who = all.slice(0, 3).map((x) => nameOf(names.people, x.payerId ?? names.members.get(x.memberId ?? "")?.["person_id"])).join(", ");
     const key = ({ nothing_to_pay: "mo.know.free", payer_no_mail: "mo.know.post", joined: "mo.know.joined", left: "mo.know.left", turns_18: "mo.know.turns18", nothing_to_compare: "mo.know.new" } as const)[kind as "joined"];
-    return key === undefined ? [] : [t(key, { n: all.length, who: all.length > 3 ? `${who} …` : who })];
+    return key === undefined ? [] : [t(key, { n: all.length, who: all.length > 3 ? t("mo.know.more", { who, n: all.length - 3 }) : who })];
   });
   if (lines.length === 0) return null;
   return <Sect small title={t("mo.know.title", { n: lines.length })}><ul className="li">{lines.map((x) => <li key={x} className="row" style={{ paddingTop: 10, gap: 10, alignItems: "flex-start" }}><Icon name="info" size={21} style={{ marginTop: 1 }} /><span>{x}</span></li>)}</ul></Sect>;
 }
 
-function OneQuestion({ q, names, result, said, say, onPrice }: { q: Question; names: Names; result: FeeResult; said: Said; say: (s: Said) => void; onPrice: (payer: string, member?: string) => void }) {
+function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Question; due: string; names: Names; result: FeeResult; said: Said; say: (s: Said) => void; onPrice: (payer: string, member?: string) => void }) {
   const { t } = useI18n();
   const f = useFormat();
   const [shown, setShown] = useState(false);
@@ -212,8 +214,9 @@ function OneQuestion({ q, names, result, said, say, onPrice }: { q: Question; na
   const who = nameOf(names.people, person);
   const payer = x.payerId === undefined || x.payerId === String(person) ? null : nameOf(names.people, x.payerId);
   const many = q.all.length > 1;
-  const values = { who, first: firstOf(names.people, person), payer: payer ?? who, a: m(x.amount), b: m(x.other), d: x.day === undefined ? "" : f.date(x.day), fee: feeOfCode(names, x.code), n: q.all.length, p: x.other !== undefined && x.other > 0 ? Math.round(Math.abs((x.amount ?? 0) / x.other - 1) * 100) : 0 };
-  const why = many ? t(`mo.many.${q.kind}` as "mo.many.far_off_last", values) : t(`mo.odd.${q.kind}${q.kind === "far_off_last" && (x.amount ?? 0) < (x.other ?? 0) ? "_less" : ""}` as "mo.odd.far_off_last", values);
+  const values = { who, first: firstOf(names.people, person), payer: payer ?? who, a: m(x.amount), b: m(x.other), d: x.day === undefined ? "" : f.date(x.day), due: f.day(due), fee: feeOfCode(names, x.code), n: q.all.length, p: x.other !== undefined && x.other > 0 ? Math.round(Math.abs((x.amount ?? 0) / x.other - 1) * 100) : 0 };
+  const stays = x.kind === "mandate_ends" && (x.day ?? "") >= due ? "_soon" : x.kind === "turned_18" && payer === null ? "_self" : x.kind === "far_off_last" && (x.amount ?? 0) < (x.other ?? 0) ? "_less" : "";
+  const why = many ? t(`mo.many.${q.kind}` as "mo.many.far_off_last", values) : t(`mo.odd.${q.kind}${stays}` as "mo.odd.far_off_last", values);
   const set = (next: Said) => say(next);
   if (isAnswered(q, said)) {
     const isLater = x.payerId !== undefined && said.later.includes(x.payerId);
@@ -226,7 +229,8 @@ function OneQuestion({ q, names, result, said, say, onPrice }: { q: Question; na
       {x.key !== undefined && x.level === "held" && (x.other ?? 0) > 0 ? <Btn onClick={() => set(rest(q, said))}>{many ? t("mo.odd.restAll") : t("mo.odd.rest", { m: m(x.other) })}</Btn> : null}
       <Btn onClick={() => set(seen(q, said))}>{t(x.kind === "no_payer" ? "mo.odd.without" : x.level === "held" ? "mo.odd.nothingMore" : many ? "mo.odd.allFine" : x.kind === "payer_unreachable" ? "mo.odd.letter" : "mo.odd.right")}</Btn>
       {many ? <Btn onClick={() => setShown(!shown)} aria-expanded={shown}>{t(shown ? "mo.odd.hide" : "mo.odd.show")}</Btn> : null}
-      {!many && x.level === "look" && x.payerId !== undefined && x.kind !== "payer_unreachable" ? <Btn onClick={() => onPrice(x.payerId!, x.memberId)}>{t("mo.price.other")}</Btn> : null}
+      {!many && x.level === "look" && x.payerId !== undefined && !["payer_unreachable", "mandate_ends"].includes(x.kind) ? <Btn onClick={() => onPrice(x.payerId!, x.memberId)}>{t("mo.price.other")}</Btn> : null}
+      {!many && x.kind === "mandate_ends" && x.payerId !== undefined ? <Go className="btn" href={hrefOf("returned", `payer-${x.payerId}`)} onGo={() => goStaff("returned", `payer-${x.payerId!}`)}>{t("mo.odd.account")}</Go> : null}
       {!many && x.memberId !== undefined && ["no_payer", "no_birth_date", "proof_ended", "turned_18"].includes(x.kind) ? <Go className="btn" href={hrefOf("member", x.memberId)} onGo={() => goStaff("member", x.memberId)}>{t("mo.odd.member")}</Go> : null}
       {x.kind === "no_payer" ? null : <Btn onClick={() => set(later(q, said))}>{t("mo.odd.later")}</Btn>}
     </Ask>

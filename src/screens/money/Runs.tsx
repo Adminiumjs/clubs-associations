@@ -62,13 +62,13 @@ export default function Runs({ port }: ScreenProps) {
       </div>
     ) : undefined}>
       {shown === undefined ? <Head name={t("nav.runs")} no="0" hollow note={t("mo.runs.noneSub")} icon="info">{t("mo.runs.none")}</Head> : (
-        <Head name={String(shown["title"])} no={num(shown["payers"]) ?? 0} {...(open === undefined ? {} : { hollow: true })} icon={open === undefined ? "mail-check" : "eye"} note={open === undefined ? t("mo.runs.toldOn", { d: f.day(String(shown["announced_at"] ?? shown["created_at"])) }) : t(open["state"] === "checked" ? "runs.checked" : "mo.run.nothingMailed")}>{t("mo.runs.sum", { n: num(shown["payers"]) ?? 0, m: f.money(num(shown["total"]) ?? 0), d: f.day(day(shown["due_on"])!) })}</Head>
+        <Head name={String(shown["title"])} no={num(shown["payers"]) ?? 0} {...(open === undefined ? {} : { hollow: true })} icon={open === undefined ? "mail-check" : "eye"} note={open === undefined ? t("mo.runs.toldOn", { d: f.day(String(shown["announced_at"] ?? shown["created_at"])) }) : t(open["state"] === "checked" ? "runs.checked" : "mo.run.nothingMailed")}>{t("mo.runs.sum", { n: num(shown["payers"]) ?? 0, m: f.money(num(shown["wanted"]) ?? 0), d: f.day(day(shown["due_on"])!) })}</Head>
       )}
       {!treasurer && open === undefined ? <Note icon="info">{t("mo.runs.board")}</Note> : null}
       {runs.length === 0 ? null : (
         <Sect title={t("mo.runs.all")}>
           <ul className="mo-rows">
-            {runs.map((r) => <li key={String(r["id"])}><span className="grow"><Go {...run(String(r["id"]))}><b><bdi>{String(r["title"])}</bdi></b></Go><br /><span className="mut">{t("mo.runs.due", { n: num(r["payers"]) ?? 0, d: f.dayYear(day(r["due_on"])!) })}</span></span><StateChip of="runs" state={r["state"]} /><Sum of={r["total"]} /></li>)}
+            {runs.map((r) => <li key={String(r["id"])}><span className="grow"><Go {...run(String(r["id"]))}><b><bdi>{String(r["title"])}</bdi></b></Go><br /><span className="mut">{t("mo.runs.due", { n: num(r["payers"]) ?? 0, d: f.dayYear(day(r["due_on"])!) })}</span></span><StateChip of="runs" state={r["state"]} /><Sum of={r["wanted"]} /></li>)}
           </ul>
         </Sect>
       )}

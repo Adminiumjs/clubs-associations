@@ -9,7 +9,7 @@ import { newKey, today, type StaffPort } from "../staff/port.ts";
 import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, canTakeBack, change, checkGuardian, comeBack, confirmNotice, countAgain, died, groupFor, intoGroup, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceByHand, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, takeBack, withdrawNotice } from "../staff/ports/office.ts";
 import { preview } from "../staff/ports/money.ts";
 import { refOf } from "../data/public/doors.ts";
-import { clubOn, IBANS, ok, why, ZONE, type Row } from "../testing/club.ts";
+import { clubOn, DAY, HOUR, IBANS, ok, why, ZONE, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const code = (work: Promise<unknown>): Promise<string> => work.then(() => "taken", (e: { code?: string }) => e.code ?? String(e));
@@ -332,5 +332,20 @@ for (const [engine, there] of ENGINES)
       expect((await s().row("people", String(gone[0]!["id"])))!["done_on"]).not.toBeNull();
       expect((await s().row("people", String(gone[1]!["id"])))!["done_on"] ?? null).toBeNull();
       expect((await notNeeded(b(), await register(b()))).map((n) => nameOf(n.person))).not.toContain("Alt Eins");
+    });
+
+    // Moves the clock by a day: it stays the last one.
+    it("ends a place in a group a day after the last day in the department, and no other place", async () => {
+      const { member } = await addMember(s(), { person: { first_name: "Lea", last_name: "Ende", born_on: "1990-01-01", ...home }, member: kind(), departments: [String(co.at.swimming["id"]), String(co.at.football["id"])] });
+      const places = await co.rows("department_members").then((all) => all.filter((p) => String(p["member_id"]) === String(member["id"])));
+      for (const p of places) await intoGroup(s(), p, String((String(p["department_id"]) === String(co.at.swimming["id"]) ? co.at.sharks : co.at.minis)["id"]));
+      const mine = async () => (await co.rows("group_members")).filter((g) => String(g["member_id"]) === String(member["id"])).map((g) => [String(g["group_id"]) === String(co.at.sharks["id"]) ? "sharks" : "minis", yes(g["active"]), day(g["left_on"])]).sort();
+      await quit(s(), places.find((p) => String(p["department_id"]) === String(co.at.swimming["id"]))!, "2027-01-11");
+      expect(await mine()).toEqual([["minis", true, null], ["sharks", true, null]]);
+      // Lena's own port is out by then: read as the server's admin.
+      await co.later(co.now() + 2 * DAY + 2 * HOUR);
+      await co.until(async () => (await mine()).some(([, on]) => on === false), "the place that ends", 120_000, 2_000);
+      expect((await mine()).map(([g, on]) => [g, on])).toEqual([["minis", true], ["sharks", false]]);
+      expect((await mine())[1]![2]).toBe("2027-01-13");
     });
   });

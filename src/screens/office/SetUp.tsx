@@ -34,12 +34,12 @@ export function isDone(step: SetUpStep, club: Club): boolean {
   }
 }
 
-export default function SetUp({ port }: ScreenProps) {
+export default function SetUp({ port, rest }: ScreenProps) {
   const { t } = useI18n();
   const read = useClub(port);
   const [drafts, onDraft] = useDrafts();
   // Undefined: not read yet, so the first one still open will be shown. Null: all are shut.
-  const [picked, setPicked] = useState<SetUpStep | null | undefined>(undefined);
+  const [picked, setPicked] = useState<SetUpStep | null | undefined>(() => STEPS.find((s) => s === rest));
   if (read.status !== "ready") return <Office title={t("nav.setup")}><Reading read={read} /></Office>;
   const club = read.value;
   const steps = STEPS.filter((s) => s !== "book" || port.has(BOOK));

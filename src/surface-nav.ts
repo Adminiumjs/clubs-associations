@@ -41,7 +41,8 @@ const YEAR = "table:@entries:read";
 const TRAINING = "table:@attendance:create";
 const DUTIES = "table:@duties:create";
 const CERTIFICATES = "table:@certificate_notes:create";
-const SETTINGS = "table:@settings:read";
+/** Whoever opens the settings reads the kinds of member; child protection reads the club's name, and has no page there. */
+const SETTINGS = "table:@member_kinds:read";
 const SET_UP = "table:@settings:create";
 
 export const SURFACE_NAV = [

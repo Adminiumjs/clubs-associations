@@ -51,6 +51,10 @@ describe("the menu", () => {
     expect(menuOf(["board"], every).bar.map((i) => i.label)).toEqual(["nav.today", "nav.members", "nav.money", "nav.meetings", "nav.figures"]);
     expect(menuOf(["treasurer"], { has: (part) => part !== BOOK && part !== GIFTS }).bar.map((i) => i.view)).toEqual(["today", "fees", "bank", "behind"]);
   });
+  it("offers the settings to nobody who can't open them, but for whoever sets the club up", () => {
+    const { requires } = staffNav.find((n) => n.view === "settings")!;
+    expect(roles.filter((r) => r.permissions.includes(requires!)).map((r) => r.key).sort()).toEqual([...OPENS.settings, "set-up"].sort());
+  });
   it("asks in Adminium's sidebar for what whoever opens it may read", () => {
     for (const { view, requires } of staffNav)
       if (requires !== undefined && !requires.startsWith("app:")) expect(roles.some((r) => OPENS[view].includes(r.key) && r.permissions.includes(requires)), view).toBe(true);

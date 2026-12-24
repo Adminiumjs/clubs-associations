@@ -60,6 +60,10 @@ describe("an empty club", () => {
 });
 
 describe("the first steps", () => {
+  it("open at the step the address names", async () => {
+    const { page } = await openStaff("setup", { as: "petra", rest: "bank" });
+    expect(control(page, /bank account/).getAttribute("aria-expanded")).toBe("true");
+  });
   it("stay on the departments after the first one, so that its groups can follow", async () => {
     const { page } = await openStaff("setup", { as: "petra", prepare: (world) => { nobody(world); world.rows.set("settings", [{ id: "1", club_name: "SV Example", country: "DE", email: "club@example.com" }]); } });
     await press(control(page, "Add the first department"));

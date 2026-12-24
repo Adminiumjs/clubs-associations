@@ -6,7 +6,7 @@
  * looks at what is there and makes only what is missing.
  */
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { ageOn, type HouseholdPrice } from "../../fees/index.ts";
+import { ageOn, termAt, type HouseholdPrice } from "../../fees/index.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
 import { PHOTO_PURPOSES } from "../../manifest/tables/people.ts";
@@ -471,4 +471,22 @@ export async function seenCertificate(port: StaffPort, person: string, issued: s
   const before = await port.rows("certificate_notes", { where: [is("person_id", person), { column: "last_duty_on", op: "is_null" }] });
   await port.save("certificate_notes", { person_id: person, issued_on: issued, seen_on: seen, next_on: next });
   for (const old of before) await port.update("certificate_notes", String(old["id"]), { last_duty_on: seen });
+}
+
+// ── the club's book, made in one press ──
+/** The open year with one account and the first categories, and the club's settings told of them. What is there already is taken, so a second press goes on. */
+export async function makeBook(port: StaffPort, names: { bank: string; fees: string; gifts: string; costs: string }): Promise<void> {
+  const row = await club(port);
+  const [years, accounts, categories] = await Promise.all([port.rows("book_years"), port.rows("accounts"), port.rows("categories")]);
+  const start = num(row?.["year_starts_month"]) ?? 1;
+  const first = Number(termAt("year", today(port), start));
+  const name = start === 1 ? String(first) : `${first}/${String(first + 1).slice(2)}`;
+  const from = `${first}-${String(start).padStart(2, "0")}-01`;
+  const year = years.find((y) => y["state"] === "open") ?? (await port.save("book_years", { name, from_on: from, to_on: addDays(`${first + 1}-${String(start).padStart(2, "0")}-01`, -1) }));
+  const bank = accounts.find((a) => a["kind"] === "bank") ?? (await port.save("accounts", { name: names.bank, kind: "bank" }));
+  const category = async (called: string, way: string, position: number) => categories.find((c) => c["name"] === called) ?? port.save("categories", { name: called, area: "purpose", way, position });
+  const fees = await category(names.fees, "in", 1);
+  const gifts = port.has("gifts") ? await category(names.gifts, "in", 2) : null;
+  await category(names.costs, "out", 3);
+  await saveClub(port, { open_year_id: year["id"], main_account_id: bank["id"], dues_category_id: fees["id"], ...(gifts === null ? {} : { gifts_category_id: gifts["id"] }) });
 }

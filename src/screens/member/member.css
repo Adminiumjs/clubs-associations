@@ -157,6 +157,43 @@
   border-top: 3px solid var(--fg) !important;
   font-weight: 700;
 }
+.jy .mb-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 4px 0;
+}
+.jy .mb-bill > div {
+  padding-block: 10px;
+}
+.jy .mb-bill > div + div {
+  border-top: 1px solid var(--border-strong);
+}
+.jy .mb-bill > .all {
+  border-top: 3px solid var(--fg) !important;
+  font-weight: 700;
+}
+.jy .mb-links > li {
+  padding: 0;
+}
+.jy .mb-last {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* A big number with its words beside it. */
+.jy .mb-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 22px;
+}
+.jy .rows > .mb-train {
+  padding: 12px 0;
+}
+.jy .mb-train > .col + .col {
+  margin-top: 10px;
+}
 /* A department to tick: its stripes over the whole height, its name, the group for this child, the price of a year. */
 .jy .mb-dep {
   position: relative;
@@ -302,6 +339,30 @@
   }
   .jy .mb-big {
     font-size: 96px;
+  }
+  .jy .mb-two.half {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 88px;
+  }
+  .jy .mb-two.leave {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 88px;
+  }
+  .jy .mb-two.leave > .mb-col:only-child,
+  .jy .mb-two.leave > .mb-col:empty + .mb-col {
+    grid-column: 1 / -1;
+  }
+  .jy .mb-two.leave > .mb-col:empty {
+    display: none;
+  }
+  .jy .mb-last {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 44px;
+    align-items: end;
+  }
+  .jy .mb-last .shirt {
+    --want: 190px !important;
   }
   .jy .mb-two.even {
     grid-template-columns: minmax(0, 1fr) 440px;

@@ -1,4 +1,5 @@
 /** Step 1: who joins, who fills this in, and a parent's yes. */
+import { readFrame } from "@adminiumjs/public-client/frame";
 import { useState, type ReactNode } from "react";
 
 import { MemberPage } from "../../components/MemberPage.tsx";
@@ -134,7 +135,8 @@ export function JoinWho({ port }: { port: PublicPort }) {
         <div className="mb-col">
           {right}
           <div className="mb-foot"><Next slim line={t("mb.notBinding")} onPress={next}>{t("mb.goOn")}</Next></div>
-          <ul><li><LinkTo icon="user-round" view="home">{t("mb.already", { club: clubName(port) })}</LinkTo></li></ul>
+          {/* On the club's own website only the form stands in the frame. */}
+          {readFrame() !== null || port.holds("customer") ? null : <LinkTo icon="user-round" view="home">{t("mb.already", { club: clubName(port) })}</LinkTo>}
         </div>
       </div>
     </MemberPage>

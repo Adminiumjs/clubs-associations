@@ -205,14 +205,15 @@ function Price({ home: { all, members, priced, rules }, payers, first, by }: { h
   const rule = byId(rules);
   const person = (memberId: string | null) => first(members.find((m) => String(m["id"]) === memberId)?.["person_id"]);
   const money = (cents: number) => <span className="d" style={{ fontWeight: 700 }}>{f.money(euros(cents))}</span>;
-  // What the household's own price stands in for; everything else is each one's own.
-  const isShared = (l: (typeof lines)[number]) => rule.get(l.ruleId)?.["for_what"] === "household";
+  // Whom the household's own price covers; everything else is each one's own.
+  const taken = (priced!.price?.options ?? []).filter((o) => o.taken);
+  const isShared = (l: (typeof lines)[number]) => l.code === priced!.price?.code && taken.some((o) => l.memberId !== null && o.members.includes(l.memberId));
   const shared = lines.filter(isShared);
   const rest = lines.filter((l) => !isShared(l));
   const sum = (some: typeof lines, of: (l: (typeof lines)[number]) => number, p: string) => some.filter((l) => l.payerId === p).reduce((n, l) => n + of(l), 0);
   const cells = (some: typeof lines, of: (l: (typeof lines)[number]) => number) => payers.map((p) => <td key={p} className="end">{some.some((l) => l.payerId === p) ? money(sum(some, of, p)) : null}</td>);
   const pays = shared.reduce((n, l) => n + l.amount, 0);
-  const name = str(rule.get(shared[0]?.ruleId ?? "")?.["name"]) ?? "";
+  const name = list(taken.map((o) => str(rule.get(o.ruleId)?.["name"]) ?? o.code));
   return (
     <div className="tbl-in">
       <table className="tbl" aria-label={t("office.home.how")}>

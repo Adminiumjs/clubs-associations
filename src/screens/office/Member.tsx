@@ -119,7 +119,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     ? [
         ...(me.can("bills", "read") ? [[t("office.member.fee"), thisYear === undefined ? <span key="n" className="mut">{t("office.member.noBill")}</span> : <StateChip key="b" of="bills" state={billState(thisYear, on)} />] as [ReactNode, ReactNode]] : []),
         [t("office.member.mail"), mail === null ? <Chip key="p" icon="mail-x">{t("person.byPost")}</Chip> : <bdi key="m">{nameOf(mail)}</bdi>],
-        ...(str(person["phone"]) === null ? [] : [[t("office.f.phone"), <a key="p" className="o-link" href={`tel:${String(person["phone"]).replace(/\s/g, "")}`}><bdi>{str(person["phone"])}</bdi></a>] as [ReactNode, ReactNode]]),
+        ...(str(person["phone"]) === null ? [] : [[t("office.f.phone"), <a key="p" href={`tel:${String(person["phone"]).replace(/\s/g, "")}`}><bdi>{str(person["phone"])}</bdi></a>] as [ReactNode, ReactNode]]),
         [t("office.membership.phone"), <bdi key="t">{str(member["trainer_phone"]) ?? "–"}</bdi>],
         [t("office.f.kind"), str(all.kinds.get(String(member["kind_id"]))?.["name"]) ?? "–"],
         ...(port.has("hours") && minutes !== null ? [[t("office.member.hours"), minutes <= 0 ? t("office.member.hoursDone") : t("office.member.hoursOpen", { n: Math.round((minutes / 60) * 10) / 10 })] as [ReactNode, ReactNode]] : []),

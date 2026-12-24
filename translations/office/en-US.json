@@ -653,5 +653,100 @@
   "office.home.memberWord": {
     "one": "member.",
     "other": "members."
-  }
+  },
+  "office.app.none": "Nobody is waiting.",
+  "office.app.noneSub": "A new application shows here and under Today, and the office gets a mail.",
+  "office.app.count": {
+    "one": "One application waits.",
+    "other": "{n} applications wait."
+  },
+  "office.app.how": "How people join",
+  "office.app.page": "On the club's own page, with this link:",
+  "office.app.noPage": "The club's page is not open yet, so nobody can apply by themselves. Whoever sets the club up opens it.",
+  "office.app.copy": "Copy the link",
+  "office.app.paper": "A form on paper? Type it in yourself.",
+  "office.app.paperGo": "Add somebody",
+  "office.app.closed": "Answered",
+  "office.app.kept": "What was typed is deleted six months after the answer.",
+  "office.app.emptied": "Deleted by now",
+  "office.app.emptiedSub": "What was typed here has been deleted, six months after the answer.",
+  "office.app.nobody": "There is no application under this address any more, or it was typed wrong.",
+  "office.app.all": "All applications",
+  "office.app.one": "Application {no}",
+  "office.app.title": "{name} wants to join",
+  "office.app.titleChildren": {
+    "one": "{name} wants to join with a child",
+    "other": "{name} wants to join with {n} children"
+  },
+  "office.app.titleOthers": {
+    "one": "{name} wants to join with one more person",
+    "other": "{name} wants to join with {n} more people"
+  },
+  "office.app.sent": "Sent {day}, {time}.",
+  "office.app.wanted": "From {day}.",
+  "office.app.numbers": "Numbers: {list}",
+  "office.app.born": "born {day}",
+  "office.app.gender.female": "female",
+  "office.app.gender.male": "male",
+  "office.app.gender.diverse": "diverse",
+  "office.app.parentOf": "{name}, who speaks for them",
+  "office.app.pays": "Pays",
+  "office.app.paysSelf": "the same person",
+  "office.app.account": "Account",
+  "office.app.debit": "has one, by debit",
+  "office.app.transfer": "pays by transfer",
+  "office.app.statutes": "Has agreed to the statutes",
+  "office.app.answer": "Our answer",
+  "office.app.makes": "“Take in” makes",
+  "office.app.makesPeople": {
+    "one": "one person",
+    "other": "{n} people"
+  },
+  "office.app.makesMembers": {
+    "one": "one member: {names}",
+    "other": "{n} members: {names}"
+  },
+  "office.app.makesHome": "a household, and {name} pays",
+  "office.app.makesMandate": "a mandate for debits",
+  "office.app.makesPlaces": {
+    "one": "one place in a group",
+    "other": "{n} places in the groups"
+  },
+  "office.app.before": "Before you take them in",
+  "office.app.questions": {
+    "one": "1 question left",
+    "other": "{n} questions left"
+  },
+  "office.app.gets": {
+    "one": "{name} gets a mail with the number",
+    "other": "{name} gets a mail with the numbers"
+  },
+  "office.app.noMail": "There is no mail address. Please tell them yourself.",
+  "office.app.take": "Take in",
+  "office.app.refuse": "Refuse",
+  "office.app.broke": "This was not finished.",
+  "office.app.brokeSub": "Some of it is made already. “Take in” goes on from there, and makes nobody twice.",
+  "office.app.noPeople": "Nobody stands on this application. Refuse it, or ask what was meant.",
+  "office.app.isSame": "The same person. The old number {no} stays in the history.",
+  "office.app.isHere": "The same person, a member already with number {no}. There is no second membership.",
+  "office.app.isKnown": "The same person, known already.",
+  "office.app.isOther": "Somebody else. A new person is made.",
+  "office.app.done": {
+    "one": "{names} is a member",
+    "other": "{names} are members"
+  },
+  "office.app.from": "from {day}",
+  "office.app.mailed": {
+    "one": "{name} got a mail with the number. The treasurer finds the bill in the next run.",
+    "other": "{name} got a mail with the numbers. The treasurer finds the bill in the next run."
+  },
+  "office.app.check": "{name} got a second mail, to confirm being a parent. When you have checked it, say so on the child's page.",
+  "office.app.toToday": "Back to Today",
+  "office.app.refuseTitle": "Refuse this application?",
+  "office.app.line": "A line to {name}",
+  "office.app.refuseSay": "{name} gets a mail, with this line in it.",
+  "office.app.refuseNoMail": "There is no mail address: please tell them yourself.",
+  "office.app.refuseKept": "What was typed is deleted after {day}.",
+  "office.app.refuseGo": "Refuse",
+  "office.app.refuseLine": "Refuse and send the line"
 }

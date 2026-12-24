@@ -514,3 +514,19 @@
     padding-inline-end: 0;
   }
 }
+.jy .o-asked {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: center;
+  padding: 12px 0;
+}
+@media (max-width: 899px) {
+  .jy .o-asked {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+.jy .o .rule > .facts.rule {
+  border-top: 0;
+}

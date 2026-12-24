@@ -206,6 +206,8 @@ export interface TakeIn {
  */
 export async function accept(port: StaffPort, application: Row, kind: string, known: Readonly<Record<string, { person: Row; member?: Row }>> = {}, more: TakeIn = {}): Promise<{ people: Row[]; members: Row[] }> {
   const id = String(application["id"]);
+  // Two people at one application: the second one is told, and makes nobody twice.
+  if ((await port.row("applications", id))?.["state"] !== "new") throw Object.assign(new Error("Somebody else has answered this application."), { status: 409, code: "ROW_CHANGED" });
   const now = today(port);
   const address = { street: application["street"], zip: application["zip"], town: application["town"], language: application["language"] };
   const list = await applicants(port, id);

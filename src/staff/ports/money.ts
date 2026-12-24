@@ -54,6 +54,8 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
 /** What the run would bill. Nothing is kept: it is worked out anew each time it is looked at. */
 export const preview = async (port: StaffPort, run: Run, answers?: Answers): Promise<FeeResult> => workOut(await feeInput(port, run, answers));
 
+/** Rows a part: a hundred take Adminium some six seconds, well inside what a page waits for. */
+const PART = { rows: 100 };
 export interface RunDays { title: string; term: string; dueOn: string }
 /** Rows of a run that is being saved: its bills with their lines, as one part holds them. */
 const billsOf = (part: Part, dueOn: string, nameOf: (bill: Bill, at: number) => string) =>
@@ -68,7 +70,7 @@ const billsOf = (part: Part, dueOn: string, nameOf: (bill: Bill, at: number) => 
 export async function saveRun(port: StaffPort, days: RunDays, result: FeeResult, onPart?: (saved: number, of: number) => void): Promise<Row> {
   const file = fileDays(days.dueOn);
   const run = await port.save("fee_runs", { title: days.title, term: days.term, due_on: days.dueOn, file_from: file.from, file_until: file.until, file_last_call: file.lastCall, payers_wanted: result.totals.payers, wanted: fromCents(result.totals.total) });
-  await saveParts(port, run, inParts(id(run["id"]), result.bills), result, onPart);
+  await saveParts(port, run, inParts(id(run["id"]), result.bills, PART), result, onPart);
   return (await port.row("fee_runs", id(run["id"])))!;
 }
 async function saveParts(port: StaffPort, run: Row, parts: readonly Part[], result: FeeResult, onPart?: (saved: number, of: number) => void, before = 0): Promise<void> {
@@ -86,7 +88,7 @@ async function saveParts(port: StaffPort, run: Row, parts: readonly Part[], resu
 export async function finishRun(port: StaffPort, run: Row, result: FeeResult, onPart?: (saved: number, of: number) => void): Promise<boolean> {
   const where = [{ column: "run_id", op: "eq" as const, value: run["id"] }];
   const [bills, parts] = await Promise.all([port.rows("bills", { where }), port.rows("fee_run_parts", { where })]);
-  const next = goOn({ id: id(run["id"]), payersWanted: num(run["payers_wanted"]) ?? 0, wanted: cents(run["wanted"]) }, result.bills, bills.map((b) => ({ payerId: id(b["payer_id"]), total: cents(b["total"]) })), Math.max(0, ...parts.map((p) => num(p["part_no"]) ?? 0)));
+  const next = goOn({ id: id(run["id"]), payersWanted: num(run["payers_wanted"]) ?? 0, wanted: cents(run["wanted"]) }, result.bills, bills.map((b) => ({ payerId: id(b["payer_id"]), total: cents(b["total"]) })), Math.max(0, ...parts.map((p) => num(p["part_no"]) ?? 0)), PART);
   if (next.state === "start_again") return false;
   await saveParts(port, run, next.parts, result, onPart, bills.length);
   return true;

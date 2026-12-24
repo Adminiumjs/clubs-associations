@@ -70,8 +70,8 @@ export interface StaffPort {
    */
   update(table: string, id: string, patch: Row, from?: Row, seen?: Row): Promise<Row>;
   /**
-   * The same change to many rows, fifty at a time: a bill that moves is added up again in its run, and two hundred of them take
-   * longer than a page waits for an answer. A call that is refused changes none of its fifty; the ones before it stay, so
+   * The same change to many rows, twenty at a time: a bill that moves is added up again in its run, and two hundred of them take
+   * longer than a page waits for an answer. A call that is refused changes none of its twenty; the ones before it stay, so
    * whoever calls this must be able to go on from there. `onPart` hears how many are done.
    */
   updateMany(table: string, ids: readonly string[], patch: Row, options?: { from?: Row; onPart?: (done: number, of: number) => void }): Promise<void>;

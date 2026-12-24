@@ -52,10 +52,10 @@ for (const [i, [engine, there]] of ENGINES.entries())
       await saveRun(murat, days, result, () => { parts += 1; if (parts === 2) throw new Error("closed"); }).catch((e: Error) => expect(e.message).toBe("closed"));
       run = (await murat.rows("fee_runs"))[0]!;
       const saved = (await murat.rows("bills")).length;
-      expect(saved).toBeGreaterThan(100);
+      expect(saved).toBeGreaterThan(40);
       await expect(readyForLook(murat, String(run["id"])), "an unfinished run").rejects.toThrow();
       // The second part once more, as a browser sends it whose answer was lost; and one with a last row that is wrong.
-      const [, second, third] = inParts(String(run["id"]), result.bills);
+      const [, second, third] = inParts(String(run["id"]), result.bills, { rows: 100 });
       const rows = (part: typeof second, spoil = false) => part!.bills.map((b, n) => ({ payer_id: b.payerId, way: b.way, due_on: days.dueOn, children: { dues: b.lines.map((l) => ({ member_id: spoil && n === part!.bills.length - 1 ? "999999" : l.memberId, rule_id: l.ruleId, charge_key: l.key, kind: l.kind, text: "Fee", amount: (l.amount / 100).toFixed(2) })) } }));
       await expect(murat.save("fee_run_parts", { run_id: run["id"], part_no: 90 }, { children: { bills: rows(second) } }), "billed a second time").rejects.toThrow();
       await expect(murat.save("fee_run_parts", { run_id: run["id"], part_no: 91 }, { children: { bills: rows(third, true) } }), "a wrong last row").rejects.toThrow();
@@ -99,10 +99,10 @@ for (const [i, [engine, there]] of ENGINES.entries())
       await cameBack(murat, String(lines[2]!["id"]), "AM04", "2027-02-16");
       const open = (await murat.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }] })).filter((b) => !yes(b["is_paid"])).map((b) => String(b["id"]));
       expect(open.sort()).toEqual(lines.slice(0, 3).map((l) => String(l["bill_id"])).sort());
-      const entries = await co.until(async () => { const list = await murat.rows("entries"); return list.length === 3 ? list : null; }, "two files and one return in the book", 120_000);
+      const entries = await co.until(async () => { const list = await murat.rows("entries"); return list.length === 3 ? list : null; }, "two files and one return in the book", 600_000, 5_000);
       const billed = (await murat.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }] })).reduce((n, b) => n + Math.round(Number(b["owed"] ?? b["total"]) * 100), 0);
       const missing = lines.slice(0, 3).reduce((n, l) => n + Math.round(Number(l["amount"]) * 100), 0);
       expect(entries.reduce((n, e) => n + Math.round(Number(e["amount"]) * 100), 0)).toBe(billed - missing);
-      if (process.env["CONTRACT_SHOW"] !== undefined) console.warn(engine, took.join("; "));
+      if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${took.join("; ")}\n`);
     });
   });

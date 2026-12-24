@@ -23,8 +23,15 @@ const ALL: Table[] = [
   MESSAGES,
 ];
 
+/** Every link a total is added up by, with an index: without one each bill that moves reads all bills to add up its run. */
+const ADDED_BY = new Set(ALL.flatMap((t) => t.columns.flatMap((c) => {
+  const total = c.rules?.["rollup"] as { from: string; via: string } | undefined;
+  return total === undefined ? [] : [`${total.from}.${total.via}`];
+})));
+const indexed = (t: Table): Table => ({ ...t, columns: t.columns.map((c) => (ADDED_BY.has(`${t.ref}.${c.ref}`) && c.unique !== true ? { ...c, index: true } : c)) });
+
 for (const name of Object.keys(STATES)) if (!ALL.some((t) => t.ref === name)) throw new Error(`states of no table "${name}"`);
-export const TABLES: Table[] = ALL.map((t) => {
+export const TABLES: Table[] = ALL.map(indexed).map((t) => {
   const states = STATES[t.ref];
   return states === undefined ? t : { ...t, states };
 });

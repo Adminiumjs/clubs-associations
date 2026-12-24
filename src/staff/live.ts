@@ -6,7 +6,7 @@ import { rolesOf } from "./roles.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
-const BULK = 50;
+const BULK = 20;
 /** The longest list of keys asked about in one question. */
 const ASK = 100;
 /** A press that gets no answer in this time is given up: its key makes the next try the same press. */

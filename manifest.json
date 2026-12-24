@@ -3564,7 +3564,8 @@
             "references": "groups",
             "label": {
               "en-US": "Group"
-            }
+            },
+            "index": true
           },
           {
             "ref": "department_member_id",
@@ -5617,7 +5618,8 @@
                 "from": "run_id",
                 "mode": "always"
               }
-            }
+            },
+            "index": true
           },
           {
             "ref": "payer_id",
@@ -6154,7 +6156,8 @@
                   }
                 ]
               }
-            }
+            },
+            "index": true
           },
           {
             "ref": "run_id",
@@ -6339,7 +6342,8 @@
             "references": "bills",
             "label": {
               "en-US": "Bill"
-            }
+            },
+            "index": true
           },
           {
             "ref": "payer_id",
@@ -6555,7 +6559,8 @@
             "label": {
               "en-US": "Line of the bank"
             },
-            "nullable": true
+            "nullable": true,
+            "index": true
           },
           {
             "ref": "client_key",
@@ -6601,7 +6606,8 @@
             "references": "bills",
             "label": {
               "en-US": "Bill"
-            }
+            },
+            "index": true
           },
           {
             "ref": "payer_id",
@@ -7612,7 +7618,8 @@
             "label": {
               "en-US": "Run"
             },
-            "nullable": true
+            "nullable": true,
+            "index": true
           },
           {
             "ref": "message_id",
@@ -7899,7 +7906,8 @@
             "references": "debit_files",
             "label": {
               "en-US": "Bank file"
-            }
+            },
+            "index": true
           },
           {
             "ref": "bill_id",
@@ -7931,7 +7939,8 @@
                   }
                 ]
               }
-            }
+            },
+            "index": true
           },
           {
             "ref": "payer_id",
@@ -8969,7 +8978,8 @@
             "references": "trainings",
             "label": {
               "en-US": "Training"
-            }
+            },
+            "index": true
           },
           {
             "ref": "person_id",
@@ -9227,7 +9237,8 @@
             "references": "duties",
             "label": {
               "en-US": "Help wanted"
-            }
+            },
+            "index": true
           },
           {
             "ref": "person_id",
@@ -9910,7 +9921,8 @@
             "references": "meetings",
             "label": {
               "en-US": "Meeting"
-            }
+            },
+            "index": true
           },
           {
             "ref": "member_id",
@@ -10925,7 +10937,8 @@
             "references": "receipts",
             "label": {
               "en-US": "Gift receipt"
-            }
+            },
+            "index": true
           },
           {
             "ref": "donation_id",
@@ -11602,7 +11615,8 @@
                   "column": "open_year_id"
                 }
               }
-            }
+            },
+            "index": true
           },
           {
             "ref": "year_from",

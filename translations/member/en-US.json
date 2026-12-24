@@ -307,7 +307,7 @@
   "mb.me.saveAddress": "Save the address",
   "mb.me.addressSaved": "Your new address is noted.",
   "mb.me.signIn": "How you sign in",
-  "mb.me.signInSub": "With the mail address you opened this page with. Only the office can change it, so that nobody can take your account.",
+  "mb.me.signInSub": "You sign in with this address. Only the office can change it, so that nobody can take your account.",
   "mb.me.ask": "Ask the office",
   "mb.me.askSubject": "My mail address has changed",
   "mb.me.data": "Take my data along",
@@ -459,5 +459,9 @@
   "mb.parents.mayGoOnLabel": "They may go on: {name}",
   "mb.parents.endLabel": "End it now: {name}",
   "mb.bill.isPaid": "Bill {n} is paid",
-  "mb.bill.thanks": "For {y}. Thank you."
+  "mb.bill.thanks": "For {y}. Thank you.",
+  "mb.back.money": "Your bank says there was not enough money in the account.",
+  "mb.back.account": "Your bank says the account can't be debited: it is closed, blocked or wrong.",
+  "mb.back.mandate": "Your bank says it knows of no mandate for this debit.",
+  "mb.back.objected": "Your bank says the debit was objected to."
 }

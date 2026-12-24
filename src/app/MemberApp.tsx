@@ -20,10 +20,10 @@ import { MEMBER_SCREENS } from "./memberScreens.ts";
 interface Tab { view: CustomerView; label: MessageKey; icon: IconName; part?: PartKey; under: readonly CustomerView[] }
 /** What a signed-in member goes to, at the bottom of a phone; `under`: the pages reached from it. */
 const TABS: readonly Tab[] = [
-  { view: "home", label: "member.home", icon: "house", under: ["meeting", "hours", "papers", "join"] },
+  { view: "home", label: "member.home", icon: "house", under: ["join"] },
   { view: "owe", label: "member.owe", icon: "receipt-text", under: ["bill"] },
   { view: "training", label: "member.training", icon: "calendar-days", part: "sport", under: [] },
-  { view: "account", label: "member.me", icon: "user-round", under: ["leave"] },
+  { view: "account", label: "member.me", icon: "user-round", under: ["leave", "hours", "papers", "meeting"] },
 ];
 /** Opened by a private link in a mail: about one thing, and no way to anything else. */
 const ALONE: readonly CustomerView[] = ["bill", "stop", "decision"];

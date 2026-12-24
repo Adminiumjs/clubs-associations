@@ -132,7 +132,7 @@ function Done({ of, alone }: { of: HoursOf; alone: boolean }) {
         <ul className="rows">
           {of.rows.map((h) => (
             <li key={String(h["id"])} className="row" style={{ alignItems: "flex-start" }}>
-              <span className="grow"><b><bdi>{str(h["what"]) ?? ""}</bdi></b><br /><span className="mut">{f.date(dayOf(h["day"])!)}, {t("mb.hours.n", { n: inHours(num(h["minutes"]) ?? 0) })}</span></span>
+              <span className="grow"><b><bdi>{str(h["what"]) ?? ""}</bdi></b><br /><span className="mut">{f.date(dayOf(h["day"])!)}, {t("mb.hours.n", { n: inHours(num(h["minutes"]) ?? 0) })}</span>{h["state"] === "refused" && str(h["refused_why"]) !== null ? <><br /><bdi>{str(h["refused_why"])}</bdi></> : null}</span>
               <StateChip of="hours" state={h["state"]} />
             </li>
           ))}

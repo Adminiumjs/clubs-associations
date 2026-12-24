@@ -1,6 +1,6 @@
 /**
  * The made-up club as an address asks for it: `?as=murat` puts somebody who works there at the screen (their first name),
- * `?now=2027-03-19T19:05` moves the clock, on the club's wall. For looking at a screen; only the sample build carries it.
+ * `?as=selin brandt` signs a member in on the members' side (first name, or the whole one), `?now=2027-03-19T19:05` moves the clock, on the club's wall. For looking at a screen; only the sample build carries it.
  */
 import { SAMPLE_PEOPLE, SAMPLE_ZONE, sampleWorld } from "../data/sample/index.ts";
 import type { World } from "../data/world.ts";
@@ -15,3 +15,9 @@ export function openWorld(ask: URLSearchParams): World {
   return world;
 }
 export const personAt = (as: string | null): SamplePerson => SAMPLE_PEOPLE.find((p) => p.name.split(" ")[0]!.toLowerCase() === as?.toLowerCase()) ?? SAMPLE_PEOPLE[0]!;
+/** The person a member's page is opened as; null, and one signs in as everybody does. */
+export function memberAt(world: World, as: string | null): string | null {
+  const wanted = as?.toLowerCase();
+  const one = world.rows.get("people")?.find((p) => wanted !== undefined && [String(p["first_name"]), `${String(p["first_name"])} ${String(p["last_name"])}`].some((n) => n.toLowerCase() === wanted));
+  return one === undefined ? null : String(one["id"]);
+}

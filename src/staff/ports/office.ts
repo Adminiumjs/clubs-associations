@@ -342,14 +342,6 @@ export async function intoGroup(port: StaffPort, place: Row, group: string, from
 }
 
 // ── leaving ──────────────────────────────────────────────────────────────────
-/** The last day by the club's rules: so many months after the notice came, and with "only at the end of the year" the end of that year. */
-export function lastDayFor(settings: Row, received: string): string {
-  const after = addMonths(received, num(settings["notice_months"]) ?? 3);
-  if (settings["only_at_year_end"] !== undefined && settings["only_at_year_end"] !== null && !yes(settings["only_at_year_end"])) return after;
-  const start = num(settings["year_starts_month"]) ?? 1;
-  const year = Number(after.slice(0, 4)) + (Number(after.slice(5, 7)) >= start ? 1 : 0);
-  return addDays(`${String(year)}-${String(start).padStart(2, "0")}-01`, -1);
-}
 /** Every open place of a member gets a last day, and with `now` the groups let go of them at once. */
 async function endPlaces(port: StaffPort, member: string, last: string, now: boolean): Promise<void> {
   const places = (await port.rows("department_members", { where: [is("member_id", member)] })).filter((p) => (day(p["to_on"]) ?? "9999") > last);

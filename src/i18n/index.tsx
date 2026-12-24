@@ -77,7 +77,7 @@ export function richly(raw: string, params: Record<string, ReactNode> = {}): Rea
         return part.startsWith(".") && before !== undefined && lastOf(params[before]).endsWith(".") ? part.slice(1) : part;
       }
       const v = params[name];
-      return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <Mono>{v}</Mono> : v}</Fragment>;
+      return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <bdi>{v}</bdi> : v}</Fragment>;
     });
   return raw.split(/(\*[^*]+\*)/).map((part, i) => (part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <b key={i}>{holes(part.slice(1, -1), String(i))}</b> : <Fragment key={i}>{holes(part, String(i))}</Fragment>));
 }

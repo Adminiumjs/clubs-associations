@@ -65,8 +65,10 @@ async function bootCustomer(): Promise<void> {
   await import("./styles/member.css");
   let port: PublicPort | null;
   if (SAMPLE) {
-    const [{ openWorld }, { samplePublic }] = await Promise.all([import("./dev/open-world.ts"), import("./data/public/sample.ts")]);
-    port = samplePublic(openWorld(new URLSearchParams(location.search)));
+    const [{ memberAt, openWorld }, { samplePublic }] = await Promise.all([import("./dev/open-world.ts"), import("./data/public/sample.ts")]);
+    const ask = new URLSearchParams(location.search);
+    const world = openWorld(ask);
+    port = samplePublic(world, { signedIn: memberAt(world, ask.get("as")) });
   } else port = await livePort();
   if (port === null) return;
   const [{ customer, goCustomer }, { MemberApp }] = await Promise.all([import("./state/customer.ts"), import("./app/MemberApp.tsx")]);

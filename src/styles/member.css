@@ -16,6 +16,17 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* On the narrowest phones a long club name is set smaller before a word would have to break. */
+@media (max-width: 360px) {
+  .jy .m-brand.club {
+    font-size: 16px;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .jy .m-bar .m-lang {
+    max-width: 104px;
+  }
+}
 .jy .m-bar .m-lang {
   width: auto;
   min-height: 44px;

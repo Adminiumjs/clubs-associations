@@ -15,6 +15,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { fileDays } from "../../sepa/days.ts";
 import { inFours } from "../../sepa/iban.ts";
 import { goCustomer } from "../../state/customer.ts";
+import { whyBack } from "./back.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { PayingSays, usePaying } from "./paying.tsx";
 import { Heading, LinkTo, Opens, Read, Sect, Signed, SubPage, WriteTo } from "./parts.tsx";
@@ -143,10 +144,12 @@ function ForWhom({ family, bill }: { family: Family; bill: BillOf }) {
 function CameBack({ bill, day, online }: { bill: BillOf; day: string; online: boolean }) {
   const { t } = useI18n();
   const f = useFormat();
+  const why = whyBack(bill.back);
   const charge = bill.lines.filter((l) => l["kind"] === "returned").reduce((n, l) => n + (num(l["amount"]) ?? 0), 0);
   return (
     <section className="col">
       <p className="bad mb-why"><Icon name="undo-2" size={22} /><span>{t("mb.home.backWhy", { a: f.money(num(bill.back?.["amount"]) ?? 0), d: f.day(dayOf(bill.back?.["returned_on"]) ?? bill.due) })}{charge > 0 ? ` ${t("mb.home.backCharge", { c: f.money(charge) })}` : null}</span></p>
+      {why === null ? null : <p>{t(why)}</p>}
       <p>{online ? t("mb.owe.backSub") : null} {bill.due > day ? t("mb.owe.backAgain", { d: f.day(bill.due) }) : null}</p>
     </section>
   );

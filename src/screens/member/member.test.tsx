@@ -9,8 +9,8 @@ afterEach(clean);
 const SELIN = { as: "Selin Brandt" };
 const said = (page: HTMLElement): string => textOf(page.querySelector("main"));
 const rows = (w: World, ref: string) => w.read(ADMINIUM, ref);
-/** The sample has mandates of a whole club. */
-const ofSelin = (w: World) => rows(w, "mandates").filter((m) => String(m["payer_id"]) === String(person(w, "Selin Brandt")["id"]));
+/** The sample has mandates of a whole club, all brought along from before; hers there is not the one looked at. */
+const ofSelin = (w: World) => rows(w, "mandates").filter((m) => String(m["payer_id"]) === String(person(w, "Selin Brandt")["id"]) && m["how"] !== "imported");
 const tick = (page: HTMLElement) => press(page.querySelector<HTMLElement>('input[type="checkbox"]')!);
 
 describe("what is owed", () => {
@@ -28,6 +28,7 @@ describe("what is owed", () => {
   it("a debit that came back can be paid otherwise, and nobody is blamed", async () => {
     const { page } = await openMember("owe", { ...SELIN, prepare: cameBack });
     expect(said(page)).toMatch(/came back|sent it back/i);
+    expect(said(page)).toContain("Your bank says there was not enough money in the account.");
     expect(said(page)).not.toMatch(/AM04|insufficient|fault/i);
   });
 });
@@ -45,6 +46,10 @@ describe("the account", () => {
     expect(said(page)).toMatch(/Your €264.00 come from it on Fri 26 Mar/);
     expect(said(page)).toMatch(/Until today: … 3000, mandate TSV-1-1. It has ended/);
     expect(ofSelin(world).map((m) => [m["typed_last4"] ?? m["last4"], m["state"]])).toEqual([["3000", "ended"], ["2051", "active"]]);
+  });
+  it("says which address somebody signs in with", async () => {
+    const { page, world } = await openMember("account", SELIN);
+    expect(said(page)).toContain(String(person(world, "Selin Brandt")["sign_in_email"]));
   });
   it("a debit too soon for the new account comes later, and the day is said", async () => {
     const { page } = await openMember("account", { ...SELIN, prepare: (w) => owing(w, "2027-03-12") });
@@ -117,6 +122,11 @@ describe("training and helping", () => {
     await press(control(page, /Put down 2 hours$/));
     expect(rows(world, "hours").at(-1)).toMatchObject({ what: "Painted the goals", day: "2027-02-28", minutes: 120, state: "noted" });
     expect(said(page)).toContain("Put down.");
+  });
+  it("an hour that was not counted says why, and the page belongs to one's own", async () => {
+    const { page } = await openMember("hours", { ...SELIN, prepare: (w) => { hours(w); const one = rows(w, "hours")[0]!; w.update(ADMINIUM, "hours", String(one["id"]), { state: "refused", refused_why: "That was the training itself." }); } });
+    expect(said(page)).toContain("That was the training itself.");
+    expect(textOf(page.querySelector('.m-tabs [aria-current="page"]'))).toBe("Me");
   });
 });
 

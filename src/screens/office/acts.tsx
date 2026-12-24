@@ -5,12 +5,13 @@ import { useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Choose, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { PHOTO_ANSWERS } from "../../components/club.tsx";
+import { lastDay, noticeRule } from "../../data/notice.ts";
 import { str, yes, type Row } from "../../data/rows.ts";
 import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, lastDayFor, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
+import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
 import { activeOf, Ask, FindPerson, Line, saved } from "./parts.tsx";
 
@@ -193,7 +194,7 @@ export function Notice({ port, all, member, person, onClose }: ActProps) {
   const [received, setReceived] = useState(on);
   const [picked, setPicked] = useState<string | null>(null);
   const [reason, setReason] = useState("");
-  const statutes = received === "" ? on : lastDayFor(all.club, received);
+  const statutes = received === "" ? on : lastDay(received, noticeRule(all.club)).day;
   const last = picked ?? statutes;
   const save = () => void saving.run(async () => {
     await giveNotice(port, member, { received, last, reason, from: child ? "guardian" : "office" });

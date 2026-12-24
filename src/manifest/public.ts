@@ -65,7 +65,7 @@ const JOIN: Word = {
 };
 
 // ── signed in ──
-const PERSON = ["id", "first_name", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok"];
+const PERSON = ["id", "sign_in_email", "first_name", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok"];
 const BILL_OF_MINE = ["id", "number_seq", "way", "due_on", "state", "total", "owed", "paid", "debited", "balance", "is_paid", "can_pay", "in_file"];
 const MEMBER = ["id", "number_seq", "person_id", "person_name", "kind_id", "state", "joined_on", "leaves_on", "hours_open", "trainer_phone", ...Object.keys(PHOTO_PURPOSES)];
 const TRAINING = ["id", "group_id", "starts_at", "ends_at", "place", "state", "why"];
@@ -130,12 +130,12 @@ const MEMBER_DOORS: Word[] = [
   // ── helping and hours ──
   { table: "duties", ...GET, ...SIGNED_IN, module: "hours", select: ["id", "title", "day", "starts_at", "ends_at", "place", "people_wanted", "coming", "department_id"], filters: [only("open", true)] },
   { table: "duty_people", methods: ["GET", "POST"], ...mine("person_id"), ...parentWrites("guardian_id", "POST"), module: "hours", select: ["id", "duty_id", "member_id", "state"], writable: ["duty_id", "member_id", "state"], writableValues: { state: ["coming"] } },
-  { table: "hours", methods: ["GET", "POST"], ...mine("person_id"), ...parentWrites("guardian_id", "POST"), module: "hours", select: ["id", "member_id", "department_id", "season", "day", "minutes", "what", "state"], writable: ["member_id", "department_id", "season", "day", "minutes", "what"] },
+  { table: "hours", methods: ["GET", "POST"], ...mine("person_id"), ...parentWrites("guardian_id", "POST"), module: "hours", select: ["id", "member_id", "department_id", "season", "day", "minutes", "what", "state", "refused_why"], writable: ["member_id", "department_id", "season", "day", "minutes", "what"] },
   // ── money: only of whoever pays ──
   { table: "bills", ...GET, ...mine("payer_id"), select: BILL_OF_MINE, filters: [oneOf("state", "announced", "cancelled")] },
   { table: "dues", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "member_id", "kind", "text", "amount"] },
   { table: "payments", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "amount", "method", "paid_on", "voided", "refunded"] },
-  { table: "debit_lines", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "amount", "state", "due_on", "returned_on"] },
+  { table: "debit_lines", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "amount", "state", "due_on", "returned_on", "reason"] },
   // A new account is a new mandate; the number typed is never read back.
   {
     table: "mandates",

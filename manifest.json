@@ -9835,6 +9835,18 @@
             }
           },
           {
+            "ref": "refused_why",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Why not counted"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "confirmed_by",
             "type": "text",
             "maxLength": 36,
@@ -14952,7 +14964,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ],
           "writable": [
             "person_id",
@@ -14964,7 +14977,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ]
         },
         "meetings": {
@@ -16613,7 +16627,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ],
           "writable": [
             "person_id",
@@ -16625,7 +16640,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ]
         },
         "meetings": {
@@ -17046,7 +17062,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ],
           "writable": [
             "person_id",
@@ -17058,7 +17075,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ]
         }
       }
@@ -18707,7 +18725,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ],
           "writable": [
             "person_id",
@@ -18719,7 +18738,8 @@
             "what",
             "duty_id",
             "guardian_id",
-            "state"
+            "state",
+            "refused_why"
           ]
         },
         "meetings": {
@@ -19884,6 +19904,7 @@
       ],
       "select": [
         "id",
+        "sign_in_email",
         "first_name",
         "last_name",
         "name",
@@ -20305,7 +20326,8 @@
         "day",
         "minutes",
         "what",
-        "state"
+        "state",
+        "refused_why"
       ],
       "writable": [
         "member_id",
@@ -20407,7 +20429,8 @@
         "amount",
         "state",
         "due_on",
-        "returned_on"
+        "returned_on",
+        "reason"
       ]
     },
     {

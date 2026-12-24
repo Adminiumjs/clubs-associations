@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 /** The office's port on the made-up club in memory: who comes in, who goes, who pays, and two people at one row. */
+import { lastDay, noticeRule } from "../../data/notice.ts";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { SAMPLE_PEOPLE, sampleWorld, SAMPLE_MOMENT, SAMPLE_ZONE } from "../../data/sample/index.ts";
 import { World } from "../../data/world.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { sampleStaff } from "../../staff/sample.ts";
-import { accept, addGuardian, addHousehold, addMember, alike, applicants, birthdayAt, change, checkGuardian, comeBack, confirmNotice, countAgain, died, giveNotice, groupFor, intoHousehold, isHere, join, lastDayFor, letGo, mailOf, makeBook, notNeeded, outOfHousehold, payerOf, paysFor, paysForAll, priceOf, quit, refuse, register, savePerson, seenCertificate, startedOn, strike, withdrawNotice } from "../../staff/ports/office.ts";
+import { accept, addGuardian, addHousehold, addMember, alike, applicants, birthdayAt, change, checkGuardian, comeBack, confirmNotice, countAgain, died, giveNotice, groupFor, intoHousehold, isHere, join, letGo, mailOf, makeBook, notNeeded, outOfHousehold, payerOf, paysFor, paysForAll, priceOf, quit, refuse, register, savePerson, seenCertificate, startedOn, strike, withdrawNotice } from "../../staff/ports/office.ts";
 import { SETTINGS } from "../../manifest/tables/club.ts";
 import { STARTS } from "./panes.tsx";
 
@@ -122,10 +123,10 @@ describe("a household", () => {
 describe("leaving", () => {
   it("counts the last day from the notice and the statutes", () => {
     const rules = { notice_months: 3, only_at_year_end: true, year_starts_month: 1 };
-    expect(lastDayFor(rules, "2027-09-30")).toBe("2027-12-31");
-    expect(lastDayFor(rules, "2027-10-01")).toBe("2028-12-31");
-    expect(lastDayFor({ ...rules, only_at_year_end: false }, "2027-11-30")).toBe("2028-02-29");
-    expect(lastDayFor({ ...rules, year_starts_month: 7 }, "2027-03-15")).toBe("2027-06-30");
+    expect(lastDay("2027-09-30", noticeRule(rules)).day).toBe("2027-12-31");
+    expect(lastDay("2027-10-01", noticeRule(rules)).day).toBe("2028-12-31");
+    expect(lastDay("2027-11-30", noticeRule({ ...rules, only_at_year_end: false })).day).toBe("2028-02-29");
+    expect(lastDay("2027-03-15", noticeRule({ ...rules, year_starts_month: 7 })).day).toBe("2027-06-30");
   });
   it("is confirmed by somebody, and taken back as long as the day has not come", async () => {
     const notice = (await lena.rows("notices")).find((n) => n["state"] === "new")!;

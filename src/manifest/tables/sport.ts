@@ -130,6 +130,8 @@ export const HOURS_DONE: Table = table(
     fk("duty_id", "duties", "Help wanted", true),
     fk("guardian_id", "people", "Noted by the parent", true),
     choice("state", "State", { noted: "To confirm", confirmed: "Confirmed", refused: "Not counted" }, { default: "noted", tones: { noted: "warn", confirmed: "pos", refused: "neutral" } }),
+    // Read by the member and by a parent for their child, so it is not marked personal: a word about the work, not about somebody.
+    text("refused_why", 200, "Why not counted", { ...opt, rules: { personal: false } }),
     staffUser("confirmed_by", "Confirmed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["confirmed"] }) }),
   ],
   { module: HOURS, belongs: [{ via: "department_id" }] },

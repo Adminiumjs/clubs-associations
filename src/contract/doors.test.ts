@@ -189,6 +189,9 @@ for (const [engine, there] of ENGINES)
       const made = ok(await page.make(refOf("hours"), work), 201).data;
       expect((await co.row("hours", made["id"]))["state"]).toBe("noted");
       never(await page.make(refOf("hours"), { ...work, state: "confirmed" }));
+      never(await page.make(refOf("hours"), { ...work, refused_why: "Me" }), "the club's own word");
+      await co.set("hours", made["id"], { state: "refused", refused_why: "That was the training" }, co.staff.secretary.caller);
+      expect((await page.list(refOf("hours"))).find((h) => String(h["id"]) === String(made["id"]))).toMatchObject({ state: "refused", refused_why: "That was the training" });
       never(await page.make(refOf("hours"), { ...work, member_id: the.olaf.member["id"] }));
       never(await page.make(refOf("consents"), { purpose: "photo_press", state: "given", person_id: the.olaf.person["id"] }));
       ok(await page.make(refOf("consents"), { purpose: "photo_press", state: "given", text_version: "1" }), 201);

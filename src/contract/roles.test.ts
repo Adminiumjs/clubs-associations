@@ -154,7 +154,7 @@ for (const [engine, there] of ENGINES)
       const kept = await co.row("fee_runs", run["id"]);
       expect(answersOf(kept)).toEqual({ later: ["7"], billRest: [], seen: [] });
       const who = ok(await co.save(as("treasurer"), "lookers", { user_id: co.staff.board.id }), 201).data;
-      expect((await co.save(as("treasurer"), "lookers", { user_id: co.staff.board.id })).status, "each person once").toBe(422);
+      expect((await co.save(as("treasurer"), "lookers", { user_id: co.staff.board.id })).status, "each person once").toBe(409);
       ok(await co.change(as("treasurer"), "fee_runs", run["id"], { asked_id: who["id"], asked_at: "2027-01-11T08:00:00Z" }));
       // The board reads both, and names nobody and answers nothing itself.
       expect(await co.rows("lookers", as("board"))).toHaveLength(1);

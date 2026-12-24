@@ -77,6 +77,9 @@ export function speaksFor(d: Draft, day: string): { children: JoiningPerson[]; o
   return { children: rest.filter((p) => birthdayOf(p.born) === null || under(p, day)), others: rest.filter((p) => birthdayOf(p.born) !== null && !under(p, day)) };
 }
 
+/** Photos are answered for oneself and for one's children: another grown-up answers on their own page, somebody under age through a parent. */
+export const answersFor = (d: Draft, p: JoiningPerson, day: string): boolean => (d.who === "me" ? !under(p, day) : under(p, day) || p.key === d.meToo?.key);
+
 /** What is wrong, by the field it is about: `people.<key>.born`, `me.email`. */
 export type Fault = "missing" | "digits" | "born" | "future" | "old" | "mail" | "adult" | "promise" | "way" | "mandate" | `iban.${IbanFault}`;
 export type Faults = Record<string, Fault>;
@@ -163,7 +166,7 @@ export function applicationOf(d: Draft, { day, now, language, statutes }: { day:
     },
     people: joining(d).map((p) => ({
       first_name: p.first.trim(), last_name: p.last.trim(), born_on: birthdayOf(p.born), ...(p.gender === null ? {} : { gender: p.gender }), ...(p.kind === null ? {} : { kind_id: p.kind }),
-      departments_wanted: p.departments, consents: PHOTO_PURPOSES.filter((x) => p.photos[x] === true),
+      departments_wanted: p.departments, consents: answersFor(d, p, day) ? PHOTO_PURPOSES.filter((x) => p.photos[x] === true) : [],
     })),
   };
 }

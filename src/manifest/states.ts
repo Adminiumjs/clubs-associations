@@ -74,10 +74,11 @@ export const STATES: Record<string, Word> = {
   ),
   minutes: life("draft", { draft: ["signed"], signed: [] }, { lock: { when: ["signed"] } }),
   donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }),
+  // Shut once it is issued, with its gifts; only a withdrawn one lets go of them, so that each can stand on a new one.
   receipts: life(
-    "issued",
-    { issued: ["withdrawn"], withdrawn: [] },
-    { lock: { when: ["withdrawn"], except: ["reason"] }, children: { receipt_lines: { via: "receipt_id", lock: true, release: { when: ["withdrawn"], columns: ["donation_id"] } } } },
+    "making",
+    { making: [{ to: "issued", requires: { children: { receipt_lines: 1 } } }, "withdrawn"], issued: ["withdrawn"], withdrawn: [] },
+    { lock: { when: ["issued", "withdrawn"], except: ["reason"] }, children: { receipt_lines: { via: "receipt_id", lock: true, release: { when: ["withdrawn"], columns: ["donation_id"] } } } },
   ),
   book_years: life(
     "open",

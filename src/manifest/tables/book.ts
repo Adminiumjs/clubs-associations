@@ -1,5 +1,5 @@
 /** Gifts with their receipts, and the cash book: one line a movement, in a year that is closed for good. */
-import { asked, askedWhen, at, bool, choice, count, createdAt, date, fk, fromSettings, id, int, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, fk, fromSettings, id, int, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
 import { BOOK, GIFTS } from "../parts.ts";
 
 export const DONATIONS: Table = table(
@@ -23,7 +23,10 @@ export const DONATIONS: Table = table(
   { module: GIFTS },
 );
 export const RECEIPT_FORMS = { de_single: "One gift", de_yearly: "All gifts of a year", letter: "A letter of thanks" };
-/** Made only when it is issued, so no draft takes a number; withdrawn, it stays and its gifts are free again. */
+/**
+ * Saved with its gifts, then issued, in one press: Adminium shuts it the moment it is issued, so its gifts have to stand on it
+ * before. Its number is taken as it is made; one that stopped in between is issued or withdrawn, and never deleted.
+ */
 export const RECEIPTS: Table = table(
   "receipts",
   "Gift receipt",
@@ -36,9 +39,9 @@ export const RECEIPTS: Table = table(
     text("name", 160, "Name", { ...opt, rules: personal }),
     text("address", 300, "Address", { ...opt, rules: personal }),
     choice("form", "Form", RECEIPT_FORMS),
-    date("issued_on", "Issued on", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
+    date("issued_on", "Issued on", { ...opt, rules: stampDay("state", "issued") }),
     fk("signer_id", "people", "Signed by", true),
-    choice("state", "State", { issued: "Issued", withdrawn: "Withdrawn" }, { default: "issued", tones: { issued: "pos", withdrawn: "neutral" } }),
+    choice("state", "State", { making: "Being made", issued: "Issued", withdrawn: "Withdrawn" }, { default: "making", tones: { making: "info", issued: "pos", withdrawn: "neutral" } }),
     fk("settings_id", "settings", "Tax notice", true, { rules: { linkable: { where: [{ column: "receipts_ok", eq: 1 }] }, ...askedWhen("form", "de_single", "de_yearly") } }),
     text("reason", 300, "Why withdrawn", { ...opt, rules: askedWhen("state", "withdrawn") }),
     sum("total", "Sum", "receipt_lines", "receipt_id", "amount"),

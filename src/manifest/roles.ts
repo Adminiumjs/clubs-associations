@@ -120,7 +120,16 @@ const TREASURER_PERMISSIONS = [
 ];
 const RUN_TYPED = ["title", "term", "due_on", "file_from", "file_until", "file_last_call", "payers_wanted", "wanted"];
 const TREASURER_LIMITS: Record<string, Limit> = {
+  // What was billed, paid, sent to the bank or put in the book is put right by a second row, never written over.
   dues: { writable: ["charge_key"] },
+  payments: { writable: ["voided", "bank_line_id"] },
+  refunds: { writable: ["state", "paid_on"] },
+  mandates: { writable: ["state", "last_used_on"] },
+  debit_files: { writable: ["state", "fingerprint"] },
+  debit_lines: { writable: ["state", "reason", "returned_on", "bank_charge"] },
+  bank_lines: { writable: ["state"] },
+  donations: { writable: ["person_id", "purpose", "state", "returned_on", "bank_line_id"] },
+  entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", ...RUN_TYPED] },
   people: { creatable: ["first_name", "last_name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },

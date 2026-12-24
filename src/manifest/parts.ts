@@ -13,3 +13,4 @@ export const PART_IDS = [SPORT, HOURS, MEETINGS, GIFTS, BOOK] as const;
 
 const part = (id: string, label: string) => ({ id, label: l(label), default: "on" });
 export const MODULES = [part(SPORT, "Training"), part(HOURS, "Helping and hours"), part(MEETINGS, "General meeting"), part(GIFTS, "Gifts and receipts"), part(BOOK, "Cash book")];
+export type PartKey = (typeof PART_IDS)[number];

@@ -149,7 +149,7 @@ const MEMBER_DOORS: Word[] = [
   { table: "proofs", ...GET, ...mine("person_id"), ...FAMILY, select: ["id", "member_id", "what", "valid_until"] },
   // ── papers and meetings ──
   { table: "donations", ...GET, ...mine("person_id"), module: "gifts", select: ["id", "day", "amount", "purpose", "state"] },
-  { table: "receipts", ...GET, ...mine("person_id"), module: "gifts", select: ["id", "number_seq", "name", "address", "form", "issued_on", "state", "total"] },
+  { table: "receipts", ...GET, ...mine("person_id"), module: "gifts", select: ["id", "number_seq", "name", "address", "form", "issued_on", "state", "total"], filters: [oneOf("state", "issued", "withdrawn")] },
   { table: "receipt_lines", ...GET, ...SIGNED_IN, module: "gifts", visibleWith: { table: "receipts", via: "receipt_id" }, select: ["id", "receipt_id", "day", "amount"] },
   { table: "meeting_people", ...GET, ...mine("person_id"), ...FAMILY, module: "meetings", select: ["id", "meeting_id", "member_id", "has_vote", "invited_on", "invited_how"] },
   { table: "meetings", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meeting_people", via: "meeting_id" }, select: ["id", "title", "starts_at", "place", "way", "how_to_join", "state", "why"], filters: [oneOf("state", "invited", "held", "signed", "called_off")] },

@@ -68,7 +68,7 @@ const WRITTEN: Producer[] = [
   { kind: "helpers_wanted", ...link("duty"), each: { from: "department_id", through: [{ table: "department_members", from: "department_id", to: "person_id" }] }, ...onTo("duties", "open", true) },
   { kind: "hours_half", ...link("member"), repeat: true, ...onMove("members", ["hours_told_at"], there("hours_told_at")) },
   { kind: "gift_thanks", ...link("gift"), ...onNew("donations") },
-  { kind: "receipt", ...link("receipt"), ...onNew("receipts") },
+  { kind: "receipt", ...link("receipt"), ...onTo("receipts", "state", "issued") },
   // ── the office itself ──
   { kind: "office_new", ...link("application"), ...toSetting("office_email"), ...onNew("applications") },
   { kind: "office_leaving", ...link("leaving"), ...toSetting("office_email"), ...onNew("notices", { column: "from_whom", in: ["member", "guardian"] }) },

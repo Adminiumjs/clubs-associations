@@ -105,17 +105,6 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
   return { ...bundle(files), key: manifest.key, version };
 }
 
-/** The example skin as a company uploads its own; `edit` changes `skin.json` first, and `key` names it another's. */
-export function skinBundle(options: { key?: string; edit?: (skin: { slots: Record<string, { c: unknown[] }> }) => void } = {}): Bundle {
-  const at = join(REPO, "skins", "harbour");
-  const manifest = JSON.parse(readFileSync(join(at, "manifest.json"), "utf8")) as { key: string; version: string; addOn: { skin: { assets: string[] } } };
-  manifest.key = options.key ?? manifest.key;
-  const skin = JSON.parse(readFileSync(join(at, "skin.json"), "utf8")) as { slots: Record<string, { c: unknown[] }> };
-  options.edit?.(skin);
-  const files = Object.fromEntries(manifest.addOn.skin.assets.map((path) => [path, readFileSync(join(at, path))]));
-  return { ...bundle({ ...files, "manifest.json": Buffer.from(JSON.stringify(manifest)), "skin.json": Buffer.from(JSON.stringify(skin)) }), key: manifest.key, version: manifest.version };
-}
-
 export interface Server {
   base: string;
   /** The e2e server's mail sink: `GET ${sink}/messages` lists what Adminium sent. */

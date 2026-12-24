@@ -10674,7 +10674,12 @@
             "rules": {
               "stamp": {
                 "set": "today",
-                "on": "create"
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "issued"
+                  ]
+                }
               }
             }
           },
@@ -10691,16 +10696,20 @@
             "ref": "state",
             "type": "enum",
             "enum": [
+              "making",
               "issued",
               "withdrawn"
             ],
             "label": {
               "en-US": "State"
             },
-            "default": "issued",
+            "default": "making",
             "rules": {
               "enumLabels": {
                 "labels": {
+                  "making": {
+                    "en-US": "Being made"
+                  },
                   "issued": {
                     "en-US": "Issued"
                   },
@@ -10709,6 +10718,7 @@
                   }
                 },
                 "tones": {
+                  "making": "info",
                   "issued": "pos",
                   "withdrawn": "neutral"
                 }
@@ -10792,8 +10802,19 @@
         "module": "gifts",
         "states": {
           "column": "state",
-          "initial": "issued",
+          "initial": "making",
           "moves": {
+            "making": [
+              {
+                "to": "issued",
+                "requires": {
+                  "children": {
+                    "receipt_lines": 1
+                  }
+                }
+              },
+              "withdrawn"
+            ],
             "issued": [
               "withdrawn"
             ],
@@ -10801,6 +10822,7 @@
           },
           "lock": {
             "when": [
+              "issued",
               "withdrawn"
             ],
             "except": [
@@ -14872,6 +14894,162 @@
             "reminder_id"
           ]
         },
+        "payments": {
+          "writable": [
+            "voided",
+            "bank_line_id"
+          ],
+          "creatable": [
+            "bill_id",
+            "amount",
+            "method",
+            "paid_at",
+            "account_id",
+            "till_receipt",
+            "voided",
+            "bank_line_id",
+            "client_key"
+          ]
+        },
+        "refunds": {
+          "writable": [
+            "state",
+            "paid_on"
+          ],
+          "creatable": [
+            "bill_id",
+            "payment_id",
+            "amount",
+            "reason",
+            "state",
+            "paid_on",
+            "client_key"
+          ]
+        },
+        "mandates": {
+          "writable": [
+            "state",
+            "last_used_on"
+          ],
+          "creatable": [
+            "payer_id",
+            "reference",
+            "typed_holder",
+            "typed_iban",
+            "typed_last4",
+            "signed_on",
+            "how",
+            "application_id",
+            "state",
+            "last_used_on"
+          ]
+        },
+        "debit_files": {
+          "writable": [
+            "state",
+            "fingerprint"
+          ],
+          "creatable": [
+            "run_id",
+            "message_id",
+            "due_on",
+            "creditor_name",
+            "creditor_iban",
+            "creditor_id",
+            "state",
+            "fingerprint",
+            "client_key"
+          ]
+        },
+        "debit_lines": {
+          "writable": [
+            "state",
+            "reason",
+            "returned_on",
+            "bank_charge"
+          ],
+          "creatable": [
+            "file_id",
+            "bill_id",
+            "attempt",
+            "mandate_id",
+            "end_to_end",
+            "text",
+            "state",
+            "reason",
+            "returned_on",
+            "bank_charge"
+          ]
+        },
+        "bank_lines": {
+          "writable": [
+            "state"
+          ],
+          "creatable": [
+            "account_id",
+            "year_id",
+            "day",
+            "amount",
+            "name",
+            "text",
+            "details",
+            "mark",
+            "state"
+          ]
+        },
+        "donations": {
+          "writable": [
+            "person_id",
+            "purpose",
+            "state",
+            "returned_on",
+            "bank_line_id"
+          ],
+          "creatable": [
+            "person_id",
+            "day",
+            "amount",
+            "way",
+            "purpose",
+            "state",
+            "returned_on",
+            "bank_line_id"
+          ]
+        },
+        "entries": {
+          "writable": [
+            "year_id",
+            "account_id",
+            "category_id",
+            "text",
+            "photo",
+            "sorted",
+            "between_key",
+            "bank_line_id"
+          ],
+          "creatable": [
+            "year_id",
+            "account_id",
+            "category_id",
+            "day",
+            "amount",
+            "text",
+            "photo",
+            "sorted",
+            "count_day",
+            "corrects_id",
+            "between_key",
+            "bank_line_id",
+            "payment_id",
+            "voided_id",
+            "file_id",
+            "line_id",
+            "refund_id",
+            "event_id",
+            "donation_id",
+            "donation_back_id"
+          ]
+        },
         "bills": {
           "writable": [
             "state",
@@ -15095,50 +15273,6 @@
             "client_key"
           ]
         },
-        "payments": {
-          "creatable": [
-            "bill_id",
-            "amount",
-            "method",
-            "paid_at",
-            "account_id",
-            "till_receipt",
-            "voided",
-            "bank_line_id",
-            "client_key"
-          ],
-          "writable": [
-            "bill_id",
-            "amount",
-            "method",
-            "paid_at",
-            "account_id",
-            "till_receipt",
-            "voided",
-            "bank_line_id",
-            "client_key"
-          ]
-        },
-        "refunds": {
-          "creatable": [
-            "bill_id",
-            "payment_id",
-            "amount",
-            "reason",
-            "state",
-            "paid_on",
-            "client_key"
-          ],
-          "writable": [
-            "bill_id",
-            "payment_id",
-            "amount",
-            "reason",
-            "state",
-            "paid_on",
-            "client_key"
-          ]
-        },
         "reminder_rounds": {
           "creatable": [
             "day",
@@ -15163,128 +15297,6 @@
             "bill_id",
             "level",
             "open_then"
-          ]
-        },
-        "mandates": {
-          "creatable": [
-            "payer_id",
-            "reference",
-            "typed_holder",
-            "typed_iban",
-            "typed_last4",
-            "signed_on",
-            "how",
-            "application_id",
-            "state",
-            "last_used_on"
-          ],
-          "writable": [
-            "payer_id",
-            "reference",
-            "typed_holder",
-            "typed_iban",
-            "typed_last4",
-            "signed_on",
-            "how",
-            "application_id",
-            "state",
-            "last_used_on"
-          ]
-        },
-        "debit_files": {
-          "creatable": [
-            "run_id",
-            "message_id",
-            "due_on",
-            "creditor_name",
-            "creditor_iban",
-            "creditor_id",
-            "state",
-            "fingerprint",
-            "client_key"
-          ],
-          "writable": [
-            "run_id",
-            "message_id",
-            "due_on",
-            "creditor_name",
-            "creditor_iban",
-            "creditor_id",
-            "state",
-            "fingerprint",
-            "client_key"
-          ]
-        },
-        "debit_lines": {
-          "creatable": [
-            "file_id",
-            "bill_id",
-            "attempt",
-            "mandate_id",
-            "end_to_end",
-            "text",
-            "state",
-            "reason",
-            "returned_on",
-            "bank_charge"
-          ],
-          "writable": [
-            "file_id",
-            "bill_id",
-            "attempt",
-            "mandate_id",
-            "end_to_end",
-            "text",
-            "state",
-            "reason",
-            "returned_on",
-            "bank_charge"
-          ]
-        },
-        "bank_lines": {
-          "creatable": [
-            "account_id",
-            "year_id",
-            "day",
-            "amount",
-            "name",
-            "text",
-            "details",
-            "mark",
-            "state"
-          ],
-          "writable": [
-            "account_id",
-            "year_id",
-            "day",
-            "amount",
-            "name",
-            "text",
-            "details",
-            "mark",
-            "state"
-          ]
-        },
-        "donations": {
-          "creatable": [
-            "person_id",
-            "day",
-            "amount",
-            "way",
-            "purpose",
-            "state",
-            "returned_on",
-            "bank_line_id"
-          ],
-          "writable": [
-            "person_id",
-            "day",
-            "amount",
-            "way",
-            "purpose",
-            "state",
-            "returned_on",
-            "bank_line_id"
           ]
         },
         "receipts": {
@@ -15383,52 +15395,6 @@
             "user_id",
             "from_on",
             "to_on"
-          ]
-        },
-        "entries": {
-          "creatable": [
-            "year_id",
-            "account_id",
-            "category_id",
-            "day",
-            "amount",
-            "text",
-            "photo",
-            "sorted",
-            "count_day",
-            "corrects_id",
-            "between_key",
-            "bank_line_id",
-            "payment_id",
-            "voided_id",
-            "file_id",
-            "line_id",
-            "refund_id",
-            "event_id",
-            "donation_id",
-            "donation_back_id"
-          ],
-          "writable": [
-            "year_id",
-            "account_id",
-            "category_id",
-            "day",
-            "amount",
-            "text",
-            "photo",
-            "sorted",
-            "count_day",
-            "corrects_id",
-            "between_key",
-            "bank_line_id",
-            "payment_id",
-            "voided_id",
-            "file_id",
-            "line_id",
-            "refund_id",
-            "event_id",
-            "donation_id",
-            "donation_back_id"
           ]
         }
       }
@@ -19960,6 +19926,16 @@
         "issued_on",
         "state",
         "total"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "in",
+          "value": [
+            "issued",
+            "withdrawn"
+          ]
+        }
       ]
     },
     {
@@ -21614,8 +21590,10 @@
       {
         "kind": "receipt",
         "link": "receipt_id",
-        "onCreate": {
-          "table": "receipts"
+        "onChange": {
+          "table": "receipts",
+          "column": "state",
+          "to": "issued"
         },
         "gate": {
           "setting": {

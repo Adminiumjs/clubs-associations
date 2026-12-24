@@ -307,7 +307,7 @@
   "mb.me.saveAddress": "Save the address",
   "mb.me.addressSaved": "Your new address is noted.",
   "mb.me.signIn": "How you sign in",
-  "mb.me.signInSub": "You sign in with this address. Only the office can change it, so that nobody can take your account.",
+  "mb.me.signInSub": "With the mail address you opened this page with. Only the office can change it, so that nobody can take your account.",
   "mb.me.ask": "Ask the office",
   "mb.me.askSubject": "My mail address has changed",
   "mb.me.data": "Take my data along",

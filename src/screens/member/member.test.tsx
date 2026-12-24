@@ -47,10 +47,6 @@ describe("the account", () => {
     expect(said(page)).toMatch(/Until today: … 3000, mandate TSV-1-1. It has ended/);
     expect(ofSelin(world).map((m) => [m["typed_last4"] ?? m["last4"], m["state"]])).toEqual([["3000", "ended"], ["2051", "active"]]);
   });
-  it("says which address somebody signs in with", async () => {
-    const { page, world } = await openMember("account", SELIN);
-    expect(said(page)).toContain(String(person(world, "Selin Brandt")["sign_in_email"]));
-  });
   it("a debit too soon for the new account comes later, and the day is said", async () => {
     const { page } = await openMember("account", { ...SELIN, prepare: (w) => owing(w, "2027-03-12") });
     await type(field(page, "Account number (IBAN)"), "DE02120300000000202051");

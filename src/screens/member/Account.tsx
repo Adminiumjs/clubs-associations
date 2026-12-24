@@ -42,7 +42,7 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
             </div>
             <div className="mb-col">
               <Address port={port} me={family.me} onDone={again} />
-              <SignsIn port={port} me={family.me} />
+              <SignsIn port={port} />
               <Rare port={port} leaves={family.people.length > 0} />
             </div>
           </div>
@@ -177,13 +177,12 @@ function Address({ port, me, onDone }: { port: PublicPort; me: Row; onDone: () =
     </Sect>
   );
 }
-function SignsIn({ port, me }: { port: PublicPort; me: Row }) {
+function SignsIn({ port }: { port: PublicPort }) {
   const { t } = useI18n();
   const mail = clubMail(port);
   return (
     <Sect title={t("mb.me.signIn")}>
       <div className="col" style={{ paddingTop: 12 }}>
-        <p><b><bdi dir="ltr">{str(me["sign_in_email"]) ?? ""}</bdi></b></p>
         <p>{t("mb.me.signInSub")}</p>
         {mail === null ? null : <div><a className="btn" href={`mailto:${mail}?subject=${encodeURIComponent(t("mb.me.askSubject"))}`}><Icon name="mail" /><span>{t("mb.me.ask")}</span></a></div>}
       </div>

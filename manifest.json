@@ -19904,7 +19904,6 @@
       ],
       "select": [
         "id",
-        "sign_in_email",
         "first_name",
         "last_name",
         "name",

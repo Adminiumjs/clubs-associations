@@ -206,7 +206,7 @@ export function BankPane(props: PaneProps) {
     <ClubForm {...props} fields={[
       { c: "creditor_name", need: true, hint: "office.set.h.creditor_name" },
       { c: "creditor_id", hint: "office.set.h.creditor_id", check: (typed) => { const is = checkCreditorId(typed); return is.ok ? { ok: true, value: is.id } : { ok: false, why: "office.set.creditorWrong" }; } },
-      { c: "creditor_iban", check: (typed) => { const is = checkIban(typed); return is.ok ? { ok: true, value: is.iban } : { ok: false, why: is.fault === "digits" ? "office.set.ibanTypo" : "office.set.ibanWrong" }; } },
+      { c: "creditor_iban", check: (typed) => { const is = checkIban(typed); return is.ok ? { ok: true, value: is.iban } : { ok: false, why: is.fault === "country" ? "office.set.ibanWrong" : "office.set.ibanTypo" }; } },
       { c: "creditor_bic", half: true, check: (typed) => { const bic = typed.replace(/\s/g, "").toUpperCase(); return /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic) ? { ok: true, value: bic } : { ok: false, why: "office.set.bicWrong" }; } }, { c: "bank_name", half: true },
       { c: "notice_days", is: "number", min: 14, max: 60, hint: "office.set.h.notice_days" }, { c: "upload_days", is: "number", min: 1, max: 14, hint: "office.set.h.upload_days" },
       ...(board ? [{ c: "second_look", is: "tick" as const, asNumber: true, hint: "office.set.h.second_look" as const }] : []),

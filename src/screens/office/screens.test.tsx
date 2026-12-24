@@ -245,3 +245,29 @@ describe("today", () => {
     expect(textOf(main(after))).not.toContain("Castellan");
   });
 });
+
+describe("how a payer pays", () => {
+  it("takes a signed sheet, says what is wrong with it, and never shows the account again", async () => {
+    const start = await openStaff("today", { as: "lena" });
+    const by = rows(start.world, "people").find((p) => p["mandate_id"] == null && p["email"] != null && rows(start.world, "members").some((m) => m["person_id"] === p["id"] && m["state"] === "active") && !rows(start.world, "household_people").some((h) => h["person_id"] === p["id"]))!;
+    await clean();
+    const { page, world } = await openStaff("household", { as: "lena", rest: `p${String(by["id"])}` });
+    expect(textOf(main(page))).toContain("By bank transfer.");
+    await press(control(page, "Ask by mail for a mandate"));
+    expect(personOf(world, String(by["last_name"]), String(by["first_name"]))["mandate_asked_at"]).toBeTruthy();
+    await press(control(page, "Type in a signed sheet"));
+    await type(field(dialog(), "IBAN"), "DE89 3704 0044 0532 0130 01");
+    await press(control(dialog(), "Save"));
+    expect(textOf(dialog())).toContain("There is a typing mistake in it.");
+    await type(field(dialog(), "IBAN"), "de89 3704 0044 0532 0130 00");
+    await type(field(dialog(), "Signed on"), "2023-01-01");
+    await press(control(dialog(), "Save"));
+    expect(textOf(dialog())).toContain("more than three years old");
+    await type(field(dialog(), "Signed on"), "2027-02-27");
+    await press(control(dialog(), "Save"));
+    await settle();
+    expect(rows(world, "mandates").filter((m) => m["payer_id"] === by["id"])).toMatchObject([{ iban: "DE89370400440532013000", last4: "3000", how: "paper", signed_on: "2027-02-27", state: "active" }]);
+    expect(textOf(main(page))).toContain("By debit. The mandate is signed.");
+    expect(textOf(page)).not.toContain("3000");
+  });
+});

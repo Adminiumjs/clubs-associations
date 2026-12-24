@@ -21,9 +21,12 @@ const ICONS: Record<PartOf, IconName> = { club: "id-card", departments: "users-r
 /** The treasurer's own; everything else is the board's. */
 const MONEY: readonly PartOf[] = ["bank", "late", "gifts", "book"];
 export const PANES: Record<Exclude<PartOf, "look">, (props: PaneProps) => ReactNode> = { club: WhoPane, departments: DepartmentsPane, kinds: KindsPane, offices: OfficesPane, closures: ClosuresPane, year: YearPane, bank: BankPane, late: LatePane, gifts: GiftsPane, book: BookPane, mails: MailsPane };
+/** The lists the secretary keeps too. */
+const LISTS: Partial<Record<PartOf, string>> = { departments: "departments", kinds: "member_kinds", offices: "offices", closures: "closures" };
 export const partsFor = (port: StaffPort): PartOf[] => {
-  const whole = port.me().roles.includes("board");
-  return PARTS.filter((p) => (whole || MONEY.includes(p)) && (p !== "gifts" || port.has(GIFTS)) && (p !== "book" || port.has(BOOK)));
+  const me = port.me();
+  const whole = me.roles.includes("board");
+  return PARTS.filter((p) => (whole || (MONEY.includes(p) ? me.roles.includes("treasurer") : LISTS[p] !== undefined && me.can(LISTS[p], "create"))) && (p !== "gifts" || port.has(GIFTS)) && (p !== "book" || port.has(BOOK)));
 };
 
 /** How each part stands, in a line. */

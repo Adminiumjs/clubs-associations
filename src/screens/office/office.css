@@ -701,3 +701,10 @@
   align-items: center;
   justify-content: space-between;
 }
+.jy .o-pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+}

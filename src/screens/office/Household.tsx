@@ -14,6 +14,7 @@ import { today, type StaffPort } from "../../staff/port.ts";
 import { addHousehold, ageOf, countAgain, holds, intoHousehold, isHere, nameOf, outOfHousehold, payerOf, paysFor, paysForAll, priceByHand, priceOf, signInWith, type AsWhat, type Priced, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { Paying } from "./Paying.tsx";
 import { Ask, Deps, FindPerson, Line, Office, Part, PersonSheet, registerOf, saved, To, ToBtn, Trouble } from "./parts.tsx";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
@@ -124,6 +125,7 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
         <Part title={t("office.home.how")}><Price home={home} payers={payers} first={first} by={byHand ? household : null} /></Part>
       )}
       {priced === null && members.length > 0 ? <p className="mut">{t("office.home.noSums")}</p> : null}
+      <Paying port={port} payers={payers.map((p) => all.people.get(p)).filter((p) => p !== undefined)} />
       {people.length > 1 && writes && household !== null ? <p className="row wrap">{people.map((p) => <Btn key={String(p["id"])} kind="quiet" onClick={() => setSheet({ out: p })}>{t("office.home.outName", { name: first(p["id"]) })}</Btn>)}</p> : null}
       {sheet === "price" ? <ByHand port={port} household={household!} rules={rules} onClose={() => setSheet(null)} /> : null}
       {sheet === "add" ? <AddSheet port={port} home={home} onClose={() => setSheet(null)} /> : null}

@@ -6,7 +6,7 @@ import { formatFor } from "../i18n/format.ts";
 import { dueAfterNotice } from "../sepa/index.ts";
 import { readToday, waiting } from "../screens/office/today.ts";
 import { newKey, today, type StaffPort } from "../staff/port.ts";
-import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, change, checkGuardian, comeBack, confirmNotice, died, groupFor, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, payerOf, paysFor, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, withdrawNotice } from "../staff/ports/office.ts";
+import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, change, checkGuardian, comeBack, confirmNotice, died, groupFor, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, withdrawNotice } from "../staff/ports/office.ts";
 import { preview } from "../staff/ports/money.ts";
 import { clubOn, IBANS, ok, why, ZONE, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -160,6 +160,22 @@ for (const [engine, there] of ENGINES)
       expect([await later("2027-H1"), await later("2027-H2")]).toEqual([7_000, 9_000]);
       // The treasurer looks, and leaves the family to the office.
       expect(await code(paysFor(murat!, ruth.member, household, String(karl.person["id"])))).toBe("TABLE_FORBIDDEN");
+    });
+
+    it("types in a signed sheet, and can't read the account afterwards", async () => {
+      const { person } = await addMember(s(), { person: { first_name: "Vera", last_name: "Blum", born_on: "1950-01-01", email: co.mailbox("vera"), language: "en-US", ...home }, member: kind() });
+      const now = async () => (await s().row("people", String(person["id"])))!;
+      await askToSign(s(), person);
+      await co.until(async () => (await co.mails(co.mailbox("vera"))).length > 0, "the mail with the link to sign", 90_000, 1_000);
+      await paperMandate(s(), person, { holder: "Vera Blum", iban: IBANS[0], last4: IBANS[0].slice(-4), signedOn: "2027-01-08" });
+      expect(yes((await now())["has_mandate"])).toBe(true);
+      expect(await code(s().rows("mandates"))).toBe("TABLE_FORBIDDEN");
+      // Another account is a new sheet: the one before it ends.
+      await paperMandate(s(), await now(), { holder: "Vera Blum", iban: IBANS[2], last4: IBANS[2].slice(-4), signedOn: "2027-01-11" });
+      const hers = (await co.rows("mandates")).filter((m) => String(m["payer_id"]) === String(person["id"]));
+      expect(hers.map((m) => [m["last4"], m["state"], String(m["id"]) === String(hers.at(-1)!["id"])]).sort()).toEqual([[IBANS[0].slice(-4), "ended", false], [IBANS[2].slice(-4), "active", true]].sort());
+      const mine = hers.find((m) => m["state"] === "active")!;
+      expect(String((await now())["mandate_id"])).toBe(String(mine["id"]));
     });
 
     it("confirms a notice, takes it back, and ends a membership only with day and reason", async () => {

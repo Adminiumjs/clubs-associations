@@ -423,6 +423,15 @@ export async function priceOf(port: StaffPort, household: Row | null, members: r
   return { lines, price: household === null ? null : (result.households.find((h) => h.householdId === String(household["id"])) ?? null) };
 }
 
+// ── by debit ─────────────────────────────────────────────────────────────────
+/** A signed sheet, typed in once. Whoever types it can't read it back; an earlier mandate of the same payer ends, one from a press that broke off too. */
+export async function paperMandate(port: StaffPort, payer: Row, sheet: { holder: string; iban: string; last4: string; signedOn: string }): Promise<void> {
+  const mandate = await port.save("mandates", { payer_id: payer["id"], typed_holder: sheet.holder, typed_iban: sheet.iban, typed_last4: sheet.last4, signed_on: sheet.signedOn, how: "paper" });
+  await port.update("people", String(payer["id"]), { mandate_id: mandate["id"] });
+}
+/** Adminium mails them a link to sign on their own phone; every press asks once more. */
+export const askToSign = (port: StaffPort, payer: Row): Promise<Row> => port.update("people", String(payer["id"]), { mandate_asked_at: new Date(port.now()).toISOString() });
+
 // ── people nobody needs any more ─────────────────────────────────────────────
 export interface NotNeeded { person: Row; /** The day since when. */ since: string; member: Row | null }
 /** Two years after the last membership; until then somebody may come back, or a question about it come up. */

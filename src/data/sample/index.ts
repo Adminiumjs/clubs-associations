@@ -18,7 +18,7 @@ import { bookRows } from "./book.ts";
 import { clubRows } from "./club.ts";
 import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./maker.ts";
 import { meetingsRows } from "./meetings.ts";
-import { moneyRows } from "./money.ts";
+import { moneyLinks, moneyRows } from "./money.ts";
 import { officeRows } from "./office.ts";
 import { sportRows } from "./sport.ts";
 import { TEAM } from "./team.ts";
@@ -34,14 +34,14 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.k
 const ORDER = [
   "book_years", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
   "people", "households", "household_people", "guardian_links", "consents", "certificate_notes", "applications", "application_people", "mandates", "members", "department_members", "group_members", "notices", "proofs", "fee_exceptions",
-  "trainings", "attendance", "duties", "duty_people", "hours", "meetings", "agenda_items", "meeting_people", "results", "minutes", "office_terms", "fee_runs", "fee_run_parts", "bills", "dues", "debit_files", "debit_lines", "bank_lists", "bank_lines",
-  "payments", "refunds", "reminders", "donations", "receipts", "receipt_lines", "entries",
+  "trainings", "attendance", "duties", "duty_people", "hours", "meetings", "agenda_items", "meeting_people", "results", "minutes", "office_terms", "fee_runs", "fee_run_parts", "bills", "debit_files", "debit_lines", "bank_lines",
+  "payments", "refunds", "reminder_rounds", "reminders", "dues", "donations", "receipts", "receipt_lines", "entries",
 ];
 /** Two rows that point at each other: the file names the one that is written first, and this column stays open in it. */
 const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "settings.logo"];
 export function sampleRows(): Sample {
   const s = new Sample();
-  for (const part of [clubRows, officeRows, moneyRows, meetingsRows, bookRows, sportRows]) part(s);
+  for (const part of [clubRows, officeRows, moneyRows, moneyLinks, meetingsRows, bookRows, sportRows]) part(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
 }

@@ -452,12 +452,12 @@ export interface PriceLine { payerId: string; memberId: string | null; code: str
 export interface Priced { lines: PriceLine[]; price: HouseholdPrice | null }
 /**
  * What a year costs a household and how the price came about, worked out as if nothing had been billed yet. Null for whoever
- * may not read what a fee is made of. It reads what a run reads, but for what was billed and by which account: neither
+ * may not read what a fee is made of. It reads what a run reads, but for what was billed, in which run, and by which account: neither
  * changes a price, and the secretary sees neither.
  */
 export async function priceOf(port: StaffPort, household: Row | null, members: readonly string[], term: string): Promise<Priced | null> {
   if (!["fee_exceptions", "proofs", "fee_rules"].every((t) => port.me().can(t, "read"))) return null;
-  const all: StaffPort = { ...port, rows: async (table, query) => (table === "dues" || table === "mandates" ? [] : port.rows(table, query)) };
+  const all: StaffPort = { ...port, rows: async (table, query) => (["dues", "mandates", "fee_runs"].includes(table) ? [] : port.rows(table, query)) };
   const result = await preview(all, { term, dueOn: `${term.slice(0, 4)}-12-31` });
   const lines = result.bills.flatMap((b) => b.lines.filter((l) => l.memberId !== null && members.includes(String(l.memberId))).map((l): PriceLine => ({ payerId: b.payerId, memberId: l.memberId, code: l.code, ruleId: l.ruleId, kind: l.kind, amount: l.amount, ...(l.single === undefined ? {} : { single: l.single }) })));
   return { lines, price: household === null ? null : (result.households.find((h) => h.householdId === String(household["id"])) ?? null) };

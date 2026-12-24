@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { num, yes, type Row } from "../data/rows.ts";
 import { inParts } from "../fees/index.ts";
 import { announce, booked, cameBack, finishRun, makeFiles, openForFile, preview, readyForLook, saveRun, textOf, uploaded } from "../staff/ports/money.ts";
+import { hanging } from "../screens/money/testing/slow.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { clubOn, PORT_BASE, why } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -82,7 +83,13 @@ for (const [i, [engine, there]] of ENGINES.entries())
       await back();
       const ready = await openForFile(murat, days.dueOn);
       expect(ready).toHaveLength(DEBITED);
-      const files = await timed("two files saved", () => makeFiles(murat, days.dueOn, ready, { run: String(run["id"]), lead: "Fees" }));
+      let silences = 0;
+      let pressed: Promise<Row[] | Error> | undefined;
+      const files = await timed("two files saved", () => makeFiles(hanging(murat, "debit_files", 3_000), days.dueOn, ready, { run: String(run["id"]), lead: "Fees", onSilence: () => { silences += 1; pressed = (async () => makeFiles(await co.portOf("treasurer"), days.dueOn, ready, { run: String(run["id"]), lead: "Fees" }))().catch((e: Error) => e); } }));
+      expect(silences, "the page heard nothing for a while").toBe(1);
+      const other = await pressed;
+      if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: the second press: ${other instanceof Error ? other.message : JSON.stringify(other?.map((f) => f["id"]))}\n`);
+      expect(await murat.rows("debit_files")).toHaveLength(2);
       expect(files.map((f) => num(f["count"]))).toEqual([1_000, DEBITED - 1_000]);
       expect(await openForFile(murat, days.dueOn)).toEqual([]);
       for (const file of files) {

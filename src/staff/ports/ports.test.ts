@@ -40,7 +40,7 @@ describe("a run on the made-up club", () => {
     const result = await preview(port, { term: days.term, dueOn: days.dueOn });
     expect([result.problems, result.held]).toEqual([[], []]);
     const billed = new Set(result.bills.flatMap((b) => b.lines.map((l) => l.memberId)));
-    expect([result.bills.length, billed.size]).toEqual([151, 240]);
+    expect([result.bills.length, billed.size]).toEqual([150, 239]);
     // The window closes after the first part.
     await saveRun(port, days, result, () => { throw new Error("closed"); }).catch(() => undefined);
     const run = String((await port.rows("fee_runs", { order: "id.desc", limit: 1 }))[0]!["id"]);
@@ -60,6 +60,6 @@ describe("a run on the made-up club", () => {
     await addMember(lena, { person: { first_name: "New", last_name: "One", born_on: "1990-01-01" }, member: { kind_id: "1", joined_on: "2027-03-01" } });
     expect(await finishRun(murat, run, await preview(murat, { id: String(run["id"]), term: days.term, dueOn: days.dueOn }))).toBe(false);
     await dropRun(murat, String(run["id"]));
-    expect([(await murat.rows("fee_runs")).length, (await murat.rows("bills")).filter((b) => b["run_id"] === run["id"]).length]).toEqual([0, 0]);
+    expect([(await murat.rows("fee_runs")).filter((r) => r["term"] === "2028").length, (await murat.rows("bills")).filter((b) => b["run_id"] === run["id"]).length]).toEqual([0, 0]);
   });
 });

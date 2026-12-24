@@ -9,6 +9,8 @@ afterEach(clean);
 const SELIN = { as: "Selin Brandt" };
 const said = (page: HTMLElement): string => textOf(page.querySelector("main"));
 const rows = (w: World, ref: string) => w.read(ADMINIUM, ref);
+/** The sample has mandates of a whole club. */
+const ofSelin = (w: World) => rows(w, "mandates").filter((m) => String(m["payer_id"]) === String(person(w, "Selin Brandt")["id"]));
 const tick = (page: HTMLElement) => press(page.querySelector<HTMLElement>('input[type="checkbox"]')!);
 
 describe("what is owed", () => {
@@ -35,14 +37,14 @@ describe("the account", () => {
     const { page, world } = await openMember("account", { ...SELIN, prepare: owing });
     await press(control(page, "Use this account"));
     expect(said(page)).toContain("Without this tick the club may not debit anything.");
-    expect(rows(world, "mandates")).toHaveLength(1);
+    expect(ofSelin(world)).toHaveLength(1);
     await type(field(page, "Account number (IBAN)"), "DE02 1203 0000 0000 2020 51");
     await tick(page);
     await press(control(page, "Use this account"));
     expect(said(page)).toContain("The new account is noted");
     expect(said(page)).toMatch(/Your €264.00 come from it on Fri 26 Mar/);
     expect(said(page)).toMatch(/Until today: … 3000, mandate TSV-1-1. It has ended/);
-    expect(rows(world, "mandates").map((m) => [m["typed_last4"] ?? m["last4"], m["state"]])).toEqual([["3000", "ended"], ["2051", "active"]]);
+    expect(ofSelin(world).map((m) => [m["typed_last4"] ?? m["last4"], m["state"]])).toEqual([["3000", "ended"], ["2051", "active"]]);
   });
   it("a debit too soon for the new account comes later, and the day is said", async () => {
     const { page } = await openMember("account", { ...SELIN, prepare: (w) => owing(w, "2027-03-12") });
@@ -75,7 +77,7 @@ describe("giving notice", () => {
     expect(said(page)).toMatch(/Mila's last day.*31.*December 2027/);
     await press(control(page, "Give notice for Mila"));
     expect(said(page)).toContain("Received Mon 1 Mar, 19:00.");
-    expect(rows(world, "notices").map((n) => [String(n["member_id"]), n["last_day"], n["state"]])).toEqual([[String(memberOf(world, "Mila Brandt")["id"]), "2027-12-31", "new"]]);
+    expect(rows(world, "notices").filter((n) => String(n["member_id"]) === String(memberOf(world, "Mila Brandt")["id"])).map((n) => [n["last_day"], n["state"]])).toEqual([["2027-12-31", "new"]]);
     expect(has(page, /Give notice for/)).toBe(false);
   });
   it("too late for this year says until when it would have had to come", async () => {

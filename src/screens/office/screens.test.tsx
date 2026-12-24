@@ -240,11 +240,12 @@ describe("the settings", () => {
   });
   it("refuse an account number with a typing mistake, and lock the year once fees were announced", async () => {
     const { page, world } = await openStaff("settings", { as: "murat", rest: "bank" });
+    const before = rows(world, "settings")[0]!["creditor_iban"];
     await type(field(page, "Account holder"), "SV Example");
     await type(field(page, "The club's IBAN"), "DE02 5001 0517 0137 0750 31");
     await press(control(page, "Save"));
     expect(textOf(main(page))).toContain("There is a typing mistake in it.");
-    expect(rows(world, "settings")[0]!["creditor_iban"] ?? null).toBeNull();
+    expect(rows(world, "settings")[0]!["creditor_iban"]).toBe(before);
     await type(field(page, "The club's IBAN"), "de02 5001 0517 0137 0750 30");
     await press(control(page, "Save"));
     expect(rows(world, "settings")[0]).toMatchObject({ creditor_iban: "DE02500105170137075030", creditor_name: "SV Example" });

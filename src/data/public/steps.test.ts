@@ -128,6 +128,8 @@ describe("the last day of a notice", () => {
   it("counts from the day itself, and by a year that begins in July", () => {
     expect(lastDay("2027-03-15", { ...rule, onlyAtYearEnd: false })).toEqual({ day: "2027-06-15", missed: null });
     expect(lastDay("2027-03-15", { ...rule, yearStarts: 7 }).day).toBe("2027-06-30");
+    // Three months to 30 June: 31 March is in time, 1 April is not.
+    expect(["2027-03-31", "2027-04-01"].map((on) => lastDay(on, { ...rule, yearStarts: 7 }).day)).toEqual(["2027-06-30", "2028-06-30"]);
     expect(lastDay("2027-12-31", { ...rule, months: 0 }).day).toBe("2027-12-31");
     // More months than a year has: never an end that has passed.
     expect(lastDay("2027-03-01", { ...rule, months: 12 }).day).toBe("2028-12-31");

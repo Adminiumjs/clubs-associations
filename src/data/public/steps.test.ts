@@ -50,7 +50,7 @@ describe("joining", () => {
   it("sends a parent as the payer who is no member, and the first of the family as one who is", () => {
     const at = { day: DAY, now: "2027-03-01T18:05:00.000Z", language: "en-US" };
     const parent = applicationOf(roths({ way: "debit", iban: "DE89 3704 0044 0532 0130 00", holder: "Anna Roth", mandateAt: "2027-03-01T18:04:00.000Z" }), at);
-    expect(parent.values).toMatchObject({ payer_is: "other", payer_name: "Anna Roth", payer_email: "anna.roth@example.com", payer_promise_at: "2027-03-01T18:00:00.000Z", mandate_wanted: true, iban: "DE89370400440532013000", last4: "3000", holder: "Anna Roth", wanted_from: DAY });
+    expect(parent.values).toMatchObject({ payer_is: "applicant", first_name: "Anna", last_name: "Roth", email: "anna.roth@example.com", payer_promise_at: "2027-03-01T18:00:00.000Z", mandate_wanted: true, iban: "DE89370400440532013000", last4: "3000", holder: "Anna Roth", wanted_from: DAY });
     expect(parent.people.map((p) => [p["first_name"], p["born_on"]])).toEqual([["Ben", "2016-05-14"], ["Lia", "2022-09-03"]]);
     const all = applicationOf(roths({ meToo: person("me", "", "2.2.1986"), way: "transfer", iban: "DE89370400440532013000" }), at);
     expect(all.values).toMatchObject({ payer_is: "applicant" });

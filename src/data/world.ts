@@ -117,11 +117,12 @@ export class World {
     this.tick();
   }
 
-  /** Rows of a sample no real Adminium would hold: a value out of its list or range, one missing, a pair that may be there once. */
+  /** Rows of a sample no real Adminium would hold: a value out of its list or range, one missing, a pair that may be there once, a link to a row that is closed. */
   refused(): string[] {
     return TABLES.flatMap((t) => this.rows.get(t.ref)!.flatMap((row) => {
       try {
         this.complete(t, row);
+        this.links(t, row, null, undefined, true);
         return [];
       } catch (error) {
         return [`${t.ref} ${String(row["id"])}: ${JSON.stringify((error as { details?: unknown }).details)}`];
@@ -429,12 +430,19 @@ const links = table(child).columns.filter((c) => c.references === parent);
   }
 
   // ── what Adminium refuses ──
-  private links(t: Table, row: Row, before: Row | null, which: (c: Column) => boolean = () => true): void {
+  private links(t: Table, row: Row, before: Row | null, which: (c: Column) => boolean = () => true, brought = false): void {
+    // This row's side of a pair: a column of its own, or one of the row a link of it names ("bill_id.payer_id").
+    const ours = (path: string): unknown => {
+      const [own, far] = path.split(".") as [string, string | undefined];
+      return far === undefined ? row[own] : this.find(t.columns.find((c) => c.ref === own)!.references!, row[own])?.[far];
+    };
     for (const c of t.columns.filter(which)) {
       if (c.references === undefined || empty(row[c.ref]) || alike(before?.[c.ref], row[c.ref])) continue;
       const named = this.find(c.references, row[c.ref]) ?? invalid(c.ref, "not-found");
       const { where = [], same = [] } = (c.rules?.["linkable"] ?? {}) as { where?: Where[]; same?: { column: string; as: string }[] };
-      if (!where.every((w) => meets(named, w)) || !same.every((x) => empty(named[x.column]) ? empty(row[x.as]) : alike(named[x.column], row[x.as]))) invalid(c.ref, "not-allowed");
+      // What is worked out from rows that come later in a sample is judged by Adminium before they are there.
+      const worked = (TABLES.find((x) => x.ref === c.references)?.columns ?? []).flatMap((x) => (x.rules?.["formula"] === undefined && x.rules?.["rollup"] === undefined ? [] : [x.ref, (x.rules["rollup"] as { balance?: { column: string } } | undefined)?.balance?.column]));
+      if (!where.every((w) => (brought && worked.includes(w.column)) || meets(named, w)) || !same.every((x) => empty(named[x.column]) ? empty(ours(x.as)) : alike(named[x.column], ours(x.as)))) invalid(c.ref, "not-allowed");
     }
   }
   /** What a row must hold: the columns that may not be empty, and those another value asks for. */

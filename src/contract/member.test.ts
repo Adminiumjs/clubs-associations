@@ -126,7 +126,7 @@ for (const [engine, there] of ENGINES)
         expect(await page.rows("join").catch(() => [])).toEqual([]);
       });
       const [application, ...more] = (await co.rows("applications")).filter((a) => a["email"] === co.mailbox("jan"));
-      expect([more.length, application!["payer_is"], application!["iban"], yes(application!["mandate_wanted"])]).toEqual([0, "other", IBANS[1], true]);
+      expect([more.length, application!["payer_is"], application!["iban"], yes(application!["mandate_wanted"])]).toEqual([0, "applicant", IBANS[1], true]);
       expect(application!["payer_promise_at"]).not.toBeNull();
 
       const office = await desk("secretary");
@@ -134,6 +134,7 @@ for (const [engine, there] of ENGINES)
       expect(people.map((p) => p["first_name"]).sort()).toEqual(["Ben", "Mia"]);
       const [mandate] = (await co.rows("mandates")).filter((m) => String(m["application_id"]) === String(application!["id"]));
       const jan = await co.row("people", mandate!["payer_id"]);
+      expect((await co.rows("people")).filter((p) => p["last_name"] === "Novak" && p["first_name"] === "Jan"), "the parent once").toHaveLength(1);
       expect([jan["sign_in_email"], String(jan["mandate_id"]), mandate!["last4"]]).toEqual([co.mailbox("jan"), String(mandate!["id"]), IBANS[1].slice(-4)]);
       expect(members.map((m) => String(m["number_seq"])).every((n) => Number(n) > 0)).toBe(true);
       const children = [await tie(jan, people[0]!), await tie(jan, people[1]!)];
@@ -188,7 +189,7 @@ for (const [engine, there] of ENGINES)
       });
       await as("otto", async (page) => {
         const { bills } = await readOwing(page);
-        expect(bills.map((b) => [b.standing, b.open, b.paidOn, b.lines.map((l) => l["text"])])).toEqual(expect.arrayContaining([["paid", 0, today(page), ["Club shirt"]], ["transfer", 60, null, ["Base fee"]]]));
+        expect(bills.map((b) => [b.standing, b.open, b.paidOn, b.lines.map((l) => l["text"])])).toEqual(expect.arrayContaining([["paid", 0, today(page), ["Club shirt"]], ["transfer", 60, null, ["Base fee: Otto"]]]));
         expect(first(bills)!.standing).toBe("transfer");
         expect(bills.every((b) => /^B-\d+$/.test(referenceOf(b.row)))).toBe(true);
       });

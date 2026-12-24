@@ -8259,12 +8259,6 @@
                     "column": "balance",
                     "gt": 0
                   }
-                ],
-                "same": [
-                  {
-                    "column": "mandate_id",
-                    "as": "mandate_id"
-                  }
                 ]
               }
             },
@@ -8308,6 +8302,12 @@
                   {
                     "column": "state",
                     "eq": "active"
+                  }
+                ],
+                "same": [
+                  {
+                    "column": "payer_id",
+                    "as": "bill_id.payer_id"
                   }
                 ]
               }

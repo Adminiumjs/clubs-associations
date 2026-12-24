@@ -84,10 +84,11 @@ export const DEBIT_LINES: Table = table(
     id,
     createdAt,
     fk("file_id", "debit_files", "Bank file"),
-    fk("bill_id", "bills", "Bill", false, { rules: { linkable: { where: [{ column: "in_file", eq: 0 }, { column: "way", eq: "debit" }, { column: "balance", gt: 0 }], same: [{ column: "mandate_id", as: "mandate_id" }] } } }),
+    fk("bill_id", "bills", "Bill", false, { rules: { linkable: { where: [{ column: "in_file", eq: 0 }, { column: "way", eq: "debit" }, { column: "balance", gt: 0 }] } } }),
     fk("payer_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }),
     int("attempt", "Try"),
-    fk("mandate_id", "mandates", "Mandate", true, asked({ linkable: { where: [{ column: "state", eq: "active" }] } })),
+    // Good, and of whoever the bill is for.
+    fk("mandate_id", "mandates", "Mandate", true, asked({ linkable: { where: [{ column: "state", eq: "active" }], same: [{ column: "payer_id", as: "bill_id.payer_id" }] } })),
     text("mandate_ref", 35, "Reference of the mandate", { ...opt, rules: taken("mandate_id", "reference") }),
     date("signed_on", "Mandate signed on", { ...opt, rules: taken("mandate_id", "signed_on") }),
     text("holder", 70, "Account holder", { ...opt, rules: { ...taken("mandate_id", "holder"), ...personal } }),

@@ -64,7 +64,6 @@ export const joining = (d: Draft): JoiningPerson[] => {
   if (d.who === "child") return d.people.slice(0, 1);
   return [...(d.meToo === null ? [] : [{ ...d.meToo, first: d.me.first, last: d.me.last }]), ...d.people];
 };
-const applies = (d: Draft): boolean => d.who === "me" || (d.who === "several" && d.meToo !== null);
 const under = (p: JoiningPerson, day: string): boolean => {
   const born = birthdayOf(p.born);
   return born !== null && ageOn(born, day) < ADULT;
@@ -149,9 +148,7 @@ export function withMe(p: Prices, d: Draft, day: string): { all: number; now: nu
 
 /** The application as Adminium takes it. */
 export function applicationOf(d: Draft, { day, now, language, statutes }: { day: string; now: string; language: string; statutes?: string | null }): { values: Row; people: Row[] } {
-  const self = applies(d);
   const young = alone(d, day);
-  const full = `${d.me.first.trim()} ${d.me.last.trim()}`.trim();
   const iban = checkIban(d.iban);
   const debit = !young && d.way === "debit" && iban.ok && d.mandateAt !== null;
   const text = (v: string) => (v.trim() === "" ? {} : v.trim());
@@ -159,8 +156,8 @@ export function applicationOf(d: Draft, { day, now, language, statutes }: { day:
   return {
     values: {
       first_name: d.me.first.trim(), last_name: d.me.last.trim(), email: d.me.email.trim(), ...maybe("phone", d.me.phone), ...maybe("street", d.me.street), ...maybe("zip", d.me.zip), ...maybe("town", d.me.town),
-      language, wanted_from: startOf(day), payer_is: young || !self ? "other" : "applicant",
-      ...(young ? { payer_name: d.parent.name.trim(), payer_email: d.parent.email.trim() } : self ? {} : { payer_name: full, payer_email: d.me.email.trim() }),
+      language, wanted_from: startOf(day), payer_is: young ? "other" : "applicant",
+      ...(young ? { payer_name: d.parent.name.trim(), payer_email: d.parent.email.trim() } : {}),
       ...(d.promisedAt === null || young ? {} : { payer_promise_at: d.promisedAt }),
       ...(debit ? { mandate_wanted: true, iban: iban.iban, last4: iban.last4, holder: d.holder.trim(), typed_at: now } : {}),
       ...(statutes == null ? {} : { statutes_version: statutes }),

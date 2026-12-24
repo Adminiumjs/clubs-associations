@@ -58,7 +58,7 @@ function Counted({ helping }: { helping: Helping }) {
   const f = useFormat();
   // Only those who owe hours at all: a child or a trainer may owe none.
   const owing = helping.people.filter((p) => p.open !== null && (p.open > 0 || p.done > 0));
-  if (owing.length === 0) return <p className="mb-lead">{t("mb.hours.noneOwed")}</p>;
+  if (owing.length === 0) return <p className="mb-lead">{t(helping.people.some((p) => p.open !== null) ? "mb.hours.noneOwed" : "mb.hours.unknown")}</p>;
   return (
     <>
       {owing.map((p) => {
@@ -171,7 +171,7 @@ function PutDown({ port, people, onBack, onSaved }: { port: PublicPort; people: 
   return (
     <SubPage title={t("mb.hours.what")} onBack={onBack}>
       {people.length === 1 ? null : <div className={tried && one === undefined ? "mb-bad" : undefined}><Choose label={t("mb.hours.whoDid")} cols={2} value={who} onPick={setWho} list={people.map((p) => ({ value: keyOf(p), label: <bdi>{p.first}</bdi> }))} />{bad(tried && one === undefined)}</div>}
-      <TextField label={t("mb.hours.words")} maxLength={200} value={what} onChange={(e) => setWhat(e.target.value)} error={faults.includes("what") ? t("mb.fault.missing") : undefined} />
+      <TextField label={t("mb.hours.words")} maxLength={160} value={what} onChange={(e) => setWhat(e.target.value)} error={faults.includes("what") ? t("mb.fault.missing") : undefined} />
       <div className={faults.includes("day") && when === null ? "mb-bad" : undefined}>
         <Choose label={t("mb.hours.day")} value={when} onPick={setWhen} list={[{ value: "today", label: t("mb.hours.today") }, { value: "yesterday", label: t("mb.hours.yesterday") }, { value: "earlier", label: t("mb.hours.earlier") }]} />
         {bad(faults.includes("day") && when === null)}

@@ -361,7 +361,7 @@
   "mb.train.changePhone": "Change",
   "mb.hours.off": "There is nothing to see here at the moment.",
   "mb.hours.notCounted": "In this club nobody counts hours. Whoever wants to help, picks a place here.",
-  "mb.hours.noneOwed": "You owe the club no hours. Whoever wants to help, picks a place here.",
+  "mb.hours.noneOwed": "You owe the club no hours.",
   "mb.hours.of": "of {b} hours.",
   "mb.hours.allDone": "of {b}. Thank you!",
   "mb.hours.missing": "Still missing: {h}. That is {m} at the end of the season.",
@@ -452,5 +452,7 @@
   "mb.stop.gone": "It is too old, or somebody has named another account since.",
   "mb.proof.student": "In training or at university",
   "mb.proof.unemployed": "Without work",
-  "mb.proof.disabled": "Disability"
+  "mb.proof.disabled": "Disability",
+  "mb.hours.unknown": "The club has not worked out yet how many hours you owe.",
+  "mb.me.inFileNow": "The next debit still goes to the account on file."
 }

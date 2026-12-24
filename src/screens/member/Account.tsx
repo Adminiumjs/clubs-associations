@@ -35,7 +35,8 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
         {(owing) => (
           <div className="mb-two half">
             <div className="mb-col">
-              {changed === null ? <InFile owing={owing} /> : <Noted changed={changed} />}
+              {changed === null ? null : <Noted changed={changed} />}
+              <InFile owing={owing} changed={changed !== null} />
               <Now owing={owing} old={changed?.old ?? null} />
               {changed === null ? <NewOne port={port} family={family} owing={owing} onDone={(what) => { setChanged(what); read.reload(); again(); }} /> : <div><Btn onClick={() => setChanged(null)}>{t("mb.me.another")}</Btn></div>}
             </div>
@@ -67,12 +68,12 @@ function Now({ owing, old }: { owing: Owing; old: Row | null }) {
     </Sect>
   );
 }
-function InFile({ owing }: { owing: Owing }) {
+function InFile({ owing, changed }: { owing: Owing; changed: boolean }) {
   const { t } = useI18n();
   const f = useFormat();
   const there = owing.bills.filter((b) => b.standing === "in_file");
   if (there.length === 0) return null;
-  return <Say tone="warn" icon="lock" title={t("mb.me.inFile")}>{there.map((b) => t("mb.me.inFileSub", { m: f.money(b.open), d: f.day(b.due) })).join(" ")}</Say>;
+  return <Say tone="warn" icon="lock" title={t(changed ? "mb.me.inFile" : "mb.me.inFileNow")}>{there.map((b) => t("mb.me.inFileSub", { m: f.money(b.open), d: f.day(b.due) })).join(" ")}</Say>;
 }
 /** After the press: when the next money is taken, since a bank wants notice of a new account. */
 function Noted({ changed }: { changed: Changed }) {

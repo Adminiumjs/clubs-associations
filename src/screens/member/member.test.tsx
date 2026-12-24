@@ -91,6 +91,7 @@ describe("training and helping", () => {
     const { page, world } = await openMember("training", { as: "Agnieszka Nowak", prepare: twoInOneGroup });
     await press(control(page, /can't come on Thu 4 Mar/));
     await press(control(page, "Jan"));
+    await press(control(page, "Tell the trainer"));
     expect(rows(world, "attendance").map((a) => [String(a["member_id"]), a["state"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);
   });
   it("a parent keeps the number the trainer calls", async () => {

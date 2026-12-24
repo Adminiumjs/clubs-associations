@@ -126,6 +126,18 @@ export async function signInWith(port: StaffPort, mail: unknown): Promise<string
   if (address === null) return null;
   return (await port.rows("people", { where: [is("sign_in_email", address)], limit: 1 })).length === 0 ? address : null;
 }
+/** Address, birthday and mail of somebody known. A new address is one mails may go to again, and one they sign in with if nobody else does. */
+export async function savePerson(port: StaffPort, person: Row, typed: Row): Promise<Row> {
+  const patch = { ...typed };
+  if ("born_on" in patch) patch["birth_year"] = day(patch["born_on"]) === null ? (person["birth_year"] ?? null) : Number(day(patch["born_on"])!.slice(0, 4));
+  const [mail, was, signs] = [str(patch["email"]), str(person["email"]), str(person["sign_in_email"])];
+  if ("email" in patch && mail !== was) {
+    patch["bounced_at"] = null;
+    if (mail === null) patch["sign_in_email"] = null;
+    else if (signs === null || signs === was) patch["sign_in_email"] = mail.toLowerCase() === signs?.toLowerCase() ? signs : await signInWith(port, mail);
+  }
+  return change(port, "people", person, patch);
+}
 export type AsWhat = "adult" | "child";
 /** People who live and pay together. `payer` pays for all of them, unless a member names somebody else. */
 export const addHousehold = (port: StaffPort, name: string, payer: string, people: readonly { id: string; as: AsWhat }[]): Promise<Row> =>
@@ -337,14 +349,16 @@ export async function confirmNotice(port: StaffPort, notice: Row, last = day(not
   await endPlaces(port, String(member["id"]), last, false);
   if (notice["state"] === "new") await port.update("notices", String(notice["id"]), { state: "confirmed" });
 }
-/** Taken back before the last day: the member stays, with every place that would have ended with them. */
+/** Whoever was leaving stays, with every place that would have ended with them. */
+export async function stay(port: StaffPort, member: Row): Promise<void> {
+  if (member["state"] !== "leaving") return;
+  const last = day(member["leaves_on"]);
+  for (const p of await port.rows("department_members", { where: [is("member_id", member["id"])] })) if (last !== null && day(p["to_on"]) === last) await port.update("department_members", String(p["id"]), { to_on: null });
+  await port.update("members", String(member["id"]), { state: "active", leaves_on: null });
+}
+/** Taken back before the last day. */
 export async function withdrawNotice(port: StaffPort, notice: Row): Promise<void> {
-  const member = (await port.row("members", String(notice["member_id"])))!;
-  if (member["state"] === "leaving") {
-    const last = day(member["leaves_on"]);
-    for (const p of await port.rows("department_members", { where: [is("member_id", member["id"])] })) if (last !== null && day(p["to_on"]) === last) await port.update("department_members", String(p["id"]), { to_on: null });
-    await port.update("members", String(member["id"]), { state: "active", leaves_on: null });
-  }
+  await stay(port, (await port.row("members", String(notice["member_id"])))!);
   await port.update("notices", String(notice["id"]), { state: "withdrawn" });
 }
 /** A notice that came as a letter or by word: written down, and answered in the same step. */
@@ -366,6 +380,7 @@ export async function died(port: StaffPort, member: Row, on: string): Promise<vo
   await port.update("people", person, { no_mail_since: on, no_mail_reason: "died" });
   if (member["state"] !== "died") await port.update("members", String(member["id"]), { state: "died", leaves_on: on });
   await endPlaces(port, String(member["id"]), on, true);
+  for (const term of await port.rows("office_terms", { where: [is("person_id", person)] })) if ((day(term["to_on"]) ?? "9999") > on) await port.update("office_terms", String(term["id"]), { to_on: on < day(term["from_on"])! ? term["from_on"] : on });
 }
 
 // ── a household and its price ────────────────────────────────────────────────

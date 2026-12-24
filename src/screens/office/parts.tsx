@@ -4,15 +4,16 @@ import { useState, type ReactNode } from "react";
 import "./office.css";
 
 import { hrefOf } from "../../app/address.ts";
-import { Dep, Shirt } from "../../components/club.tsx";
-import { Failed, type useSaving } from "../../components/saving.tsx";
+import { Day, Dep, Shirt } from "../../components/club.tsx";
+import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, classes, Go, Icon, TextField, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Go, Icon, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { mailOf, nameOf, plainOf, register, type Register } from "../../staff/ports/office.ts";
+import { mailOf, nameOf, plainOf, register, savePerson, type Register } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import type { StaffView } from "../../surface-nav.ts";
@@ -141,12 +142,70 @@ export function WriteSheet({ all, members, on, onClose }: { all: Register; membe
   );
 }
 
+// ── one question at a time ──
+/** A small form over the page: what is asked, one button that does it, and the way back. */
+export function Ask({ title, go, saving, onGo, onClose, off = false, taken, children }: { title: ReactNode; go: ReactNode; saving: ReturnType<typeof useSaving>; onGo: () => void; onClose: () => void; off?: boolean; taken?: ReactNode; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <Sheet title={title} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} disabled={off} onClick={onGo}>{go}</Btn><Btn disabled={saving.busy} onClick={onClose}>{t("office.notNow")}</Btn></div>}>
+      <form className="o-form" onSubmit={(e) => { e.preventDefault(); if (!off) onGo(); }}>
+        {children}
+        <button type="submit" className="vh" tabIndex={-1} aria-hidden="true">{go}</button>
+      </form>
+      <Trouble saving={saving} taken={taken} onRetry={onGo} />
+    </Sheet>
+  );
+}
+/** What is known of somebody, from whom letters go out to: the same form for a member and for a payer who is none. */
+export function PersonSheet({ port, all, person, onClose }: { port: StaffPort; all: Register; person: Row; onClose: () => void }) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const begin = Object.fromEntries(["first_name", "last_name", "born_on", "gender", "street", "zip", "town", "email", "phone", "note"].map((c) => [c, c === "born_on" ? (str(person[c])?.slice(0, 10) ?? "") : (str(person[c]) ?? "")]));
+  const [form, setForm] = useState(begin);
+  const [together, setTogether] = useState(true);
+  const at = (p: Row) => ["street", "zip", "town"].map((c) => str(p[c]) ?? "").join("|");
+  const home = all.householdOf.get(String(person["id"]));
+  const mates = home === undefined ? [] : all.householdPeople.filter((h) => h["household_id"] === home["id"] && h["person_id"] !== person["id"]).map((h) => all.people.get(String(h["person_id"]))).filter((p) => p !== undefined).filter((p) => at(p) === at(person));
+  const moved = at(form) !== at(person);
+  const field = (c: string) => ({ value: form[c]!, autoComplete: "off", onChange: (e: { target: { value: string } }) => setForm((was) => ({ ...was, [c]: e.target.value })) });
+  const other = form["email"] === "" ? undefined : [...all.people.values()].find((p) => p["id"] !== person["id"] && str(p["sign_in_email"])?.toLowerCase() === form["email"]!.trim().toLowerCase());
+  const save = () => void saving.run(async () => {
+    const patch = Object.fromEntries(Object.entries(form).filter(([c, v]) => v !== begin[c]).map(([c, v]) => [c, v.trim() === "" ? null : v.trim()]));
+    await savePerson(port, person, patch);
+    if (moved && together) for (const mate of mates) await savePerson(port, mate, { street: form["street"]!.trim() || null, zip: form["zip"]!.trim() || null, town: form["town"]!.trim() || null });
+    saved(t("office.person.done", { name: nameOf({ first_name: form["first_name"], last_name: form["last_name"] }) }));
+    onClose();
+  });
+  return (
+    <Ask title={nameOf(person)} go={t("common.save")} saving={saving} onGo={save} onClose={onClose} off={form["last_name"]!.trim() === ""}>
+      <div className="o-cols">
+        <TextField label={t("office.f.first")} maxLength={80} {...field("first_name")} />
+        <TextField label={t("office.f.last")} maxLength={80} required {...field("last_name")} />
+        <TextField label={t("office.f.born")} type="date" {...field("born_on")} />
+        <SelectField label={t("office.f.gender")} hint={t("office.f.genderHint")} value={form["gender"]!} onChange={(e) => setForm({ ...form, gender: e.target.value })} options={[{ value: "", label: t("common.notSaid") }, ...(["female", "male", "diverse", "no_answer"] as const).map((g) => ({ value: g, label: t(`office.gender.${g}`) }))]} />
+        <div className="wide"><TextField label={t("office.f.street")} maxLength={120} {...field("street")} /></div>
+        <TextField label={t("office.f.zip")} maxLength={12} {...field("zip")} />
+        <TextField label={t("office.f.town")} maxLength={80} {...field("town")} />
+        {moved && mates.length > 0 ? <div className="wide"><Tick on={together} onChange={setTogether} label={t("office.person.together", { n: mates.length })} sub={<bdi>{mates.map(nameOf).join(", ")}</bdi>} /></div> : null}
+        <TextField label={t("office.f.mail")} type="email" maxLength={254} hint={other === undefined ? undefined : t("office.f.mailShared", { name: nameOf(other) })} {...field("email")} />
+        <TextField label={t("office.f.phone")} type="tel" maxLength={32} {...field("phone")} />
+        <div className="wide"><TextArea label={t("office.f.note")} maxLength={500} rows={2} {...field("note")} /></div>
+      </div>
+    </Ask>
+  );
+}
+
 // ── small things ──
 /** After a save: say it, and ask every open read again. */
 export const saved = (said?: ReactNode): void => {
   if (said !== undefined) tell(said);
   changed();
 };
+/** What happened, the newest first: over years, so each day has its year. */
+export function Happened({ events }: { events: readonly { key: string; at: string; what: ReactNode }[] }) {
+  const f = useFormat();
+  return <ol className="o-past">{[...events].sort((a, b) => b.at.localeCompare(a.at)).map((e) => <li key={e.key}><Day>{f.date(e.at)}</Day><span>{e.what}</span></li>)}</ol>;
+}
 export const activeOf = (rows: Iterable<Row>): Row[] => [...rows].filter((r) => r["active"] !== false && r["active"] !== 0);
 /** Where somebody's place in a list stands: "ends 31 Dec". */
 export const idSet = (rows: readonly Row[], column: string): Set<string> => new Set(rows.flatMap((r) => idOf(r[column]) ?? []));

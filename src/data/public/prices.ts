@@ -96,14 +96,21 @@ export interface Told {
 }
 export function tell(p: Prices, price: JoinPrice, people: number): Told {
   const ruleOf = (id: string) => p.sheet.find((r) => r.id === id);
-  const taken = price.households.find((h) => h.options.some((o) => o.taken));
-  const inFamily = (code: string, member: string): boolean => taken !== undefined && taken.code === code && taken.options.some((o) => o.taken && o.members.includes(member));
+  // A club that bills by the half year or the month has a price for each: a person reads the sum of the year.
+  const taken = price.households.flatMap((h) => h.options.filter((o) => o.taken).map((o) => ({ ...h, members: o.members })));
+  const inFamily = (l: { code: string; memberId: string; term: string }): boolean => taken.some((h) => h.code === l.code && h.term === l.term && h.members.includes(l.memberId));
+  const of = taken.filter((h) => h.code === taken[0]!.code);
   const fees = price.lines.filter((l) => l.kind === "fee");
   const joining = price.lines.filter((l) => l.kind === "joining" && l.amount > 0);
-  const part = fees.flatMap((l) => l.why).find((w) => w.step === "part" && (w.how === "months" || w.how === "quarters") && w.parts < w.of);
+  const part = fees.flatMap((l) => l.why).find((w) => w.step === "part" && ((w.how === "months" && w.of === 12) || (w.how === "quarters" && w.of === 4)) && w.parts < w.of);
+  const lines = new Map<string, Told["lines"][number]>();
+  for (const l of fees.filter((x) => !inFamily(x))) {
+    const key = `${l.memberId} ${l.code}`;
+    lines.set(key, { who: Number(l.memberId), code: l.code, name: ruleOf(l.ruleId)?.name ?? "", department: ruleOf(l.ruleId)?.departmentId ?? null, amount: (lines.get(key)?.amount ?? 0) + l.amount });
+  }
   return {
-    family: taken === undefined ? null : { code: taken.code, pays: taken.pays, singles: taken.singles, all: taken.options.find((o) => o.taken)!.members.length === people },
-    lines: fees.filter((l) => !inFamily(l.code, l.memberId)).map((l) => ({ who: Number(l.memberId), code: l.code, name: ruleOf(l.ruleId)?.name ?? "", department: ruleOf(l.ruleId)?.departmentId ?? null, amount: l.amount })),
+    family: of.length === 0 ? null : { code: of[0]!.code, pays: of.reduce((n, h) => n + h.pays, 0), singles: of.reduce((n, h) => n + h.singles, 0), all: of[0]!.members.length === people },
+    lines: [...lines.values()],
     joining: { count: joining.length, each: joining.every((l) => l.amount === joining[0]!.amount) ? (joining[0]?.amount ?? null) : null, sum: joining.reduce((n, l) => n + l.amount, 0) },
     part: part?.step === "part" ? { parts: part.parts, of: part.of, what: part.how as "months" | "quarters" } : null,
   };

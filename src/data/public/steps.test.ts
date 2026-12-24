@@ -95,6 +95,11 @@ describe("joining", () => {
     expect(tell(prices, family, 3).family).toMatchObject({ all: true });
     expect([yearName(prices, DAY), nextYearStart(prices, DAY)]).toEqual(["2027", "2028-01-01"]);
     expect(withProof(prices, { bornOn: "2005-01-01", kind: null, departments: [] }, DAY)).toEqual({ pays: 6000, instead: 9600 });
+    // Billed by the half year, a person still reads one line for each fee, and the family's price for the whole year.
+    const halves = { ...prices, sheet: prices.sheet.map((r) => (r.every === "year" ? { ...r, every: "half" as const } : r)) };
+    const [whole, half] = [prices, halves].map((x) => tell(x, draftPrice(x, roths({ meToo: person("me", "", "2.2.1986", { departments: [prices.departments[0]!.id] }) }), "2027-01-01")!, 3));
+    expect(half!.lines).toHaveLength(whole!.lines.length);
+    expect([half!.family!.pays, half!.family!.singles, half!.lines[0]?.amount]).toEqual([whole!.family!.pays * 2, whole!.family!.singles * 2, (whole!.lines[0]?.amount ?? 0) * 2]);
     // A sheet that does not hold: the club tells the price.
     expect(draftPrice({ ...prices, sheet: [] }, d, DAY)).toBeNull();
   });

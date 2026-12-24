@@ -6,7 +6,7 @@ import { frameStore } from "@adminiumjs/public-client/frame";
 import { APP_KEY } from "../../surface-nav.ts";
 import { idOf, str, type Row } from "../rows.ts";
 import { keyOf, refOf } from "./doors.ts";
-import { LEGAL_KINDS, Refused, type Door, type DoorQuery, type FamilyLink, type KeyName, type PublicPort } from "./port.ts";
+import { LEGAL_KINDS, Refused, SIGNED_OUT, type Door, type DoorQuery, type FamilyLink, type KeyName, type PublicPort } from "./port.ts";
 
 /** The most rows a door gives at once. */
 const PAGE = 100;
@@ -14,6 +14,9 @@ const PAGE = 100;
 export const AGAIN = [2_000, 5_000, 15_000] as const;
 /** The keys whose way in is a link in a mail. */
 const BY_LINK = ["bill", "mandate"] as const;
+
+/** What a stranger reads too. */
+const OPEN_TO_ALL: ReadonlySet<Door> = new Set<Door>(["settings", "departments", "groups", "slots", "kinds", "fees", "steps", "join"]);
 
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError) throw new Refused(error.status, error.code, error.message, (error as { params?: Record<string, unknown> }).params ?? {});
@@ -91,16 +94,39 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     configs.set(key, await client(key).config().catch(said));
     return true;
   };
-  /** A link opens its row for half an hour. A page left open longer opens it once more by itself, and asks again. */
+  /** What was opened lasts half an hour; then every door behind it answers as if it had never been there. */
+  const over = (error: unknown): boolean => error instanceof PublicApiError && ["PUBLIC_REF_NOT_FOUND", "PUBLIC_CLAIM_REQUIRED"].includes(error.code);
+  /** Whether whoever signed in still is: asked at their own row, which is theirs as long as they are. */
+  const signedOut = async (): Promise<boolean> => {
+    const at = client("customer");
+    if (!at.isClaimed()) return true;
+    try {
+      return (await at.list<Row>(refOf("me"), { limit: 1 })).data.length === 0;
+    } catch (error) {
+      return over(error);
+    }
+  };
+  /**
+   * A page left open for longer opens its private link once more by itself, and asks again. Signing in by mail is repeated for
+   * nobody: what is theirs is said to be over, and what a stranger may read is read as a stranger.
+   */
   const still = async <T>(door: Door, child: string | null | undefined, run: (at: PublicClient) => Promise<T>): Promise<T> => {
     const key = keyOf(door);
-    if (child !== null && child !== undefined) return run(forChild(child)).catch(said);
+    const about = child !== null && child !== undefined;
+    const held = clients.get("customer")?.isClaimed() === true;
     try {
-      return await run(client(key));
+      return await run(about ? forChild(child) : client(key));
     } catch (error) {
-      const token = key === "customer" ? null : store.get(kept(key));
-      if (!(error instanceof PublicApiError) || error.code !== "PUBLIC_REF_NOT_FOUND" || token === null || !(await open(key, token))) return said(error);
-      return run(client(key)).catch(said);
+      if (!over(error)) return said(error);
+      if (key !== "customer") {
+        const token = store.get(kept(key));
+        if (token === null || !(await open(key, token))) return said(error);
+        return run(client(key)).catch(said);
+      }
+      if (held && !(await signedOut())) return said(error);
+      if (held) await client(key).signOut().catch(() => undefined);
+      if (about || !OPEN_TO_ALL.has(door)) throw new Refused(401, SIGNED_OUT, "Signed out after half an hour.");
+      return held ? run(client(key)).catch(said) : said(error);
     }
   };
 

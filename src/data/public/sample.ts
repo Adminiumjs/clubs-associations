@@ -58,7 +58,7 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
     if (op === "in") return (value as unknown[]).some((x) => same(x, v));
     if (op === "eq") return typeof value === "boolean" ? yes(v) === value : same(v, value);
     const [a, b] = [str(v), String(value)];
-    return a !== null && (op === "gte" ? a >= b : op === "lte" ? a <= b : op === "gt" ? a > b : a < b);
+    return a !== null && (op === "gte" ? a >= b : a <= b);
   };
   const reachesChild = (child: string): boolean => table("guardian_links").some((l) => same(l["guardian_id"], claimed.get("customer")) && same(l["person_id"], child) && l["state"] === "active");
   /** Whom a call is about: the child that was named, or whoever is signed in. */

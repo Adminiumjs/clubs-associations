@@ -24,7 +24,8 @@ export interface ForWhom {
   child?: string | null;
 }
 export interface DoorQuery extends ForWhom {
-  where?: readonly { column: string; op: "eq" | "in" | "gte" | "lte" | "gt" | "lt"; value: unknown }[];
+  /** Adminium takes these four from a page, and refuses "less than" and "more than". */
+  where?: readonly { column: string; op: "eq" | "in" | "gte" | "lte"; value: unknown }[];
   order?: string;
   /** At most so many; every page of them when left out. */
   limit?: number;
@@ -113,3 +114,11 @@ export class Refused extends Error {
 }
 /** The mailbox was proved too long ago for this: a code by mail first. */
 export const asksForCode = (error: unknown): boolean => (error as { code?: unknown } | null)?.code === "PUBLIC_CODE_STEP_UP";
+/** Whoever signed in by mail has been here for half an hour: they sign in once more. */
+export const SIGNED_OUT = "PUBLIC_SIGNED_OUT";
+const codeOf = (error: unknown): unknown => (error as { code?: unknown } | null)?.code;
+export const isSignedOut = (error: unknown): boolean => codeOf(error) === SIGNED_OUT || codeOf(error) === "PUBLIC_CLAIM_REQUIRED";
+/** Adminium answered, and said no: anything else is a line that broke. */
+export const isRefusal = (error: unknown): error is Refused => typeof (error as { status?: unknown } | null)?.status === "number" && (error as Refused).status >= 400;
+/** Too many tries from one address or one visitor. */
+export const isTooOften = (error: unknown): boolean => isRefusal(error) && error.status === 429;

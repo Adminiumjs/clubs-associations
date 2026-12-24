@@ -16,3 +16,17 @@ export function losing(port: StaffPort, table: string, { at = 1, kept = true, ti
     },
   };
 }
+/** The page stops waiting for the first save into this table after `ms`, and Adminium goes on with it: a big file on a slow evening. */
+export function hanging(port: StaffPort, table: string, ms: number): StaffPort {
+  let first = true;
+  return {
+    ...port,
+    save: async (ref, values, more) => {
+      const work = port.save(ref, values, more);
+      if (ref !== table || !first) return work;
+      first = false;
+      work.catch(() => undefined);
+      return Promise.race([work, new Promise<never>((_, no) => setTimeout(() => no(lost()), ms))]);
+    },
+  };
+}

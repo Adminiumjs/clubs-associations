@@ -1,72 +1,447 @@
-/** What the office does: who the club is, who belongs to it, and taking in whoever applied. Its screens read and save through here. */
-import { groupBy, idOf, str, yes, type Row } from "../../data/rows.ts";
-import { ageOn } from "../../fees/index.ts";
+/**
+ * What the office does: who the club is, who belongs to it, taking in whoever applied, and letting go whoever leaves. Its
+ * screens read and save through here. Nobody is removed by itself: every end is a press by somebody, with its day.
+ *
+ * A save of several rows may break off in the middle. Each of them is written so that the same press again goes on: it
+ * looks at what is there and makes only what is missing.
+ */
+import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { ageOn, type HouseholdPrice } from "../../fees/index.ts";
+import { addMonths } from "../../sepa/index.ts";
+import { addDays } from "../../i18n/format.ts";
+import { PHOTO_PURPOSES } from "../../manifest/tables/people.ts";
 import { today, type StaffPort } from "../port.ts";
+import { preview } from "./money.ts";
 
+const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
+const is = (column: string, value: unknown) => ({ column, op: "eq" as const, value });
+const among = (column: string, value: readonly unknown[]) => ({ column, op: "in" as const, value });
+/** Who belongs to the club today: whoever gave notice does until their last day. */
+export const HERE = ["active", "leaving"];
+export const isHere = (member: Row): boolean => HERE.includes(String(member["state"]));
+/** A line of a list that still stands on a day. */
+export const holds = (row: Row, on: string): boolean => (day(row["to_on"]) ?? "9999") >= on;
+export const ageOf = (person: Row | undefined, on: string): number | null => {
+  const born = day(person?.["born_on"]);
+  return born === null ? null : ageOn(born, on);
+};
+/** The birthday on which somebody turns so old; who was born on 29 February has it on 1 March. */
+export function birthdayAt(born: string, age: number): string {
+  const text = `${String(Number(born.slice(0, 4)) + age)}${born.slice(4, 10)}`;
+  return new Date(`${text}T00:00:00Z`).toISOString().slice(0, 10) === text ? text : `${text.slice(0, 4)}-03-01`;
+}
+
+// ── who the club is ──────────────────────────────────────────────────────────
 export const club = async (port: StaffPort): Promise<Row | null> => (await port.rows("settings", { limit: 1 }))[0] ?? null;
 /** Adminium keeps one row of settings; whoever sets the club up makes it, everybody after that changes it. */
 export async function saveClub(port: StaffPort, patch: Row): Promise<Row> {
   const row = await club(port);
   return row === null ? port.save("settings", patch) : port.update("settings", String(row["id"]), patch);
 }
+/** Changes only what was changed, and only while nobody else changed the same meanwhile (`ROW_CHANGED`). */
+export async function change(port: StaffPort, table: string, row: Row, patch: Row): Promise<Row> {
+  const same = (a: unknown, b: unknown) => String(a ?? "") === String(b ?? "") || (typeof a === "boolean" && a === yes(b));
+  const moved = Object.fromEntries(Object.entries(patch).filter(([column, v]) => !same(v, row[column])));
+  if (Object.keys(moved).length === 0) return row;
+  return port.update(table, String(row["id"]), moved, undefined, Object.fromEntries(Object.keys(moved).map((column) => [column, row[column] ?? null])));
+}
 
+// ── everybody ────────────────────────────────────────────────────────────────
+/** Everybody the office has on its list, and where they stand. Some sixty questions for two thousand members: read once, looked at often. */
+export interface Register {
+  club: Row;
+  members: Row[];
+  people: Map<string, Row>;
+  kinds: Map<string, Row>;
+  departments: Map<string, Row>;
+  groups: Map<string, Row>;
+  /** Places in departments and groups, by member. */
+  inDepartments: Map<string, Row[]>;
+  inGroups: Map<string, Row[]>;
+  households: Map<string, Row>;
+  /** The household somebody is in, by person. */
+  householdOf: Map<string, Row>;
+  householdPeople: Row[];
+}
+export async function register(port: StaffPort): Promise<Register> {
+  const read = (table: string) => port.rows(table);
+  const [settings, members, people, kinds, departments, groups, inDepartments, inGroups, households, householdPeople] = await Promise.all([
+    club(port), read("members"), read("people"), port.rows("member_kinds", { order: "position.asc" }), port.rows("departments", { order: "position.asc" }), port.has("sport") ? port.rows("groups", { order: "position.asc" }) : [], read("department_members"), port.has("sport") ? read("group_members") : [], read("households"), read("household_people"),
+  ]);
+  const homes = byId(households);
+  const on = today(port);
+  return {
+    club: settings ?? {}, members, people: byId(people), kinds: byId(kinds), departments: byId(departments), groups: byId(groups),
+    inDepartments: groupBy(inDepartments, "member_id"), inGroups: groupBy(inGroups.filter((g) => yes(g["active"])), "member_id"),
+    households: homes, householdPeople,
+    householdOf: new Map(householdPeople.filter((h) => holds(h, on)).flatMap((h) => { const home = homes.get(String(h["household_id"])); return home === undefined ? [] : [[String(h["person_id"]), home] as const]; })),
+  };
+}
+/** Who pays for a member: whoever they name, else the household's payer, else they themselves. Null: a child nobody pays for. */
+export function payerOf(all: Pick<Register, "householdOf" | "people">, member: Row, on: string): string | null {
+  const person = String(member["person_id"]);
+  const said = idOf(member["payer_id"]) ?? idOf(all.householdOf.get(person)?.["payer_id"]);
+  if (said !== null) return said;
+  const age = ageOf(all.people.get(person), on);
+  return age !== null && age < 18 ? null : person;
+}
+/** Where letters for somebody go: to them, or for a child to whoever pays. Null: by post. */
+export function mailOf(all: Pick<Register, "householdOf" | "people">, member: Row, on: string): Row | null {
+  const own = all.people.get(String(member["person_id"]));
+  const list = [own, all.people.get(payerOf(all, member, on) ?? "")];
+  return list.find((p) => p !== undefined && str(p["email"]) !== null && p["no_mail_since"] == null && p["bounced_at"] == null) ?? null;
+}
+const plain = (text: unknown): string => (str(text) ?? "").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replaceAll("ø", "o").toLowerCase().trim();
+export const nameOf = (person: Row | undefined): string => str(person?.["name"]) ?? [str(person?.["first_name"]), str(person?.["last_name"])].filter((x) => x !== null).join(" ");
+/** What the search box compares: "brandt mila", "1025", "lindenweg". Accents and case say nothing. */
+export const finds = (typed: string, member: Row, person: Row | undefined): boolean => {
+  const text = [plain(person?.["first_name"]), plain(person?.["last_name"]), plain(member["person_name"]), plain(person?.["street"])].join(" ");
+  const no = String(member["number_seq"] ?? "");
+  return plain(typed).split(/[\s,]+/).every((word) => word === "" || text.includes(word) || no === word);
+};
+/** Somebody of the same name, born in the same year or on no known day: perhaps the same person. */
+export function alike(all: Pick<Register, "people">, who: { first_name?: unknown; last_name?: unknown; born_on?: unknown }): Row[] {
+  const born = day(who.born_on);
+  if (plain(who.last_name) === "" || plain(who.first_name) === "") return [];
+  return [...all.people.values()].filter((p) => plain(p["first_name"]) === plain(who.first_name) && plain(p["last_name"]) === plain(who.last_name) && (born === null || (num(p["birth_year"]) ?? Number(day(p["born_on"])?.slice(0, 4) ?? born.slice(0, 4))) === Number(born.slice(0, 4))));
+}
+
+// ── somebody new ─────────────────────────────────────────────────────────────
 export interface NewMember { person: Row; member?: Row; /** Department ids, each from the day of joining. */ departments?: readonly string[] }
+const withYear = (person: Row): Row => {
+  const born = day(person["born_on"]);
+  return born === null ? person : { ...person, birth_year: Number(born.slice(0, 4)) };
+};
 /** Somebody new and their membership. A person who is known already is given as `person.id` and keeps what stands about them. */
 export async function addMember(port: StaffPort, { person, member = {}, departments = [] }: NewMember): Promise<{ person: Row; member: Row }> {
-  const born = str(person["born_on"]);
-  const somebody = person["id"] === undefined ? await port.save("people", { ...person, ...(born === null ? {} : { birth_year: Number(born.slice(0, 4)) }) }) : person;
+  const somebody = person["id"] === undefined ? await port.save("people", withYear(person)) : person;
   const joined = member["joined_on"];
   const made = await port.save("members", { person_id: somebody["id"], ...member }, departments.length === 0 ? {} : { children: { department_members: departments.map((id) => ({ department_id: id, from_on: joined })) } });
   return { person: somebody, member: made };
 }
+/** An address opens one person's page only. A mail address the family shares is where letters go, and the first of them signs in with it. */
+export async function signInWith(port: StaffPort, mail: unknown): Promise<string | null> {
+  const address = str(mail)?.trim().toLowerCase() ?? null;
+  if (address === null) return null;
+  return (await port.rows("people", { where: [is("sign_in_email", address)], limit: 1 })).length === 0 ? address : null;
+}
+export type AsWhat = "adult" | "child";
 /** People who live and pay together. `payer` pays for all of them, unless a member names somebody else. */
-export const addHousehold = (port: StaffPort, name: string, payer: string, people: readonly { id: string; as: "adult" | "child" }[]): Promise<Row> =>
+export const addHousehold = (port: StaffPort, name: string, payer: string, people: readonly { id: string; as: AsWhat }[]): Promise<Row> =>
   port.save("households", { name, payer_id: payer }, { children: { household_people: people.map((p) => ({ person_id: p.id, as_what: p.as })) } });
+/** Into a household that is there. A person has one line in all: whoever was in another one, or left this one, moves with it. */
+export async function intoHousehold(port: StaffPort, household: string, people: readonly { id: string; as: AsWhat }[]): Promise<void> {
+  const there = await port.rows("household_people", { where: [among("person_id", people.map((p) => p.id))] });
+  for (const one of people) {
+    const row = there.find((h) => String(h["person_id"]) === one.id);
+    if (row === undefined) await port.save("household_people", { household_id: household, person_id: one.id, as_what: one.as });
+    else if (String(row["household_id"]) !== household || day(row["to_on"]) !== null || row["as_what"] !== one.as) await port.update("household_people", String(row["id"]), { household_id: household, as_what: one.as, to_on: null });
+  }
+}
+/** Whoever left and comes back: the same person, a new membership with a new number. What ended their details ends with it. */
+export async function comeBack(port: StaffPort, person: Row, member: Row, departments: readonly string[] = []): Promise<Row> {
+  const [there] = await port.rows("members", { where: [is("person_id", person["id"]), among("state", HERE)], limit: 1 });
+  const { member: made } = there === undefined ? await addMember(port, { person: { id: person["id"] }, member, departments }) : { member: there };
+  const kept = Object.fromEntries(["done_on", "no_mail_since", "no_mail_reason"].filter((c) => person[c] != null && person["no_mail_reason"] !== "asked").map((c) => [c, null]));
+  if (Object.keys(kept).length > 0) await port.update("people", String(person["id"]), kept);
+  return made;
+}
 
+// ── an application ───────────────────────────────────────────────────────────
 /** Everything of one application: who is on it, what they want, who pays. */
-export const applicants = (port: StaffPort, application: string): Promise<Row[]> => port.rows("application_people", { where: [{ column: "application_id", op: "eq", value: application }] });
+export const applicants = (port: StaffPort, application: string): Promise<Row[]> => port.rows("application_people", { where: [is("application_id", application)] });
+export const listOf = (value: unknown): string[] => {
+  const list: unknown = typeof value === "string" && value !== "" ? JSON.parse(value) : value;
+  // Said yes to: a list of purposes, or each purpose with its answer.
+  return Array.isArray(list) ? list.map(String) : list !== null && typeof list === "object" ? Object.entries(list).filter(([, v]) => yes(v)).map(([k]) => k) : [];
+};
+/** The one on the list who filled the form in; undefined for a mother who joins with nobody but her children. */
+export const applicantAmong = (application: Row, list: readonly Row[]): Row | undefined => list.find((one) => plain(one["first_name"]) === plain(application["first_name"]) && plain(one["last_name"]) === plain(application["last_name"]));
+/** The group for somebody's year of birth, where a department has exactly one that fits. */
+export function groupFor(groups: Iterable<Row>, department: string, born: unknown): Row | null {
+  const year = Number(day(born)?.slice(0, 4) ?? Number.NaN);
+  const fit = [...groups].filter((g) => yes(g["active"]) && String(g["department_id"]) === department && (g["born_from"] != null || g["born_to"] != null) && year >= (num(g["born_from"]) ?? 0) && year <= (num(g["born_to"]) ?? 9999));
+  return fit.length === 1 ? fit[0]! : null;
+}
+/** People whom a take-in that broke off made already: they came after the application did, with the same name and birthday. */
+export async function startedOn(port: StaffPort, application: Row, list: readonly Row[]): Promise<Record<string, { person: Row; member?: Row }>> {
+  const since = await port.rows("people", { where: [{ column: "created_at", op: "gte", value: application["created_at"] }] });
+  if (since.length === 0) return {};
+  const members = await port.rows("members", { where: [among("person_id", since.map((p) => p["id"]))] });
+  const known: Record<string, { person: Row; member?: Row }> = {};
+  const applicant = applicantAmong(application, list);
+  for (const [key, who] of [...list.map((one) => [String(one["id"]), one] as const), ...(applicant === undefined ? [["applicant", application] as const] : []), ["payer", { last_name: application["payer_name"] }] as const]) {
+    const person = since.find((p) => plain(nameOf(p)) === plain(nameOf(who)) && (who["born_on"] === undefined || day(p["born_on"]) === day(who["born_on"])));
+    if (person === undefined || plain(nameOf(who)) === "") continue;
+    const member = members.find((m) => m["person_id"] === person["id"]);
+    known[key] = { person, ...(member === undefined ? {} : { member }) };
+  }
+  return known;
+}
+/** What the office decided about an application beyond pressing "Take in". */
+export interface TakeIn {
+  /** Group ids by the row on the application. */
+  groups?: Readonly<Record<string, readonly string[]>>;
+  /** The day they belong to the club from, where it is not the one they asked for. */
+  from?: string;
+}
 /**
- * Takes in everybody on an application: people and members first, then the household and the mandate, and only then the word
- * "accepted", which sends the welcome with the numbers. Broken off in the middle it stays "new"; whoever was made by then is
- * passed as `known` (by the row on the application), so nobody is made twice.
+ * Takes in everybody on an application: people and members first, then their places, the household and the mandate, and only
+ * then the word "accepted", which sends the welcome with the numbers. Broken off in the middle it stays "new", and the same
+ * press goes on: whoever was made by then is found again. `known` names people the office recognised, by the row on the
+ * application, or under "applicant" and "payer".
  */
-export async function accept(port: StaffPort, application: Row, kind: string, known: Readonly<Record<string, { person: Row; member?: Row }>> = {}): Promise<{ people: Row[]; members: Row[] }> {
+export async function accept(port: StaffPort, application: Row, kind: string, known: Readonly<Record<string, { person: Row; member?: Row }>> = {}, more: TakeIn = {}): Promise<{ people: Row[]; members: Row[] }> {
   const id = String(application["id"]);
+  const now = today(port);
   const address = { street: application["street"], zip: application["zip"], town: application["town"], language: application["language"] };
-  const [people, members]: [Row[], Row[]] = [[], []];
   const list = await applicants(port, id);
+  const there: Record<string, { person: Row; member?: Row }> = { ...(await startedOn(port, application, list)), ...known };
   const mail = str(application["email"])?.toLowerCase() ?? null;
-  for (const [i, one] of list.entries()) {
-    const there = known[String(one["id"])];
-    const own = i === 0 && application["payer_is"] !== "other" ? { email: mail, sign_in_email: mail, phone: application["phone"] } : {};
-    const person = there?.person ?? { first_name: one["first_name"], last_name: one["last_name"], born_on: one["born_on"], gender: one["gender"], ...address, ...own };
-    const joined = application["wanted_from"] ?? today(port);
-    const made = there?.member === undefined ? await addMember(port, { person, member: { kind_id: one["kind_id"] ?? kind, joined_on: joined }, departments: wanted(one) }) : { person, member: there.member };
+  const applicant = applicantAmong(application, list);
+  const joined = more.from ?? application["wanted_from"] ?? now;
+  const contact = async () => ({ email: mail, sign_in_email: await signInWith(port, mail), phone: application["phone"] });
+  const [people, members]: [Row[], Row[]] = [[], []];
+  for (const one of list) {
+    const key = String(one["id"]);
+    const person = there[key]?.person ?? { first_name: one["first_name"], last_name: one["last_name"], born_on: one["born_on"], gender: one["gender"], ...address, ...(one === applicant ? await contact() : {}) };
+    // Whoever is known keeps what stands about them, and gets the address of today.
+    if (known[key] !== undefined) await port.update("people", String(person["id"]), Object.fromEntries(Object.entries({ ...address, ...(one === applicant && str(person["email"]) === null ? await contact() : {}), done_on: null }).filter(([c, v]) => str(v) !== null || (c === "done_on" && person[c] != null))));
+    const mine = there[key]?.member;
+    const made = mine === undefined || !isHere(mine) ? await addMember(port, { person, member: { kind_id: one["kind_id"] ?? kind, joined_on: joined }, departments: listOf(one["departments_wanted"]) }) : { person, member: mine };
     people.push(made.person);
     members.push(made.member);
   }
-  let payer = people[0]!;
-  if (application["payer_is"] === "other") payer = await port.save("people", { last_name: application["payer_name"], email: application["payer_email"], sign_in_email: application["payer_email"], ...address });
-  if (people.length > 1 || payer !== people[0]) {
-    const child = (p: Row) => str(p["born_on"]) !== null && ageOn(String(p["born_on"]).slice(0, 10), today(port)) < 18;
-    await addHousehold(port, str(people[0]!["last_name"]) ?? "", String(payer["id"]), people.map((p) => ({ id: String(p["id"]), as: child(p) ? "child" : "adult" })));
+  // Whoever filled it in without joining is a person too: they pay, and speak for the children.
+  const filledIn = applicant !== undefined ? people[list.indexOf(applicant)]! : str(application["last_name"]) === null ? people[0]! : (there["applicant"]?.person ?? (await port.save("people", { first_name: application["first_name"], last_name: application["last_name"], ...address, ...(await contact()) })));
+  const payer = application["payer_is"] !== "other" ? filledIn : (there["payer"]?.person ?? (await port.save("people", { last_name: application["payer_name"], email: application["payer_email"], sign_in_email: await signInWith(port, application["payer_email"]), ...address })));
+  const child = (p: Row) => (ageOf(p, now) ?? 99) < 18;
+  for (const [i, one] of list.entries()) {
+    for (const purpose of listOf(one["consents"]).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, true, String(filledIn["id"]));
+    if (child(people[i]!) && filledIn !== people[i] && !child(filledIn)) await addGuardian(port, String(filledIn["id"]), people[i]!);
+    const groups = more.groups?.[String(one["id"])] ?? [];
+    if (groups.length === 0) continue;
+    const [places, named] = await Promise.all([port.rows("department_members", { where: [is("member_id", members[i]!["id"])] }), port.rows("groups", { where: [among("id", groups)] })]);
+    for (const group of named) {
+      const place = places.find((p) => p["department_id"] === group["department_id"]);
+      if (place !== undefined) await intoGroup(port, place, String(group["id"]));
+    }
+  }
+  if (people.length > 1 || payer["id"] !== people[0]?.["id"]) {
+    const list = people.map((p) => ({ id: String(p["id"]), as: child(p) ? ("child" as const) : ("adult" as const) }));
+    const homes = await port.rows("household_people", { where: [among("person_id", [...list.map((p) => p.id), String(payer["id"])])] });
+    const home = homes.find((h) => holds(h, now));
+    if (home === undefined && homes.length === 0) await addHousehold(port, str(people[0]!["last_name"]) ?? "", String(payer["id"]), list);
+    else await intoHousehold(port, String(home?.["household_id"] ?? (await port.save("households", { name: str(people[0]!["last_name"]) ?? "", payer_id: payer["id"] }))["id"]), list);
+    // In a household somebody else pays for, the ones who joined name their own payer.
+    if (home !== undefined) {
+      const row = await port.row("households", String(home["household_id"]));
+      if (idOf(row?.["payer_id"]) !== String(payer["id"])) for (const m of members) if (idOf(m["payer_id"]) !== String(payer["id"])) await port.update("members", String(m["id"]), { payer_id: payer["id"] });
+    }
   }
   if (yes(application["mandate_wanted"])) {
-    // Adminium copies the account from the application: whoever accepts it never reads it.
-    const mandate = await port.save("mandates", { payer_id: payer["id"], application_id: id, how: "form", signed_on: String(application["typed_at"] ?? application["created_at"]).slice(0, 10) });
-    await port.update("people", String(payer["id"]), { mandate_id: mandate["id"] });
+    const stands = await port.row("people", String(payer["id"]));
+    // One made since the application came is this one, from a press that broke off.
+    if (idOf(stands?.["mandate_id"]) === null || known["payer"] !== undefined || known["applicant"] !== undefined) {
+      // Adminium copies the account from the application: whoever accepts it never reads it.
+      const mandate = await port.save("mandates", { payer_id: payer["id"], application_id: id, how: "form", signed_on: String(application["typed_at"] ?? application["created_at"]).slice(0, 10) });
+      await port.update("people", String(payer["id"]), { mandate_id: mandate["id"] });
+    }
   }
   await port.update("applications", id, { state: "accepted", member_numbers: members.map((m) => String(m["number_seq"])).join(", ") });
   return { people, members };
 }
-const wanted = (one: Row): string[] => {
-  const list: unknown = typeof one["departments_wanted"] === "string" ? JSON.parse(one["departments_wanted"]) : one["departments_wanted"];
-  return Array.isArray(list) ? list.map(String) : [];
-};
+/** The answer goes out as a mail with this line; what was typed is emptied by the club's rule for applications. */
+export const refuse = (port: StaffPort, application: string, line: string): Promise<Row> => port.update("applications", application, { state: "refused", answer_text: line.trim() === "" ? null : line.trim() });
 
+// ── parents, and what they said yes to ───────────────────────────────────────
+/** Thirty days before the child is of age Adminium says what changes then. */
+const warnOn = (child: Row): string | null => {
+  const born = day(child["born_on"]);
+  return born === null ? null : addDays(birthdayAt(born, 18), -30);
+};
+/** Somebody who says they are a child's parent. It opens nothing until the office has checked it. */
+export async function addGuardian(port: StaffPort, guardian: string, child: Row): Promise<Row> {
+  const [there] = await port.rows("guardian_links", { where: [is("guardian_id", guardian), is("person_id", child["id"])] });
+  if (there === undefined) return port.save("guardian_links", { guardian_id: guardian, person_id: child["id"], warn_on: warnOn(child) });
+  return there["state"] === "ended" ? port.update("guardian_links", String(there["id"]), { state: "waiting", ended_at: null, ended_by: null }) : there;
+}
+/** The office knows that they are the parent. The link stands once the parent has also opened the mail: Adminium's word. */
+export const checkGuardian = (port: StaffPort, tie: Row): Promise<Row> =>
+  port.update("guardian_links", String(tie["id"]), { office_confirmed_at: new Date(port.now()).toISOString(), ...(tie["guardian_proved_at"] != null && tie["state"] === "waiting" ? { state: "active" } : {}) });
+export const endGuardian = (port: StaffPort, tie: Row): Promise<Row> => port.update("guardian_links", String(tie["id"]), { state: "ended", ended_at: new Date(port.now()).toISOString(), ended_by: "office" });
+/**
+ * An answer about photos, as somebody told it to the office. The answer the lists show stands on the member; the consent is
+ * the paper trail. A yes is written down before it counts, a no counts before it is written down.
+ */
+export async function answer(port: StaffPort, member: Row, purpose: string, given: boolean, by: string | null = null): Promise<void> {
+  const [there] = await port.rows("consents", { where: [is("person_id", member["person_id"]), is("purpose", purpose)] });
+  const now = new Date(port.now()).toISOString();
+  const log = async () => {
+    if (there === undefined) {
+      if (given) await port.save("consents", { person_id: member["person_id"], purpose, given_at: now, given_by_id: by });
+    } else if ((there["state"] === "given") !== given) await port.update("consents", String(there["id"]), given ? { state: "given", given_at: now, given_by_id: by, withdrawn_at: null } : { state: "withdrawn" });
+  };
+  if (given) await log();
+  if (yes(member[purpose]) !== given) await port.update("members", String(member["id"]), { [purpose]: given });
+  if (!given) await log();
+}
+
+// ── departments and groups ───────────────────────────────────────────────────
+/** Into a department from a day on. Whoever was in it before has their line again. */
+export async function join(port: StaffPort, member: Row, department: string, from: string): Promise<Row> {
+  const [there] = await port.rows("department_members", { where: [is("member_id", member["id"]), is("department_id", department)] });
+  if (there === undefined) return port.save("department_members", { department_id: department, member_id: member["id"], from_on: from });
+  return holds(there, from) && day(there["to_on"]) === null ? there : port.update("department_members", String(there["id"]), { from_on: holds(there, from) ? there["from_on"] : from, to_on: null });
+}
+/** Out of a department after a last day; the places in its groups end when that day is over. */
+export async function quit(port: StaffPort, place: Row, last: string): Promise<void> {
+  await port.update("department_members", String(place["id"]), { to_on: last });
+  if (last < today(port)) await outOfGroups(port, [String(place["id"])]);
+}
+export async function outOfGroups(port: StaffPort, places: readonly string[]): Promise<void> {
+  if (places.length === 0 || !port.has("sport")) return;
+  for (const g of await port.rows("group_members", { where: [among("department_member_id", places), is("active", true)] })) await port.update("group_members", String(g["id"]), { active: false });
+}
+/** Into a group of a department somebody is in; `from` is the place they leave for it. */
+export async function intoGroup(port: StaffPort, place: Row, group: string, from: Row | null = null): Promise<void> {
+  const [there] = await port.rows("group_members", { where: [is("department_member_id", place["id"]), is("group_id", group)] });
+  if (there === undefined) await port.save("group_members", { group_id: group, department_member_id: place["id"] });
+  else if (!yes(there["active"])) await port.update("group_members", String(there["id"]), { active: true });
+  if (from !== null && String(from["group_id"]) !== group) await port.update("group_members", String(from["id"]), { active: false });
+}
+
+// ── leaving ──────────────────────────────────────────────────────────────────
+/** The last day by the club's rules: so many months after the notice came, and with "only at the end of the year" the end of that year. */
+export function lastDayFor(settings: Row, received: string): string {
+  const after = addMonths(received, num(settings["notice_months"]) ?? 3);
+  if (settings["only_at_year_end"] !== undefined && settings["only_at_year_end"] !== null && !yes(settings["only_at_year_end"])) return after;
+  const start = num(settings["year_starts_month"]) ?? 1;
+  const year = Number(after.slice(0, 4)) + (Number(after.slice(5, 7)) >= start ? 1 : 0);
+  return addDays(`${String(year)}-${String(start).padStart(2, "0")}-01`, -1);
+}
+/** Every open place of a member gets a last day, and with `now` the groups let go of them at once. */
+async function endPlaces(port: StaffPort, member: string, last: string, now: boolean): Promise<void> {
+  const places = (await port.rows("department_members", { where: [is("member_id", member)] })).filter((p) => (day(p["to_on"]) ?? "9999") > last);
+  // Whoever is ended before a department began was never in it.
+  for (const p of places) await port.update("department_members", String(p["id"]), { to_on: last < day(p["from_on"])! ? p["from_on"] : last });
+  if (now) await outOfGroups(port, (await port.rows("department_members", { where: [is("member_id", member)] })).map((p) => String(p["id"])));
+}
+/** "Yes, your last day is …": the member leaves on it, their departments end with it, and the notice is answered. */
+export async function confirmNotice(port: StaffPort, notice: Row, last = day(notice["last_day"])!): Promise<void> {
+  const member = (await port.row("members", String(notice["member_id"])))!;
+  if (day(notice["last_day"]) !== last) await port.update("notices", String(notice["id"]), { last_day: last });
+  if (member["state"] === "active") await port.update("members", String(member["id"]), { state: "leaving", leaves_on: last });
+  else if (member["state"] === "leaving" && day(member["leaves_on"]) !== last) await port.update("members", String(member["id"]), { leaves_on: last });
+  await endPlaces(port, String(member["id"]), last, false);
+  if (notice["state"] === "new") await port.update("notices", String(notice["id"]), { state: "confirmed" });
+}
+/** Taken back before the last day: the member stays, with every place that would have ended with them. */
+export async function withdrawNotice(port: StaffPort, notice: Row): Promise<void> {
+  const member = (await port.row("members", String(notice["member_id"])))!;
+  if (member["state"] === "leaving") {
+    const last = day(member["leaves_on"]);
+    for (const p of await port.rows("department_members", { where: [is("member_id", member["id"])] })) if (last !== null && day(p["to_on"]) === last) await port.update("department_members", String(p["id"]), { to_on: null });
+    await port.update("members", String(member["id"]), { state: "active", leaves_on: null });
+  }
+  await port.update("notices", String(notice["id"]), { state: "withdrawn" });
+}
+/** A notice that came as a letter or by word: written down, and answered in the same step. */
+export async function giveNotice(port: StaffPort, member: Row, { received, last, reason, from, guardian }: { received: string; last: string; reason: string; from: "member" | "guardian" | "office"; guardian?: string }): Promise<void> {
+  const [open] = await port.rows("notices", { where: [is("member_id", member["id"]), is("state", "new")], limit: 1 });
+  const notice = open ?? (await port.save("notices", { person_id: member["person_id"], member_id: member["id"], received_on: received, from_whom: from, guardian_id: guardian ?? null, last_day: last, reason: reason.trim() === "" ? null : reason.trim() }));
+  await confirmNotice(port, notice, last);
+}
+/** The board ends a membership, with day and reason: Adminium lets nobody else, and tells the member by mail. */
+export async function strike(port: StaffPort, member: Row, how: "struck" | "excluded", on: string, reason: string): Promise<void> {
+  if (member["state"] !== how) await port.update("members", String(member["id"]), { state: how, leaves_on: on, left_reason: reason.trim() }, undefined, { state: member["state"] });
+  await endPlaces(port, String(member["id"]), on, true);
+}
+/** The letter that says so is in the post. */
+export const told = (port: StaffPort, member: Row, on: string): Promise<Row> => port.update("members", String(member["id"]), { told_on: on, told_how: "post" });
+/** Somebody has died: from this moment nothing goes to them any more, and nobody counts them. */
+export async function died(port: StaffPort, member: Row, on: string): Promise<void> {
+  const person = String(member["person_id"]);
+  await port.update("people", person, { no_mail_since: on, no_mail_reason: "died" });
+  if (member["state"] !== "died") await port.update("members", String(member["id"]), { state: "died", leaves_on: on });
+  await endPlaces(port, String(member["id"]), on, true);
+}
+
+// ── a household and its price ────────────────────────────────────────────────
 /** The households with whoever lives in them. */
 export async function households(port: StaffPort): Promise<{ household: Row; people: Row[] }[]> {
   const [all, people] = await Promise.all([port.rows("households"), port.rows("household_people")]);
   const of = groupBy(people, "household_id");
   return all.map((household) => ({ household, people: of.get(idOf(household["id"])!) ?? [] }));
+}
+/** Somebody else pays for one member from the next run on; whoever pays for the whole household anyway needs no name of their own. */
+export const paysFor = (port: StaffPort, member: Row, household: Row | null, payer: string): Promise<Row> => port.update("members", String(member["id"]), { payer_id: payer === idOf(household?.["payer_id"]) || (household === null && payer === String(member["person_id"])) ? null : payer });
+export const priceByHand = (port: StaffPort, household: Row, rule: string, reason: string, until: string | null): Promise<Row> => change(port, "households", household, { price_rule_id: rule, price_reason: reason.trim(), price_until: until });
+export const countAgain = (port: StaffPort, household: Row): Promise<Row> => change(port, "households", household, { price_rule_id: null, price_reason: null, price_until: null });
+
+/** One line of what a household pays, in cents: for whom, for what, and by which payer. */
+export interface PriceLine { payerId: string; memberId: string | null; code: string; ruleId: string; kind: string; amount: number; single?: number }
+export interface Priced { lines: PriceLine[]; price: HouseholdPrice | null }
+/**
+ * What a year costs a household and how the price came about, worked out as if nothing had been billed yet. Null for whoever
+ * may not read what a fee is made of. It reads what a run reads: a page asks for it once.
+ */
+export async function priceOf(port: StaffPort, household: Row | null, members: readonly string[], term: string): Promise<Priced | null> {
+  if (!["dues", "mandates", "fee_exceptions", "proofs", "fee_rules"].every((t) => port.me().can(t, "read"))) return null;
+  const all: StaffPort = { ...port, rows: async (table, query) => (table === "dues" ? [] : port.rows(table, query)) };
+  const result = await preview(all, { term, dueOn: `${term.slice(0, 4)}-12-31` });
+  const lines = result.bills.flatMap((b) => b.lines.filter((l) => l.memberId !== null && members.includes(String(l.memberId))).map((l): PriceLine => ({ payerId: b.payerId, memberId: l.memberId, code: l.code, ruleId: l.ruleId, kind: l.kind, amount: l.amount, ...(l.single === undefined ? {} : { single: l.single }) })));
+  return { lines, price: household === null ? null : (result.households.find((h) => h.householdId === String(household["id"])) ?? null) };
+}
+
+// ── people nobody needs any more ─────────────────────────────────────────────
+export interface NotNeeded { person: Row; /** The day since when. */ since: string; member: Row | null }
+/** Two years after the last membership; until then somebody may come back, or a question about it come up. */
+export const NEEDED_YEARS = 2;
+/**
+ * Whom the club keeps details of without a reason: they left more than two years ago, or pay for nobody any more, owe
+ * nothing, look after nobody, and hold no office. A proposal: the board looks through the names and decides.
+ */
+export async function notNeeded(port: StaffPort, all: Register): Promise<NotNeeded[]> {
+  const on = today(port);
+  const before = `${String(Number(on.slice(0, 4)) - NEEDED_YEARS)}${on.slice(4)}`;
+  const may = (table: string) => port.me().can(table, "read");
+  const [bills, ties, terms, gifts, open] = await Promise.all([
+    may("bills") ? port.rows("bills", { where: [is("state", "announced")] }) : [], port.rows("guardian_links", { where: [{ column: "state", op: "neq", value: "ended" }] }), port.rows("office_terms"),
+    port.has("gifts") && may("donations") ? port.rows("donations", { where: [{ column: "day", op: "gte", value: before }] }) : [], port.rows("applications", { where: [is("state", "new")] }),
+  ]);
+  const of = groupBy(all.members, "person_id");
+  const here = all.members.filter(isHere);
+  const needed = new Set<string>([
+    ...here.map((m) => String(m["person_id"])), ...here.flatMap((m) => payerOf(all, m, on) ?? []),
+    ...bills.filter((b) => !yes(b["is_paid"]) || (day(b["due_on"]) ?? "") >= before).map((b) => String(b["payer_id"])), ...ties.map((g) => String(g["guardian_id"])),
+    ...terms.filter((t) => (day(t["to_on"]) ?? "9999") >= before).map((t) => String(t["person_id"])), ...gifts.map((g) => String(g["person_id"])),
+  ]);
+  const asked = new Set(open.map((a) => str(a["email"])?.toLowerCase()));
+  return [...all.people.values()].flatMap((person): NotNeeded[] => {
+    const id = String(person["id"]);
+    if (needed.has(id) || person["done_on"] != null || person["user_id"] != null || asked.has(str(person["email"])?.toLowerCase() ?? "-")) return [];
+    const mine = [...(of.get(id) ?? [])].sort((a, b) => String(b["leaves_on"] ?? "").localeCompare(String(a["leaves_on"] ?? "")));
+    const since = mine.length === 0 ? day(person["created_at"])! : day(mine[0]!["leaves_on"]);
+    return since === null || since > before ? [] : [{ person, since, member: mine[0] ?? null }];
+  }).sort((a, b) => a.since.localeCompare(b.since));
+}
+/** Yes, delete them: Adminium empties their details in one of the next nights. Sums and a former member's number stay. */
+export async function letGo(port: StaffPort, list: readonly NotNeeded[], onPart?: (done: number, of: number) => void): Promise<void> {
+  const days = groupBy(list.map((n) => ({ id: n.person["id"], since: n.since })), "since");
+  let done = 0;
+  for (const [since, rows] of days) {
+    await port.updateMany("people", rows.map((r) => String(r["id"])), { done_on: since });
+    onPart?.((done += rows.length), list.length);
+  }
+}
+
+// ── certificates ─────────────────────────────────────────────────────────────
+/** A certificate counts five years from the day it was issued. */
+export const seenAgainBy = (issued: string): string => addMonths(issued, 60);
+/** That one was shown. The note before it ends with this day and is deleted by the club's rule. */
+export async function seenCertificate(port: StaffPort, person: string, issued: string, seen: string, next: string): Promise<void> {
+  const before = await port.rows("certificate_notes", { where: [is("person_id", person), { column: "last_duty_on", op: "is_null" }] });
+  await port.save("certificate_notes", { person_id: person, issued_on: issued, seen_on: seen, next_on: next });
+  for (const old of before) await port.update("certificate_notes", String(old["id"]), { last_duty_on: seen });
 }

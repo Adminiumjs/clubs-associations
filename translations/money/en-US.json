@@ -1,1 +1,464 @@
-{}
+{
+  "mo.change": "Change",
+  "mo.copied": "Copied",
+  "mo.payer": "Payer",
+  "mo.forWhom": "For whom",
+  "mo.whatFor": "What for",
+  "mo.way": "Way",
+  "mo.sum": "Sum",
+  "mo.debit": "Direct debit",
+  "mo.transfer": "Transfer",
+  "mo.byPost": "by post",
+  "mo.past": "What happened",
+  "mo.noAccount": "Nobody has added the club's bank account yet. The cash book has a page for it.",
+  "mo.way.label": "Where this run stands",
+  "mo.way.look": "Second look",
+  "mo.way.told": "Announced",
+  "mo.way.from": "from {d}",
+  "mo.way.here": "You are here",
+  "mo.run.title": "Fees {term}",
+  "mo.run.hoursTitle": "Hours {term}",
+  "mo.check.reading": "The bills are being worked out.",
+  "mo.check.readingSub": "Households, departments, proofs and prices are read. Nothing is saved.",
+  "mo.check.more": {
+    "one": "{n} payer owes *{m}* for {term}. That is {p}% more than the last time.",
+    "other": "{n} payers owe *{m}* for {term}. That is {p}% more than the last time."
+  },
+  "mo.check.less": {
+    "one": "{n} payer owes *{m}* for {term}. That is {p}% less than the last time.",
+    "other": "{n} payers owe *{m}* for {term}. That is {p}% less than the last time."
+  },
+  "mo.check.first": {
+    "one": "{n} payer owes *{m}* for {term}. There is no run to compare with.",
+    "other": "{n} payers owe *{m}* for {term}. There is no run to compare with."
+  },
+  "mo.check.waiting": {
+    "one": "{n} bill waits for an answer.",
+    "other": "{n} bills wait for an answer."
+  },
+  "mo.check.nobody": "Nobody is left to bill for {term}. Every member has a bill or owes nothing.",
+  "mo.check.sheetWrong": "The fee sheet has a mistake. Nothing can be worked out until it is put right.",
+  "mo.check.draft": "A draft. Nothing is saved or mailed yet.",
+  "mo.check.draftSaved": "Only a draft. The run that counts is saved already.",
+  "mo.check.already": {
+    "one": "{who} already saved {n} bill for {term}, {d}.",
+    "other": "{who} already saved {n} bills for {term}, {d}."
+  },
+  "mo.check.alreadyBy": {
+    "one": "{n} bill for {term} was already saved, {d}.",
+    "other": "{n} bills for {term} were already saved, {d}."
+  },
+  "mo.check.alreadySub": "Go on in that run. A second one beside it could bill somebody twice, so it can't be saved.",
+  "mo.check.openRun": "Open that run",
+  "mo.check.toRuns": "To all runs",
+  "mo.check.moved": "Something has changed while you were reading.",
+  "mo.check.movedSub": "A price, a member or a household is different now, so the sums on this page are old. Nothing was saved. Your answers stay.",
+  "mo.check.workAgain": "Work it out again",
+  "mo.check.nothingSaved": "Nothing was saved",
+  "mo.check.nothingMailed": "Nothing is mailed yet",
+  "mo.check.beforeSave": "Before you can save",
+  "mo.check.writeFee": "To the fee sheet",
+  "mo.check.noFee": "{name} has no fee for {term}.",
+  "mo.check.noFeeSub": {
+    "one": "{n} member is in this department. As it stands, nobody pays for it.",
+    "other": "{n} members are in this department. As it stands, nobody pays for it."
+  },
+  "mo.check.left": {
+    "one": "{n} question left",
+    "other": "{n} questions left"
+  },
+  "mo.check.questions": {
+    "one": "{n} question before you save",
+    "other": "{n} questions before you save"
+  },
+  "mo.check.questionsLeft": "{n} of {of} questions left",
+  "mo.check.answered": {
+    "one": "Your question is answered",
+    "other": "All {n} questions are answered"
+  },
+  "mo.check.none": "Nothing is odd this time.",
+  "mo.check.noneSub": "No proof has ended, no bill jumped, and everybody has a payer.",
+  "mo.check.save": {
+    "one": "Save {n} bill",
+    "other": "Save {n} bills"
+  },
+  "mo.check.savingMails": "Saving mails nothing. Until the run is announced you can throw it all away.",
+  "mo.check.paidOn": "To be paid on",
+  "mo.check.bankWorks": "The banks work that day.",
+  "mo.check.bankRests": "The banks don't work that day.",
+  "mo.check.otherDay": "Another day",
+  "mo.day.day": "The day",
+  "mo.day.hint": "On this day the bank collects the debits, and transfers should be there.",
+  "mo.day.none": "Choose a day.",
+  "mo.day.soon": "People have to know 14 days before a debit. The first day that works is {d}.",
+  "mo.day.rests": "The banks don't work that day. The next one is {d}.",
+  "mo.day.take": "Take {d}",
+  "mo.day.next": "Put in the day that works",
+  "mo.total.debit": "{n} by direct debit",
+  "mo.total.transfer": "{n} by transfer",
+  "mo.total.bills": {
+    "one": "{n} bill",
+    "other": "{n} bills"
+  },
+  "mo.know.title": {
+    "one": "One thing to know",
+    "other": "{n} things to know"
+  },
+  "mo.know.free": {
+    "one": "{n} payer owes nothing: {who}. No bill is made.",
+    "other": "{n} payers owe nothing: {who}. No bill is made."
+  },
+  "mo.know.post": {
+    "one": "{n} payer has no mail address and gets a letter: {who}.",
+    "other": "{n} payers have no mail address and get a letter: {who}."
+  },
+  "mo.know.joined": {
+    "one": "{n} member joined during this time and pays for a part of it: {who}.",
+    "other": "{n} members joined during this time and pay for a part of it: {who}."
+  },
+  "mo.know.left": {
+    "one": "{n} member leaves during this time and pays until then: {who}.",
+    "other": "{n} members leave during this time and pay until then: {who}."
+  },
+  "mo.know.turns18": {
+    "one": "{n} member turns 18 during this time: {who}. The price stays until it is over.",
+    "other": "{n} members turn 18 during this time: {who}. The price stays until it is over."
+  },
+  "mo.know.new": {
+    "one": "{n} payer had no bill the last time: {who}.",
+    "other": "{n} payers had no bill the last time: {who}."
+  },
+  "mo.odd.no_payer": "{first} has no payer. Without one there is no bill.",
+  "mo.odd.part_billed": "{fee}: a part of this time was billed before, by another rhythm. The regular price is {a}, {b} of it is not billed yet.",
+  "mo.odd.earlier_membership": "{first} was a member before in this time and was billed then. The regular price of {fee} is {a}, {b} of it is not billed yet.",
+  "mo.odd.no_birth_date": "{first} has no birth date. The price for grown-ups was taken.",
+  "mo.odd.no_band": "{first} fits no line of {fee}. The regular price was taken.",
+  "mo.odd.proof_ended": "{first}'s proof ended on {d}. Without a new one the price is {a}, with it {b}.",
+  "mo.odd.turned_18": "{first} turned 18 on {d}, and {payer} is still the payer. Is that still right?",
+  "mo.odd.exception_without_reason": "{first} has a price by hand, and nobody wrote down why.",
+  "mo.odd.exception_without_fee": "{first} has a price by hand of {a}, but it does not say for which fee. It is not used.",
+  "mo.odd.two_exceptions": "{first} has two prices by hand for {fee}. The later one was taken.",
+  "mo.odd.two_households": "{who} is in two households. The first one counts.",
+  "mo.odd.household_price_unknown": "A household asks for a price that is not on the fee sheet. The cheapest way was taken.",
+  "mo.odd.nothing_to_pay": "{who} pays nothing by the fee sheet. No bill is made.",
+  "mo.odd.far_off_last": "{first} pays {a}, {p}% more than the last time ({b}).",
+  "mo.odd.far_off_last_less": "{first} pays {a}, {p}% less than the last time ({b}).",
+  "mo.odd.payer_unreachable": "Mail to {first} no longer arrives. The bill goes by letter.",
+  "mo.odd.mandate_ends": "{first}'s permission to debit ends on {d}, before the money may have to be collected again.",
+  "mo.odd.bill_too_long": "The bill of {who} has too many lines for one save. Give some of the members another payer.",
+  "mo.many.no_payer": {
+    "one": "{n} member has no payer. Without one there is no bill.",
+    "other": "{n} members have no payer. Without one there is no bill."
+  },
+  "mo.many.part_billed": "For {n} fees a part of this time was billed before. Only what is left can still be billed.",
+  "mo.many.earlier_membership": "{n} members were billed before in this time, under an earlier membership.",
+  "mo.many.no_birth_date": "{n} members have no birth date. The price for grown-ups was taken.",
+  "mo.many.no_band": "{n} members fit no line of their fee. The regular price was taken.",
+  "mo.many.proof_ended": "{n} proofs have ended. The full price was taken for them.",
+  "mo.many.turned_18": "{n} members have turned 18 and somebody else pays for them.",
+  "mo.many.exception_without_reason": "{n} prices by hand have no reason.",
+  "mo.many.exception_without_fee": "{n} prices by hand don't say for which fee. They are not used.",
+  "mo.many.two_exceptions": "{n} members have two prices by hand for one fee. The later one was taken.",
+  "mo.many.two_households": "{n} people are in two households. The first one counts.",
+  "mo.many.household_price_unknown": "{n} households ask for a price that is not on the fee sheet. The cheapest way was taken.",
+  "mo.many.nothing_to_pay": "{n} payers pay nothing by the fee sheet. No bill is made for them.",
+  "mo.many.far_off_last": "{n} bills are far from the last time. After a new fee sheet that is what you would expect.",
+  "mo.many.payer_unreachable": "Mail to {n} payers no longer arrives. Their bills go by letter.",
+  "mo.many.mandate_ends": "{n} permissions to debit end soon after the money is collected.",
+  "mo.many.bill_too_long": "{n} bills have too many lines for one save.",
+  "mo.odd.several": {
+    "one": "One",
+    "other": "{n} together"
+  },
+  "mo.odd.fine": "Looked at, and right as it is.",
+  "mo.odd.fineSum": "Looked at. The bill says {m}.",
+  "mo.odd.laterSaid": {
+    "one": "Later. The bill stays out of this run.",
+    "other": "Later. These bills stay out of this run."
+  },
+  "mo.odd.restSaid": "Only what is left is billed.",
+  "mo.odd.rest": "Bill what is left: {m}",
+  "mo.odd.restAll": "Bill what is left",
+  "mo.odd.nothingMore": "Bill nothing more",
+  "mo.odd.without": "Go on without a bill",
+  "mo.odd.allFine": "All of them are right",
+  "mo.odd.right": "That is right",
+  "mo.odd.letter": "A letter is fine",
+  "mo.odd.show": "Show them",
+  "mo.odd.hide": "Hide them",
+  "mo.odd.member": "Open the member",
+  "mo.odd.later": "Later",
+  "mo.bills.all": {
+    "one": "{n} bill",
+    "other": "All {n} bills"
+  },
+  "mo.bills.find": "Find a name",
+  "mo.bills.families": "Only families",
+  "mo.bills.post": "Only by post",
+  "mo.bills.nobody": "No bill fits.",
+  "mo.bills.more": "Show {n} more of {of}",
+  "mo.bills.last": "The last time it was {m}.",
+  "mo.bills.cancelled": "Cancelled: {why}",
+  "mo.why.proof": "{m} with a proof, good until {d}.",
+  "mo.why.age": "{m}, the price at {age}.",
+  "mo.why.part": "{m} for {a} of {b} parts of the time.",
+  "mo.why.hours": "{owed} hours were asked for, {done} done, {missing} missing at {m} each.",
+  "mo.why.hand": "{m} instead of {was}: {why}",
+  "mo.why.rest": "{m} is what is left of {full}; {billed} was billed before.",
+  "mo.why.family": "The family price won: {a} instead of {b} in single prices.",
+  "mo.why.familyHand": "The family price of {a} was chosen by hand: {why}",
+  "mo.why.share": "{m} is this payer's share of {of}.",
+  "mo.price.other": "Set another price",
+  "mo.price.asked": "You will be asked for a reason.",
+  "mo.price.title": "Another price for {who}",
+  "mo.price.which": "Which fee",
+  "mo.price.sum": "What it costs instead",
+  "mo.price.why": "Why",
+  "mo.price.whyHint": "The board reads this before the run is announced, and it stands in the member's file.",
+  "mo.price.save": "Save this price",
+  "mo.price.noSum": "Type a sum, such as 48.00.",
+  "mo.price.noWhy": "Write down why. A few words are enough.",
+  "mo.run.savedOf": "{a} of {b} bills are saved.",
+  "mo.run.goingSub": "If you close this window, you go on from here later. Nothing is mailed.",
+  "mo.run.nothingMailed": "Nothing is mailed yet.",
+  "mo.run.stopped": "Then it stopped.",
+  "mo.run.stoppedSub": "What is saved stays saved, and nobody is billed twice.",
+  "mo.run.missing": {
+    "one": "{n} bill is missing",
+    "other": "{n} bills are missing"
+  },
+  "mo.run.goOn": "Go on",
+  "mo.run.unfit": "The bills no longer fit the ones that are saved.",
+  "mo.run.unfitSub": "A price, a member or an answer has changed since the run stopped half way. No bill was mailed, so it can be thrown away and worked out again.",
+  "mo.run.unfitLine": "Nobody has seen these bills",
+  "mo.run.unfitDo": "Throw it away and start again",
+  "mo.run.gone": "This run is not here any more. Somebody has thrown it away.",
+  "mo.run.somebody": "Somebody else",
+  "mo.run.saved": {
+    "one": "{n} bill is saved, together *{m}*.",
+    "other": "{n} bills are saved, together *{m}*."
+  },
+  "mo.run.askSecond": "Ask another person to look.",
+  "mo.run.alone": "Look once more, then announce them.",
+  "mo.run.askSub": "Whoever made the bills does not send them out alone. Another person with access to the money looks at the sum, at what stood out and at the highest bills, and announces the run.",
+  "mo.run.aloneSub": "Your club has switched the second look off. So read the sum and the highest bills yourself, slowly, before you go on. A mail can't be taken back.",
+  "mo.run.askLine": "Then nothing in it changes",
+  "mo.run.ask": "Give it to a second person",
+  "mo.run.drop": "Throw this run away",
+  "mo.run.dropTitle": "Throw this run away?",
+  "mo.run.dropSub": {
+    "one": "{n} bill is deleted. Nobody has seen it, and you can work the run out again at any time.",
+    "other": "{n} bills are deleted. Nobody has seen them, and you can work the run out again at any time."
+  },
+  "mo.run.dropYes": "Yes, throw it away",
+  "mo.look.waits": {
+    "one": "*{m}* from {n} payer. The run waits for a second person.",
+    "other": "*{m}* from {n} payers. The run waits for a second person."
+  },
+  "mo.look.still": "Nothing can be changed meanwhile, and nothing is mailed yet.",
+  "mo.look.whoCan": "Anybody on the board or another treasurer finds it under “Money” and on “Today”. The app sends them no mail about it.",
+  "mo.look.tellThem": "Tell somebody that it waits",
+  "mo.look.copy": "Copy the link to this page",
+  "mo.look.changeTitle": "Something still to change?",
+  "mo.look.changeSub": "Take it back first. Then it is only yours again, until you give it on.",
+  "mo.look.takeBack": "Take it back",
+  "mo.look.asked": {
+    "one": "{n} payer will be asked for *{m}*.",
+    "other": "{n} payers will be asked for *{m}*."
+  },
+  "mo.look.more": "The same payers had {m} the last time, so this is {p}% more.",
+  "mo.look.less": "The same payers had {m} the last time, so this is {p}% less.",
+  "mo.look.madeBy": "{who} made this run on {d}. Nothing is mailed yet.",
+  "mo.look.decided": "What {who} decided",
+  "mo.look.price": "{who}, {fee}: {why}",
+  "mo.look.anyFee": "a price by hand",
+  "mo.look.out": "{who} gets no bill in this run.",
+  "mo.look.highest": {
+    "one": "The highest bill",
+    "other": "The {n} highest bills"
+  },
+  "mo.look.wrong": "Something is wrong",
+  "mo.stands.part_billed": "a part was billed before; the rest was left out.",
+  "mo.stands.earlier_membership": "was billed under an earlier membership; the rest was left out.",
+  "mo.stands.no_payer": "has no payer and gets no bill.",
+  "mo.stands.no_birth_date": "has no birth date and pays as a grown-up.",
+  "mo.stands.no_band": "fits no line of the fee and pays the regular price.",
+  "mo.stands.proof_ended": "has no valid proof any more and pays the full price.",
+  "mo.stands.turned_18": "is 18 now, and somebody else still pays.",
+  "mo.stands.exception_without_reason": "has a price by hand without a reason.",
+  "mo.stands.exception_without_fee": "has a price by hand that names no fee.",
+  "mo.stands.two_exceptions": "has two prices by hand for one fee.",
+  "mo.stands.two_households": "is in two households.",
+  "mo.stands.household_price_unknown": "A household asks for a price that is not on the fee sheet.",
+  "mo.stands.nothing_to_pay": "pays nothing.",
+  "mo.stands.far_off_last": "pays far more or less than the last time.",
+  "mo.stands.payer_unreachable": "gets a letter, because mail no longer arrives.",
+  "mo.stands.mandate_ends": "gave a permission to debit that ends soon.",
+  "mo.stands.bill_too_long": "has a very long bill.",
+  "mo.tell.line": "{a} mails at once, {b} letters to print",
+  "mo.tell.do": {
+    "one": "Announce to {n} payer",
+    "other": "Announce to {n} payers"
+  },
+  "mo.tell.title": "Announce now?",
+  "mo.tell.mails": {
+    "one": "{n} person gets a mail at once. A mail can't be taken back.",
+    "other": "{n} people get a mail at once. A mail can't be taken back."
+  },
+  "mo.tell.letters": {
+    "one": "{n} payer has no mail address and gets a letter that somebody prints.",
+    "other": "{n} payers have no mail address and get a letter that somebody prints."
+  },
+  "mo.tell.debits": "The mails say what is owed and that direct debits are collected on {d}.",
+  "mo.tell.yes": "Yes, announce",
+  "mo.tell.no": "Not yet",
+  "mo.tell.of": "{a} of {b} payers have been told.",
+  "mo.tell.wait": "You can put this away. What is told stays told, and nobody hears it twice.",
+  "mo.tell.stopped": "Then it stopped.",
+  "mo.tell.stopSub": "Whoever has been told is not told again.",
+  "mo.tell.missing": {
+    "one": "{n} payer is missing",
+    "other": "{n} payers are missing"
+  },
+  "mo.wrong.title": "What is wrong?",
+  "mo.wrong.sub": "The run goes back to {who}, who can change it and give it to you again. Nothing has been mailed.",
+  "mo.wrong.what": "What should be changed",
+  "mo.wrong.none": "Write down what is wrong, or nobody knows what to change.",
+  "mo.wrong.line": "Nothing is mailed to the members",
+  "mo.wrong.send": "Send it back",
+  "mo.wrong.done": "The run has gone back.",
+  "mo.wrong.doneSub": "Now tell {who} what you found. The app does not keep these words, so send them from your own mail.",
+  "mo.wrong.mail": "Write to {who}",
+  "mo.after.toldBy": {
+    "one": "{n} payer has been told. {who} announced the run on {d}.",
+    "other": "All {n} payers have been told. {who} announced the run on {d}."
+  },
+  "mo.after.toldOn": {
+    "one": "{n} payer has been told. The run was announced on {d}.",
+    "other": "All {n} payers have been told. The run was announced on {d}."
+  },
+  "mo.after.told": {
+    "one": "{n} payer has been told.",
+    "other": "All {n} payers have been told."
+  },
+  "mo.after.how": "{a} by mail, {b} by letter.",
+  "mo.after.next": "What comes next",
+  "mo.after.window": "{a} to {b}",
+  "mo.after.fileDo": "The bank file is made and uploaded.",
+  "mo.after.fileSub": "{n} debits, together {m}. {d} is the last day without a hurry.",
+  "mo.after.bank": "The bank collects the debits.",
+  "mo.after.bankSub": "Transfers should be there by then too.",
+  "mo.after.from": "From {d}",
+  "mo.after.remind": "First reminders can go out.",
+  "mo.after.remindSub": "Not by themselves: the bank's list is read first.",
+  "mo.after.fileUntil": "Upload it by {d}",
+  "mo.after.fileThere": "The file is made",
+  "mo.after.makeFile": "Make the bank file",
+  "mo.after.openFile": "To the bank file",
+  "mo.after.inTime": "Now, so they arrive in time",
+  "mo.after.print": {
+    "one": "Print {n} letter",
+    "other": "Print {n} letters"
+  },
+  "mo.after.for": "For {who}.",
+  "mo.after.openLine": {
+    "one": "{n} bill is still open",
+    "other": "{n} bills are still open"
+  },
+  "mo.after.behind": "Who is behind",
+  "mo.past.saved": {
+    "one": "{n} bill saved",
+    "other": "{n} bills saved"
+  },
+  "mo.past.told": {
+    "one": "{n} payer told",
+    "other": "{n} payers told"
+  },
+  "mo.past.file": "Bank file made, {n} debits, {m}",
+  "mo.runs.none": "There was no run yet.",
+  "mo.runs.noneSub": "A run works out what everybody owes, and shows it to you before anything is saved.",
+  "mo.runs.line": "You see everything first",
+  "mo.runs.prepare": "Prepare {term}",
+  "mo.runs.hours": "Bill missing hours of {term}",
+  "mo.runs.which": "For which time",
+  "mo.runs.joined": {
+    "one": "{n} payer has no bill yet",
+    "other": "{n} payers have no bill yet"
+  },
+  "mo.runs.billThem": "Bill the new ones for {term}",
+  "mo.runs.notMailed": "Nothing is mailed yet",
+  "mo.runs.notYet": "The treasurer is still at it",
+  "mo.runs.waits": "Waits for a second person",
+  "mo.runs.yours": "Waits for your look",
+  "mo.runs.look": "Look at {title}",
+  "mo.runs.goOn": "Go on with {title}",
+  "mo.runs.see": "See {title}",
+  "mo.runs.toldOn": "Announced on {d}.",
+  "mo.runs.sum": {
+    "one": "{n} payer, together {m}, to be paid on {d}.",
+    "other": "{n} payers, together {m}, to be paid on {d}."
+  },
+  "mo.runs.board": "There is nothing for you to do here. When the next run is ready for a second look, it stands on this page.",
+  "mo.runs.all": "All runs",
+  "mo.runs.due": {
+    "one": "{n} bill, due {d}",
+    "other": "{n} bills, due {d}"
+  },
+  "mo.runs.toSheet": "The fee sheet",
+  "mo.runs.toBehind": "Who is behind",
+  "mo.sheet.wrong": "The fee sheet has a mistake at “{name}”.",
+  "mo.problem.code": "The short code may only hold small letters, digits and hyphens.",
+  "mo.problem.amount": "A price is missing or can't be right.",
+  "mo.problem.days": "The days it is valid from and until don't fit together.",
+  "mo.problem.same_code_same_day": "It is there twice from the same day. Only one of the two can count.",
+  "mo.problem.minutes_missing": "It does not say how many hours are asked for.",
+  "mo.problem.minutes_odd": "The number of hours can't be right.",
+  "mo.problem.joining_not_once": "A joining fee is billed once.",
+  "mo.problem.department_missing": "It does not say for which department.",
+  "mo.problem.replaces_missing": "It does not say which fee this price takes the place of.",
+  "mo.problem.replaces_unknown": "It takes the place of a fee that is not on the sheet: “{other}”.",
+  "mo.problem.replaces_chain": "It takes the place of “{other}”, which itself takes the place of another fee.",
+  "mo.problem.replaces_hours": "A price for hours and one for money can't take each other's place.",
+  "mo.problem.other_rhythm": "It is billed in another rhythm than the fee it belongs to.",
+  "mo.problem.band_turned": "“From” is higher than “to”.",
+  "mo.problem.ages_missing": "People of {n} have no price.",
+  "mo.problem.two_prices_for_one_kind": "Whoever changes from one kind of member to the other would pay both this and “{other}”.",
+  "mo.act.paid": "It was paid",
+  "mo.act.correct": "Correct it",
+  "mo.act.cancel": "Cancel the bill",
+  "mo.act.inFile": "This bill is in a bank file. It can be changed once the bank has answered.",
+  "mo.act.paidTitle": "A payment from {who}",
+  "mo.act.paidSub": "For money you have seen yourself: in the cash box, or on the account. What the bank's list brings is matched there.",
+  "mo.act.into": "Where it arrived",
+  "mo.act.paidSave": "Save the payment",
+  "mo.act.paidDone": "{m} from {who} is saved.",
+  "mo.act.correctTitle": "Correct the bill of {who}",
+  "mo.act.correctSub": "The line that was wrong stays. A second line beside it says what changes and why, so everybody can follow it.",
+  "mo.act.way": "Which way",
+  "mo.act.less": "Less",
+  "mo.act.more": "More",
+  "mo.act.whyHint": "This stands on the bill.",
+  "mo.act.tooMuch": "The whole bill is only {m}.",
+  "mo.act.credit": "{m} is then paid too much and can be paid back.",
+  "mo.act.left": "{m} is then left to pay.",
+  "mo.act.correctSave": "Save the correction",
+  "mo.act.cancelTitle": "Cancel the bill of {who}?",
+  "mo.act.cancelSub": "The payer gets a mail that nothing is owed for it. The bill stays in the list, crossed out, and the same fees can be billed anew.",
+  "mo.act.cancelSave": "Yes, cancel it",
+  "mo.letter.print": {
+    "one": "Print {n} letter",
+    "other": "Print {n} letters"
+  },
+  "mo.letter.back": "Back to the run",
+  "mo.letter.of": "Letter to {who}",
+  "mo.letter.dear": "Hello {who},",
+  "mo.letter.debitTitle": "Bill {n}: {m}, collected on {d}",
+  "mo.letter.transferTitle": "Bill {n}: {m}, please pay by {d}",
+  "mo.letter.debit": "We collect {m} on {d} from your account ending in {last}. You don't have to do anything. Our creditor identifier is {id}.",
+  "mo.letter.transfer": "Please transfer {m} so that it is there on {d}.",
+  "mo.letter.to": "To: {who}",
+  "mo.letter.askIban": "Please ask us for the account number.",
+  "mo.letter.ref": "Reference: bill {n}",
+  "mo.letter.wrong": "Is something not right? Please tell us before that day, and we will put it in order together.",
+  "mo.letter.bye": "Kind regards, {club}"
+}

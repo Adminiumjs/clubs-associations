@@ -4,7 +4,7 @@
  * What stands in a file is frozen on its line by Adminium when the line is made: mandate, holder, account and the balance of
  * the bill at that moment. The same file can be written again later, and a stale screen cannot debit a wrong sum.
  */
-import { asked, askedWhen, at, choice, count, createdAt, date, daysAfter, fk, followed, fromSettings, id, int, longText, money, opt, personal, pressKey, running, stampDay, sum, table, taken, text, turned, type Table } from "../columns.ts";
+import { asked, askedWhen, at, choice, count, createdAt, date, daysAfter, fk, followed, fromSettings, id, int, longText, money, opt, personal, pressKey, running, stampDay, sum, table, taken, text, turned, worked, type Table } from "../columns.ts";
 
 const P = { ...opt, rules: personal };
 /**
@@ -69,7 +69,8 @@ export const DEBIT_FILES: Table = table(
     count("count", "Debits", "debit_lines", "file_id"),
     sum("total", "Sum", "debit_lines", "file_id", "amount"),
     count("still_sent", "Not yet answered", "debit_lines", "file_id", { where: { column: "state", eq: "sent" } }),
-    sum("booked_total", "Booked", "debit_lines", "file_id", "amount", { where: { column: "state", eq: "booked" } }),
+    // What the bank credited: a debit that comes back later stays in it, for its return is a line of its own in the book.
+    sum("booked_total", "Booked", "debit_lines", "file_id", "credited"),
     text("fingerprint", 64, "Fingerprint", opt),
     pressKey,
   ],
@@ -100,6 +101,7 @@ export const DEBIT_LINES: Table = table(
     text("reason", 8, "Reason of the bank", { ...opt, rules: askedWhen("state", "returned") }),
     date("returned_on", "Came back on", { ...opt, rules: askedWhen("state", "refused", "returned") }),
     turned("Out of the book"),
+    worked("credited", "Booked", { if: [{ or: [{ eq: ["state", "booked"] }, { eq: ["state", "returned"] }] }, "amount", 0] }, { nullable: true }),
     money("bank_charge", "Charge of the bank", opt),
     date("due_on", "Collected on", { ...opt, rules: taken("file_id", "due_on") }),
     date("back_until", "Can come back until", { ...opt, rules: daysAfter("due_on", 56) }),

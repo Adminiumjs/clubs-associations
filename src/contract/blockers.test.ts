@@ -155,6 +155,8 @@ for (const [engine, there] of ENGINES)
       refused(await co.change(tr, "debit_lines", ofAylin!["id"], { state: "returned", returned_on: "2027-02-20" }), 422);
       await co.set("debit_lines", ofAylin!["id"], { state: "returned", returned_on: "2027-02-20", reason: "AM04" }, tr);
       await booked("line_id", "-120.00");
+      // What the bank credited stays what it was: its line in the book may be written after the return, and must not count it twice.
+      expect(money((await co.row("debit_files", file["id"], tr))["booked_total"])).toBe("120.00");
       expect([money((await co.row("bills", aylin["id"], tr))["balance"]), (await co.row("debit_lines", ofAylin!["id"], tr))["back_until"]]).toEqual(["120.00", "2027-04-12"]);
       await until(async () => (await co.told("returned")).length === 2, "a mail for each debit that did not come");
     });

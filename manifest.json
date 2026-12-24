@@ -7790,11 +7790,7 @@
               "rollup": {
                 "from": "debit_lines",
                 "via": "file_id",
-                "sum": "amount",
-                "where": {
-                  "column": "state",
-                  "eq": "booked"
-                }
+                "sum": "credited"
               }
             }
           },
@@ -8174,6 +8170,39 @@
                 "mul": [
                   "amount",
                   -1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "credited",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Booked"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "state",
+                          "booked"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "returned"
+                        ]
+                      }
+                    ]
+                  },
+                  "amount",
+                  0
                 ]
               }
             }

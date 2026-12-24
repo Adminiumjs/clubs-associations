@@ -2,8 +2,8 @@
 import type { MemberProps } from "../../app/memberScreens.ts";
 import { memberHref } from "../../app/address.ts";
 import { MemberPage } from "../../components/MemberPage.tsx";
-import { Next, NextTo, Shirt, StateChip } from "../../components/club.tsx";
-import { Btn, Say } from "../../components/ui.tsx";
+import { Next, NextTo, Shirt } from "../../components/club.tsx";
+import { Btn, Icon, Say } from "../../components/ui.tsx";
 import { referenceOf, standingOf } from "../../data/public/owe.ts";
 import { dayOf, today } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
@@ -43,22 +43,30 @@ function Shown({ port, bill, club, reload }: { port: PublicPort; bill: Row; club
   const standing = standingOf(bill, { back: false, mandate: true, day: today(port) });
   const open = num(bill["balance"]) ?? 0;
   const due = dayOf(bill["due_on"]) ?? "";
+  const no = str(bill["number_seq"]) ?? "";
   const y = due.slice(0, 4);
   const d = <b>{f.day(due)}</b>;
   const waits = paying.now === "confirming";
   const says = {
     debit: rich("mb.bill.debit", { y, d }), transfer: rich("mb.owe.transfer", { y, d }), late: rich("mb.owe.late", { y, d }), in_file: rich("mb.owe.inFile", { y, d }),
-    paid: t("mb.owe.paid", { y }), cancelled: t("mb.owe.cancelled", { y }), credit: t("mb.bill.credit", { y }), back: null, no_account: null,
+    paid: null, cancelled: t("mb.owe.cancelled", { y }), credit: t("mb.bill.credit", { y }), back: null, no_account: null,
   }[standing];
   const isOpen = ["debit", "transfer", "late"].includes(standing);
   const canPay = isOpen && !waits && paying.can === true && bill["can_pay"] !== false && bill["can_pay"] !== 0;
   const signIn = <Btn wide kind={canPay ? "plain" : "main"} onClick={toOwe}>{t("mb.bill.signIn")}</Btn>;
   return (
     <>
-      <div className="mb-calm">
-        <Shirt name={t("mb.bill.no", { n: str(bill["number_seq"]) ?? "" })} no={f.money(Math.abs(open))} size={70} />
-        <div className="col"><p className="mb-lead">{says}</p>{standing === "paid" ? <div><StateChip of="bills" state="paid" /></div> : null}</div>
-      </div>
+      {standing === "paid" ? (
+        <div className="rule mb-done">
+          <Icon name="check" size={28} />
+          <div><h2 style={{ fontSize: 26 }}>{t("mb.bill.isPaid", { n: no })}</h2><p style={{ marginTop: 6 }}>{t("mb.bill.thanks", { y })}</p></div>
+        </div>
+      ) : (
+        <div className="mb-calm">
+          <Shirt name={t("mb.bill.no", { n: no })} no={f.money(Math.abs(open))} size={70} />
+          <div className="col"><p className="mb-lead">{says}</p></div>
+        </div>
+      )}
       <PayingSays of={paying} />
       {standing === "in_file" ? <Say tone="n" icon="lock" title={t("mb.owe.locked")}>{t("mb.owe.lockedSub")}</Say> : null}
       {canPay ? <Next slim busy={paying.saving.busy} onPress={paying.pay} line={t("mb.bill.online")}>{t(paying.saving.busy ? "mb.pay.opening" : "mb.home.pay", { m: f.money(open) })}</Next> : null}

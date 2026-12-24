@@ -32,6 +32,11 @@ export function useNames(): (names: readonly string[]) => string {
 
 /** Set when a session ended under somebody's hands: the page asks for a new one and keeps what they typed. */
 const session = createStore<{ over: boolean }>({ over: false });
+/** Half an hour is over: the page asks to sign in, and the words at the bottom of it, which were for members, go. */
+function isOver(): void {
+  session.set({ over: true });
+  customer.set({});
+}
 /** A press of a member: when it hears that half an hour is over, the page asks to sign in, and the press can be made again. */
 export function useSigned(): ReturnType<typeof useSaving> {
   const saving = useSaving();
@@ -43,7 +48,7 @@ export function useSigned(): ReturnType<typeof useSaving> {
         try {
           await work();
         } catch (error) {
-          if (isSignedOut(error)) session.set({ over: true });
+          if (isSignedOut(error)) isOver();
           throw error;
         }
       }),
@@ -58,7 +63,12 @@ export function Signed({ port, title, back, children }: { port: PublicPort; titl
   const { over } = useStore(session, (s) => s);
   const [turn, setTurn] = useState(0);
   const held = port.holds("customer");
-  const read = useKept(useAsync(() => (held ? readFamily(port) : Promise.resolve(null)), [port, held, turn]));
+  const readThem = () =>
+    readFamily(port).catch((error: unknown) => {
+      if (isSignedOut(error)) isOver();
+      throw error;
+    });
+  const read = useKept(useAsync(() => (held ? readThem() : Promise.resolve(null)), [port, held, turn]));
   const whose = useRef<string | null>(null);
   const done = () => {
     session.set({ over: false });
@@ -104,7 +114,7 @@ function useSessionEnd(out: boolean): void {
   const told = useRef(false);
   if (out && !told.current) {
     told.current = true;
-    queueMicrotask(() => session.set({ over: true }));
+    queueMicrotask(isOver);
   }
   if (!out) told.current = false;
 }

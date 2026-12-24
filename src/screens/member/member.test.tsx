@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ADMINIUM, type World } from "../../data/world.ts";
 import { clean, control, field, has, openMember, press, textOf, type } from "../../testing/render.tsx";
-import { byTransfer, cameBack, duties, hours, inFile, meeting, memberOf, oneOf, owing, paid, papers, person, twoInOneGroup } from "./worlds.ts";
+import { byTransfer, cameBack, duties, hours, inFile, meeting, memberOf, ofAge, oneOf, owing, paid, papers, person, twoInOneGroup, waiting } from "./worlds.ts";
 
 afterEach(clean);
 const SELIN = { as: "Selin Brandt" };
@@ -135,3 +135,20 @@ describe("a meeting and the papers", () => {
   });
 });
 
+describe("parents and children", () => {
+  it("a parent says that it is them, and sees the child only once the office has looked", async () => {
+    const { page, world } = await openMember("home", { as: "Agnieszka Nowak", prepare: waiting });
+    expect(said(page)).toContain("Are you a parent of Zofia Nowak?");
+    await press(control(page, "Yes, I am"));
+    expect(said(page)).toContain("We are still checking that you are a parent of Zofia Nowak");
+    expect(oneOf(world, "guardian_links", { person_id: person(world, "Zofia Nowak")["id"] })["guardian_proved_at"]).not.toBeNull();
+  });
+  it("whoever has come of age sees who sees them, by name, and ends it", async () => {
+    const { page, world } = await openMember("home", { as: "Zofia Nowak", prepare: ofAge });
+    expect(said(page)).toContain("You turned 18 on 14 Feb 2027");
+    await press(control(page, /Go through it/));
+    expect(said(page)).toMatch(/Agnieszka Nowak sees your page.*Piotr Nowak sees your page/);
+    await press([...page.querySelectorAll<HTMLElement>("button")].find((b) => b.getAttribute("aria-label") === "End it now: Piotr Nowak")!);
+    expect(oneOf(world, "guardian_links", { guardian_id: person(world, "Piotr Nowak")["id"] })["state"]).toBe("ended");
+  });
+});

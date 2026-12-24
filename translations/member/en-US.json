@@ -457,5 +457,7 @@
   "mb.me.inFileNow": "The next debit still goes to the account on file.",
   "mb.train.until": "until {t}",
   "mb.parents.mayGoOnLabel": "They may go on: {name}",
-  "mb.parents.endLabel": "End it now: {name}"
+  "mb.parents.endLabel": "End it now: {name}",
+  "mb.bill.isPaid": "Bill {n} is paid",
+  "mb.bill.thanks": "For {y}. Thank you."
 }

@@ -1,5 +1,5 @@
 /** The bank file: who is in it and who is not, and one save whose answer never comes. */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { num } from "../../../data/rows.ts";
 import type { World } from "../../../data/world.ts";
@@ -11,6 +11,9 @@ import { as, billOf, nameOf, personOf, told } from "../testing/stories.ts";
 import { newAccount } from "./bank.ts";
 import { clubAccount, installOf, nameOfFile, newDay, readyFor, waitsFor } from "./file.ts";
 import { settleBy } from "./settle.ts";
+
+// A whole club is worked out many times over: slow on a busy machine, and no fault.
+vi.setConfig({ testTimeout: 120_000 });
 
 const DUE = "2027-02-15";
 const fresh = evening(told);

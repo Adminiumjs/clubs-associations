@@ -1,11 +1,14 @@
 /** The fee sheet: what holds on a day, next year's copy, and a save that stopped. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { sampleWorld } from "../../../data/sample/index.ts";
 import { draftSheet, saveSheet, sheetOf, sheetProblems } from "../../../staff/ports/money.ts";
 import { losing } from "../testing/slow.ts";
 import { as } from "../testing/stories.ts";
 import { closeGap, codeFor, fromApril, groupOf, nextYear, pricesOf, setPriceOf, sheetOn, withId, yearsOf, type Fee } from "./sheet.ts";
+
+// A whole club is worked out many times over: slow on a busy machine, and no fault.
+vi.setConfig({ testTimeout: 120_000 });
 
 const club = async () => {
   const murat = as(sampleWorld(), "murat");

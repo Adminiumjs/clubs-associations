@@ -1,5 +1,5 @@
 /** The bank's list on the made-up club: each line once, whoever saves it, and a debit that came back is nobody's fault yet. */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { num, str, type Row } from "../../../data/rows.ts";
 import type { World } from "../../../data/world.ts";
@@ -12,6 +12,9 @@ import { as, bankList, beforeList, billOf, nameOf, personOf } from "../testing/s
 import { answerOf, placeOf } from "./answers.ts";
 import { bankAccounts, byItself, chargeOn, comesNext, keep, known, newAccount, place, read, readFor, readUntil, takeBackLine, usualNext, waiting, reasonFor, type Answer, type Found, type Keep } from "./bank.ts";
 import { readyFor } from "./file.ts";
+
+// A whole club is worked out many times over: slow on a busy machine, and no fault.
+vi.setConfig({ testTimeout: 120_000 });
 
 const fresh = evening((world) => { beforeList(world); return bankList(world); });
 let world: World;

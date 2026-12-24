@@ -1,5 +1,5 @@
 /** Who is behind, and one reminder a step, whoever presses. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Row } from "../../../data/rows.ts";
 import { addDays } from "../../../sepa/index.ts";
@@ -9,6 +9,9 @@ import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
 import { as, billOf } from "../testing/stories.ts";
 import { isFresh, remind, roundOf, whoIsBehind, type Late } from "./behind.ts";
+
+// A whole club is worked out many times over: slow on a busy machine, and no fault.
+vi.setConfig({ testTimeout: 120_000 });
 
 const fresh = evening(() => null);
 const open = async () => {

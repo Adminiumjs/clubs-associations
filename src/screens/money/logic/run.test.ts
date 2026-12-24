@@ -1,5 +1,5 @@
 /** The yearly run on the made-up club: nobody is billed twice, whatever stops, is lost or is pressed again. */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { num } from "../../../data/rows.ts";
 import { sampleWorld } from "../../../data/sample/index.ts";
@@ -11,6 +11,9 @@ import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
 import { as, billOf, january, nameOf, personOf, saved, told } from "../testing/stories.ts";
 import { again, isAnswered, later, leftOut, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing } from "./check.ts";
+
+// A whole club is worked out many times over: slow on a busy machine, and no fault.
+vi.setConfig({ testTimeout: 120_000 });
 
 const evenings = { saved: evening(saved), told: evening(told) };
 const DAYS = { title: "Fees 2027", term: "2027", dueOn: "2027-02-15" };

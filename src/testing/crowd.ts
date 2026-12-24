@@ -14,7 +14,8 @@ export const [MEMBERS, PAYERS] = [2_000, 1_300];
 export const DEBITED = PAYERS - Math.floor(PAYERS / 20);
 /** The app's own rows start at 1; these keep clear of them. */
 const FIRST = 100_000;
-const IBAN = "DE89370400440532013000";
+// Not the club's own: its bank file refuses to debit itself.
+const IBAN = "DE02120300000000202051";
 
 function crowd(kind: number, swimming: number): [table: string, columns: string[], rows: Value[][]][] {
   const each = <T>(n: number, row: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => row(i + 1));

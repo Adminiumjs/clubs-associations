@@ -186,6 +186,12 @@ describe("small things that go wrong", () => {
     expect(await code(change(lena, "people", grace, { street: "Elsewhere 2" }))).toBe("ROW_CHANGED");
     expect(await code(change(lena, "people", grace, { town: "Exampletown" }))).toBe("taken");
   });
+  it("keeps a no: it is an answer, not the same as nothing said", async () => {
+    const petra = as(world, "petra");
+    const [club] = await petra.rows("settings");
+    const open = await petra.update("settings", String(club!["id"]), { guardian_votes: null });
+    expect(await change(petra, "settings", open, { guardian_votes: false })).toMatchObject({ guardian_votes: false });
+  });
   it("clears the mark of mails that came back when a new address is typed", async () => {
     const helga = await personOf("Lorenz", "Helga");
     expect(helga["bounced_at"]).not.toBeNull();

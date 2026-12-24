@@ -40,7 +40,8 @@ export async function saveClub(port: StaffPort, patch: Row): Promise<Row> {
 }
 /** Changes only what was changed, and only while nobody else changed the same meanwhile (`ROW_CHANGED`). */
 export async function change(port: StaffPort, table: string, row: Row, patch: Row): Promise<Row> {
-  const same = (a: unknown, b: unknown) => String(a ?? "") === String(b ?? "") || (typeof a === "boolean" && a === yes(b));
+  // "No" is an answer: it is not the same as nothing said yet.
+  const same = (a: unknown, b: unknown) => String(a ?? "") === String(b ?? "") || (typeof a === "boolean" && b !== null && b !== undefined && a === yes(b));
   const moved = Object.fromEntries(Object.entries(patch).filter(([column, v]) => !same(v, row[column])));
   if (Object.keys(moved).length === 0) return row;
   return port.update(table, String(row["id"]), moved, undefined, Object.fromEntries(Object.keys(moved).map((column) => [column, row[column] ?? null])));

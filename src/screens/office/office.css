@@ -308,7 +308,7 @@
   .jy .o-list th:not(:first-child) {
     display: none;
   }
-  .jy .o-list th .vh {
+  .jy .o-list th span.vh {
     position: static;
     width: auto;
     height: auto;

@@ -1,0 +1,450 @@
+/* What only the members' screens have: the rest is `styles/jersey.css` and `styles/member.css`. */
+.jy .m-main:has(.mb-two, .mb-wide) {
+  /* 1200 of its own, and the room at its sides: it starts under the club's name. */
+  max-width: 1264px;
+}
+/* A page whose heading is a shirt, a day or a sum: the words for a reader stand in the heading all the same. */
+.jy .m-head:has(h1 > .vh):not(:has(button)) {
+  position: absolute;
+}
+.jy .m-head h1 {
+  font-size: 28px;
+}
+/* The three fields of the form stand above its heading, and are read after it. */
+.jy .mb-steps {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-width: 440px;
+}
+.jy .mb-steps .way {
+  --steps: 3;
+}
+.jy .mb-signed {
+  display: contents;
+}
+.jy .mb-signed[hidden] {
+  display: none;
+}
+.jy .mb-two,
+.jy .mb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+.jy .mb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px;
+}
+.jy .mb-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.jy .mb-pair.zip {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.jy .mb-lead {
+  font-size: 20px;
+  line-height: 1.42;
+}
+.jy .mb-why {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.jy .mb-why > svg {
+  margin-top: 2px;
+}
+.jy .mb-sample {
+  display: block;
+  padding-inline-start: 41px;
+  margin-top: -6px;
+  color: var(--fg-muted);
+  font-size: 16px;
+}
+.jy .mb-under {
+  padding-inline-start: 41px;
+}
+/* A row that leads somewhere, over the whole width. */
+.jy .mb-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 56px;
+  padding-block: 8px;
+  font-weight: 400;
+  text-decoration: none;
+}
+.jy .mb-link > .end {
+  color: var(--fg-muted);
+}
+.jy .mb-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+.jy .mb-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.jy .mb-fold[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.jy .mb-radio {
+  align-items: center;
+  min-height: 60px;
+}
+.jy .mb-radio .sm {
+  display: block;
+}
+.jy .mb-bad .box {
+  border-color: var(--danger);
+}
+/* The next step stays in reach of a thumb. */
+.jy .mb-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 -16px -32px;
+  padding: 12px 16px 14px;
+  border-top: 3px solid var(--fg);
+  background: var(--bg);
+}
+.jy:has(.m-tabs) .mb-foot {
+  bottom: 65px;
+}
+.jy .mb-foot .shirt {
+  --want: 42px !important;
+}
+.jy .mb-foot .shirt .nm {
+  font-size: 17px;
+}
+.jy .mb-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.jy .mb-how > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.jy .mb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.jy .mb-sum .btn {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding-inline: 0;
+  min-height: 44px;
+}
+.jy .mb-lines {
+  display: none;
+}
+.jy .mb-dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 7px 0;
+}
+.jy .mb-dl > div + div {
+  border-top: 1px solid var(--border-strong);
+}
+.jy .mb-dl > .all {
+  padding-block: 9px;
+  border-top: 3px solid var(--fg) !important;
+  font-weight: 700;
+}
+.jy .mb-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 4px 0;
+}
+.jy .mb-bill > * {
+  padding-block: 10px;
+}
+.jy .mb-bill > * + * {
+  border-top: 1px solid var(--border-strong);
+}
+.jy .mb-bill > .all {
+  border-top: 3px solid var(--fg) !important;
+  font-weight: 700;
+}
+.jy .mb-links > li {
+  padding: 0;
+}
+.jy .mb-last {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.jy .mb-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+/* A big number with its words beside it. */
+.jy .mb-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 22px;
+}
+.jy .rows > .mb-train {
+  padding: 12px 0;
+}
+.jy .mb-train > .col + .col {
+  margin-top: 14px;
+}
+.jy .mb-train.one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+.jy .mb-train.one:has([role="group"], [role="status"], .mb-why) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.jy .mb-train.one > .col + .col {
+  margin-top: 0;
+}
+.jy .mb-born {
+  margin-inline-start: 4px;
+  font: 400 16px/1.4 var(--font-text);
+}
+/* A department to tick: its stripes over the whole height, its name, the group for this child, the price of a year. */
+.jy .mb-dep {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  gap: 0 13px;
+  align-items: center;
+  min-height: 68px;
+  padding-inline-start: 25px;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.jy .mb-dep.no {
+  grid-template-columns: minmax(0, 1fr);
+  cursor: default;
+}
+.jy .mb-dep > .strip {
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  height: auto !important;
+}
+.jy .mb-dep.no > .strip {
+  opacity: 0.45;
+}
+.jy .mb-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+.jy .mb-photo .btn {
+  padding-inline: 8px;
+}
+.jy .mb-photo .choices {
+  --cols: 2;
+}
+.jy .mb-quote {
+  padding: 2px 0 2px 14px;
+  border-inline-start: 4px solid var(--border-strong);
+}
+.jy .mb-code {
+  max-width: 220px;
+}
+.jy .mb-big {
+  font: 850 64px/0.95 var(--font-heading);
+  font-stretch: 125%;
+}
+.jy .mb-needs .next {
+  gap: 14px;
+  padding: 20px 16px 18px;
+}
+.jy .mb-needs .next > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jy .mb-needs .shirt .out {
+  color: inherit;
+}
+.jy .mb-needs .go {
+  padding-top: 13px;
+  border-top: 2px solid currentcolor;
+}
+.jy .mb-calm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jy :is(.mb-needs, .mb-calm) .shirt .nm {
+  font-size: 21px;
+}
+.jy .mb-who {
+  display: grid;
+  grid-template-columns: minmax(60px, max-content) minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 12px 0;
+}
+.jy .m-main p bdi.m:not(.mb-ref) {
+  font: inherit;
+}
+.jy .patch {
+  white-space: nowrap;
+}
+.jy .mb-who > .more {
+  grid-column: 2;
+}
+.jy .mb-done {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 16px;
+}
+/* On a phone the club's colour goes from edge to edge. */
+@media (max-width: 719px) {
+  .jy .mb-needs {
+    margin-inline: -16px;
+  }
+  .jy .mb-needs .next {
+    border-radius: 0;
+  }
+}
+@media (max-width: 359px) {
+  .jy .mb-dep {
+    padding-block: 8px;
+  }
+  .jy .mb-train.one {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .jy .mb-photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jy .mb-join .choices {
+    --cols: 1 !important;
+  }
+}
+@media (max-height: 520px) {
+  .jy .mb-foot {
+    position: static;
+  }
+}
+@media (min-width: 900px) {
+  .jy .m-head h1 {
+    font-size: 40px;
+  }
+  .jy .mb-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 72px;
+    align-items: start;
+  }
+  .jy .mb-two.narrow {
+    grid-template-columns: minmax(0, 1fr) 344px;
+  }
+  .jy .mb-two > .mb-col {
+    gap: 36px;
+  }
+  .jy .mb-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px;
+    align-items: start;
+  }
+  .jy .mb-foot {
+    position: static;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .jy .mb-foot .shirt {
+    --want: 62px !important;
+  }
+  .jy .mb-foot .shirt .nm {
+    font-size: 21px;
+  }
+  .jy .mb-lines {
+    display: contents;
+  }
+  .jy .mb-how {
+    display: none;
+  }
+  .jy .mb-big {
+    font-size: 96px;
+  }
+  .jy .mb-two.half {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 88px;
+  }
+  .jy .mb-two.leave {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 88px;
+  }
+  .jy .mb-two.leave > .mb-col:only-child,
+  .jy .mb-two.leave > .mb-col:empty + .mb-col {
+    grid-column: 1 / -1;
+  }
+  .jy .mb-two.leave > .mb-col:empty {
+    display: none;
+  }
+  .jy .mb-last {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 44px;
+    align-items: end;
+  }
+  .jy .mb-last .shirt {
+    --want: 190px !important;
+  }
+  .jy .mb-two.even {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+  .jy .m-main:has(.mb-two) .mb-calm {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 52px;
+    align-items: end;
+  }
+  .jy .mb-calm .mb-lead {
+    font-size: 24px;
+  }
+  .jy :is(.mb-needs, .mb-calm) .shirt {
+    --want: 118px !important;
+  }
+  .jy :is(.mb-needs, .mb-calm) .shirt .nm {
+    font-size: 27px;
+  }
+  .jy .mb-needs .next {
+    gap: 20px;
+    padding: 30px 32px 26px;
+  }
+}
+@media print {
+  .jy .mb-foot {
+    display: none;
+  }
+}

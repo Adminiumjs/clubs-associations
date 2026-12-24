@@ -23,6 +23,8 @@ interface Entry {
   methods: string[];
   select?: string[];
   filters?: Filter[];
+  filterable?: string[];
+  orderable?: string[];
   writable?: string[];
   writableValues?: Record<string, unknown[]>;
   writableWhen?: { state: string[] };
@@ -58,7 +60,7 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
     if (op === "in") return (value as unknown[]).some((x) => same(x, v));
     if (op === "eq") return typeof value === "boolean" ? yes(v) === value : same(v, value);
     const [a, b] = [str(v), String(value)];
-    return a !== null && (op === "gte" ? a >= b : op === "lte" ? a <= b : op === "gt" ? a > b : a < b);
+    return a !== null && (op === "gte" ? a >= b : a <= b);
   };
   const reachesChild = (child: string): boolean => table("guardian_links").some((l) => same(l["guardian_id"], claimed.get("customer")) && same(l["person_id"], child) && l["state"] === "active");
   /** Whom a call is about: the child that was named, or whoever is signed in. */
@@ -92,6 +94,9 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
   const rows = async (door: Door, { where = [], order, limit, child }: DoorQuery = {}): Promise<Row[]> => {
     await Promise.resolve();
     if (!DOORS[door].methods.includes("GET")) no(404, "PUBLIC_REF_NOT_FOUND");
+    // A door sorts and narrows only by the columns it names; Adminium refuses the rest, and so does the sample.
+    if (order !== undefined && DOORS[door].orderable?.includes(order.split(".")[0]!) !== true) no(400, "PUBLIC_QUERY_REFUSED", `"${door}" is not sorted by a page`);
+    if (where.some((w) => DOORS[door].filterable?.includes(w.column) !== true)) no(400, "PUBLIC_QUERY_REFUSED", `"${door}" is not narrowed by a page`);
     const [column, way] = (order ?? "id.asc").split(".") as [string, string];
     const found = within(door, child).filter((r) => where.every((w) => holds(r, w)));
     found.sort((a, b) => (way === "desc" ? -1 : 1) * String(a[column] ?? "").localeCompare(String(b[column] ?? ""), "en", { numeric: true }));
@@ -198,9 +203,11 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
     },
     holds: (key) => claimed.has(key),
     sendLink: async () => undefined,
+    // A mail's link holds eight letters or more, so the person's id is filled up with noughts: `#00000001`.
     openSignIn: async (token) => {
-      const person = table("people").find((p) => idOf(p["id"]) === token && str(p["sign_in_email"]) !== null);
-      if (person !== undefined) claimed.set("customer", token);
+      const id = token.replace(/^0+/, "");
+      const person = table("people").find((p) => idOf(p["id"]) === id && str(p["sign_in_email"]) !== null);
+      if (person !== undefined) claimed.set("customer", id);
       return person !== undefined;
     },
     enterCode: async (email, code) => {

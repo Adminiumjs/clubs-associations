@@ -223,8 +223,9 @@ async function foundInstead(port: StaffPort, wanted: readonly string[], error: u
   const look = async (): Promise<Row | null> => {
     const [first] = await port.rows("debit_lines", { where: [{ column: "end_to_end", op: "eq", value: wanted[0] }], limit: 1 });
     if (first === undefined) return null;
-    const file = await port.row("debit_files", id(first["file_id"]));
-    return file !== null && num(file["count"]) === wanted.length ? file : null;
+    // The same bills, and no others: another file may hold the first of them.
+    const all = (await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: first["file_id"] }] })).map((l) => id(l["end_to_end"]));
+    return all.length === wanted.length && all.every((e) => wanted.includes(e)) ? port.row("debit_files", id(first["file_id"])) : null;
   };
   for (const pause of silent ? pauses : [0]) {
     if (pause > 0) await new Promise((done) => setTimeout(done, pause));

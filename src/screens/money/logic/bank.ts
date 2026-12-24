@@ -251,7 +251,10 @@ async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row,
   const { booking } = found;
   if (answer.do === "pay") {
     await place(port, row, answer.parts, booking.day, account);
-    if (answer.back !== undefined) await noteRefund(port, answer.back.billId, answer.back.cents, words.tooMuch, keyOf("too-much", row["mark"], answer.back.billId));
+    if (answer.back !== undefined) {
+      const there = await port.rows("refunds", { where: [{ column: "bill_id", op: "eq", value: answer.back.billId }] });
+      if (!there.some((r) => r["state"] === "noted")) await noteRefund(port, answer.back.billId, answer.back.cents, words.tooMuch, keyOf("too-much", row["mark"], answer.back.billId, there.length));
+    }
   }
   if (answer.do === "file" && (await port.row("debit_files", answer.fileId))?.["state"] === "sent") await booked(port, answer.fileId, answer.refused, booking.day);
   if (answer.do === "debit") {
@@ -290,7 +293,11 @@ export async function place(port: StaffPort, line: Row, parts: readonly Part[], 
 /** Taken back: its payments are marked as entered by mistake, and the line waits again. Only a transfer can be; what the bank did to a debit stays. */
 export async function takeBackLine(port: StaffPort, line: string): Promise<number> {
   const payments = (await port.rows("payments", { where: [{ column: "bank_line_id", op: "eq", value: line }] })).filter((p) => !yes(p["voided"]));
-  for (const p of payments) await port.update("payments", id(p["id"]), { voided: true });
+  for (const p of payments) {
+    await port.update("payments", id(p["id"]), { voided: true });
+    // What was to be paid back came from this transfer.
+    for (const r of await port.rows("refunds", { where: [{ column: "bill_id", op: "eq", value: p["bill_id"] }, { column: "state", op: "eq", value: "noted" }] })) await port.update("refunds", id(r["id"]), { state: "dropped" });
+  }
   await port.update("bank_lines", line, { state: "new" });
   return payments.reduce((all, p) => all + cents(p["amount"]), 0);
 }

@@ -18,7 +18,7 @@ import { bankDayFrom, dueAfterNotice, isBankDay } from "../../sepa/index.ts";
 import { dropRun, feeInput, partSizes, saveRun, setPrice, startOf } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
-import { BillTable, readNames, shownOf, type Names, type Shown } from "./Bills.tsx";
+import { BillTable, readNames, shownOf, type Names, type Shown, type ShownLine } from "./Bills.tsx";
 import { again, free, isAnswered, later, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing, type Question, type Said } from "./logic/check.ts";
 import { Ask, BigDay, firstOf, Head, keepHere, kept, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay, useWide } from "./parts.tsx";
 import { RunWay } from "./steps.tsx";
@@ -237,11 +237,14 @@ function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Questio
 }
 const feeOfCode = (names: Names, code: string | undefined): string => str([...names.rules.values()].find((r) => r["code"] === code)?.["name"]) ?? "";
 
+/** The fee a line is the price of: a household price stands on the line of its first member. */
+const priceOf = (l: ShownLine): string | null => l.why.flatMap((w) => (w.step === "household" ? [w.ruleId] : []))[0] ?? l.rule;
 /** A price by hand: for one member and one fee of this term, with its reason, which the board and the auditor read. */
 export function PriceSheet({ port, bill, member, names, term, onClose }: { port: StaffPort; bill: Shown | undefined; member?: string | undefined; names: Names; term: string; onClose: () => void }) {
   const { t, locale } = useI18n();
   const saving = useSaving();
-  const lines = (bill?.lines ?? []).filter((l) => l.rule !== null);
+  // "In the price of the family" is no price of its own.
+  const lines = (bill?.lines ?? []).filter((l) => l.rule !== null && !l.why.some((w) => w.step === "with"));
   const personOf = member === undefined ? null : String(names.members.get(member)?.["person_id"]);
   const [line, setLine] = useState(() => (lines.find((l) => l.person === personOf) ?? lines[0])?.key ?? "");
   const one = lines.find((l) => l.key === line);
@@ -254,14 +257,15 @@ export function PriceSheet({ port, bill, member, names, term, onClose }: { port:
     if (one === undefined || cents === null || reason.trim() === "") return;
     const [, id] = /^m([^/]+)\//.exec(one.key) ?? [];
     void saving.run(async () => {
-      await setPrice(port, { member: id!, rule: one.rule!, term, amount: cents, reason: reason.trim() });
+      // The price of a household stands on the line of its first member, and is changed as that price.
+      await setPrice(port, { member: id!, rule: priceOf(one)!, term, amount: cents, reason: reason.trim() });
       changed();
       onClose();
     });
   };
   return (
     <Sheet title={t("mo.price.title", { who: nameOf(names.people, bill?.payer) })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.price.save")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
-      <SelectField label={t("mo.price.which")} value={line} options={lines.map((l) => ({ value: l.key, label: `${firstOf(names.people, l.person)}: ${feeName(names, l.rule!)}` }))} onChange={(e) => { setLine(e.target.value); const l = lines.find((x) => x.key === e.target.value); if (l !== undefined) setSum(typed(l.cents / 100, locale)); }} />
+      <SelectField label={t("mo.price.which")} value={line} options={lines.map((l) => ({ value: l.key, label: `${firstOf(names.people, l.person)}: ${feeName(names, priceOf(l)!)}` }))} onChange={(e) => { setLine(e.target.value); const l = lines.find((x) => x.key === e.target.value); if (l !== undefined) setSum(typed(l.cents / 100, locale)); }} />
       <TextField label={t("mo.price.sum")} inputMode="decimal" mono value={sum} onChange={(e) => setSum(e.target.value)} error={tried && cents === null ? t("mo.price.noSum") : null} />
       <TextArea label={t("mo.price.why")} hint={t("mo.price.whyHint")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} error={tried && reason.trim() === "" ? t("mo.price.noWhy") : null} />
       <Failed saving={saving} onRetry={save} />

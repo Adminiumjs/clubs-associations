@@ -37,7 +37,7 @@
 .jy .mo-price:first-of-type { border-top: 4px solid var(--fg); }
 .jy .mo-price input { width: 112px; text-align: end; }
 .jy .mo-old { color: var(--fg-muted); text-decoration: line-through; }
-.jy .mo-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(260px, 320px); gap: 12px 28px; align-items: center; width: 100%; }
+.jy .mo-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; align-items: center; width: 100%; }
 .jy .mo-bar > :only-child { grid-column: 1 / -1; }
 .jy .mo-quote { padding: 16px 20px; border-inline-start: 4px solid var(--fg); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
 .jy .mo-act { display: flex; flex-direction: column; gap: 12px; width: 100%; }

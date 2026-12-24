@@ -3,7 +3,7 @@ import { collect, groupBy, type Want } from "./collect.ts";
 import { bestPrice, type Place } from "./household.ts";
 import { isCents, MOST, sum, type Cents } from "./money.ts";
 import { checkSheet, rowFor, rowsByCode } from "./sheet.ts";
-import { partOf } from "./single.ts";
+import { byHand, partOf } from "./single.ts";
 import { readChargeKey, spanOf, termsOverlap } from "./terms.ts";
 import type { Bill, Charge, FeeInput, FeeResult, FeeRule, Finding, Held, HeldWhy, Household, HouseholdPrice, Line } from "./types.ts";
 
@@ -272,6 +272,7 @@ function priceHouseholds(items: readonly Item[], input: FeeInput): { prices: Hou
   }
   const codes = new Set(input.sheet.filter((rule) => rule.for === "household").map((rule) => rule.code));
   const proofs = groupBy(input.proofs, (proof) => proof.memberId);
+  const exceptions = groupBy(input.exceptions, (one) => one.memberId);
   const prices: HouseholdPrice[] = [];
   const unknown = new Set<Household>();
   const groups = groupBy(items.filter((item) => item.household && item.rule.for !== "hours"), (item) => `${item.household!.id}\n${item.code}\n${item.term}`);
@@ -295,6 +296,7 @@ function priceHouseholds(items: readonly Item[], input: FeeInput): { prices: Hou
       (rule, covered) => partOf(rule.partYear, rule.every, span, covered.map((place) => times.get(place.memberId)!)),
       (rule) => rule.every === own.every,
       hand && inForce.some((rule) => rule.code === household!.priceCode),
+      (memberId, rule) => byHand((exceptions.get(memberId) ?? []).filter((one) => one.code === rule.code), rule, term, group[0]!.day).exception,
     );
     if (done.unknown) unknown.add(household!);
     prices.push(done.price);

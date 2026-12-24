@@ -76,6 +76,9 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
           return found.status === "succeeded" || found.status === "failed" ? found : undefined;
         }, "the sample to be added", 600_000, 1_000);
         expect(job.lastError ?? null, job.lastError).toBeNull();
+        // Adminium makes the trainings of the weeks ahead from the timetable by itself, some seconds after.
+        const ahead = said.get("trainings")!.length;
+        await until(async () => (await rows("trainings")).length >= ahead, `${String(ahead)} trainings`, 300_000, 2_000);
         for (const [ref, n] of Object.entries(await counts())) expect(n, ref).toBe(said.get(ref)?.length ?? 0);
       }, 700_000);
 

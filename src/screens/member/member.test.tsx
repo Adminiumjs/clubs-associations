@@ -92,7 +92,7 @@ describe("training and helping", () => {
     await press(control(page, /can't come on Thu 4 Mar/));
     await press(control(page, "Jan"));
     await press(control(page, "Tell the trainer"));
-    expect(rows(world, "attendance").map((a) => [String(a["member_id"]), a["state"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);
+    expect(rows(world, "attendance").map((a) => [String(oneOf(world, "group_members", { id: a["group_member_id"] })["member_id"]), a["mark"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);
   });
   it("a parent keeps the number the trainer calls", async () => {
     const { page, world } = await openMember("training", SELIN);

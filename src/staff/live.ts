@@ -115,6 +115,9 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     save: async (table, values, { children, clientKey } = {}) =>
       keyed((await send<{ data: Row }>(await path(table), "POST", { values, ...(children === undefined ? {} : { children: below(children) }), ...(clientKey === undefined ? {} : { clientKey }) }, clientKey !== undefined)).data),
     update: async (table, id, patch, from, seen) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(typeof from?.["state"] === "string" ? { from: from["state"] } : {}), ...(seen === undefined ? {} : { seen }) })).data),
+    updateMany: async (table, ids, patch, from) => {
+      for (let i = 0; i < ids.length; i += PAGE) await send(`${await path(table)}/bulk`, "POST", { action: "update", ids: ids.slice(i, i + PAGE), values: patch, ...(typeof from?.["state"] === "string" ? { from: from["state"] } : {}) });
+    },
     remove: async (table, id) => {
       await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
     },

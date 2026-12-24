@@ -5465,6 +5465,17 @@
             ],
             "closed": []
           },
+          "lock": {
+            "when": [
+              "announced",
+              "closed"
+            ],
+            "except": [
+              "file_from",
+              "file_until",
+              "file_last_call"
+            ]
+          },
           "children": {
             "fee_run_parts": {
               "via": "run_id",
@@ -6075,6 +6086,17 @@
               }
             ],
             "cancelled": []
+          },
+          "lock": {
+            "when": [
+              "announced",
+              "cancelled"
+            ],
+            "except": [
+              "due_on",
+              "way",
+              "cancel_reason"
+            ]
           },
           "children": {
             "dues": {
@@ -9746,12 +9768,25 @@
             "signed": [],
             "called_off": []
           },
+          "lock": {
+            "when": [
+              "signed"
+            ]
+          },
           "children": {
             "agenda_items": {
               "via": "meeting_id",
               "parentIn": [
                 "planned"
               ]
+            },
+            "meeting_people": {
+              "via": "meeting_id",
+              "lock": true
+            },
+            "results": {
+              "via": "meeting_id",
+              "lock": true
             }
           }
         }
@@ -10040,6 +10075,22 @@
             "references": "agenda_items",
             "label": {
               "en-US": "Item of the agenda"
+            }
+          },
+          {
+            "ref": "meeting_id",
+            "type": "fk",
+            "references": "meetings",
+            "label": {
+              "en-US": "Meeting"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "agenda_item_id",
+                "from": "meeting_id",
+                "mode": "always"
+              }
             }
           },
           {

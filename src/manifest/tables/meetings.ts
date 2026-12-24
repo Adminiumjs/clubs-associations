@@ -64,6 +64,7 @@ export const RESULTS: Table = table(
     id,
     createdAt,
     fk("agenda_item_id", "agenda_items", "Item of the agenda"),
+    fk("meeting_id", "meetings", "Meeting", true, { rules: taken("agenda_item_id", "meeting_id") }),
     text("question", 1_000, "Question as it was put"),
     int("yes", "Yes", { default: 0, rules: { validation: { min: 0, max: 100_000 } } }),
     int("no", "No", { default: 0, rules: { validation: { min: 0, max: 100_000 } } }),

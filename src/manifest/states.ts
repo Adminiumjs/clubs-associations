@@ -37,7 +37,8 @@ export const STATES: Record<string, Word> = {
       announced: [to("closed", is("unsent", 0))],
       closed: [],
     },
-    { children: { fee_run_parts: { via: "run_id", createIn: ["writing"] }, dues: { via: "run_id", createIn: ["writing", "announced", "closed"], changeIn: ["writing", "announced", "closed"] } } },
+    // Told is told: the term, the day and the sum of a run stay as they were announced. Only the days of its bank file may still move.
+    { lock: { when: ["announced", "closed"], except: ["file_from", "file_until", "file_last_call"] }, children: { fee_run_parts: { via: "run_id", createIn: ["writing"] }, dues: { via: "run_id", createIn: ["writing", "announced", "closed"], changeIn: ["writing", "announced", "closed"] } } },
   ),
   bills: life(
     "draft",
@@ -46,7 +47,8 @@ export const STATES: Record<string, Word> = {
       announced: [to("cancelled", is("in_file", 0))],
       cancelled: [],
     },
-    { children: { dues: { via: "bill_id", changeIn: ["draft", "cancelled"] }, debit_lines: { via: "bill_id", createIn: ["announced"] } } },
+    // A bill that went out is never thrown away: it is cancelled, and stays with its number.
+    { lock: { when: ["announced", "cancelled"], except: ["due_on", "way", "cancel_reason"] }, children: { dues: { via: "bill_id", changeIn: ["draft", "cancelled"] }, debit_lines: { via: "bill_id", createIn: ["announced"] } } },
   ),
   refunds: life("noted", { noted: ["paid", "dropped"], paid: [], dropped: [] }),
   mandates: life(
@@ -70,7 +72,8 @@ export const STATES: Record<string, Word> = {
       signed: [],
       called_off: [],
     },
-    { children: { agenda_items: { via: "meeting_id", parentIn: ["planned"] } } },
+    // Once the minutes are signed, who was there and what was decided stay as they are.
+    { lock: { when: ["signed"] }, children: { agenda_items: { via: "meeting_id", parentIn: ["planned"] }, meeting_people: { via: "meeting_id", lock: true }, results: { via: "meeting_id", lock: true } } },
   ),
   minutes: life("draft", { draft: ["signed"], signed: [] }, { lock: { when: ["signed"] } }),
   donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }),

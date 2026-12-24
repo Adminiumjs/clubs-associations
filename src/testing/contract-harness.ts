@@ -12,8 +12,14 @@ import { fileURLToPath } from "node:url";
 
 import { bundle, fetchablePorts, type Bundle as Packed, type ContractEngine } from "@adminiumjs/app-kit/testing";
 
-import { solve, until } from "@adminiumjs/app-kit/testing";
-export { solve, until };
+import { solve, until as untilDefined } from "@adminiumjs/app-kit/testing";
+export { solve };
+/** Asks until the answer is a yes or a thing. The kit's own takes a plain `false` for an answer, and a test that waits for one waits for nothing. */
+export const until = <T>(look: () => Promise<T | null | undefined | false>, what: string, ms?: number, every?: number): Promise<T> =>
+  untilDefined(async () => {
+    const found = await look();
+    return found === null || found === false ? undefined : (found as T);
+  }, what, ms, every);
 export type Engine = ContractEngine;
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));

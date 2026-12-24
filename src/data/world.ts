@@ -257,7 +257,8 @@ export class World {
     return this.find(ref, id) ?? refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
   }
   private linkOf(child: string, parent: string): string {
-    return table(child).columns.find((c) => c.references === parent && c.rules?.["copy"] === undefined)?.ref ?? refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
+const links = table(child).columns.filter((c) => c.references === parent);
+    return links.length === 1 ? links[0]!.ref : refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
   }
   private mayWrite(who: Who, ref: string, action: "create" | "update", values: Row, before?: Row): void {
     const create = action === "create";
@@ -283,11 +284,14 @@ export class World {
     this.last.set(ref, id);
     const row: Row = { id: String(id), created_at: iso(this.now()) };
     for (const c of t.columns) if (c.role === undefined && c.ref !== "id" && c.ref !== "created_at") row[c.ref] = fillsGap(c) || takenOnce(c) ? values[c.ref] : (values[c.ref] ?? this.start(c));
+    // A linked row is judged as it stood before this one hung off it: a bill that is in no file yet may go into this one.
+    const typed = (c: Column) => c.ref in values;
+    this.links(t, row, null, typed);
     list.push(row);
     this.givenOut(t, row, null);
     this.settle();
     this.stamp(who, t, row, null);
-    this.links(t, row, null);
+    this.links(t, row, null, (c) => !typed(c));
     this.belowAllows(t, row, "create");
     for (const [child, below] of Object.entries(children)) {
       const via = this.linkOf(child, ref);
@@ -425,8 +429,8 @@ export class World {
   }
 
   // ── what Adminium refuses ──
-  private links(t: Table, row: Row, before: Row | null): void {
-    for (const c of t.columns) {
+  private links(t: Table, row: Row, before: Row | null, which: (c: Column) => boolean = () => true): void {
+    for (const c of t.columns.filter(which)) {
       if (c.references === undefined || empty(row[c.ref]) || alike(before?.[c.ref], row[c.ref])) continue;
       const named = this.find(c.references, row[c.ref]) ?? invalid(c.ref, "not-found");
       const { where = [], same = [] } = (c.rules?.["linkable"] ?? {}) as { where?: Where[]; same?: { column: string; as: string }[] };

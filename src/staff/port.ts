@@ -8,6 +8,7 @@
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
 import type { Row } from "../data/rows.ts";
+import { dayIn } from "../i18n/format.ts";
 import type { PartKey } from "../manifest/parts.ts";
 
 export type { Row, TableAction };
@@ -68,6 +69,8 @@ export interface StaffPort {
    * them: refused (`ROW_CHANGED`) when somebody else was quicker, so two people never both change one member.
    */
   update(table: string, id: string, patch: Row, from?: Row, seen?: Row): Promise<Row>;
+  /** The same change to many rows, two hundred at a time. A call that is refused changes none of its two hundred; the ones before it stay. */
+  updateMany(table: string, ids: readonly string[], patch: Row, from?: Row): Promise<void>;
   remove(table: string, id: string): Promise<void>;
   /** A photo sent for a file column: what the column then holds. */
   upload(table: string, column: string, file: Blob, name: string, recordId?: string): Promise<string>;
@@ -138,3 +141,5 @@ export function refusalOf(error: unknown): Refusal | null {
   const [field] = Object.entries(e.details?.fields ?? {});
   return { code: e.code, status: e.status, column: field?.[0] ?? e.details?.column ?? null, reason: e.details?.requires ?? field?.[1].code ?? e.details?.reason ?? null };
 }
+/** Today on the club's own calendar. */
+export const today = (port: Pick<StaffPort, "now" | "zone">): string => dayIn(new Date(port.now()).toISOString(), port.zone());

@@ -70,6 +70,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
         return world.save(person, table, values, children, clientKey);
       }),
     update: (table, id, patch, from, seen) => later(() => world.update(person, table, id, patch, from, seen)),
+    updateMany: (table, ids, patch, from) => later(() => ids.forEach((id) => void world.update(person, table, id, patch, from))),
     remove: (table, id) => later(() => world.remove(person, table, id)),
     upload: (table, column, file, name) =>
       later(() => {

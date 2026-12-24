@@ -460,5 +460,218 @@
   "mo.letter.askIban": "Please ask us for the account number.",
   "mo.letter.ref": "Reference: bill {n}",
   "mo.letter.wrong": "Is something not right? Please tell us before that day, and we will put it in order together.",
-  "mo.letter.bye": "Kind regards, {club}"
+  "mo.letter.bye": "Kind regards, {club}",
+  "mo.debits": {
+    "one": "{n} debit",
+    "other": "{n} debits"
+  },
+  "mo.files.all": "All bank files",
+  "mo.files.toAll": "To all bank files",
+  "mo.files.waits": "Days that need a file",
+  "mo.files.for": "For {d}",
+  "mo.files.window": {
+    "one": "{n} debit, file from {a} to {b}",
+    "other": "{n} debits, file from {a} to {b}"
+  },
+  "mo.files.none": "No debit waits for a bank file.",
+  "mo.files.later": {
+    "one": "{n} debit waits for {d}. The file can be made from {a}.",
+    "other": "{n} debits wait for {d}. The file can be made from {a}."
+  },
+  "mo.files.uploadSay": {
+    "one": "A file with {n} debit for {d} is made. It still has to go to the bank.",
+    "other": "A file with {n} debits for {d} is made. It still has to go to the bank."
+  },
+  "mo.files.bookSay": {
+    "one": "{d} is here. Did the bank credit the {n} debit?",
+    "other": "{d} is here. Did the bank credit the {n} debits?"
+  },
+  "mo.files.makeSay": {
+    "one": "{n} debit for {d} can go into a file now.",
+    "other": "{n} debits for {d} can go into a file now."
+  },
+  "mo.files.uploadLine": "For {d}",
+  "mo.files.bookLine": "Due on {d}",
+  "mo.files.makeLine": "For {d}",
+  "mo.files.upload": "Take it to the bank",
+  "mo.files.book": "Say what the bank shows",
+  "mo.files.make": "Make the bank file",
+  "mo.file.nothingMoves": "Nothing goes to the bank by itself.",
+  "mo.file.empty": "No debit waits for this day.",
+  "mo.file.already": "The file for this day is made.",
+  "mo.file.gone": "This bank file is not here.",
+  "mo.file.sum": {
+    "one": "{n} debit, {m}, for {d}. Upload the file at your bank by {u}.",
+    "other": "{n} debits, together {m}, for {d}. Upload the file at your bank by {u}."
+  },
+  "mo.file.early": "The file can be made from *{a}* to *{b}*.",
+  "mo.file.earlySub": "A bank may send back a file that comes sooner. Until then there is nothing to do.",
+  "mo.file.late": "{d} has passed. The bank would not take the file for {e} any more.",
+  "mo.file.lateTitle": "Take a new day",
+  "mo.file.lateSub": "Everybody in the file gets a new mail with the new day, 14 days before it at the least.",
+  "mo.file.lateButSent": "Is the file at your bank already? Then say so instead.",
+  "mo.file.nextDay": "The next day that works",
+  "mo.file.newMails": {
+    "one": "{n} payer gets a new mail",
+    "other": "{n} payers get a new mail"
+  },
+  "mo.file.wasFor": "Was to be debited on",
+  "mo.file.debitedOn": "Debited on",
+  "mo.file.untilThen": "Until then nothing leaves any account.",
+  "mo.file.inThis": "{n} in this file",
+  "mo.file.inSecond": "{n} in a second file",
+  "mo.file.onOther": "{n} on {d}",
+  "mo.file.byDebit": "{n} by direct debit",
+  "mo.file.onlyApart": "These debits need a later day. Nothing can be made for this one.",
+  "mo.file.onlyUnfit": "None of these debits can go into a file yet.",
+  "mo.file.apart": {
+    "one": "Left out, one payer",
+    "other": "Left out, {n} payers"
+  },
+  "mo.file.newAccount": "New account on {a}. The mail about it has to be 14 days old, so this one comes in a second file for {d}: upload it by {b}.",
+  "mo.file.shortNotice": "Told on {a}, less than 14 days before. This one comes in a second file for {d}: upload it by {b}.",
+  "mo.file.unfit": {
+    "one": "{n} debit can't go into a file",
+    "other": "{n} debits can't go into a file"
+  },
+  "mo.file.no-mandate": "There is no valid permission to debit any more.",
+  "mo.file.holder": "The account has no holder's name that a bank could read.",
+  "mo.file.iban": "The account number is not complete.",
+  "mo.file.signed": "The permission to debit is dated in the future.",
+  "mo.file.newMandate": "Enter an account",
+  "mo.file.step1": "Check",
+  "mo.file.step2": "Download, then upload at your bank",
+  "mo.file.step3": "Say that it is uploaded",
+  "mo.file.checked": "Everything the bank looks at was checked.",
+  "mo.file.checkedBut": "The bank would not take everything as it is.",
+  "mo.file.sumFits": {
+    "one": "Count and sum agree: {n} debit, {m}.",
+    "other": "Count and sum agree: {n} debits, {m}."
+  },
+  "mo.file.ibans": {
+    "one": "The account number is complete and correct.",
+    "other": "All {n} account numbers are complete and correct."
+  },
+  "mo.file.letters": "Every name is written in letters a bank can read.",
+  "mo.file.written": "Letters a bank cannot read: {a} is written {b} in the file.",
+  "mo.file.into": "Into the club's account {a}, used since {y}.",
+  "mo.file.firstInto": "Into the club's account {a}, in the name of {who}. It is the first file that goes there, so compare it once more.",
+  "mo.file.parts": "{n} files, because a file holds {most} debits at the most.",
+  "mo.file.missing": "The club's own details are not complete: {what}.",
+  "mo.file.need.name": "the account holder",
+  "mo.file.need.iban": "the account number",
+  "mo.file.need.creditor": "the creditor identifier",
+  "mo.file.before": "Before a file can be made",
+  "mo.file.fill": "To the settings",
+  "mo.file.changed": "The club's account is not the one of the last file.",
+  "mo.file.changedOn": "The club's account was changed on {d}.",
+  "mo.file.changedBy": "The club's account was changed on {d}, by {who}.",
+  "mo.file.changedSub": "It was {a}, now it is {b}. Before any money goes there, compare it with a letter from the bank, together with another person.",
+  "mo.file.changedSure": "Another person and I have compared it. It is right.",
+  "mo.file.changedAsk": "Compare it first, then tick this.",
+  "mo.file.thenFixed": "Then nothing in it can change",
+  "mo.file.make": "Make the file",
+  "mo.file.makeTwo": "Make {n} files",
+  "mo.file.makeMore": {
+    "one": "Make another file for {n} debit",
+    "other": "Make another file for {n} debits"
+  },
+  "mo.file.making": "The file is being made. With many debits this can take two minutes.",
+  "mo.file.looking": "No answer yet.",
+  "mo.file.lookingSub": "That happens with many debits. The app is looking whether the file is there. Please leave this page open.",
+  "mo.file.unknown": "We can't say yet whether the file was made.",
+  "mo.file.unknownSub": "Nothing is lost, and nobody is debited twice: the same debits only ever make the same file. Wait a minute, then look again.",
+  "mo.file.lookAgain": "Look again",
+  "mo.file.has": {
+    "one": "{n} debit, {m}",
+    "other": "{n} debits, {m}"
+  },
+  "mo.file.how": "At your bank, look for “SEPA file” or “Upload a file”, and choose this one. It is in your downloads.",
+  "mo.file.by": "By {d}",
+  "mo.file.until": "Until {d}",
+  "mo.file.download": "Download the bank file",
+  "mo.file.twice": "Download it again and you get exactly the same file. Twice does no harm.",
+  "mo.file.haveIt": "I have it already",
+  "mo.file.took": {
+    "one": "Did the bank take the file? It should have shown {n} debit and {m}.",
+    "other": "Did the bank take the file? It should have shown {n} debits and {m}."
+  },
+  "mo.file.showed": "The bank showed {m}",
+  "mo.file.sent": "I have uploaded it",
+  "mo.file.downAgain": "Download again",
+  "mo.file.saidNo": "The bank said no",
+  "mo.file.downAs": "Downloaded as {f}",
+  "mo.file.withBank": "It is with the bank now. No money has moved yet.",
+  "mo.file.wasSent": {
+    "one": "You uploaded {n} debit, {m}. The bank books it on {d}.",
+    "other": "You uploaded {n} debits, together {m}. The bank books them on {d}."
+  },
+  "mo.file.comeBack": "Come back on {d}",
+  "mo.file.comeBackSub": "Then the bank shows the money, and you say so here.",
+  "mo.file.cameBack": "The bank sent the file back",
+  "mo.file.bookToday": {
+    "one": "Today the bank books {n} debit. Look at your bank: is there a line of {m}?",
+    "other": "Today the bank books {n} debits. Look at your bank: is there one line of {m}?"
+  },
+  "mo.file.bookSince": {
+    "one": "The bank should have booked {n} debit on {d}. Look at your bank: is there a line of {m}?",
+    "other": "The bank should have booked {n} debits on {d}. Look at your bank: is there one line of {m}?"
+  },
+  "mo.file.intoShort": "Into the club's account {a}.",
+  "mo.file.onlyNow": {
+    "one": "Only now does the bill count as paid.",
+    "other": "Only now do the {n} bills count as paid."
+  },
+  "mo.file.orList": "If you read the bank's list instead, it says this by itself.",
+  "mo.file.toList": "To the bank's list",
+  "mo.file.bookedLine": "The bank booked {m}",
+  "mo.file.yes": "Yes, it is there",
+  "mo.file.less": "No, it is less",
+  "mo.file.short": "The bank booked less than {m}.",
+  "mo.file.back": "The bank sent the whole file back.",
+  "mo.file.backNote": "No money has moved. That happens when one letter or number does not suit the bank.",
+  "mo.file.backTitle": "Withdraw this file, then make a new one",
+  "mo.file.backSub": {
+    "one": "The bill is free again. The new file gets a new number, because a bank never takes the same number twice.",
+    "other": "The {n} bills are free again. The new file gets a new number, because a bank never takes the same number twice."
+  },
+  "mo.file.withdraw": "Withdraw the file",
+  "mo.file.withdrawn": "This file was withdrawn. The bank must not get it any more.",
+  "mo.file.noMoney": "No money has moved through it.",
+  "mo.file.booked": {
+    "one": "The bank booked {n} debit, {m}. The bill is paid.",
+    "other": "The bank booked {n} debits, together {m}. The bills are paid."
+  },
+  "mo.file.canComeBack": "Payers can still have a debit sent back until {d}, without giving a reason.",
+  "mo.file.refused": {
+    "one": "{n} debit the bank did not book",
+    "other": "{n} debits the bank did not book"
+  },
+  "mo.file.came": {
+    "one": "{n} debit came back",
+    "other": "{n} debits came back"
+  },
+  "mo.file.ofFiles": "File {a} of {b}",
+  "mo.file.otherFile": {
+    "one": "The other file, {n} debit",
+    "other": "The other file, {n} debits"
+  },
+  "mo.file.toOther": "To the other file",
+  "mo.file.otherText": "This is not the file the bank has.",
+  "mo.file.otherTextSub": "Written again today it would differ from the one that was uploaded, so it is not given out. Please keep the one from your downloads and tell whoever looks after the app.",
+  "mo.file.unwritable": "The file can't be written.",
+  "mo.file.unwritableSub": "Something in it is not as the bank needs it. Withdraw it and make it again.",
+  "mo.short.title": "What does the bank show?",
+  "mo.short.shows": "The sum on the bank's list",
+  "mo.short.gap": "{m} is missing.",
+  "mo.short.likely": {
+    "one": "It fits this debit.",
+    "other": "It could be one of these {n}."
+  },
+  "mo.short.search": "No single debit has this sum. Find the names by the bank's own message and tick them.",
+  "mo.short.whole": "That is the whole sum. Nothing is missing.",
+  "mo.short.over": "That is more than the {m} of this file. Look for the line of this file alone.",
+  "mo.short.noReason": "The bill of a debit that is missing is open again. The payer hears nothing of it as a fault: nobody knows the reason yet.",
+  "mo.short.notYet": "The ticked debits leave {a}, but the bank shows {b}.",
+  "mo.short.line": "{a} booked, {n} open"
 }

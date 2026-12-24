@@ -111,6 +111,8 @@ export const BigDay = ({ label, at, children }: { label: ReactNode; at: string; 
     </div>
   );
 };
+/** An account inside a sentence, by its last four figures. */
+export const Ends = ({ last }: { last: unknown }) => <bdi className="m">…{String(last ?? "–")}</bdi>;
 /** Something to settle: who, why, and the ways to do it; once answered, one line and a way back. */
 export function Ask({ who, why, right, answered, icon = "check", onChange, children, lines = false }: { who: ReactNode; why: ReactNode; right?: ReactNode; answered?: ReactNode; icon?: IconName; onChange?: () => void; children?: ReactNode; lines?: boolean }) {
   const { t } = useI18n();

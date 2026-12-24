@@ -137,7 +137,9 @@ for (const [engine, there] of ENGINES)
       expect((await co.rows("people")).filter((p) => p["last_name"] === "Novak" && p["first_name"] === "Jan"), "the parent once").toHaveLength(1);
       expect([jan["sign_in_email"], String(jan["mandate_id"]), mandate!["last4"]]).toEqual([co.mailbox("jan"), String(mandate!["id"]), IBANS[1].slice(-4)]);
       expect(members.map((m) => String(m["number_seq"])).every((n) => Number(n) > 0)).toBe(true);
-      const children = [await tie(jan, people[0]!), await tie(jan, people[1]!)];
+      // Taking them in names the parent of each child; whether that is so the office still has to look.
+      const children = (await co.rows("guardian_links")).filter((l) => String(l["guardian_id"]) === String(jan["id"]));
+      expect(children.map((l) => [String(l["person_id"]), l["state"]]).sort()).toEqual(people.map((p) => [String(p["id"]), "waiting"]).sort());
       await as("jan", async (page) => {
         const before = await readFamily(page);
         expect([before!.self, before!.people.length, before!.waiting.length]).toEqual([null, 0, 2]);

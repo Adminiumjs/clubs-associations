@@ -471,6 +471,7 @@
   "mo.odd.mandate_ends_soon": "{first}'s permission to debit was last used long ago and ends on {d}. The debit on {due} renews it.",
   "mo.odd.turned_18_self": "{first} turned 18 on {d} and pays without a parent from now on. Is that right?",
   "mo.odd.account": "Another account, or a transfer",
+  "mo.why.inside": "in the price of “{fee}”",
   "mo.debits": {
     "one": "{n} debit",
     "other": "{n} debits"

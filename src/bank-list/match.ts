@@ -281,7 +281,8 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     if (booking.kind !== "in" || booking.cents <= 0 || (so !== undefined && !(so.kind === "bills" && so.leftCents > 0 && so.why[0] === "name"))) continue;
     const said = [...new Set([...wordsOf(booking.text), ...wordsOf(booking.name)])].filter((word) => word.length > 3);
     const taken = new Map(so?.kind === "bills" ? so.parts.map((part) => [part.billId, part.cents]) : []);
-    const near = [...new Set(said.flatMap((word) => byWord.get(word) ?? []))].map((bill) => ({ bill, open: (open.get(bill.id) ?? 0) + (taken.get(bill.id) ?? 0) })).filter((one) => one.open > 0);
+    const near = [...new Set(said.flatMap((word) => byWord.get(word) ?? []))].map((bill) => ({ bill, open: (open.get(bill.id) ?? 0) + (taken.get(bill.id) ?? 0) })).filter((one) => one.open > 0)
+      .sort((a, b) => Number(isPayer(booking, b.bill) !== null) - Number(isPayer(booking, a.bill) !== null));
     const set = onlySum(near, booking.cents);
     if (set === null || set.length < 2) continue;
     for (const [id, cents] of taken) open.set(id, open.get(id)! + cents);

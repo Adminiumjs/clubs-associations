@@ -1,0 +1,135 @@
+/**
+ * People, who pays for whom, and what they said yes to. A person is no member: a grandmother who pays and a parent without a
+ * membership are people too. Letters go to `email`, which a family may share; `sign_in_email` opens the member's page and is
+ * one person's alone, so it is unique and only the office changes it.
+ */
+import { at, bool, choice, createdAt, date, decided, fk, followed, id, int, opt, personal, staffUser, stampNow, table, text, who, type Column, type Table } from "../columns.ts";
+
+const NAME = { ...opt, rules: { personal: false } };
+export const GENDERS = { female: "Female", male: "Male", diverse: "Diverse", no_answer: "No answer" };
+export const PHOTO_PURPOSES = { photo_website: "Photos on the website", photo_press: "Photos in the press", photo_social: "Photos on social media" };
+
+export const PEOPLE: Table = table(
+  "people",
+  "Person",
+  "People",
+  [
+    id,
+    createdAt,
+    text("first_name", 80, "First name", NAME),
+    text("last_name", 80, "Last name", { rules: { personal: false } }),
+    text("name", 160, "Name", { ...opt, semantic: "name", rules: { formula: { join: ["first_name", " ", "last_name"] } } }),
+    text("email", 254, "Email for letters", { ...opt, semantic: "email" }),
+    text("sign_in_email", 254, "Email to sign in with", { ...opt, unique: true, rules: { normalize: "email" } }),
+    text("phone", 32, "Phone", { ...opt, rules: personal }),
+    text("street", 120, "Street", { ...opt, rules: personal }),
+    text("zip", 12, "Postcode", { ...opt, rules: personal }),
+    text("town", 80, "Town", { ...opt, rules: personal }),
+    text("country", 2, "Country", opt),
+    date("born_on", "Birthday", { ...opt, rules: personal }),
+    int("birth_year", "Year of birth", { ...opt, rules: { validation: { min: 1900, max: 2100 } } }),
+    choice("gender", "Gender", GENDERS, opt),
+    text("language", 16, "Language", opt),
+    staffUser("user_id", "Signs in to Adminium as", { ...opt, maxLength: 36 }),
+    // Asked to help at an event: a mail that needs a yes.
+    bool("help_ok", "May be asked to help", false),
+    bool("announce_ok", "Birthdays may be announced", true),
+    text("note", 500, "Note", { ...opt, rules: personal }),
+    at("bounced_at", "Mail came back", opt),
+    date("no_mail_since", "Gets no letters since", opt),
+    choice("no_mail_reason", "Why no letters", { died: "Died", moved_away: "Moved away", asked: "Asked for none" }, opt),
+    // Only one that is good today; a new one takes its place on every open bill.
+    fk("mandate_id", "mandates", "Mandate", true, { rules: { linkable: { where: [{ column: "state", eq: "active" }] } } }),
+    decided("has_mandate", "Pays by debit", { if: [{ isNull: "mandate_id" }, 0, 1] }),
+    at("mandate_asked_at", "Asked to sign a mandate", opt),
+    date("done_on", "Nobody needs these details since", opt),
+  ],
+  { keyField: "name" },
+);
+
+export const HOUSEHOLDS: Table = table(
+  "households",
+  "Household",
+  "Households",
+  [
+    id,
+    createdAt,
+    text("name", 80, "Name"),
+    fk("payer_id", "people", "Pays", true),
+    fk("price_rule_id", "fee_rules", "Price set by hand", true),
+    text("price_reason", 200, "Why this price", opt),
+    staffUser("price_by", "Set by", { ...opt, maxLength: 36, rules: who({ columns: ["price_rule_id"] }) }),
+    date("price_until", "Price good until", opt),
+  ],
+  { keyField: "name" },
+);
+export const HOUSEHOLD_PEOPLE: Table = table("household_people", "Person of a household", "People of households", [
+  id, createdAt, fk("household_id", "households", "Household"), fk("person_id", "people", "Person", false, { unique: true }), choice("as_what", "As", { adult: "Adult", child: "Child" }), date("to_on", "Until", opt),
+]);
+/**
+ * A parent reaches a child's rows only while the link stands: they proved their own mailbox, and the office checked. Adminium
+ * writes the parent's proof itself, and the link lets go when the child is of age and has not said yes.
+ */
+export const GUARDIAN_LINKS: Table = table(
+  "guardian_links",
+  "Parent of a child",
+  "Parents and children",
+  [
+    id,
+    createdAt,
+    fk("guardian_id", "people", "Parent"),
+    fk("person_id", "people", "Child"),
+    text("guardian_name", 160, "Name of the parent", { ...opt, rules: { ...followed("guardian_id", "name"), personal: false } }),
+    text("guardian_email", 254, "Email of the parent", { ...opt, rules: followed("guardian_id", "sign_in_email") }),
+    choice("state", "State", { waiting: "To be checked", active: "Checked", ended: "Ended" }, { default: "waiting", tones: { waiting: "warn", active: "pos", ended: "neutral" } }),
+    at("guardian_proved_at", "Parent proved their mailbox", opt),
+    at("child_accepted_at", "Child said yes", opt),
+    at("office_confirmed_at", "Checked by the office", opt),
+    staffUser("checked_by", "Checked by", { ...opt, maxLength: 36, rules: who({ columns: ["office_confirmed_at"] }) }),
+    at("ended_at", "Ended", opt),
+    choice("ended_by", "Ended by", { guardian: "The parent", student: "The child", office: "The office", age: "Of age" }, opt),
+    at("of_age_asked_at", "Asked on coming of age", opt),
+    // Thirty days before the birthday: the mail that says what changes.
+    date("warn_on", "Told from", opt),
+  ],
+  { unique: [["guardian_id", "person_id"]] },
+);
+/** Who said yes to what, when and to which wording. The answer a list shows stands on the member. One row a person and purpose: given again is the same row, and the log keeps the days between. */
+export const CONSENTS: Table = table(
+  "consents",
+  "Consent",
+  "Consents",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Person"),
+    choice("purpose", "For", PHOTO_PURPOSES),
+    choice("state", "State", { given: "Given", withdrawn: "Taken back" }, { default: "given", tones: { given: "pos", withdrawn: "neutral" } }),
+    at("given_at", "Given", { default: "now" }),
+    fk("given_by_id", "people", "Given by", true),
+    text("text_version", 20, "Wording", opt),
+    at("withdrawn_at", "Taken back", { ...opt, rules: stampNow("state", ["withdrawn"]) }),
+  ],
+  { unique: [["person_id", "purpose"]] },
+);
+/** That a certificate was looked at, and when. Never the paper, never what it says. */
+export const CERTIFICATE_NOTES: Table = table("certificate_notes", "Certificate looked at", "Certificates looked at", [
+  id,
+  createdAt,
+  fk("person_id", "people", "Person"),
+  date("issued_on", "Issued on"),
+  date("seen_on", "Looked at on"),
+  staffUser("seen_by", "Looked at by", { ...opt, maxLength: 36, rules: who("create") }),
+  date("next_on", "Again by"),
+  date("last_duty_on", "Last day with children", opt),
+]);
+
+/** The same column of the row a link points at, kept in step with it. */
+const kept = (via: string, from: string) => ({ copy: { via, from, mode: "always", follow: true } });
+/** What a trainer's list shows of a person, kept in step: heads and trainers need no right on people or members at all. */
+export const FROM_PERSON: Column[] = [
+  text("name", 160, "Name", { ...opt, rules: { ...kept("person_id", "name"), personal: false } }),
+  int("birth_year", "Year of birth", { ...opt, rules: kept("person_id", "birth_year") }),
+  text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: { ...kept("member_id", "trainer_phone"), ...personal } }),
+  ...Object.entries(PHOTO_PURPOSES).map(([ref, label]) => bool(ref, label, null, { ...opt, rules: kept("member_id", ref) })),
+];

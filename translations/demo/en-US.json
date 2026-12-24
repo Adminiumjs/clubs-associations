@@ -1,0 +1,21 @@
+{
+  "demo.note": "A made-up sports club. Nothing here is sent or kept.",
+  "demo.persona.member": "Member",
+  "demo.persona.member.who": "A mother of two pays the family's fees",
+  "demo.persona.treasurer": "Treasurer",
+  "demo.persona.treasurer.who": "Holger Lindner collects fees and keeps the book",
+  "demo.persona.secretary": "Secretary",
+  "demo.persona.secretary.who": "Petra Stamm looks after members and meetings",
+  "demo.persona.trainer": "Trainer",
+  "demo.persona.trainer.who": "Lena Brandt sees her group and no address",
+  "demo.screen.home": "The family's page",
+  "demo.screen.today": "Today",
+  "demo.screen.runs": "The fee run",
+  "demo.screen.members": "Members",
+  "demo.screen.training": "Training",
+  "demo.owe.title": "See what the family owes",
+  "demo.run.title": "Announce the fees of the year",
+  "demo.join.title": "Take in a new member",
+  "demo.marks.title": "Tick who came",
+  "demo.again": "Start over"
+}

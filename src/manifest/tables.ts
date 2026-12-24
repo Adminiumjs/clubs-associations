@@ -1,0 +1,36 @@
+/** Every table of the app, with its states. */
+import type { Table } from "./columns.ts";
+import { STATES } from "./states.ts";
+import { BANK_LINES, DEBIT_FILES, DEBIT_LINES, MANDATES } from "./tables/bank.ts";
+import { ACCOUNTS, AUDITORS, BOOK_YEARS, CATEGORIES, DONATIONS, ENTRIES, RECEIPT_LINES, RECEIPTS, YEAR_BALANCES } from "./tables/book.ts";
+import { CLOSURES, DEPARTMENT_STAFF, DEPARTMENTS, GROUP_STAFF, GROUPS, OFFICE_TERMS, OFFICES, SETTINGS } from "./tables/club.ts";
+import { BILLS, DUES, FEE_BANDS, FEE_EXCEPTIONS, FEE_RULES, FEE_RUN_PARTS, FEE_RUNS, MONEY_EVENTS, PAYMENTS, PROOFS, REFUNDS, REMINDER_ROUNDS, REMINDERS } from "./tables/fees.ts";
+import { AGENDA_ITEMS, MEETING_PEOPLE, MEETINGS, MINUTES, RESULTS } from "./tables/meetings.ts";
+import { APPLICATION_PEOPLE, APPLICATIONS, DEPARTMENT_MEMBERS, GROUP_MEMBERS, MEMBER_KINDS, MEMBERS, NOTICES } from "./tables/members.ts";
+import { MESSAGES } from "./tables/messages.ts";
+import { CERTIFICATE_NOTES, CONSENTS, GUARDIAN_LINKS, HOUSEHOLD_PEOPLE, HOUSEHOLDS, PEOPLE } from "./tables/people.ts";
+import { ATTENDANCE, DUTIES, DUTY_PEOPLE, HOURS_DONE, TRAINING_SLOTS, TRAININGS, TRAININGS_NOT_MADE } from "./tables/sport.ts";
+
+const ALL: Table[] = [
+  SETTINGS, DEPARTMENTS, DEPARTMENT_STAFF, GROUPS, GROUP_STAFF, OFFICES, OFFICE_TERMS, CLOSURES,
+  PEOPLE, HOUSEHOLDS, HOUSEHOLD_PEOPLE, GUARDIAN_LINKS, CONSENTS, CERTIFICATE_NOTES,
+  MEMBER_KINDS, MEMBERS, DEPARTMENT_MEMBERS, GROUP_MEMBERS, APPLICATIONS, APPLICATION_PEOPLE, NOTICES,
+  FEE_RULES, FEE_BANDS, PROOFS, FEE_EXCEPTIONS, FEE_RUNS, FEE_RUN_PARTS, BILLS, DUES, PAYMENTS, REFUNDS, REMINDER_ROUNDS, REMINDERS, MONEY_EVENTS,
+  MANDATES, DEBIT_FILES, DEBIT_LINES, BANK_LINES,
+  TRAINING_SLOTS, TRAININGS, TRAININGS_NOT_MADE, ATTENDANCE, DUTIES, DUTY_PEOPLE, HOURS_DONE,
+  MEETINGS, AGENDA_ITEMS, MEETING_PEOPLE, RESULTS, MINUTES,
+  DONATIONS, RECEIPTS, RECEIPT_LINES, ACCOUNTS, CATEGORIES, BOOK_YEARS, YEAR_BALANCES, AUDITORS, ENTRIES,
+  MESSAGES,
+];
+
+for (const name of Object.keys(STATES)) if (!ALL.some((t) => t.ref === name)) throw new Error(`states of no table "${name}"`);
+export const TABLES: Table[] = ALL.map((t) => {
+  const states = STATES[t.ref];
+  return states === undefined ? t : { ...t, states };
+});
+/** Every table by its name. */
+export const tableOf = (ref: string): Table => {
+  const found = TABLES.find((t) => t.ref === ref);
+  if (found === undefined) throw new Error(`no table "${ref}"`);
+  return found;
+};

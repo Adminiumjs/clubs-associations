@@ -1,0 +1,87 @@
+/**
+ * The life of each row: which move is allowed, from where, by whom and on which condition, and the ones Adminium makes by
+ * itself when a day has passed. A page only offers what stands here; it decides nothing.
+ */
+import { BOARD } from "./role-keys.ts";
+
+type Word = Record<string, unknown>;
+const is = (column: string, eq: string | number) => ({ column, eq });
+const to = (state: string, ...conditions: Word[]) => ({ to: state, requires: { where: conditions } });
+/** By night, before anybody is up. */
+const NIGHT = "03:00";
+const life = (initial: string, moves: Record<string, unknown[]>, more: Word = {}): Word => ({ column: "state", initial, moves, ...more });
+
+export const STATES: Record<string, Word> = {
+  // Active is Adminium's to write, once both proofs are there; coming of age ends it.
+  guardian_links: life("waiting", { waiting: ["active", "ended"], active: ["waiting", "ended"], ended: ["waiting"] }),
+  consents: life("given", { given: ["withdrawn"], withdrawn: ["given"] }),
+  members: life(
+    "active",
+    {
+      active: ["leaving", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
+      leaving: ["left", "active", "died"],
+      left: [],
+      struck: [],
+      excluded: [],
+      died: [],
+    },
+    { timed: [{ from: "leaving", to: "left", at: { column: "leaves_on", time: NIGHT, plus: { days: 1 } } }] },
+  ),
+  applications: life("new", { new: ["accepted", "refused"], accepted: [], refused: [] }),
+  notices: life("new", { new: ["confirmed", "withdrawn"], confirmed: ["withdrawn"], withdrawn: [] }),
+  fee_runs: life(
+    "writing",
+    {
+      writing: [to("checked", is("complete", 1))],
+      checked: [to("writing", is("looked", 0)), to("announced", is("ready", 1))],
+      announced: [to("closed", is("unsent", 0))],
+      closed: [],
+    },
+    { children: { fee_run_parts: { via: "run_id", createIn: ["writing"] }, dues: { via: "run_id", createIn: ["writing", "announced", "closed"], changeIn: ["writing", "announced", "closed"] } } },
+  ),
+  bills: life(
+    "draft",
+    {
+      draft: [{ to: "announced", requires: { linked: [{ via: "run_id", where: [is("state", "announced")] }] } }],
+      announced: [to("cancelled", is("in_file", 0))],
+      cancelled: [],
+    },
+    { children: { dues: { via: "bill_id", changeIn: ["draft", "cancelled"] }, debit_lines: { via: "bill_id", createIn: ["announced"] } } },
+  ),
+  refunds: life("noted", { noted: ["paid", "dropped"], paid: [], dropped: [] }),
+  mandates: life(
+    "active",
+    { active: ["ended", "lapsed"], ended: [], lapsed: [] },
+    { supersedes: { by: "payer_id", from: ["active"], to: "ended" }, timed: [{ from: "active", to: "lapsed", at: { column: "lapses_on", time: NIGHT } }] },
+  ),
+  debit_files: life(
+    "made",
+    { made: ["sent", to("withdrawn", is("still_sent", 0))], sent: [to("booked", is("still_sent", 0)), to("withdrawn", is("still_sent", 0))], booked: [], withdrawn: [] },
+    { children: { debit_lines: { via: "file_id", createIn: ["made"] } } },
+  ),
+  debit_lines: life("sent", { sent: ["booked", "refused", "withdrawn"], booked: ["returned"], refused: [], returned: [], withdrawn: [] }),
+  trainings: life("planned", { planned: ["held", "cancelled"], held: [], cancelled: [{ to: "planned", undo: true, clears: ["why"], requires: { time: { before: { column: "starts_at" } } } }] }),
+  meetings: life(
+    "planned",
+    {
+      planned: [{ to: "invited", requires: { children: { agenda_items: 1 } } }, "called_off"],
+      invited: ["held", "called_off"],
+      held: ["signed"],
+      signed: [],
+      called_off: [],
+    },
+    { children: { agenda_items: { via: "meeting_id", parentIn: ["planned"] } } },
+  ),
+  minutes: life("draft", { draft: ["signed"], signed: [] }, { lock: { when: ["signed"] } }),
+  donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }),
+  receipts: life(
+    "issued",
+    { issued: ["withdrawn"], withdrawn: [] },
+    { lock: { when: ["withdrawn"], except: ["reason"] }, children: { receipt_lines: { via: "receipt_id", lock: true, release: { when: ["withdrawn"], columns: ["donation_id"] } } } },
+  ),
+  book_years: life(
+    "open",
+    { open: ["checking"], checking: ["open", { to: "closed", roles: [BOARD], requires: { where: [is("unsorted", 0), is("wrong_year", 0)] } }], closed: [] },
+    { lock: { when: ["closed"] }, children: { entries: { via: "year_id", lock: true }, year_balances: { via: "year_id", lock: true } } },
+  ),
+};

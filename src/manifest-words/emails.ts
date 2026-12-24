@@ -1,0 +1,125 @@
+/**
+ * The club's mails, one a kind, in every language that is written (`translations/mail`).
+ *
+ * The layout stands here once; a language is only its words, so none can lose a block another has. A mark such as `{N}` is
+ * filled from the row the mail is about, so a translator never types a variable. No mail names another member, an
+ * account number or a birthday, nor repeats what a stranger typed.
+ */
+import { LOCALES, type Labels, type Tag } from "../manifest/labels.ts";
+import { MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
+import { MAIL_WORDS } from "./words.ts";
+
+interface Block { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } }
+type Marks = Record<string, string>;
+type Fact = [label: string, value: string];
+/** A mail's words in one language: a label, or a sentence with its marks filled. */
+interface Words {
+  label: (key: string) => string;
+  say: (part: string) => string;
+}
+interface Layout {
+  marks: Marks;
+  /** Lines of the small table under the first sentence. */
+  facts?: Fact[];
+  /** What the office wrote on purpose. */
+  body?: string;
+  /** The way to the reader's own page, and what its button says. */
+  link?: { url: string; label: string };
+  /** What stands between the facts and the button. */
+  more?: (w: Words) => Block[];
+}
+
+const text = (id: string, para: string, when?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...(when === undefined ? {} : { onlyWith: when }) } });
+const facts = (id: string, lines: readonly Fact[], when?: string): Block => ({ block: "email.tax-breakdown", id, data: { lines: lines.map(([label, amount]) => ({ label, amount })), ...(when === undefined ? {} : { onlyWith: when }) } });
+
+const day = (at: string) => `{{${at}.date}}, {{${at}.time}}`;
+/** A screen of the members' page: the address of the page itself, and the rest of the way. */
+const page = (path: string, label: string) => ({ url: `{{booking_url}}${path}`, label });
+
+const COMMON: Marks = { "{CLUB}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{PHONE}": "{{practice.phone|}}" };
+const OF_BILL: Marks = { "{N}": "{{bill.number_seq}}", "{AMOUNT}": "{{bill.balance.money}}", "{TOTAL}": "{{bill.total.money}}", "{DAY}": "{{bill.due_on.date}}" };
+/** One bill by its own link: the code rides behind the `#`, where no server log keeps it. */
+const BILL_PAGE = { url: "{{booking_url}}bill#{{bill.link_token}}", label: "pay" };
+const LINES: Block = { block: "email.rows", id: "lines", data: { from: { link: "bill", table: "dues", via: "bill_id", orderBy: "id", limit: 40 }, row: { title: "{{row.text}}", amount: "{{row.amount.money}}" } } };
+const total = ({ label }: Words): Block => facts("total", [[label("total"), "{{bill.total.money}}"]]);
+/** Where a transfer goes. Only what the club has filled in is printed. */
+const account = ({ label }: Words): Block[] => [
+  facts("account", [[label("holder"), "{{practice.creditor_name|}}"], [label("iban"), "{{practice.creditor_iban|}}"], [label("bank"), "{{practice.bank_name|}}"], [label("reference"), "{{bill.number_seq}}"]]),
+];
+const OF_MEETING: Marks = { "{MEETING}": "{{meeting.title}}", "{WHEN}": day("meeting.starts_at"), "{PLACE}": "{{meeting.place|-}}" };
+const MEETING_FACTS: Fact[] = [["meeting", "{MEETING}"], ["when", "{WHEN}"], ["where", "{PLACE}"]];
+const AGENDA: Block = { block: "email.rows", id: "agenda", data: { from: { link: "meeting", table: "agenda_items", via: "meeting_id", orderBy: "position", limit: 50 }, row: { title: "{{row.position}}. {{row.title}}" } } };
+const OF_RUN: Marks = { "{RUN}": "{{run.title}}", "{FROM}": "{{run.file_from.date}}", "{UNTIL}": "{{run.file_until.date}}", "{DAY}": "{{run.due_on.date}}" };
+const RUN_FACTS: Fact[] = [["run", "{RUN}"], ["from", "{FROM}"], ["until", "{UNTIL}"], ["collected", "{DAY}"]];
+const OF_REMINDER: Marks = { "{N}": "{{reminder.bill.number_seq}}", "{AMOUNT}": "{{reminder.open_then.money}}", "{DAY}": "{{reminder.bill.due_on.date}}" };
+const REMINDER_FACTS: Fact[] = [["bill", "{N}"], ["due", "{DAY}"], ["amount", "{AMOUNT}"]];
+const REMINDED: Layout = { marks: OF_REMINDER, facts: REMINDER_FACTS, link: page("owe", "pay") };
+
+export const LAYOUTS: Record<string, Layout> = {
+  application_received: { marks: {} },
+  welcome: { marks: { "{NUMBERS}": "{{application.member_numbers|-}}" }, facts: [["numbers", "{NUMBERS}"]], link: page("", "myPage") },
+  refused: { marks: {}, more: () => [text("words", "{{application.answer_text}}", "application.answer_text")] },
+  confirm_parent: { marks: {}, link: { url: "{{inviteLink}}", label: "confirm" } },
+  leaving_received: { marks: { "{DAY}": "{{leaving.last_day.date}}" }, facts: [["lastDay", "{DAY}"]] },
+  goodbye: { marks: {} },
+  struck: { marks: { "{DAY}": "{{member.leaves_on.date}}" }, facts: [["lastDay", "{DAY}"]], more: () => [text("words", "{{member.left_reason}}", "member.left_reason")] },
+  proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until.date}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
+  turn_18: { marks: { "{DAY}": "{{guardian.person_id.born_on.date}}" }, link: page("", "myPage") },
+  notice: {
+    marks: OF_BILL,
+    facts: [["amount", "{AMOUNT}"], ["collected", "{DAY}"], ["creditor", "{{practice.creditor_id|}}"], ["mandate", "{{bill.mandate_id.reference|}}"]],
+    more: (w) => [LINES, total(w)],
+    link: page("owe", "open"),
+  },
+  owe: { marks: OF_BILL, facts: [["bill", "{N}"], ["due", "{DAY}"], ["amount", "{AMOUNT}"]], more: (w) => [LINES, total(w), ...account(w)], link: BILL_PAGE },
+  returned: { marks: { "{AMOUNT}": "{{debit.amount.money}}", "{DAY}": "{{debit.returned_on.date}}" }, facts: [["amount", "{AMOUNT}"], ["back", "{DAY}"]], link: page("owe", "open") },
+  try_again: { marks: OF_BILL, facts: [["bill", "{N}"], ["amount", "{AMOUNT}"], ["collected", "{DAY}"]], link: page("owe", "open") },
+  reminder: REMINDED,
+  last_reminder: REMINDED,
+  cancelled: { marks: OF_BILL, facts: [["bill", "{N}"], ["total", "{TOTAL}"]] },
+  account_changed: {
+    marks: { "{LAST}": "{{mandate.last4}}" },
+    facts: [["mandate", "{{mandate.reference}}"], ["lastFour", "{LAST}"], ["signed", "{{mandate.signed_on.date}}"]],
+    link: { url: "{{booking_url}}stop#{{mandate.link_token}}", label: "notMe" },
+  },
+  sign_mandate: { marks: {}, link: page("account", "account") },
+  invitation: { marks: OF_MEETING, facts: MEETING_FACTS, more: () => [AGENDA, text("join", "{{meeting.how_to_join}}", "meeting.how_to_join")], link: page("meeting", "open") },
+  meeting_changed: { marks: OF_MEETING, facts: [...MEETING_FACTS, ["state", "{{meeting.state.label}}"]], more: () => [text("why", "{{meeting.why}}", "meeting.why")], link: page("meeting", "open") },
+  training_cancelled: { marks: { "{GROUP}": "{{training.group_id.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
+  helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day.date}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
+  hours_half: { marks: { "{MINUTES}": "{{member.hours_open|0}}" }, facts: [["minutes", "{MINUTES}"]], link: page("hours", "open") },
+  gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day.date}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },
+  receipt: { marks: { "{N}": "{{receipt.number_seq}}" }, facts: [["receipt", "{N}"], ["day", "{{receipt.issued_on.date}}"]], link: page("papers", "papers") },
+  office_new: { marks: { "{N}": "{{application.number_seq}}" }, facts: [["application", "{N}"]] },
+  office_leaving: { marks: { "{DAY}": "{{leaving.last_day.date}}" }, facts: [["lastDay", "{DAY}"]] },
+  office_returned: { marks: { "{FILE}": "{{file.message_id}}" }, facts: [["file", "{FILE}"]] },
+  office_term_ends: { marks: { "{OFFICE}": "{{term.office_id.name}}", "{DAY}": "{{term.to_on.date}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
+  file_from: { marks: OF_RUN, facts: RUN_FACTS },
+  file_last: { marks: OF_RUN, facts: RUN_FACTS },
+};
+
+/** In a sentence that runs from right to left a phone number keeps its own direction, or its groups are read backwards. */
+const RIGHT_TO_LEFT: Marks = { "{PHONE}": `\u2066${COMMON["{PHONE}"]!}\u2069` };
+export const fill = (words: string, marks: Marks, tag: Tag): string => words.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? (tag.startsWith("ar") ? RIGHT_TO_LEFT[mark] : undefined) ?? COMMON[mark] ?? mark);
+
+function letter(kind: string, tag: Tag) {
+  const w = MAIL_WORDS[tag];
+  const layout = LAYOUTS[kind]!;
+  const say = (part: string) => fill(w[`${kind}.${part}`]!, layout.marks, tag);
+  // A language still to be written says a label in English.
+  const label = (key: string) => (w[`label.${key}`] ?? MAIL_WORDS["en-US"][`label.${key}`])!;
+  const blocks: Block[] = [
+    { block: "email.heading", id: "heading", data: { text: say("heading") } },
+    { block: "email.text", id: "body", data: { paras: [say("body")] } },
+  ];
+  if (layout.body !== undefined) blocks.push({ block: "email.text", id: "words", data: { paras: [layout.body] } });
+  if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), fill(value, layout.marks, tag)])));
+  if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
+  if (layout.link !== undefined) blocks.push({ block: "email.button", id: "page", data: { label: label(layout.link.label), url: layout.link.url } });
+  return { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}" };
+}
+/** The languages a mail is written in: a language with a kind's words missing is left out, and Adminium sends the English one. */
+const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));
+
+export const emailTemplates = (l: (label: string) => Labels) =>
+  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));

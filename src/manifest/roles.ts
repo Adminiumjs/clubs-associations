@@ -1,0 +1,211 @@
+/**
+ * The club's roles, kept by Adminium on every read and write; no screen decides what somebody may see.
+ *
+ *   board             everything about members and meetings; of the money the bills, and of an account its last four. Announces a
+ *                     run somebody else made, closes a year, and is the only one to strike a member or change the settings.
+ *   treasurer         fees, bank, gifts and the book. Nobody else reads an account number.
+ *   secretary         people, members, applications, meetings. Whether a bill is paid, and no amount.
+ *   head              their own departments: groups, training, helpers, hours.
+ *   trainer           their own groups: names, years of birth, the phone a family gave for this, and marks.
+ *   child-protection  that a certificate was looked at. Nobody else reads it.
+ *   auditor           the book of the years they are named for.
+ *   set-up            installs, imports and switches parts; taken away once the club runs.
+ *
+ * Whoever reaches many people's details or the money signs in with a second factor. Trainers and heads do not: somebody who
+ * cannot sign in beside the pool keeps a list on paper instead, and that is worse.
+ */
+import type { Column } from "./columns.ts";
+import { PAGE_TABLES } from "./pages.ts";
+import { BOOK, SPORT } from "./parts.ts";
+import { AUDITOR, BOARD, CHILD_PROTECTION, HEAD, SECRETARY, SET_UP, TRAINER, TREASURER } from "./role-keys.ts";
+import { TABLES, tableOf } from "./tables.ts";
+
+type Limit = Record<string, unknown>;
+type Action = "read" | "create" | "update" | "delete" | "read_pii" | "export" | "import";
+
+const grant = (tables: string[], ...actions: Action[]) => tables.flatMap((table) => actions.map((action) => `table:@${table}:${action}`));
+const columnsOf = (table: string): Column[] => tableOf(table).columns;
+const known = (table: string, columns: string[]) => {
+  for (const c of columns) if (!columnsOf(table).some((column) => column.ref === c)) throw new Error(`${table} has no column "${c}"`);
+  return columns;
+};
+/** Every column of a table but some: a new one with an account in it must be named here before anybody else reads it. */
+const allBut = (table: string, hidden: string[]) => {
+  known(table, hidden);
+  return columnsOf(table).map((c) => c.ref).filter((c) => !hidden.includes(c));
+};
+const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, table]) => tables.includes(table)).map(([ref]) => `page:@${ref}:view`);
+const EVERYTHING = TABLES.map((t) => t.ref);
+
+// ── what nobody types ────────────────────────────────────────────────────────
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "sequence", "format", "lookup"]);
+/** A copy that only fills a gap may be typed over; one that always wins may not. */
+const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode !== "always"));
+/** Written by Adminium: with what a payment service says, or as the rest of a sum. */
+const ANSWERED: Record<string, string[]> = {
+  bills: ["balance", "link_token"],
+  bank_lines: ["left"],
+  mandates: ["link_token"],
+  payments: ["payment_ref", "provider", "currency", "refunded", "fee"],
+  trainings: ["slot_id", "slot_on"],
+  trainings_not_made: ["slot_id", "slot_on", "reason", "detail"],
+};
+const typed = (table: string, but: string[] = []) =>
+  columnsOf(table)
+    .filter((c) => c.role === undefined && !workedOut(c) && !(ANSWERED[table] ?? []).includes(c.ref) && !known(table, but).includes(c.ref))
+    .map((c) => c.ref);
+
+// ── the tables, by what they are about ───────────────────────────────────────
+const HUMANS = ["people", "households", "household_people", "guardian_links", "consents"];
+const JOINING = ["members", "applications", "application_people", "notices"];
+const PLACES = ["departments", "department_staff", "department_members", "groups", "group_staff", "group_members"];
+const TRAINING = ["training_slots", "trainings", "trainings_not_made", "attendance"];
+const HELP = ["duties", "duty_people", "hours"];
+const ASSEMBLY = ["meetings", "agenda_items", "meeting_people", "results", "minutes", "offices", "office_terms"];
+const SHEET = ["fee_rules", "fee_bands", "fee_exceptions", "proofs"];
+const RUN = ["fee_runs", "fee_run_parts", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders"];
+const BANK = ["mandates", "debit_files", "debit_lines", "bank_lines"];
+const GIVEN = ["donations", "receipts", "receipt_lines"];
+const LEDGER = ["accounts", "categories", "book_years", "year_balances", "auditors", "entries"];
+
+/** An account, whose it is, and the traces of how it was typed. */
+const OF_THE_ACCOUNT = ["iban", "holder", "typed_from"];
+const MAIL_LOG: Limit = { readable: ["id", "kind", "state", "person_id", "application_id", "meeting_id", "sent_at", "due_at", "error", "skip_reason", "created_at"] };
+const OWN = { reach: "own" };
+const theirs = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN, update: OWN } }]));
+const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN } }]));
+
+// ── board ────────────────────────────────────────────────────────────────────
+const OF_THE_BOARD = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
+const BOARD_LEDGER = ["accounts", "categories", "book_years", "year_balances", "auditors"];
+const BOARD_READS = [...OF_THE_BOARD, "settings", ...TRAINING, ...SHEET, "fee_runs", "fee_run_parts", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders", "mandates", ...GIVEN, ...LEDGER, "messages"];
+const BOARD_PERMISSIONS = [
+  "app:@:staff",
+  "privacy:@:people",
+  "legal:@:edit",
+  ...grant(BOARD_READS, "read"),
+  ...grant([...OF_THE_BOARD, "settings"], "read_pii", "create", "update", "export"),
+  ...grant(BOARD_LEDGER, "create", "update"),
+  ...grant(["fee_runs", "bills"], "update"),
+  ...grant(["agenda_items"], "delete"),
+  ...pagesFor([...OF_THE_BOARD, "settings", ...LEDGER, ...SHEET, "bills", "fee_runs", "messages"]),
+];
+const BOARD_LIMITS: Record<string, Limit> = {
+  applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
+  mandates: { readable: ["id", "payer_id", "last4", "state", "signed_on", "how", "lapses_on"] },
+  bills: { writable: ["state"], writableValues: { state: ["announced"] } },
+  fee_runs: { writable: ["state", "looked"], writableValues: { state: ["announced", "writing"] } },
+  messages: MAIL_LOG,
+};
+
+// ── treasurer ────────────────────────────────────────────────────────────────
+const OF_THE_TREASURER = [...SHEET, ...RUN, ...BANK, ...GIVEN, ...LEDGER];
+const TREASURER_SETTINGS = [
+  "creditor_name", "creditor_id", "creditor_iban", "creditor_bic", "bank_name", "treasurer_email", "upload_days", "notice_days",
+  "first_after_days", "second_after_days", "charge_1", "charge_2", "return_charge", "return_charge_amount",
+  "tax_office", "tax_number", "tax_notice_kind", "tax_notice_on", "tax_notice_until", "purposes_text", "fees_deductible", "machine_receipts_told_on", "receipt_wording_checked_on", "receipt_wording_checked_by",
+  "joining_from", "cash_box_on", "open_year_id", "dues_category_id", "gifts_category_id", "main_account_id", "online_account_id",
+];
+const TREASURER_READS = [...HUMANS, "members", "notices", ...PLACES, ...HELP, "member_kinds", "settings", "messages", "money_events", "applications", "application_people"];
+const TREASURER_PERMISSIONS = [
+  "app:@:staff",
+  ...grant([...OF_THE_TREASURER, ...TREASURER_READS], "read"),
+  ...grant([...OF_THE_TREASURER, ...HUMANS, "members", "department_members", "applications", "application_people", "settings", "messages"], "read_pii"),
+  ...grant(OF_THE_TREASURER, "create", "update", "export"),
+  ...grant(["people"], "create", "update"),
+  ...grant(["settings"], "update"),
+  // A run that is not announced can be taken apart, and a step of a fee that is wrong.
+  ...grant(["dues", "bills", "fee_run_parts", "fee_runs", "fee_bands"], "delete"),
+  ...pagesFor([...OF_THE_TREASURER, "messages"]),
+];
+const RUN_TYPED = ["title", "term", "due_on", "file_from", "file_until", "file_last_call", "payers_wanted", "wanted"];
+const TREASURER_LIMITS: Record<string, Limit> = {
+  dues: { writable: ["charge_key"] },
+  bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
+  fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", ...RUN_TYPED] },
+  people: { creatable: ["first_name", "last_name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
+  settings: { writable: TREASURER_SETTINGS },
+  book_years: { writable: ["name", "from_on", "to_on", "state"], writableValues: { state: ["open", "checking"] } },
+};
+
+// ── secretary ────────────────────────────────────────────────────────────────
+const OF_THE_SECRETARY = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
+const SECRETARY_PERMISSIONS = [
+  "app:@:staff",
+  ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "messages"], "read"),
+  ...grant(OF_THE_SECRETARY, "read_pii", "create", "update", "export"),
+  ...grant(["mandates"], "create"),
+  ...grant(["agenda_items"], "delete"),
+  ...pagesFor([...OF_THE_SECRETARY, "messages"]),
+];
+const SECRETARY_LIMITS: Record<string, Limit> = {
+  applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
+  bills: { readable: ["id", "number_seq", "run_id", "payer_id", "way", "due_on", "state", "is_paid"] },
+  // Copied from the application, or typed from paper; never read back.
+  mandates: { creatable: ["payer_id", "reference", "typed_holder", "typed_iban", "typed_last4", "signed_on", "how", "application_id"], creatableValues: { how: ["paper", "form"] } },
+  messages: MAIL_LOG,
+};
+
+// ── head and trainer ─────────────────────────────────────────────────────────
+const HEAD_PERMISSIONS = [
+  "app:@:staff",
+  ...grant([...PLACES, ...TRAINING, ...HELP], "read"),
+  ...grant(["department_members", "group_members"], "read_pii"),
+  ...grant(["groups", "group_members", "group_staff", "training_slots", "trainings", "attendance", ...HELP], "create", "update"),
+  ...grant(["trainings_not_made"], "update"),
+];
+const HEAD_LIMITS: Record<string, Limit> = {
+  ...read("departments", "department_members", "department_staff"),
+  ...theirs("groups", "group_members", "group_staff", ...TRAINING, ...HELP),
+};
+const TRAINER_PERMISSIONS = [
+  "app:@:staff",
+  ...grant(["groups", "group_members", "trainings", "attendance"], "read"),
+  ...grant(["group_members"], "read_pii"),
+  ...grant(["attendance"], "create", "update"),
+  ...grant(["trainings"], "update"),
+];
+const TRAINER_LIMITS: Record<string, Limit> = {
+  ...read("groups", "group_members"),
+  ...theirs("trainings", "attendance"),
+  trainings: { rows: { read: OWN, update: OWN }, writable: ["state", "why", "place", "place_by_hand"] },
+};
+
+// ── child protection, auditor, set-up ────────────────────────────────────────
+const CHILD_PERMISSIONS = ["app:@:staff", ...grant(["certificate_notes"], "read", "create", "update"), ...grant(["people"], "read")];
+const AUDITOR_READS = ["book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
+const AUDITOR_LIMITS: Record<string, Limit> = {
+  ...read("book_years", "year_balances", "entries"),
+  bank_lines: { readable: allBut("bank_lines", ["name", "text", "mark"]), rows: { read: OWN } },
+};
+const SET_UP_PERMISSIONS = [
+  "app:@:staff",
+  "legal:@:edit",
+  ...grant(EVERYTHING.filter((t) => t !== "certificate_notes"), "read", "read_pii"),
+  ...grant(EVERYTHING.filter((t) => !["certificate_notes", "messages", "money_events", "trainings_not_made"].includes(t)), "create", "update", "import"),
+  ...pagesFor(EVERYTHING),
+];
+
+interface Role { key: string; name: string; secondFactor?: true; modules?: string[]; permissions: string[]; limits: Record<string, Limit> }
+const WRITTEN: Role[] = [
+  { key: BOARD, name: "Board", secondFactor: true, permissions: BOARD_PERMISSIONS, limits: BOARD_LIMITS },
+  { key: TREASURER, name: "Treasurer", secondFactor: true, permissions: TREASURER_PERMISSIONS, limits: TREASURER_LIMITS },
+  { key: SECRETARY, name: "Secretary", secondFactor: true, permissions: SECRETARY_PERMISSIONS, limits: SECRETARY_LIMITS },
+  { key: HEAD, name: "Head of department", permissions: HEAD_PERMISSIONS, limits: HEAD_LIMITS },
+  { key: TRAINER, name: "Trainer", modules: [SPORT], permissions: TRAINER_PERMISSIONS, limits: TRAINER_LIMITS },
+  { key: CHILD_PROTECTION, name: "Child protection", secondFactor: true, permissions: CHILD_PERMISSIONS, limits: { people: { readable: ["id", "name"] } } },
+  { key: AUDITOR, name: "Auditor", modules: [BOOK], permissions: ["app:@:staff", ...grant(AUDITOR_READS, "read")], limits: AUDITOR_LIMITS },
+  { key: SET_UP, name: "Set-up", secondFactor: true, permissions: SET_UP_PERMISSIONS, limits: {} },
+];
+
+/** Whoever writes a table whole writes every column but those Adminium works out. */
+export const ROLES = WRITTEN.map((role) => {
+  const limits: Record<string, Limit> = { ...role.limits };
+  for (const { ref } of TABLES) {
+    for (const [action, list] of [["create", "creatable"], ["update", "writable"]] as const) {
+      if (!role.permissions.includes(`table:@${ref}:${action}`) || limits[ref]?.[list] !== undefined) continue;
+      limits[ref] = { ...limits[ref], [list]: typed(ref) };
+    }
+  }
+  return { ...role, permissions: [...new Set(role.permissions)], limits };
+});

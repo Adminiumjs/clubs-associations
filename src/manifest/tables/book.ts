@@ -1,0 +1,135 @@
+/** Gifts with their receipts, and the cash book: one line a movement, in a year that is closed for good. */
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, fk, fromSettings, id, int, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
+import { BOOK, GIFTS } from "../parts.ts";
+
+export const DONATIONS: Table = table(
+  "donations",
+  "Gift",
+  "Gifts",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "From", true, asked()),
+    date("day", "Day"),
+    money("amount", "Amount", { rules: { validation: { min: 0 } } }),
+    turned("Out of the book"),
+    choice("way", "Came by", { bank: "Transfer", online: "Online", cash_counted: "Cash, counted", waived_expense: "Expense not claimed" }, { default: "bank" }),
+    text("purpose", 160, "For", opt),
+    choice("state", "State", { received: "Received", returned: "Sent back" }, { default: "received", tones: { received: "pos", returned: "neutral" } }),
+    date("returned_on", "Sent back on", { ...opt, rules: askedWhen("state", "returned") }),
+    fk("bank_line_id", "bank_lines", "Line of the bank", true, { unique: true }),
+    count("receipted", "On a receipt", "receipt_lines", "donation_id"),
+  ],
+  { module: GIFTS },
+);
+export const RECEIPT_FORMS = { de_single: "One gift", de_yearly: "All gifts of a year", letter: "A letter of thanks" };
+/** Made only when it is issued, so no draft takes a number; withdrawn, it stays and its gifts are free again. */
+export const RECEIPTS: Table = table(
+  "receipts",
+  "Gift receipt",
+  "Gift receipts",
+  [
+    id,
+    createdAt,
+    running("Number", true),
+    fk("person_id", "people", "For", true, asked()),
+    text("name", 160, "Name", { ...opt, rules: personal }),
+    text("address", 300, "Address", { ...opt, rules: personal }),
+    choice("form", "Form", RECEIPT_FORMS),
+    date("issued_on", "Issued on", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
+    fk("signer_id", "people", "Signed by", true),
+    choice("state", "State", { issued: "Issued", withdrawn: "Withdrawn" }, { default: "issued", tones: { issued: "pos", withdrawn: "neutral" } }),
+    fk("settings_id", "settings", "Tax notice", true, { rules: { linkable: { where: [{ column: "receipts_ok", eq: 1 }] }, ...askedWhen("form", "de_single", "de_yearly") } }),
+    text("reason", 300, "Why withdrawn", { ...opt, rules: askedWhen("state", "withdrawn") }),
+    sum("total", "Sum", "receipt_lines", "receipt_id", "amount"),
+    pressKey,
+  ],
+  { keyField: "number_seq", module: GIFTS },
+);
+export const RECEIPT_LINES: Table = table(
+  "receipt_lines",
+  "Gift on a receipt",
+  "Gifts on receipts",
+  [
+    id,
+    createdAt,
+    fk("receipt_id", "receipts", "Gift receipt"),
+    fk("donation_id", "donations", "Gift", true, { unique: true, rules: { linkable: { where: [{ column: "state", eq: "received" }] } } }),
+    // Of the gift itself: nobody types a sum for the tax office.
+    date("day", "Day", { ...opt, rules: taken("donation_id", "day") }),
+    money("amount", "Amount", { ...opt, rules: taken("donation_id", "amount") }),
+  ],
+  { module: GIFTS },
+);
+
+export const ACCOUNTS: Table = table("accounts", "Account", "Accounts", [id, createdAt, text("name", 80, "Name"), choice("kind", "Kind", { bank: "Bank", cash_box: "Cash box", provider: "Payment service" }), text("iban_last4", 4, "Last four of the IBAN", opt), date("list_until", "The bank's list was read until", opt), bool("active", "In use", true)], { keyField: "name", module: BOOK });
+export const AREAS = { purpose: "The club's purpose", assets: "Assets", purpose_business: "Events for the purpose", taxable_business: "Other business", between_own: "Between own accounts" };
+export const CATEGORIES: Table = table("categories", "Category", "Categories", [id, createdAt, text("name", 80, "Name"), choice("area", "Area", AREAS), text("code", 20, "Code of the accountant", opt), choice("way", "Money", { in: "Comes in", out: "Goes out", both: "Both" }, { default: "both" }), int("position", "Order", { default: 0 }), bool("active", "In use", true)], { keyField: "name", module: BOOK });
+export const BOOK_YEARS: Table = table(
+  "book_years",
+  "Book year",
+  "Book years",
+  [
+    id,
+    createdAt,
+    text("name", 20, "Year", { unique: true }),
+    date("from_on", "From"),
+    date("to_on", "Until"),
+    choice("state", "State", { open: "Open", checking: "With the auditors", closed: "Closed" }, { default: "open", tones: { open: "info", checking: "warn", closed: "neutral" } }),
+    count("unsorted", "Still to sort", "entries", "year_id", { where: { column: "sorted", eq: false } }),
+    count("wrong_year", "In the wrong year", "entries", "year_id", { where: { column: "day_fits", eq: 0 } }),
+    staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
+    at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
+  ],
+  { keyField: "name", module: BOOK, belongs: [listed("auditors", "year_id")] },
+);
+export const YEAR_BALANCES: Table = table(
+  "year_balances",
+  "Balance of an account",
+  "Balances of accounts",
+  [id, createdAt, fk("year_id", "book_years", "Book year"), fk("account_id", "accounts", "Account"), money("opening", "On the first day", { default: 0 }), money("counted", "On the statement", opt), text("difference_note", 300, "Why they differ", opt)],
+  { module: BOOK, unique: [["year_id", "account_id"]], belongs: [{ via: "year_id" }] },
+);
+export const AUDITORS: Table = table("auditors", "Auditor", "Auditors", [id, createdAt, fk("year_id", "book_years", "Book year"), staffUser("user_id", "Person", { maxLength: 36 }), ...SPAN], { module: BOOK });
+
+/** The row a line of the book comes from, each once: money noted twice cannot stand in the book twice. */
+const FROM: Column[] = ([
+  ["payment_id", "payments", "Payment"],
+  ["voided_id", "payments", "Payment taken out"],
+  ["file_id", "debit_files", "Bank file"],
+  ["line_id", "debit_lines", "Returned debit"],
+  ["refund_id", "refunds", "Money given back"],
+  ["event_id", "money_events", "Word of the payment service"],
+  ["donation_id", "donations", "Gift"],
+  ["donation_back_id", "donations", "Gift sent back"],
+] as const).map(([ref, to, label]) => fk(ref, to, label, true, { unique: true }));
+const days = (from: string, to: string) => ({ gte: [{ coalesce: [{ daysBetween: [from, to] }, -1] }, 0] });
+export const ENTRIES: Table = table(
+  "entries",
+  "Line of the book",
+  "Cash book",
+  [
+    id,
+    createdAt,
+    running("Number", true),
+    fk("year_id", "book_years", "Book year", true, { rules: fromSettings("open_year_id") }),
+    date("year_from", "The year starts", { ...opt, rules: taken("year_id", "from_on") }),
+    date("year_to", "The year ends", { ...opt, rules: taken("year_id", "to_on") }),
+    fk("account_id", "accounts", "Account", true, { rules: fromSettings("main_account_id") }),
+    fk("category_id", "categories", "Category", true, { rules: fromSettings("dues_category_id") }),
+    date("day", "Day"),
+    int("day_fits", "The day is in the year", { default: 1, rules: { formula: { if: [{ or: [{ isNull: "year_id" }, { and: [days("year_from", "day"), days("day", "year_to")] }] }, 1, 0] } } }),
+    // Plus comes in, minus goes out.
+    money("amount", "Amount"),
+    text("text", 200, "Text", opt),
+    text("photo", 64, "Voucher", { ...opt, rules: { file: { accept: ["jpeg", "png", "pdf"], maxBytes: 5_000_000 } } }),
+    bool("sorted", "Sorted", false),
+    // A cash box is counted once a day, as one sum.
+    date("count_day", "Counted on", opt),
+    fk("corrects_id", "entries", "Corrects", true, { unique: true }),
+    text("between_key", 40, "Moved between accounts", opt),
+    fk("bank_line_id", "bank_lines", "Line of the bank", true, { unique: true }),
+    ...FROM,
+  ],
+  { keyField: "number_seq", module: BOOK, unique: [["account_id", "count_day"]], belongs: [{ via: "year_id" }] },
+);

@@ -93,7 +93,7 @@ export default function Today({ port }: ScreenProps) {
       {empty && office ? (
         <section className="col" style={{ maxWidth: 440 }}>
           <p>{t("office.today.empty")}</p>
-          <NextTo line={t("office.today.emptyLine")} href={hrefOf("members", "new")} onGo={() => goStaff("members", "new")} icon="plus">{t("office.today.emptyGo")}</NextTo>
+          {list.length > 0 ? <div><ToBtn view="members" rest="new" icon="plus">{t("office.today.emptyGo")}</ToBtn></div> : <NextTo line={t("office.today.emptyLine")} href={hrefOf("members", "new")} onGo={() => goStaff("members", "new")} icon="plus">{t("office.today.emptyGo")}</NextTo>}
         </section>
       ) : null}
     </Office>

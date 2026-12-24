@@ -13,6 +13,7 @@ import { BOOK, GIFTS, type PartKey } from "../../manifest/parts.ts";
 import { checkCreditorId, checkIban, DEBITED_COUNTRIES } from "../../sepa/index.ts";
 import type { CustomerPage, OwnText, StaffPort } from "../../staff/port.ts";
 import { change, club as clubOf, makeBook, saveClub } from "../../staff/ports/office.ts";
+import { refresh } from "../../staff/enter.ts";
 import { useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { saved, Trouble } from "./parts.tsx";
@@ -66,6 +67,8 @@ export interface PaneProps {
 }
 
 // ── fields of the one settings row ──
+/** What a new row starts with, so that a club without one sees what it gets. */
+export const STARTS: Readonly<Row> = { kind: "sport", form_of_address: "sie", year_starts_month: 1, notice_months: 3, only_at_year_end: true, invite_days: 14, invite_way: "mail", parent_check_days: 3, notice_days: 21, upload_days: 3, second_look: 1, first_after_days: 14, charge_1: 0, second_after_days: 28, charge_2: 0, return_charge: "none", return_charge_amount: 0, mails_on: true, fees_deductible: false, cash_box_on: false };
 type Is = "hidden" | "text" | "email" | "tel" | "long" | "number" | "sum" | "date" | "choice" | "tick" | "yesno";
 export interface F {
   c: string;
@@ -88,7 +91,7 @@ export function ClubForm({ port, club, drafts, onDraft, go, onSaved, fields, chi
   const { t } = useI18n();
   const saving = useSaving();
   const [bad, setBad] = useState<Record<string, MessageKey>>({});
-  const shown = (f: F): unknown => (f.c in drafts ? drafts[f.c] : (club.row?.[f.c] ?? null));
+  const shown = (f: F): unknown => (f.c in drafts ? drafts[f.c] : (club.row === null ? (STARTS[f.c] ?? null) : (club.row[f.c] ?? null)));
   const text = (f: F): string => { const v = shown(f); return v === null || v === undefined ? "" : f.is === "date" ? String(v).slice(0, 10) : String(v); };
   const put = (f: F, v: unknown) => { onDraft({ [f.c]: v }); if (bad[f.c] !== undefined) setBad(({ [f.c]: _, ...rest }) => rest); };
   const save = () => {
@@ -123,6 +126,7 @@ export function ClubForm({ port, club, drafts, onDraft, go, onSaved, fields, chi
       if (club.row === null) await saveClub(port, patch);
       else await change(port, "settings", club.row, patch);
       onDraft(Object.fromEntries(fields.map((f) => [f.c, undefined])));
+      await refresh(port);
       saved(t("office.set.saved"));
       onSaved?.();
     });

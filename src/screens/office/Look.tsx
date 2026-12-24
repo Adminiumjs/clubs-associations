@@ -11,6 +11,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { clubColour, clubStyle, DARK } from "../../lib/clubColour.ts";
 import { today } from "../../staff/port.ts";
+import { refresh } from "../../staff/enter.ts";
 import { change, saveClub } from "../../staff/ports/office.ts";
 import type { PaneProps } from "./panes.tsx";
 import { Office, Part, saved, Trouble } from "./parts.tsx";
@@ -38,6 +39,7 @@ export default function Look({ port, club, drafts, onDraft, onBack }: PaneProps 
     else await change(port, "settings", club.row, patch);
     onDraft({ page_look: undefined, color: undefined, logo: undefined });
     setName(null);
+    await refresh(port);
     saved(t("office.look.live"));
   });
   const take = (picked: File | undefined) => {

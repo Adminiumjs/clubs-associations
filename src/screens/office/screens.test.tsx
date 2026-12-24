@@ -1,0 +1,247 @@
+// @vitest-environment happy-dom
+/** The office's screens, pressed and typed into as a secretary would, on the made-up club and on an empty one. */
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { World } from "../../data/world.ts";
+import { staff } from "../../staff/state.ts";
+import { clean, control, dialog, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
+import type { StaffView } from "../../surface-nav.ts";
+
+afterEach(clean);
+const nobody = (world: World) => { for (const rows of world.rows.values()) rows.length = 0; };
+const rows = (world: World, table: string) => world.rows.get(table)!;
+const personOf = (world: World, last: string, first: string) => rows(world, "people").find((p) => p["last_name"] === last && p["first_name"] === first)!;
+const memberOf = (world: World, last: string, first: string) => rows(world, "members").find((m) => m["person_id"] === personOf(world, last, first)["id"])!;
+/** The page's own words, without the frame. */
+const main = (page: HTMLElement): HTMLElement => page.querySelector("main")!;
+const at = () => [staff.get().view, staff.get().rest];
+let sample: World;
+const member = async (last: string, first: string, as = "lena") => { const { world } = await openStaff("today", { as }); const id = String(memberOf(world, last, first)["id"]); return openStaff("member", { as, rest: id }); };
+
+describe("an empty club", () => {
+  it.each<[StaffView, string | undefined, string, string]>([
+    ["today", undefined, "lena", "Add the first member"], ["today", undefined, "petra", "Go to the first steps"], ["members", undefined, "lena", "Add the first member"], ["applications", undefined, "lena", "Add somebody"],
+    ["settings", "departments", "petra", "Add the first department"], ["settings", "kinds", "petra", "Make “Member”"], ["settings", "offices", "petra", "Add the first office"], ["settings", "closures", "petra", "Add closed days"], ["settings", "book", "petra", "Make the book"], ["certificates", undefined, "goran", "Note a certificate"],
+  ])("has a way on: %s %s as %s", async (view, rest, as, go) => {
+    const { page } = await openStaff(view, { as, prepare: nobody, ...(rest === undefined ? {} : { rest }) });
+    expect([...page.querySelectorAll("main button, main a")].map(textOf).some((w) => w.includes(go))).toBe(true);
+  });
+  it("takes in its first member in one go, the kind of member with it", async () => {
+    const { page, world } = await openStaff("members", { as: "lena", rest: "new", prepare: nobody });
+    await press(control(page, /Make “Member”/));
+    await type(field(page, "First name"), "Uma");
+    await type(field(page, "Last name"), "Neu");
+    await type(field(page, "Birthday"), "1990-04-05");
+    await press(control(page, /Save$/));
+    expect(rows(world, "members")).toHaveLength(1);
+    expect(rows(world, "people")[0]).toMatchObject({ first_name: "Uma", last_name: "Neu", born_on: "1990-04-05" });
+  });
+  it("is set up step by step, and goes on where it was left", async () => {
+    const { page, world } = await openStaff("setup", { as: "nils", prepare: nobody });
+    await press(control(page, "Save and go on"));
+    expect(textOf(main(page))).toContain("This is needed.");
+    expect(rows(world, "settings")).toHaveLength(0);
+    await type(field(page, "Name of the club"), "SV Example");
+    await type(field(page, "Mail address of the club"), "club@example.com");
+    await type(field(page, "Country"), "DE");
+    await press(control(page, "Save and go on"));
+    expect(rows(world, "settings")[0]).toMatchObject({ club_name: "SV Example", country: "DE", kind: "sport", notice_months: 3 });
+    expect(control(page, /Departments and groups/).getAttribute("aria-expanded")).toBe("true");
+    await press(control(page, "Later"));
+    await press(control(page, "Make “Member”"));
+    expect(rows(world, "member_kinds")).toHaveLength(1);
+    // Another evening: the page opens at the first step that is still open.
+    const kept = new Map([...world.rows].map(([k, v]) => [k, [...v]]));
+    const again = await openStaff("setup", { as: "nils", prepare: (w) => { for (const [k, v] of kept) w.rows.get(k)!.splice(0, Infinity, ...v); } });
+    expect(control(again.page, /Departments and groups/).getAttribute("aria-expanded")).toBe("true");
+    expect(textOf(main(again.page))).toContain("3 of 10 done");
+  });
+});
+
+describe("somebody new", () => {
+  it("is asked about when the club knows them, and is not made twice", async () => {
+    const { page, world } = await openStaff("members", { as: "lena", rest: "new" });
+    const daniel = personOf(world, "Okafor", "Daniel");
+    await type(field(page, "First name"), "Daniel");
+    await type(field(page, "Last name"), "Okafor");
+    await type(field(page, "Birthday"), String(daniel["born_on"]).slice(0, 10));
+    expect(textOf(main(page))).toContain("Is it the same person?");
+  });
+  it("leaves no member behind when only half was typed", async () => {
+    const { page, world } = await openStaff("members", { as: "lena", rest: "new" });
+    const before = rows(world, "members").length;
+    // What was typed for the last one of a family stays, and is emptied by a press.
+    if (has(page, "Empty the form")) await press(control(page, "Empty the form"));
+    await type(field(page, "First name"), "Only");
+    await press(control(page, /Save$/));
+    expect(textOf(main(page))).toContain("Please type the last name.");
+    expect(rows(world, "members")).toHaveLength(before);
+  });
+});
+
+describe("an application", () => {
+  const open = async (as = "lena", prepare?: (w: World) => void) => {
+    const { world } = await openStaff("today", { as });
+    const id = String(rows(world, "applications").find((a) => a["last_name"] === "Castellan")!["id"]);
+    return openStaff("application", { as, rest: id, ...(prepare === undefined ? {} : { prepare }) });
+  };
+  it("is taken in with one press, and says what was made", async () => {
+    const { page, world } = await open();
+    expect(textOf(main(page))).toContain("Marie Castellan wants to join with 2 children");
+    await press(control(page, /Take in$/));
+    expect(textOf(main(page))).toMatch(/Noé.*Lia are members/);
+    expect(rows(world, "applications").find((a) => a["last_name"] === "Castellan")!["state"]).toBe("accepted");
+    await press(control(page, "Back to Today"));
+    expect(at()).toEqual(["today", null]);
+  });
+  it("asks about somebody the club knows, and waits for the answer", async () => {
+    const was = (w: World) => {
+      const who = w.rows.get("application_people")!.find((p) => p["first_name"] === "Noé")!;
+      w.rows.get("people")!.push({ ...w.rows.get("people")![0]!, id: "9001", first_name: "Noe", last_name: "Castellan", name: "Noe Castellan", born_on: who["born_on"], birth_year: String(who["born_on"]).slice(0, 4), email: null, sign_in_email: null, user_id: null, created_at: "2024-01-01T00:00:00.000Z" });
+      w.rows.get("members")!.push({ ...w.rows.get("members")![0]!, id: "9002", number_seq: 902, person_id: "9001", state: "left", leaves_on: "2025-12-31", payer_id: null });
+    };
+    const { page, world } = await open("lena", was);
+    expect([has(page, /1 question left/), has(page, /Take in$/)]).toEqual([true, false]);
+    await press(control(page, "The same person"));
+    expect(textOf(main(page))).toContain("The old number 902 stays in the history.");
+    const people = rows(world, "people").length;
+    await press(control(page, /Take in$/));
+    // Marie and Lia are new; Noé is who he was.
+    expect(rows(world, "people")).toHaveLength(people + 2);
+    expect(rows(world, "members").filter((m) => m["person_id"] === "9001").map((m) => m["state"]).sort()).toEqual(["active", "left"]);
+  });
+  it("is refused with a line, and the list says so", async () => {
+    const { page, world } = await open();
+    await press(control(page, "Refuse"));
+    await type(document.querySelector("textarea"), "We are full until autumn.");
+    await press(control(page, "Refuse and send the line"));
+    expect(rows(world, "applications").find((a) => a["last_name"] === "Castellan")).toMatchObject({ state: "refused", answer_text: "We are full until autumn." });
+    expect([has(page, "Refuse"), textOf(main(page)).includes("We are full until autumn.")]).toEqual([false, true]);
+  });
+});
+
+describe("one member", () => {
+  it("tells the second of two people that the first was quicker", async () => {
+    const { page, world } = await member("Okafor", "Grace");
+    await press(control(page, "Change something"));
+    await press(control(dialog(), /Name, address/));
+    const sheet = dialog();
+    await type(field(sheet, "Street and number"), "Elsewhere 2");
+    // Somebody else, meanwhile.
+    personOf(world, "Okafor", "Grace")["street"] = "Somewhere 1";
+    await press(control(sheet, "Save"));
+    expect(textOf(dialog())).toContain("Somebody else changed this a moment ago.");
+    expect(personOf(world, "Okafor", "Grace")["street"]).toBe("Somewhere 1");
+  });
+  it("shows the board and the secretary what each may do", async () => {
+    const { page: hers } = await member("Okafor", "Grace", "lena");
+    const secretary = textOf(hers);
+    const { page: chairs } = await member("Okafor", "Grace", "petra");
+    expect([/Strike/.test(secretary), /IBAN|DE\d\d/.test(secretary), /IBAN|DE\d\d/.test(textOf(chairs))]).toEqual([false, false, false]);
+  });
+  it("is only to be read for the treasurer", async () => {
+    const { page } = await member("Okafor", "Grace", "murat");
+    expect(has(page, /^Change$/)).toBe(false);
+  });
+});
+
+describe("the settings", () => {
+  it("show each role its own parts", async () => {
+    const words = async (as: string) => { const { page } = await openStaff("settings", { as }); return [...main(page).querySelectorAll("li b")].map(textOf); };
+    expect(await words("murat")).toEqual(["Bank account and debits", "Joining fee and reminders", "Gifts and the tax office", "Cash book"]);
+    expect(await words("petra")).toHaveLength(12);
+  });
+  it("keep what was typed while somebody looks at another part", async () => {
+    const { page } = await openStaff("settings", { as: "petra", rest: "club" });
+    await type(field(page, "Phone"), "0400 0000 99");
+    const { goStaff } = await import("../../staff/state.ts");
+    goStaff("settings");
+    await settle();
+    expect(textOf(main(page))).toContain("Something you typed is not saved yet.");
+    goStaff("settings", "club");
+    await settle();
+    expect(field(page, "Phone").value).toBe("0400 0000 99");
+  });
+  it("refuse an account number with a typing mistake, and lock the year once fees were announced", async () => {
+    const { page, world } = await openStaff("settings", { as: "murat", rest: "bank" });
+    await type(field(page, "Account holder"), "SV Example");
+    await type(field(page, "The club's IBAN"), "DE02 5001 0517 0137 0750 31");
+    await press(control(page, "Save"));
+    expect(textOf(main(page))).toContain("There is a typing mistake in it.");
+    expect(rows(world, "settings")[0]!["creditor_iban"] ?? null).toBeNull();
+    await type(field(page, "The club's IBAN"), "de02 5001 0517 0137 0750 30");
+    await press(control(page, "Save"));
+    expect(rows(world, "settings")[0]).toMatchObject({ creditor_iban: "DE02500105170137075030", creditor_name: "SV Example" });
+    const year = await openStaff("settings", { as: "petra", rest: "year", prepare: (w) => { const [run] = w.rows.get("fee_runs")!; w.rows.get("fee_runs")!.push({ ...(run ?? {}), id: "77", state: "announced" }); } });
+    expect((field(year.page, "The club's year starts in") as HTMLInputElement).disabled).toBe(true);
+  });
+  it("switch a mail off, and say who gets the office's own", async () => {
+    const { page, world } = await openStaff("settings", { as: "petra", rest: "mails" });
+    const tick = [...main(page).querySelectorAll("label")].find((l) => textOf(l).startsWith("Welcome to the club"))!;
+    await press(tick.querySelector("input") ?? tick);
+    await press(control(page, "Save"));
+    expect(rows(world, "settings")[0]!["welcome_on"]).toBe(false);
+  });
+  it("make a colour live only by a press, and say when it is moved", async () => {
+    const { page, world } = await openStaff("settings", { as: "petra", rest: "look" });
+    expect(has(page, /Make it live/)).toBe(false);
+    await type(field(page, "Colour"), "#008c42");
+    expect(textOf(main(page))).toMatch(/Shown as #\w{6}\. Neither dark nor white text can be read on #008c42\./);
+    expect(rows(world, "settings")[0]!["color"]).not.toBe("#008c42");
+    await press(control(page, /Make it live/));
+    expect(rows(world, "settings")[0]!["color"]).toBe("#008c42");
+  });
+  it("end the old term when somebody new takes an office", async () => {
+    const { page, world } = await openStaff("settings", { as: "petra", rest: "offices" });
+    const held = rows(world, "office_terms").length;
+    await press(control(page, "Somebody new"));
+    await type(field(dialog(), "Person"), "Okafor Grace");
+    await press(control(dialog(), "Take Grace Okafor"));
+    await press(control(dialog(), "Save"));
+    expect(rows(world, "office_terms")).toHaveLength(held + 1);
+    expect(rows(world, "office_terms").filter((x) => x["office_id"] === rows(world, "office_terms").at(-1)!["office_id"] && String(x["to_on"]).startsWith("2027-02-28"))).toHaveLength(1);
+  });
+  it("add a department and a group with its years", async () => {
+    const { page, world } = await openStaff("settings", { as: "petra", rest: "departments" });
+    await press(control(page, "Another department"));
+    await type(field(dialog(), "Name"), "Table tennis");
+    await press(control(dialog(), "Save"));
+    expect(rows(world, "departments").at(-1)).toMatchObject({ name: "Table tennis", active: true });
+    await press(control(page, "Add a group"));
+    await type(field(dialog(), "Name"), "Young");
+    await type(field(dialog(), "Born from"), "2020");
+    await type(field(dialog(), "Born until"), "2015");
+    expect(textOf(dialog())).toContain("This is before the first year.");
+    await type(field(dialog(), "Born until"), "2022");
+    await press(control(dialog(), "Save"));
+    expect(rows(world, "groups").at(-1)).toMatchObject({ name: "Young", born_from: 2020, born_to: 2022 });
+  });
+});
+
+describe("the certificates", () => {
+  it("are noted with days only, for one role only", async () => {
+    const { page, world } = await openStaff("certificates", { as: "goran" });
+    const before = rows(world, "certificate_notes").length;
+    await press(control(page, "Note a certificate"));
+    await type(field(dialog(), "Person"), "okafor gr");
+    await press(control(dialog(), "Take Grace Okafor"));
+    await type(field(dialog(), "Date on the certificate"), "2027-02-10");
+    expect(field(dialog(), "Next one by").value).toBe("2032-02-10");
+    await press(control(dialog(), "Save"));
+    expect(rows(world, "certificate_notes")).toHaveLength(before + 1);
+    const { page: hers } = await openStaff("certificates", { as: "lena" });
+    // The page is not hers: she is where her own day begins.
+    expect([textOf(hers.querySelector("h1")).startsWith("Today"), textOf(hers).includes("seen on")]).toEqual([true, false]);
+  });
+});
+
+describe("today", () => {
+  it("names what waits, and forgets what is done", async () => {
+    const { page, world } = await openStaff("today", { as: "lena" });
+    sample = world;
+    expect(textOf(main(page))).toContain("Castellan");
+    rows(sample, "applications").forEach((a) => { if (a["state"] === "new") a["state"] = "refused"; });
+    const { page: after } = await openStaff("today", { as: "lena", prepare: (w) => w.rows.get("applications")!.forEach((a) => { a["state"] = "refused"; }) });
+    expect(textOf(main(after))).not.toContain("Castellan");
+  });
+});

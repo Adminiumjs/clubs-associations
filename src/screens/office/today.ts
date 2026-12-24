@@ -1,0 +1,250 @@
+/**
+ * What waits for somebody today, worked out from the rows as they stand: nothing here is written down, so what is done is
+ * gone from the list by itself. Each thing says since when, what, and its one step.
+ */
+import type { IconName } from "../../components/icons.ts";
+import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { ageOn } from "../../fees/index.ts";
+import type { Format } from "../../i18n/format.ts";
+import { addDays } from "../../i18n/format.ts";
+import type { I18n } from "../../i18n/index.tsx";
+import { mayOpen } from "../../staff/nav.ts";
+import { today, type StaffPort } from "../../staff/port.ts";
+import { openForFile } from "../../staff/ports/money.ts";
+import { birthdayAt, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
+import type { StaffView } from "../../surface-nav.ts";
+
+const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
+export interface TodayRows {
+  all: Register;
+  applications: Row[]; applicants: Row[]; notices: Row[]; proofs: Row[]; ties: Row[]; groupStaff: Row[]; terms: Row[]; offices: Row[]; meetings: Row[]; byPost: Row[]; closures: Row[];
+  runs: Row[]; bills: Row[]; files: Row[]; returned: Row[]; ready: Row[];
+  /** People whom nobody needs any more: looked for in the first month of the club's year, when the list is due. */
+  nobody: number;
+}
+/** Everything the day's list is made of; what somebody may not read is not asked for, and what is switched off is not there. */
+export async function readToday(port: StaffPort, all?: Register): Promise<TodayRows> {
+  const me = port.me();
+  const on = today(port);
+  const office = me.roles.includes("board") || me.roles.includes("secretary");
+  const money = me.roles.includes("treasurer");
+  const read = (wanted: boolean, table: string, query?: Parameters<StaffPort["rows"]>[1]) => (wanted && me.can(table, "read") ? port.rows(table, query) : Promise.resolve<Row[]>([]));
+  const people = all ?? (await register(port));
+  const [applications, notices, proofs, ties, groupStaff, terms, offices, meetings, closures, runs, files] = await Promise.all([
+    read(office, "applications", { where: [{ column: "state", op: "eq", value: "new" }] }),
+    read(office, "notices", { where: [{ column: "state", op: "eq", value: "new" }] }),
+    read(office, "proofs"),
+    read(office, "guardian_links", { where: [{ column: "state", op: "eq", value: "waiting" }] }),
+    read(office && port.has("sport"), "group_staff"),
+    read(office, "office_terms"),
+    read(office, "offices"),
+    read(office && port.has("meetings"), "meetings", { where: [{ column: "state", op: "in", value: ["planned", "invited"] }] }),
+    read(office, "closures", { where: [{ column: "to_on", op: "gte", value: on }] }),
+    read(me.roles.includes("board") || money, "fee_runs", { where: [{ column: "state", op: "neq", value: "closed" }] }),
+    read(money, "debit_files", { where: [{ column: "state", op: "in", value: ["made", "sent"] }] }),
+  ]);
+  const invited = meetings.filter((m) => m["state"] === "invited");
+  const inWindow = runs.filter((r) => r["state"] === "announced" && day(r["file_from"])! <= on);
+  const [applicants, byPost, bills, returned, ready] = await Promise.all([
+    applications.length === 0 ? [] : port.rows("application_people", { where: [{ column: "application_id", op: "in", value: applications.map((a) => a["id"]) }] }),
+    invited.length === 0 ? [] : port.rows("meeting_people", { where: [{ column: "meeting_id", op: "in", value: invited.map((m) => m["id"]) }, { column: "invited_how", op: "eq", value: "post" }] }),
+    read(money, "bills", { where: [{ column: "state", op: "eq", value: "announced" }, { column: "can_pay", op: "eq", value: 1 }] }),
+    read(money, "debit_lines", { where: [{ column: "state", op: "eq", value: "returned" }, { column: "returned_on", op: "gte", value: addDays(on, -60) }] }),
+    money && inWindow.length > 0 ? openForFile(port, inWindow.map((r) => day(r["due_on"])!).sort().at(-1)!) : [],
+  ]);
+  const firstMonth = Number(on.slice(5, 7)) === (num(people.club["year_starts_month"]) ?? 1);
+  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost, closures, runs, bills, files, returned, ready, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
+}
+
+export interface Waits {
+  key: string;
+  /** The oldest comes first. */
+  at: string;
+  since: string;
+  title: string;
+  sub?: string;
+  act: { label: string; icon: IconName; go?: readonly [StaffView, (string | null)?]; mail?: string; notice?: Row; groups?: readonly string[] };
+}
+/** A proof that ran out is asked for so long; then the full fee stands, and the list lets go of it. */
+const ASK_DAYS = 60;
+const SOON = 30;
+
+export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n, "t" | "list">, f: Format): Waits[] {
+  const { all } = rows;
+  const on = today(port);
+  const me = port.me();
+  const opens = (view: StaffView) => mayOpen(me, port, view);
+  const out: Waits[] = [];
+  const since = (at: string) => (f.dayOf(at) === on ? (at.length > 10 ? t("office.today.at", { time: f.time(at) }) : t("office.today.now")) : t("office.today.since", { day: f.day(at) }));
+  const until = (d: string) => (d === on ? t("office.today.until", { day: t("office.today.now") }) : t("office.today.until", { day: f.day(d) }));
+  const ends = (d: string) => (d === on ? t("office.today.endsToday") : d === addDays(on, 1) ? t("office.today.endsTomorrow") : t("office.today.ends", { day: f.day(d) }));
+  const look = (view: StaffView, rest?: string): Waits["act"] => ({ label: t("office.today.look"), icon: "arrow-right", go: [view, rest ?? null] });
+  const memberOf = byId(all.members);
+  const someone = (id: unknown) => nameOf(all.people.get(String(id)));
+  const hereOf = new Map(all.members.filter(isHere).map((m) => [String(m["person_id"]), m]));
+
+  // ── the club itself ──
+  if (opens("setup") && (str(all.club["club_name"]) === null || all.kinds.size === 0)) out.push({ key: "setup", at: "0", since: t("office.today.first"), title: t("office.today.setup"), sub: t("office.today.setupSub"), act: { label: t("office.today.setupGo"), icon: "arrow-right", go: ["setup"] } });
+
+  // ── who comes, and who goes ──
+  const wanting = groupBy(rows.applicants, "application_id");
+  for (const a of rows.applications) {
+    const who = nameOf(a);
+    const others = (wanting.get(String(a["id"])) ?? []).filter((p) => nameOf(p) !== who);
+    const children = others.filter((p) => day(p["born_on"]) !== null && ageOn(day(p["born_on"])!, on) < 18);
+    const wants = (wanting.get(String(a["id"])) ?? []).flatMap((p) => {
+      const names = listOf(p["departments_wanted"]).flatMap((d) => str(all.departments.get(d)?.["name"]) ?? []);
+      return names.length === 0 ? [] : [t("office.today.wants", { name: str(p["first_name"]) ?? "", what: list(names) })];
+    });
+    out.push({
+      key: `application-${String(a["id"])}`, at: String(a["created_at"]), since: since(String(a["created_at"])),
+      title: others.length === 0 ? t("office.today.joins", { name: who }) : t(children.length === others.length ? "office.today.joinsChildren" : "office.today.joinsOthers", { name: who, n: others.length }),
+      ...(wants.length === 0 ? {} : { sub: wants.join(" ") }), act: look("application", String(a["id"])),
+    });
+  }
+  for (const n of rows.notices) {
+    const [who, by] = [someone(n["person_id"]), idOf(n["guardian_id"])];
+    const sooner = day(n["last_day"])! < on;
+    out.push({
+      key: `notice-${String(n["id"])}`, at: String(n["created_at"]), since: since(String(n["created_at"])),
+      title: by === null ? t("office.today.leaves", { name: who }) : t("office.today.leavesBy", { name: someone(by), child: str(all.people.get(String(n["person_id"]))?.["first_name"]) ?? who }),
+      sub: t("office.today.lastDay", { day: f.dayYear(day(n["last_day"])!) }),
+      act: sooner || !isHere(memberOf.get(String(n["member_id"])) ?? {}) ? look("member", String(n["member_id"])) : { label: t("office.today.confirm"), icon: "check", notice: n },
+    });
+  }
+  // ── what somebody has to bring, or to say ──
+  const latest = new Map<string, Row>();
+  for (const p of rows.proofs) {
+    const key = `${String(p["member_id"])}/${String(p["what"])}`;
+    if (day(p["valid_until"])! > (day(latest.get(key)?.["valid_until"]) ?? "")) latest.set(key, p);
+  }
+  for (const p of latest.values()) {
+    const [end, member] = [day(p["valid_until"])!, memberOf.get(String(p["member_id"]))];
+    if (member === undefined || member["state"] !== "active" || end >= on || end < addDays(on, -ASK_DAYS)) continue;
+    const person = all.people.get(String(member["person_id"]))!;
+    const mail = person["no_mail_since"] == null && person["bounced_at"] == null ? str(person["email"]) : null;
+    out.push({
+      key: `proof-${String(p["id"])}`, at: end, since: since(end), title: t("office.today.proof", { name: nameOf(person) }), sub: t("office.today.proofSub"),
+      act: mail === null ? look("member", String(member["id"])) : { label: t("office.today.write", { name: str(person["first_name"]) ?? nameOf(person) }), icon: "mail", mail },
+    });
+  }
+  const parents = groupBy(rows.ties.filter((g) => g["office_confirmed_at"] == null), "guardian_id");
+  for (const [guardian, ties] of parents) {
+    const children = ties.map((g) => hereOf.get(String(g["person_id"]))).filter((m) => m !== undefined);
+    if (children.length === 0) continue;
+    out.push({
+      key: `parent-${guardian}`, at: String(ties[0]!["created_at"]), since: since(String(ties[0]!["created_at"])),
+      title: t("office.today.parent", { name: someone(guardian), child: list(children.map((m) => str(all.people.get(String(m["person_id"]))?.["first_name"]) ?? "")) }), sub: t("office.today.parentSub"), act: look("member", String(children[0]!["id"])),
+    });
+  }
+  if (me.can("members", "update")) {
+    // Whoever pays may be no member: then what is known of them stands with somebody they pay for.
+    const reach = new Map(hereOf);
+    for (const m of hereOf.values()) {
+      const payer = payerOf(all, m, on);
+      if (payer !== null && !reach.has(payer)) reach.set(payer, m);
+    }
+    for (const [person, member] of reach) {
+      const row = all.people.get(person);
+      if (row === undefined) continue;
+      if (row["bounced_at"] != null && row["no_mail_since"] == null) out.push({ key: `bounced-${person}`, at: String(row["bounced_at"]), since: since(String(row["bounced_at"])), title: t("office.today.bounced", { name: nameOf(row) }), sub: t("office.today.bouncedSub"), act: look(all.householdOf.has(String(member["person_id"])) && !hereOf.has(person) ? "household" : "member", all.householdOf.has(String(member["person_id"])) && !hereOf.has(person) ? String(all.householdOf.get(String(member["person_id"]))!["id"]) : String(member["id"])) });
+      if (!hereOf.has(person)) continue;
+      const born = day(row["born_on"]);
+      if (born === null || str(row["email"]) !== null || row["no_mail_since"] != null) continue;
+      const of18 = birthdayAt(born, 18);
+      if (of18 <= addDays(on, SOON) && of18 >= addDays(on, -ASK_DAYS)) out.push({ key: `eighteen-${person}`, at: addDays(of18, -SOON), since: of18 <= on ? since(of18) : until(of18), title: t(of18 <= on ? "office.today.isEighteen" : "office.today.eighteen", { name: nameOf(row), day: f.day(of18) }), sub: t("office.today.eighteenSub"), act: look("member", String(member["id"])) });
+    }
+    // Struck off by the board: a mail has gone by itself, and the statutes want it in writing.
+    for (const m of all.members) if (["struck", "excluded"].includes(String(m["state"])) && m["told_on"] == null && (day(m["leaves_on"]) ?? "") >= addDays(on, -ASK_DAYS)) out.push({ key: `struck-${String(m["id"])}`, at: day(m["leaves_on"])!, since: since(day(m["leaves_on"])!), title: t("office.today.struck", { name: someone(m["person_id"]) }), sub: t("office.today.struckSub"), act: { label: t("office.today.letter"), icon: "printer", go: ["member", String(m["id"])] } });
+    // Whoever has left, or left a department, and still stands on a trainer's list.
+    const gone = all.members.flatMap((m) => {
+      const groups = all.inGroups.get(String(m["id"])) ?? [];
+      if (groups.length === 0) return [];
+      const places = byId(all.inDepartments.get(String(m["id"])) ?? []);
+      const over = groups.filter((g) => !isHere(m) || (day(places.get(String(g["department_member_id"]))?.["to_on"]) ?? "9999") < on);
+      return over.length === 0 ? [] : [{ m, over }];
+    });
+    if (gone.length > 0) out.push({
+      key: "gone", at: gone.map(({ m }) => day(m["leaves_on"]) ?? on).sort()[0]!, since: t("office.today.now"), title: t("office.today.gone", { n: gone.length }), sub: list(gone.slice(0, 6).map(({ m }) => someone(m["person_id"]))) + (gone.length > 6 ? " …" : ""),
+      act: { label: t("office.today.goneGo"), icon: "check", groups: gone.flatMap(({ over }) => over.map((g) => String(g["id"]))) },
+    });
+  }
+
+  // ── offices and trainers ──
+  const accounts = new Map([...all.people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), nameOf(p)] as const])));
+  const ending = groupBy(rows.groupStaff.filter((s) => { const last = day(s["to_on"]); return last !== null && last >= on && last <= addDays(on, 7); }), "user_id");
+  for (const [user, places] of ending) {
+    const groups = places.map((p) => all.groups.get(String(p["group_id"]))).filter((g) => g !== undefined);
+    if (groups.length === 0) continue;
+    const last = places.map((p) => day(p["to_on"])!).sort()[0]!;
+    out.push({
+      key: `trainer-${user}`, at: addDays(last, -7), since: ends(last), title: accounts.has(user) ? t("office.today.trainer", { name: accounts.get(user)!, day: f.day(last) }) : t("office.today.trainerOne", { day: f.day(last) }),
+      sub: t("office.today.trainerSub", { groups: list(groups.map((g) => str(g["name"]) ?? "")), n: groups.reduce((n, g) => n + (num(g["size"]) ?? 0), 0) }), act: look("department", String(groups[0]!["department_id"])),
+    });
+  }
+  const offices = byId(rows.offices);
+  for (const term of rows.terms) {
+    const last = day(term["to_on"]);
+    if (last === null || last < addDays(on, -ASK_DAYS) || last > addDays(on, SOON) || !yes(offices.get(String(term["office_id"]))?.["active"])) continue;
+    if (rows.terms.some((x) => x !== term && x["office_id"] === term["office_id"] && day(x["from_on"])! > day(term["from_on"])!)) continue;
+    out.push({
+      key: `term-${String(term["id"])}`, at: addDays(last, -SOON), since: ends(last), title: t(last < on ? "office.today.termOver" : "office.today.term", { office: str(offices.get(String(term["office_id"]))?.["name"]) ?? "", name: someone(term["person_id"]), day: f.day(last) }), sub: t("office.today.termSub"),
+      act: opens("settings") && me.can("office_terms", "update") ? { label: t("office.today.termGo"), icon: "arrow-right", go: ["settings", "offices"] } : look("member", String(hereOf.get(String(term["person_id"]))?.["id"] ?? "")),
+    });
+  }
+
+  // ── the meeting's letters ──
+  const letters = groupBy(rows.byPost, "meeting_id");
+  for (const m of rows.meetings) {
+    const [n, last] = [letters.get(String(m["id"]))?.length ?? 0, addDays(f.dayOf(String(m["starts_at"])), -(num(all.club["invite_days"]) ?? 14))];
+    if (n === 0 || last < on) continue;
+    out.push({ key: `letters-${String(m["id"])}`, at: String(m["invited_at"]), since: until(last), title: t("office.today.post", { n }), sub: t("office.today.postSub", { title: str(m["title"]) ?? "", day: f.day(String(m["starts_at"])) }), act: { label: t("office.today.print", { n }), icon: "printer", go: ["meeting", String(m["id"])] } });
+  }
+
+  // ── money ──
+  const treasurer = me.roles.includes("treasurer");
+  for (const r of rows.runs) {
+    const [id, title] = [String(r["id"]), str(r["title"]) ?? ""];
+    const mine = String(r["made_by"] ?? "") === me.id;
+    if (r["state"] === "writing" && treasurer) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t("office.today.unsaved", { title }), sub: t("office.today.unsavedSub"), act: { label: t("office.today.goOn"), icon: "arrow-right", go: ["run", id] } });
+    if (r["state"] === "checked" && (!mine || num(r["second_look"]) === 0)) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t("office.today.secondLook", { title }), sub: t("office.today.secondLookSub", { n: num(r["payers"]) ?? 0, sum: f.money(num(r["total"]) ?? 0) }), act: look("run", id) });
+  }
+  if (treasurer) {
+    const by = groupBy(rows.ready, "due_on");
+    for (const [due, bills] of by) {
+      const run = rows.runs.find((r) => day(r["due_on"]) === due.slice(0, 10));
+      if (run === undefined) continue;
+      const [from, last] = [day(run["file_from"])!, day(run["file_until"])!];
+      out.push({ key: `file-${due}`, at: from, since: last < on ? since(last) : until(last), title: t("office.today.file", { day: f.day(due) }), sub: t("office.today.fileSub", { n: bills.length, sum: f.money(bills.reduce((n, b) => n + (num(b["balance"]) ?? 0), 0)) }), act: { label: t("office.today.fileGo"), icon: "arrow-right", go: ["bank"] } });
+    }
+    for (const file of rows.files) {
+      const [id, due] = [String(file["id"]), day(file["due_on"])!];
+      if (file["state"] === "made") out.push({ key: `made-${id}`, at: String(file["created_at"]), since: until(due), title: t("office.today.upload", { day: f.day(due) }), sub: t("office.today.fileSub", { n: num(file["count"]) ?? 0, sum: f.money(num(file["total"]) ?? 0) }), act: { label: t("office.today.fileGo"), icon: "arrow-right", go: ["bankfile", id] } });
+      else if (due < on) out.push({ key: `sent-${id}`, at: due, since: since(due), title: t("office.today.credited", { day: f.day(due) }), sub: t("office.today.fileSub", { n: num(file["count"]) ?? 0, sum: f.money(num(file["total"]) ?? 0) }), act: { label: t("office.today.fileGo"), icon: "arrow-right", go: ["bankfile", id] } });
+    }
+    const open = byId(rows.bills);
+    const back = rows.returned.filter((l) => open.has(String(l["bill_id"])));
+    if (back.length > 0) out.push({ key: "returned", at: back.map((l) => day(l["returned_on"])!).sort()[0]!, since: since(back.map((l) => day(l["returned_on"])!).sort()[0]!), title: t("office.today.returned", { n: back.length }), sub: list(back.slice(0, 6).map((l) => someone(l["payer_id"]))) + (back.length > 6 ? " …" : ""), act: look("returned") });
+    const late = rows.bills.filter((b) => day(b["due_on"])! < on && !back.some((l) => l["bill_id"] === b["id"]));
+    if (late.length > 0) out.push({ key: "late", at: late.map((b) => day(b["due_on"])!).sort()[0]!, since: since(late.map((b) => day(b["due_on"])!).sort()[0]!), title: t("office.today.late", { n: late.length }), sub: t("office.today.lateSub", { sum: f.money(late.reduce((n, b) => n + (num(b["balance"]) ?? 0), 0)) }), act: look("behind") });
+  }
+  if (rows.nobody > 0) out.push({ key: "nobody", at: "9999", since: t("office.today.yearly"), title: t("office.today.nobody", { n: rows.nobody }), sub: t("office.today.nobodySub"), act: { label: t("office.today.nobodyGo", { n: rows.nobody }), icon: "arrow-right", go: ["members", "nobody"] } });
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** The next day that stands in the club's calendar. */
+export function nextDay(port: StaffPort, rows: TodayRows): { at: string; what: string } | null {
+  const now = new Date(port.now()).toISOString();
+  const all = [
+    ...rows.meetings.filter((m) => String(m["starts_at"]) > now).map((m) => ({ at: String(m["starts_at"]), what: str(m["title"]) ?? "" })),
+    ...rows.closures.filter((c) => yes(c["active"]) && day(c["from_on"])! > now.slice(0, 10) && str(c["reason"]) !== null).map((c) => ({ at: day(c["from_on"])!, what: str(c["reason"])! })),
+  ];
+  return all.sort((a, b) => a.at.localeCompare(b.at))[0] ?? null;
+}
+/** Where the newest run stands on its way: checked, looked at, announced, in the bank's file, booked. */
+export function runWay(rows: Pick<TodayRows, "runs" | "files">): { run: Row; now: number } | null {
+  const run = [...rows.runs].sort((a, b) => Number(b["id"]) - Number(a["id"]))[0];
+  if (run === undefined) return null;
+  const files = rows.files.filter((x) => x["run_id"] === run["id"]);
+  return { run, now: run["state"] === "writing" ? 0 : run["state"] === "checked" ? 1 : files.some((x) => x["state"] === "sent") ? 4 : 3 };
+}

@@ -1,0 +1,424 @@
+/* The office's pages: a head with a number, the page, and a column beside it for what is known and what is next. */
+.jy .o .p-head {
+  align-items: flex-end;
+  gap: 6px 40px;
+  padding-top: 36px;
+}
+.jy .o h1 {
+  max-width: 900px;
+  font-size: 44px;
+}
+.jy .o:not(.shirted) .p-head > .grow {
+  display: none;
+}
+.jy .o .p-head .sub-line {
+  color: var(--fg);
+}
+.jy .o:not(.shirted) .p-head .sub-line {
+  flex-basis: 100%;
+}
+.jy .o.shirted .p-head .sub-line {
+  flex: 1 1 300px;
+  padding-bottom: 2px;
+}
+.jy .o.shirted .p-head > .grow {
+  display: none;
+}
+.jy .o-say {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jy .o-lead {
+  font-size: 22px;
+  line-height: 1.42;
+}
+.jy .o-main {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-width: 0;
+}
+.jy .o-side,
+.jy .o-act {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.jy .o-act {
+  gap: 12px;
+}
+.jy .o-head {
+  gap: 8px 16px;
+  padding-bottom: 12px;
+}
+.jy .o-head .btn {
+  margin-block: -8px;
+}
+.jy .o .rule > .tbl th {
+  padding-top: 9px;
+}
+.jy .o-open {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px 22px;
+  background: var(--surface-2);
+}
+.jy .o-quote {
+  padding: 2px 0 2px 14px;
+  border-inline-start: 4px solid var(--border-strong);
+}
+.jy .o-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+.jy .o-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+.jy .sheet .o-cols {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.jy .o-cols .wide {
+  grid-column: 1 / -1;
+}
+.jy .o-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 1200px) {
+  .jy .o.beside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 324px;
+    grid-template-rows: auto 1fr;
+    column-gap: 64px;
+    row-gap: 36px;
+    padding: 36px 64px 56px;
+  }
+  .jy .o.beside > .p-head {
+    grid-area: 1 / 1;
+    padding: 0;
+  }
+  .jy .o.beside > .p-body {
+    display: contents;
+  }
+  .jy .o.beside .o-main {
+    grid-area: 2 / 1;
+  }
+  .jy .o.beside .o-aside {
+    display: flex;
+    grid-area: 1 / 2 / span 2;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+}
+@media (min-width: 900px) {
+  .jy .o .p-head > .btn.sq {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .jy .o-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 306px;
+    gap: 32px;
+    align-items: start;
+  }
+  .jy .o-aside > .o-act:only-child {
+    grid-column: 1;
+    max-width: 440px;
+  }
+}
+@media (max-width: 899px) {
+  .jy .o .p-head {
+    align-items: center;
+    gap: 4px 10px;
+    padding-top: 8px;
+  }
+  .jy .o h1 {
+    font-size: 28px;
+  }
+  .jy .o.shirted h1 {
+    flex: 1 0 100%;
+    order: 2;
+  }
+  .jy .o.shirted .p-head .sub-line {
+    padding-top: 8px;
+  }
+  .jy .o.shirted .p-head > .narrow {
+    margin-inline-start: auto;
+  }
+  .jy .o-lead {
+    font-size: 19px;
+  }
+  .jy .o-aside {
+    display: contents;
+  }
+  .jy .o-act {
+    order: 1;
+  }
+  .jy .o-main {
+    order: 2;
+    gap: 28px;
+  }
+  .jy .o-side {
+    order: 3;
+  }
+  .jy .o-open {
+    margin-inline: -16px;
+    padding: 18px 16px;
+  }
+}
+
+/* ── today ── */
+.jy .o-wait > li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 324px;
+  gap: 8px 28px;
+  align-items: center;
+  padding: 20px 0;
+}
+.jy .o-wait b {
+  font-size: 21px;
+  line-height: 1.35;
+}
+.jy .o-hand > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 240px;
+  gap: 4px 20px;
+  align-items: start;
+  padding: 14px 0;
+}
+.jy .o-hand b {
+  font-size: 19px;
+  line-height: 1.35;
+}
+@media (max-width: 1199px) {
+  .jy .o-wait > li {
+    grid-template-columns: 148px minmax(0, 1fr) 292px;
+  }
+}
+@media (max-width: 899px) {
+  .jy .o-wait > li {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding: 16px 0 18px;
+  }
+  .jy .o-wait b {
+    font-size: 19px;
+  }
+  .jy .o-hand > li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .jy .o-hand > li > :last-child {
+    grid-column: 2;
+    text-align: start;
+  }
+}
+
+/* ── members ── */
+.jy .o-find {
+  position: relative;
+}
+.jy .o-find svg {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  pointer-events: none;
+}
+.jy.of .o-find input {
+  min-height: 56px;
+  padding-inline-start: 54px;
+  font-size: 19px;
+}
+.jy .o-list td {
+  padding-block: 1px;
+}
+.jy .o-list .tick {
+  padding: 8px 8px 8px 0;
+}
+.jy .o-list td a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.jy .o-list td a:hover {
+  text-decoration: underline;
+}
+.jy .o-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto 324px;
+  gap: 12px;
+  align-items: center;
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline-start: var(--pad);
+  background: var(--bg);
+  border-top: 4px solid var(--fg);
+}
+@media (max-width: 899px) {
+  .jy .o-list,
+  .jy .o-list tbody {
+    display: block;
+  }
+  .jy .o-list thead {
+    display: none;
+  }
+  .jy .o-list tr {
+    display: grid;
+    grid-template-columns: 40px 60px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .jy .o-list td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .jy .o-list td:nth-child(5),
+  .jy .o-list td:nth-child(6) {
+    grid-column: 3 / -1;
+    padding-bottom: 4px;
+  }
+  .jy .o-list td.off {
+    display: none;
+  }
+  .jy .o-bar {
+    bottom: 64px;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 16px 0;
+  }
+  .jy .o-bar > b,
+  .jy .o-bar > .next {
+    grid-column: 1 / -1;
+  }
+  .jy .o-bar > .next {
+    width: auto;
+    margin-inline: -16px;
+  }
+}
+
+/* ── one member ── */
+.jy .o-line {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 11px 0;
+}
+.jy .o-past > li {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  gap: 2px 20px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-strong);
+}
+@media (max-width: 899px) {
+  .jy .o-line,
+  .jy .o-past > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── an application ── */
+.jy .o-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 12px 32px;
+}
+@media (max-width: 899px) {
+  .jy .o-who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── settings: words on the left lead to the parts of one long form ── */
+.jy .o-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jy .o-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 48px;
+  align-items: start;
+}
+.jy .o-phone {
+  overflow: hidden;
+  border: 2px solid var(--fg);
+}
+.jy .o-phone .jy {
+  min-height: 560px;
+}
+@media (max-width: 1199px) {
+  .jy .o-look {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jy .o-phone {
+    max-width: 390px;
+  }
+}
+
+/* ── labels: three across, eight down ── */
+.jy .o-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.jy .o-label-sheet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(8, 37mm);
+  align-content: start;
+  width: 210mm;
+  max-width: none;
+  min-height: 296mm;
+  padding: 0;
+}
+.jy .o-label-sheet address {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4mm 6mm;
+  font-size: 11pt;
+  font-style: normal;
+  line-height: 1.35;
+}
+@media screen {
+  .jy .o-labels {
+    overflow-x: auto;
+  }
+}
+@media print {
+  .jy .o-labels-bar,
+  .jy .o:has(.paper) > .p-head,
+  .jy .o-main > :not(:has(.paper)):not(.paper) {
+    display: none;
+  }
+  .jy .o:has(.paper),
+  .jy .o:has(.paper) > .p-body {
+    display: block;
+    padding: 0;
+  }
+  .jy .o:has(.paper) .o-aside {
+    display: none;
+  }
+}

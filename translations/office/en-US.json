@@ -1,1 +1,184 @@
-{}
+{
+  "office.noDepartment": "no department",
+  "office.changed": "Somebody else changed this a moment ago.",
+  "office.changedShow": "Show it as it is now",
+  "office.write.title": {
+    "one": "Write to one person",
+    "other": "Write to {n} people"
+  },
+  "office.write.say": {
+    "one": "One address, for your own mail program.",
+    "other": "{n} addresses, for your own mail program. They go into the blind copy, so nobody reads another one's."
+  },
+  "office.write.many": "That is more than a mail program takes from a page. Copy the addresses and put them into the blind copy (Bcc).",
+  "office.write.none": "None of them has a mail address.",
+  "office.write.open": "Open my mail program",
+  "office.write.copy": {
+    "one": "Copy the address",
+    "other": "Copy {n} addresses"
+  },
+  "office.write.copied": "Copied.",
+  "office.write.list": "Addresses",
+  "office.write.without": {
+    "one": "One of them has no address and gets a letter:",
+    "other": "{n} of them have no address and get a letter:"
+  },
+  "office.labels.say": {
+    "one": "One label. A family at one address gets one letter.",
+    "other": "{n} labels, 70 by 37 mm. A family at one address gets one letter."
+  },
+  "office.labels.without": {
+    "one": "One person has no street and is not on the sheet:",
+    "other": "{n} people have no street and are not on the sheet:"
+  },
+  "office.labels.print": "Print",
+  "office.labels.sheet": "Sheet {n}",
+  "office.today.count": {
+    "one": "One thing waits for you.",
+    "other": "{n} things wait for you."
+  },
+  "office.today.both": "Two offices, one list: the oldest first.",
+  "office.today.now": "today",
+  "office.today.at": "today, {time}",
+  "office.today.since": "since {day}",
+  "office.today.until": "until {day}",
+  "office.today.ends": "ends {day}",
+  "office.today.endsToday": "ends today",
+  "office.today.endsTomorrow": "ends tomorrow",
+  "office.today.yearly": "once a year",
+  "office.today.first": "first of all",
+  "office.today.look": "Look at it",
+  "office.today.setup": "The club is not set up yet.",
+  "office.today.setupSub": "Its name, its kinds of member and its departments. It takes a quarter of an hour, and can be left and gone on with.",
+  "office.today.setupGo": "Go to the first steps",
+  "office.today.joins": "{name} wants to join.",
+  "office.today.joinsChildren": {
+    "one": "{name} wants to join with a child.",
+    "other": "{name} wants to join with {n} children."
+  },
+  "office.today.joinsOthers": {
+    "one": "{name} wants to join with one more person.",
+    "other": "{name} wants to join with {n} more people."
+  },
+  "office.today.wants": "{name}: {what}.",
+  "office.today.leaves": "{name} gave notice.",
+  "office.today.leavesBy": "{name} gave notice for {child}.",
+  "office.today.lastDay": "The last day is {day}.",
+  "office.today.confirm": "Confirm it",
+  "office.today.confirmed": "Confirmed. The last day of {name} is {day}.",
+  "office.today.proof": "The proof of {name} is missing.",
+  "office.today.proofSub": "The old one has run out. Without a new one the fee goes up.",
+  "office.today.write": "Write to {name}",
+  "office.today.parent": "{name} is entered as a parent of {child}.",
+  "office.today.parentSub": "Until you have checked it, the child's page stays closed to them.",
+  "office.today.bounced": "Mails to {name} come back.",
+  "office.today.bouncedSub": "Until there is a new address, letters go by post.",
+  "office.today.eighteen": "{name} turns 18 on {day}.",
+  "office.today.isEighteen": "{name} has turned 18, on {day}.",
+  "office.today.eighteenSub": "From then on the parents no longer see the page. There is no mail address of their own yet.",
+  "office.today.struck": "{name} must hear it from the club.",
+  "office.today.struckSub": "The board has ended the membership. The mail has gone; the letter has not.",
+  "office.today.letter": "Print the letter",
+  "office.today.gone": {
+    "one": "One person who has left still stands on a trainer's list.",
+    "other": "{n} people who have left still stand on a trainer's list."
+  },
+  "office.today.goneGo": "Take them off",
+  "office.today.goneDone": "They are off the lists.",
+  "office.today.trainer": "{name} stops as a trainer on {day}.",
+  "office.today.trainerOne": "The place of a trainer ends on {day}.",
+  "office.today.trainerSub": "{groups}: from then on this list is closed to them, {n} people.",
+  "office.today.term": "{office}: the term of {name} ends on {day}.",
+  "office.today.termOver": "{office}: the term of {name} ended on {day}.",
+  "office.today.termSub": "Nobody is entered for the time after it.",
+  "office.today.termGo": "Go to the offices",
+  "office.today.post": {
+    "one": "One person gets the invitation by post.",
+    "other": "{n} people get their invitation by post."
+  },
+  "office.today.postSub": "{title}, {day}.",
+  "office.today.print": {
+    "one": "Print the letter",
+    "other": "Print {n} letters"
+  },
+  "office.today.unsaved": "“{title}” is not saved to the end.",
+  "office.today.unsavedSub": "Nobody has been told anything. It goes on where it stopped.",
+  "office.today.goOn": "Go on",
+  "office.today.secondLook": "“{title}” waits for a second look.",
+  "office.today.secondLookSub": {
+    "one": "One bill, together {sum}.",
+    "other": "{n} bills, together {sum}."
+  },
+  "office.today.file": "Make the bank file for {day}.",
+  "office.today.fileSub": {
+    "one": "One debit, {sum}.",
+    "other": "{n} debits, together {sum}."
+  },
+  "office.today.fileGo": "Go to the bank file",
+  "office.today.upload": "The bank file for {day} is not uploaded yet.",
+  "office.today.credited": "Has the bank credited the file of {day}?",
+  "office.today.returned": {
+    "one": "One debit came back.",
+    "other": "{n} debits came back."
+  },
+  "office.today.late": {
+    "one": "One bill is overdue.",
+    "other": "{n} bills are overdue."
+  },
+  "office.today.lateSub": "Together {sum}.",
+  "office.today.nobody": {
+    "one": "One person nobody needs any more.",
+    "other": "{n} people nobody needs any more."
+  },
+  "office.today.nobodySub": "They left more than two years ago and owe nothing. Look through the names, then have their details deleted. Their sums stay in the book.",
+  "office.today.nobodyGo": {
+    "one": "See the one",
+    "other": "See the {n} people"
+  },
+  "office.today.nothing": "Nothing waits for you.",
+  "office.today.next": "The next day in the club: {day}, {what}.",
+  "office.today.empty": "There are no members yet. Enter the first one by hand; whoever sets the club up can bring in a whole list.",
+  "office.today.emptyLine": "It takes a minute",
+  "office.today.emptyGo": "Add the first member",
+  "office.today.wayChecked": "Checked",
+  "office.today.waySecond": "Second look",
+  "office.hand.title": "{office}: {a} hands over to {b}",
+  "office.hand.since": "In office since {day}.",
+  "office.hand.begin": "Go down the list, from the first to the last.",
+  "office.hand.count": {
+    "one": "One of {of} is done.",
+    "other": "{n} of {of} are done."
+  },
+  "office.hand.money": "Does this office look after the money ({office})? Then there is more to hand over.",
+  "office.hand.moneyYes": "Yes, the money",
+  "office.hand.moneyNo": "No, not the money",
+  "office.hand.done": "done",
+  "office.hand.open": "open",
+  "office.hand.itself": "The app looks by itself.",
+  "office.hand.team": "Open the team in Adminium",
+  "office.hand.remind": "Write to {b}",
+  "office.hand.role": "{b} has the role",
+  "office.hand.roleSub": "{b} then sees what {a} sees. Roles are given in Adminium, under Team.",
+  "office.hand.roleGo": "The role is given",
+  "office.hand.second": "{b} signs in with a second factor",
+  "office.hand.secondSub": "The phone confirms who it is. Without it nothing opens.",
+  "office.hand.secondGo": "It works",
+  "office.hand.files": "Open bank files",
+  "office.hand.filesNone": "None. The next one is made by {b}.",
+  "office.hand.filesSome": {
+    "one": "One bill is still in a file at the bank.",
+    "other": "{n} bills are still in a file at the bank."
+  },
+  "office.hand.bank": "Bank access",
+  "office.hand.bankSub": "At the bank, with both signatures. The app cannot do this.",
+  "office.hand.bankGo": "It is done",
+  "office.hand.run": "The bills that are open",
+  "office.hand.runSub": "{a} walks {b} through them: {n}.",
+  "office.hand.runGo": "They did it",
+  "office.hand.papers": "Papers and keys",
+  "office.hand.papersSub": "Folders, keys, passwords: {b} has what belongs to the office.",
+  "office.hand.papersGo": "It is done",
+  "office.hand.back": "{a} has given the role back",
+  "office.hand.backSub": "Last, so that nothing is left behind. {a} stays a member.",
+  "office.hand.backGo": "The role is taken away"
+}

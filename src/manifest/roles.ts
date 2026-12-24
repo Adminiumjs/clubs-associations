@@ -176,7 +176,7 @@ const CHILD_PERMISSIONS = ["app:@:staff", ...grant(["certificate_notes"], "read"
 const AUDITOR_READS = ["book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
 const AUDITOR_LIMITS: Record<string, Limit> = {
   ...read("book_years", "year_balances", "entries"),
-  bank_lines: { readable: allBut("bank_lines", ["name", "text", "mark"]), rows: { read: OWN } },
+  bank_lines: { readable: allBut("bank_lines", ["name", "text", "details", "mark"]), rows: { read: OWN } },
 };
 const SET_UP_PERMISSIONS = [
   "app:@:staff",

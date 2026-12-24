@@ -37,7 +37,7 @@ const day = (at: string) => `{{${at}.date}}, {{${at}.time}}`;
 const page = (path: string, label: string) => ({ url: `{{booking_url}}${path}`, label });
 
 const COMMON: Marks = { "{CLUB}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{PHONE}": "{{practice.phone|}}" };
-const OF_BILL: Marks = { "{N}": "{{bill.number_seq}}", "{AMOUNT}": "{{bill.balance.money}}", "{TOTAL}": "{{bill.total.money}}", "{DAY}": "{{bill.due_on.date}}" };
+const OF_BILL: Marks = { "{N}": "{{bill.number_seq}}", "{AMOUNT}": "{{bill.balance.money}}", "{TOTAL}": "{{bill.total.money}}", "{DAY}": "{{bill.due_on}}" };
 /** One bill by its own link: the code rides behind the `#`, where no server log keeps it. */
 const BILL_PAGE = { url: "{{booking_url}}bill#{{bill.link_token}}", label: "pay" };
 const LINES: Block = { block: "email.rows", id: "lines", data: { from: { link: "bill", table: "dues", via: "bill_id", orderBy: "id", limit: 40 }, row: { title: "{{row.text}}", amount: "{{row.amount.money}}" } } };
@@ -49,9 +49,9 @@ const account = ({ label }: Words): Block[] => [
 const OF_MEETING: Marks = { "{MEETING}": "{{meeting.title}}", "{WHEN}": day("meeting.starts_at"), "{PLACE}": "{{meeting.place|-}}" };
 const MEETING_FACTS: Fact[] = [["meeting", "{MEETING}"], ["when", "{WHEN}"], ["where", "{PLACE}"]];
 const AGENDA: Block = { block: "email.rows", id: "agenda", data: { from: { link: "meeting", table: "agenda_items", via: "meeting_id", orderBy: "position", limit: 50 }, row: { title: "{{row.position}}. {{row.title}}" } } };
-const OF_RUN: Marks = { "{RUN}": "{{run.title}}", "{FROM}": "{{run.file_from.date}}", "{UNTIL}": "{{run.file_until.date}}", "{DAY}": "{{run.due_on.date}}" };
+const OF_RUN: Marks = { "{RUN}": "{{run.title}}", "{FROM}": "{{run.file_from}}", "{UNTIL}": "{{run.file_until}}", "{DAY}": "{{run.due_on}}" };
 const RUN_FACTS: Fact[] = [["run", "{RUN}"], ["from", "{FROM}"], ["until", "{UNTIL}"], ["collected", "{DAY}"]];
-const OF_REMINDER: Marks = { "{N}": "{{reminder.bill.number_seq}}", "{AMOUNT}": "{{reminder.open_then.money}}", "{DAY}": "{{reminder.bill.due_on.date}}" };
+const OF_REMINDER: Marks = { "{N}": "{{reminder.bill.number_seq}}", "{AMOUNT}": "{{reminder.open_then.money}}", "{DAY}": "{{reminder.bill.due_on}}" };
 const REMINDER_FACTS: Fact[] = [["bill", "{N}"], ["due", "{DAY}"], ["amount", "{AMOUNT}"]];
 const REMINDED: Layout = { marks: OF_REMINDER, facts: REMINDER_FACTS, link: page("owe", "pay") };
 
@@ -60,11 +60,11 @@ export const LAYOUTS: Record<string, Layout> = {
   welcome: { marks: { "{NUMBERS}": "{{application.member_numbers|-}}" }, facts: [["numbers", "{NUMBERS}"]], link: page("", "myPage") },
   refused: { marks: {}, more: () => [text("words", "{{application.answer_text}}", "application.answer_text")] },
   confirm_parent: { marks: {}, link: { url: "{{inviteLink}}", label: "confirm" } },
-  leaving_received: { marks: { "{DAY}": "{{leaving.last_day.date}}" }, facts: [["lastDay", "{DAY}"]] },
+  leaving_received: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   goodbye: { marks: {} },
-  struck: { marks: { "{DAY}": "{{member.leaves_on.date}}" }, facts: [["lastDay", "{DAY}"]], more: () => [text("words", "{{member.left_reason}}", "member.left_reason")] },
-  proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until.date}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
-  turn_18: { marks: { "{DAY}": "{{guardian.person_id.born_on.date}}" }, link: page("", "myPage") },
+  struck: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]], more: () => [text("words", "{{member.left_reason}}", "member.left_reason")] },
+  proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
+  turn_18: { marks: { "{DAY}": "{{guardian.person_id.born_on}}" }, link: page("", "myPage") },
   notice: {
     marks: OF_BILL,
     facts: [["amount", "{AMOUNT}"], ["collected", "{DAY}"], ["creditor", "{{practice.creditor_id|}}"], ["mandate", "{{bill.mandate_id.reference|}}"]],
@@ -72,28 +72,28 @@ export const LAYOUTS: Record<string, Layout> = {
     link: page("owe", "open"),
   },
   owe: { marks: OF_BILL, facts: [["bill", "{N}"], ["due", "{DAY}"], ["amount", "{AMOUNT}"]], more: (w) => [LINES, total(w), ...account(w)], link: BILL_PAGE },
-  returned: { marks: { "{AMOUNT}": "{{debit.amount.money}}", "{DAY}": "{{debit.returned_on.date}}" }, facts: [["amount", "{AMOUNT}"], ["back", "{DAY}"]], link: page("owe", "open") },
+  returned: { marks: { "{AMOUNT}": "{{debit.amount.money}}", "{DAY}": "{{debit.returned_on}}" }, facts: [["amount", "{AMOUNT}"], ["back", "{DAY}"]], link: page("owe", "open") },
   try_again: { marks: OF_BILL, facts: [["bill", "{N}"], ["amount", "{AMOUNT}"], ["collected", "{DAY}"]], link: page("owe", "open") },
   reminder: REMINDED,
   last_reminder: REMINDED,
   cancelled: { marks: OF_BILL, facts: [["bill", "{N}"], ["total", "{TOTAL}"]] },
   account_changed: {
     marks: { "{LAST}": "{{mandate.last4}}" },
-    facts: [["mandate", "{{mandate.reference}}"], ["lastFour", "{LAST}"], ["signed", "{{mandate.signed_on.date}}"]],
+    facts: [["mandate", "{{mandate.reference}}"], ["lastFour", "{LAST}"], ["signed", "{{mandate.signed_on}}"]],
     link: { url: "{{booking_url}}stop#{{mandate.link_token}}", label: "notMe" },
   },
   sign_mandate: { marks: {}, link: page("account", "account") },
   invitation: { marks: OF_MEETING, facts: MEETING_FACTS, more: () => [AGENDA, text("join", "{{meeting.how_to_join}}", "meeting.how_to_join")], link: page("meeting", "open") },
   meeting_changed: { marks: OF_MEETING, facts: [...MEETING_FACTS, ["state", "{{meeting.state.label}}"]], more: () => [text("why", "{{meeting.why}}", "meeting.why")], link: page("meeting", "open") },
   training_cancelled: { marks: { "{GROUP}": "{{training.group_id.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
-  helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day.date}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
+  helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
   hours_half: { marks: { "{MINUTES}": "{{member.hours_open|0}}" }, facts: [["minutes", "{MINUTES}"]], link: page("hours", "open") },
-  gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day.date}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },
-  receipt: { marks: { "{N}": "{{receipt.number_seq}}" }, facts: [["receipt", "{N}"], ["day", "{{receipt.issued_on.date}}"]], link: page("papers", "papers") },
+  gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },
+  receipt: { marks: { "{N}": "{{receipt.number_seq}}" }, facts: [["receipt", "{N}"], ["day", "{{receipt.issued_on}}"]], link: page("papers", "papers") },
   office_new: { marks: { "{N}": "{{application.number_seq}}" }, facts: [["application", "{N}"]] },
-  office_leaving: { marks: { "{DAY}": "{{leaving.last_day.date}}" }, facts: [["lastDay", "{DAY}"]] },
+  office_leaving: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   office_returned: { marks: { "{FILE}": "{{file.message_id}}" }, facts: [["file", "{FILE}"]] },
-  office_term_ends: { marks: { "{OFFICE}": "{{term.office_id.name}}", "{DAY}": "{{term.to_on.date}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
+  office_term_ends: { marks: { "{OFFICE}": "{{term.office_id.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
   file_from: { marks: OF_RUN, facts: RUN_FACTS },
   file_last: { marks: OF_RUN, facts: RUN_FACTS },
 };

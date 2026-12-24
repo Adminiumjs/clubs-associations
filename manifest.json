@@ -8045,30 +8045,6 @@
             "unique": true
           },
           {
-            "ref": "kind",
-            "type": "enum",
-            "enum": [
-              "FRST",
-              "RCUR"
-            ],
-            "label": {
-              "en-US": "Order"
-            },
-            "default": "RCUR",
-            "rules": {
-              "enumLabels": {
-                "labels": {
-                  "FRST": {
-                    "en-US": "First"
-                  },
-                  "RCUR": {
-                    "en-US": "Repeated"
-                  }
-                }
-              }
-            }
-          },
-          {
             "ref": "text",
             "type": "text",
             "maxLength": 140,
@@ -8132,7 +8108,6 @@
               "requiredWhen": {
                 "column": "state",
                 "in": [
-                  "refused",
                   "returned"
                 ]
               }
@@ -8326,6 +8301,17 @@
             "maxLength": 400,
             "label": {
               "en-US": "Text"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "details",
+            "type": "text",
+            "label": {
+              "en-US": "Rest of the line"
             },
             "nullable": true,
             "rules": {
@@ -15236,7 +15222,6 @@
             "attempt",
             "mandate_id",
             "end_to_end",
-            "kind",
             "text",
             "state",
             "reason",
@@ -15249,7 +15234,6 @@
             "attempt",
             "mandate_id",
             "end_to_end",
-            "kind",
             "text",
             "state",
             "reason",
@@ -15265,6 +15249,7 @@
             "amount",
             "name",
             "text",
+            "details",
             "mark",
             "state"
           ],
@@ -15275,6 +15260,7 @@
             "amount",
             "name",
             "text",
+            "details",
             "mark",
             "state"
           ]
@@ -18023,7 +18009,6 @@
             "attempt",
             "mandate_id",
             "end_to_end",
-            "kind",
             "text",
             "state",
             "reason",
@@ -18036,7 +18021,6 @@
             "attempt",
             "mandate_id",
             "end_to_end",
-            "kind",
             "text",
             "state",
             "reason",
@@ -18052,6 +18036,7 @@
             "amount",
             "name",
             "text",
+            "details",
             "mark",
             "state"
           ],
@@ -18062,6 +18047,7 @@
             "amount",
             "name",
             "text",
+            "details",
             "mark",
             "state"
           ]
@@ -18686,7 +18672,8 @@
       "then": "empty",
       "empties": [
         "name",
-        "text"
+        "text",
+        "details"
       ]
     },
     {
@@ -21983,7 +21970,7 @@
       "locales": {
         "en-US": {
           "subject": "We have the notice to leave",
-          "preheader": "Your last day is {{leaving.last_day.date}}.",
+          "preheader": "Your last day is {{leaving.last_day}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -21997,7 +21984,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The notice to leave has reached {{appName}}. The last day is {{leaving.last_day.date}}. The office confirms it."
+                  "The notice to leave has reached {{appName}}. The last day is {{leaving.last_day}}. The office confirms it."
                 ]
               }
             },
@@ -22008,7 +21995,7 @@
                 "lines": [
                   {
                     "label": "Last day",
-                    "amount": "{{leaving.last_day.date}}"
+                    "amount": "{{leaving.last_day}}"
                   }
                 ]
               }
@@ -22071,7 +22058,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The board of {{appName}} has decided to end the membership on {{member.leaves_on.date}}. The reason is below. You may object in writing."
+                  "The board of {{appName}} has decided to end the membership on {{member.leaves_on}}. The reason is below. You may object in writing."
                 ]
               }
             },
@@ -22082,7 +22069,7 @@
                 "lines": [
                   {
                     "label": "Last day",
-                    "amount": "{{member.leaves_on.date}}"
+                    "amount": "{{member.leaves_on}}"
                   }
                 ]
               }
@@ -22109,7 +22096,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "A proof runs out on {{proof.valid_until.date}}",
+          "subject": "A proof runs out on {{proof.valid_until}}",
           "preheader": "Please bring a new one.",
           "blocks": [
             {
@@ -22124,7 +22111,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The proof \"{{proof.what.label}}\" is good until {{proof.valid_until.date}}. Please show the office a new one, or the full fee counts from then on."
+                  "The proof \"{{proof.what.label}}\" is good until {{proof.valid_until}}. Please show the office a new one, or the full fee counts from then on."
                 ]
               }
             },
@@ -22139,7 +22126,7 @@
                   },
                   {
                     "label": "Until",
-                    "amount": "{{proof.valid_until.date}}"
+                    "amount": "{{proof.valid_until}}"
                   }
                 ]
               }
@@ -22157,7 +22144,7 @@
       "locales": {
         "en-US": {
           "subject": "Your own page at {{appName}}",
-          "preheader": "From {{guardian.person_id.born_on.date}} you speak for yourself.",
+          "preheader": "From {{guardian.person_id.born_on}} you speak for yourself.",
           "blocks": [
             {
               "block": "email.heading",
@@ -22171,7 +22158,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "From {{guardian.person_id.born_on.date}} your parents no longer see your page. If you have no address of your own on file yet, please tell the office."
+                  "From {{guardian.person_id.born_on}} your parents no longer see your page. If you have no address of your own on file yet, please tell the office."
                 ]
               }
             },
@@ -22195,7 +22182,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "We collect {{bill.balance.money}} on {{bill.due_on.date}}",
+          "subject": "We collect {{bill.balance.money}} on {{bill.due_on}}",
           "preheader": "Nothing to do: the amount comes from your account.",
           "blocks": [
             {
@@ -22210,7 +22197,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{appName}} collects {{bill.balance.money}} from your account on {{bill.due_on.date}}. You don't have to do anything. If something is wrong, please answer before that day. No second mail comes after the debit."
+                  "{{appName}} collects {{bill.balance.money}} from your account on {{bill.due_on}}. You don't have to do anything. If something is wrong, please answer before that day. No second mail comes after the debit."
                 ]
               }
             },
@@ -22225,7 +22212,7 @@
                   },
                   {
                     "label": "Collected on",
-                    "amount": "{{bill.due_on.date}}"
+                    "amount": "{{bill.due_on}}"
                   },
                   {
                     "label": "Creditor number",
@@ -22287,14 +22274,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Bill {{bill.number_seq}}: {{bill.balance.money}} by {{bill.due_on.date}}",
+          "subject": "Bill {{bill.number_seq}}: {{bill.balance.money}} by {{bill.due_on}}",
           "preheader": "You can pay online or by transfer.",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{bill.balance.money}} by {{bill.due_on.date}}"
+                "text": "{{bill.balance.money}} by {{bill.due_on}}"
               }
             },
             {
@@ -22302,7 +22289,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "This is what you owe {{appName}}. Please pay by {{bill.due_on.date}}, online with the button below or by transfer."
+                  "This is what you owe {{appName}}. Please pay by {{bill.due_on}}, online with the button below or by transfer."
                 ]
               }
             },
@@ -22317,7 +22304,7 @@
                   },
                   {
                     "label": "Due on",
-                    "amount": "{{bill.due_on.date}}"
+                    "amount": "{{bill.due_on}}"
                   },
                   {
                     "label": "Amount",
@@ -22414,7 +22401,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Your bank sent {{debit.amount.money}} back on {{debit.returned_on.date}}. The amount is open again. Please look at your page, or answer this mail if your account has changed."
+                  "Your bank sent {{debit.amount.money}} back on {{debit.returned_on}}. The amount is open again. Please look at your page, or answer this mail if your account has changed."
                 ]
               }
             },
@@ -22429,7 +22416,7 @@
                   },
                   {
                     "label": "Came back on",
-                    "amount": "{{debit.returned_on.date}}"
+                    "amount": "{{debit.returned_on}}"
                   }
                 ]
               }
@@ -22454,14 +22441,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "We try again on {{bill.due_on.date}}",
+          "subject": "We try again on {{bill.due_on}}",
           "preheader": "{{bill.balance.money}}, one more time.",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "We try again on {{bill.due_on.date}}"
+                "text": "We try again on {{bill.due_on}}"
               }
             },
             {
@@ -22469,7 +22456,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The debit could not be collected. We try again on {{bill.due_on.date}}: {{bill.balance.money}}. Please see to it that the account covers it."
+                  "The debit could not be collected. We try again on {{bill.due_on}}: {{bill.balance.money}}. Please see to it that the account covers it."
                 ]
               }
             },
@@ -22488,7 +22475,7 @@
                   },
                   {
                     "label": "Collected on",
-                    "amount": "{{bill.due_on.date}}"
+                    "amount": "{{bill.due_on}}"
                   }
                 ]
               }
@@ -22528,7 +22515,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bill {{reminder.bill.number_seq}} was due on {{reminder.bill.due_on.date}}. Perhaps you only forgot. If you have paid in the last days, there is nothing to do."
+                  "Bill {{reminder.bill.number_seq}} was due on {{reminder.bill.due_on}}. Perhaps you only forgot. If you have paid in the last days, there is nothing to do."
                 ]
               }
             },
@@ -22543,7 +22530,7 @@
                   },
                   {
                     "label": "Due on",
-                    "amount": "{{reminder.bill.due_on.date}}"
+                    "amount": "{{reminder.bill.due_on}}"
                   },
                   {
                     "label": "Amount",
@@ -22587,7 +22574,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bill {{reminder.bill.number_seq}} was due on {{reminder.bill.due_on.date}} and is still open. This is the last reminder. After it the board may decide about the membership, as the statutes say. If you can't pay at the moment, please talk to us."
+                  "Bill {{reminder.bill.number_seq}} was due on {{reminder.bill.due_on}} and is still open. This is the last reminder. After it the board may decide about the membership, as the statutes say. If you can't pay at the moment, please talk to us."
                 ]
               }
             },
@@ -22602,7 +22589,7 @@
                   },
                   {
                     "label": "Due on",
-                    "amount": "{{reminder.bill.due_on.date}}"
+                    "amount": "{{reminder.bill.due_on}}"
                   },
                   {
                     "label": "Amount",
@@ -22712,7 +22699,7 @@
                   },
                   {
                     "label": "Signed on",
-                    "amount": "{{mandate.signed_on.date}}"
+                    "amount": "{{mandate.signed_on}}"
                   }
                 ]
               }
@@ -22986,7 +22973,7 @@
       "locales": {
         "en-US": {
           "subject": "Can you help? {{duty.title}}",
-          "preheader": "On {{duty.day.date}}.",
+          "preheader": "On {{duty.day}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -23000,7 +22987,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We are looking for people to help: {{duty.title}} on {{duty.day.date}}. If you have time, say so on your page."
+                  "We are looking for people to help: {{duty.title}} on {{duty.day}}. If you have time, say so on your page."
                 ]
               }
             },
@@ -23015,7 +23002,7 @@
                   },
                   {
                     "label": "Day",
-                    "amount": "{{duty.day.date}}"
+                    "amount": "{{duty.day}}"
                   },
                   {
                     "label": "Where",
@@ -23110,7 +23097,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Your gift of {{gift.amount.money}} reached {{appName}} on {{gift.day.date}}. Thank you very much."
+                  "Your gift of {{gift.amount.money}} reached {{appName}} on {{gift.day}}. Thank you very much."
                 ]
               }
             },
@@ -23125,7 +23112,7 @@
                   },
                   {
                     "label": "Day",
-                    "amount": "{{gift.day.date}}"
+                    "amount": "{{gift.day}}"
                   },
                   {
                     "label": "For",
@@ -23176,7 +23163,7 @@
                   },
                   {
                     "label": "Day",
-                    "amount": "{{receipt.issued_on.date}}"
+                    "amount": "{{receipt.issued_on}}"
                   }
                 ]
               }
@@ -23245,7 +23232,7 @@
       "locales": {
         "en-US": {
           "subject": "A notice to leave",
-          "preheader": "The last day would be {{leaving.last_day.date}}.",
+          "preheader": "The last day would be {{leaving.last_day}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -23259,7 +23246,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "A notice to leave has come in. The last day would be {{leaving.last_day.date}}. Please confirm it."
+                  "A notice to leave has come in. The last day would be {{leaving.last_day}}. Please confirm it."
                 ]
               }
             },
@@ -23270,7 +23257,7 @@
                 "lines": [
                   {
                     "label": "Last day",
-                    "amount": "{{leaving.last_day.date}}"
+                    "amount": "{{leaving.last_day}}"
                   }
                 ]
               }
@@ -23331,7 +23318,7 @@
       "locales": {
         "en-US": {
           "subject": "A term of office ends: {{term.office_id.name}}",
-          "preheader": "On {{term.to_on.date}}.",
+          "preheader": "On {{term.to_on}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -23345,7 +23332,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{term.office_id.name}}: the term ends on {{term.to_on.date}}. Under \"Today\" you find the list for handing over."
+                  "{{term.office_id.name}}: the term ends on {{term.to_on}}. Under \"Today\" you find the list for handing over."
                 ]
               }
             },
@@ -23360,7 +23347,7 @@
                   },
                   {
                     "label": "Until",
-                    "amount": "{{term.to_on.date}}"
+                    "amount": "{{term.to_on}}"
                   }
                 ]
               }
@@ -23378,7 +23365,7 @@
       "locales": {
         "en-US": {
           "subject": "The bank file can go: {{run.title}}",
-          "preheader": "From today until {{run.file_until.date}}.",
+          "preheader": "From today until {{run.file_until}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -23392,7 +23379,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "From today the bank takes the file for {{run.title}}. The last day is {{run.file_until.date}}, so that the money is collected on {{run.due_on.date}}."
+                  "From today the bank takes the file for {{run.title}}. The last day is {{run.file_until}}, so that the money is collected on {{run.due_on}}."
                 ]
               }
             },
@@ -23407,15 +23394,15 @@
                   },
                   {
                     "label": "From",
-                    "amount": "{{run.file_from.date}}"
+                    "amount": "{{run.file_from}}"
                   },
                   {
                     "label": "Until",
-                    "amount": "{{run.file_until.date}}"
+                    "amount": "{{run.file_until}}"
                   },
                   {
                     "label": "Collected on",
-                    "amount": "{{run.due_on.date}}"
+                    "amount": "{{run.due_on}}"
                   }
                 ]
               }
@@ -23433,7 +23420,7 @@
       "locales": {
         "en-US": {
           "subject": "Last days for the bank file: {{run.title}}",
-          "preheader": "Until {{run.file_until.date}}.",
+          "preheader": "Until {{run.file_until}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -23447,7 +23434,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The file for {{run.title}} has to be at the bank by {{run.file_until.date}}. After that nothing is collected on {{run.due_on.date}}."
+                  "The file for {{run.title}} has to be at the bank by {{run.file_until}}. After that nothing is collected on {{run.due_on}}."
                 ]
               }
             },
@@ -23462,15 +23449,15 @@
                   },
                   {
                     "label": "From",
-                    "amount": "{{run.file_from.date}}"
+                    "amount": "{{run.file_from}}"
                   },
                   {
                     "label": "Until",
-                    "amount": "{{run.file_until.date}}"
+                    "amount": "{{run.file_until}}"
                   },
                   {
                     "label": "Collected on",
-                    "amount": "{{run.due_on.date}}"
+                    "amount": "{{run.due_on}}"
                   }
                 ]
               }

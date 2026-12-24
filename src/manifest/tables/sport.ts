@@ -1,5 +1,5 @@
 /** Training from a weekly plan, who came, helping at events and the hours it counts for. */
-import { askedWhen, at, bool, choice, count, createdAt, date, fk, hhmm, id, int, opt, SPAN, staffUser, table, taken, text, WEEKDAYS, who, type Table } from "../columns.ts";
+import { askedWhen, at, bool, choice, count, createdAt, date, fk, hhmm, id, int, opt, SPAN, staffUser, table, text, WEEKDAYS, who, type Table } from "../columns.ts";
 import { HOURS, SPORT } from "../parts.ts";
 
 /** The dated trainings, made so many weeks ahead from the weekly ones; what somebody moved by hand stays where they put it. */

@@ -28,7 +28,7 @@ export const RECORD_CLASSES = [
   keep("debits", "Debits", ["debit_lines"], "payer_id", 11, "years", ["due_on"], { ...but("holder", "iban", "mandate_ref", "text", "mandate_id", "payer_id"), ...TAX }),
   keep("gifts", "Gifts", ["donations"], "person_id", 11, "years", ["day"], { ...but("purpose", "person_id"), ...TAX }),
   keep("receipts", "Gift receipts", ["receipts"], "person_id", 11, "years", ["issued_on"], { ...but("name", "address", "person_id"), ...TAX }),
-  keep("bank-lists", "Lists of the bank", ["bank_lines"], null, 11, "years", ["day"], but("name", "text")),
+  keep("bank-lists", "Lists of the bank", ["bank_lines"], null, 11, "years", ["day"], but("name", "text", "details")),
   keep("book", "Cash book", ["entries"], null, 11, "years", ["day"], but("text", "photo")),
   // Thirteen months a payer may object, and whoever collected has to show the mandate.
   keep("mandates", "Mandates", ["mandates"], "payer_id", 3, "years", ["over_on"], { ...but("typed_holder", "typed_iban", "form_holder", "form_iban", "holder", "iban", "typed_from"), law: "contract" }),

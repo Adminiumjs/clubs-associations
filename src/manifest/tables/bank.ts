@@ -4,7 +4,7 @@
  * What stands in a file is frozen on its line by Adminium when the line is made: mandate, holder, account and the balance of
  * the bill at that moment. The same file can be written again later, and a stale screen cannot debit a wrong sum.
  */
-import { asked, askedWhen, at, choice, count, createdAt, date, daysAfter, fk, followed, fromSettings, id, int, money, opt, personal, pressKey, running, stampDay, sum, table, taken, text, turned, type Table } from "../columns.ts";
+import { asked, askedWhen, at, choice, count, createdAt, date, daysAfter, fk, followed, fromSettings, id, int, longText, money, opt, personal, pressKey, running, stampDay, sum, table, taken, text, turned, type Table } from "../columns.ts";
 
 const P = { ...opt, rules: personal };
 /**
@@ -93,10 +93,11 @@ export const DEBIT_LINES: Table = table(
     text("iban", 34, "IBAN", { ...opt, rules: { ...taken("mandate_id", "iban"), ...personal } }),
     money("amount", "Amount", { ...opt, rules: taken("bill_id", "balance") }),
     text("end_to_end", 35, "Reference of the debit", { unique: true }),
-    choice("kind", "Order", { FRST: "First", RCUR: "Repeated" }, { default: "RCUR" }),
     text("text", 140, "Text on the statement", opt),
     choice("state", "State", { sent: "In the file", booked: "Booked", refused: "Refused", returned: "Came back", withdrawn: "Withdrawn" }, { default: "sent", tones: { sent: "info", booked: "pos", refused: "danger", returned: "danger", withdrawn: "neutral" } }),
-    text("reason", 8, "Reason of the bank", { ...opt, rules: askedWhen("state", "refused", "returned") }),
+    // Returned is money the bank took back, refused is money missing from what it credited, whatever word the bank writes.
+    // Only what went back names a reason; a line that is simply missing may have none.
+    text("reason", 8, "Reason of the bank", { ...opt, rules: askedWhen("state", "returned") }),
     date("returned_on", "Came back on", { ...opt, rules: askedWhen("state", "refused", "returned") }),
     turned("Out of the book"),
     money("bank_charge", "Charge of the bank", opt),
@@ -118,6 +119,8 @@ export const BANK_LINES: Table = table(
     money("amount", "Amount"),
     text("name", 140, "Name", P),
     text("text", 400, "Text", P),
+    // The rest of the booking as it was read, so that the line can be matched again another day.
+    longText("details", "Rest of the line", { rules: personal }),
     // A line read twice is one line.
     text("mark", 64, "Mark", { unique: true }),
     sum("matched", "Found a place", "payments", "bank_line_id", "amount", { where: { column: "voided", eq: false }, balance: { column: "left", of: "amount" } }),

@@ -91,19 +91,20 @@ export function mailOf(all: Pick<Register, "householdOf" | "people">, member: Ro
   const list = [own, all.people.get(payerOf(all, member, on) ?? "")];
   return list.find((p) => p !== undefined && str(p["email"]) !== null && p["no_mail_since"] == null && p["bounced_at"] == null) ?? null;
 }
-const plain = (text: unknown): string => (str(text) ?? "").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replaceAll("ø", "o").toLowerCase().trim();
+/** Accents and case say nothing when two names are compared. */
+export const plainOf = (text: unknown): string => (str(text) ?? "").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replaceAll("ø", "o").toLowerCase().trim();
 export const nameOf = (person: Row | undefined): string => str(person?.["name"]) ?? [str(person?.["first_name"]), str(person?.["last_name"])].filter((x) => x !== null).join(" ");
 /** What the search box compares: "brandt mila", "1025", "lindenweg". Accents and case say nothing. */
 export const finds = (typed: string, member: Row, person: Row | undefined): boolean => {
-  const text = [plain(person?.["first_name"]), plain(person?.["last_name"]), plain(member["person_name"]), plain(person?.["street"])].join(" ");
+  const text = [plainOf(person?.["first_name"]), plainOf(person?.["last_name"]), plainOf(member["person_name"]), plainOf(person?.["street"])].join(" ");
   const no = String(member["number_seq"] ?? "");
-  return plain(typed).split(/[\s,]+/).every((word) => word === "" || text.includes(word) || no === word);
+  return plainOf(typed).split(/[\s,]+/).every((word) => word === "" || text.includes(word) || no === word);
 };
 /** Somebody of the same name, born in the same year or on no known day: perhaps the same person. */
 export function alike(all: Pick<Register, "people">, who: { first_name?: unknown; last_name?: unknown; born_on?: unknown }): Row[] {
   const born = day(who.born_on);
-  if (plain(who.last_name) === "" || plain(who.first_name) === "") return [];
-  return [...all.people.values()].filter((p) => plain(p["first_name"]) === plain(who.first_name) && plain(p["last_name"]) === plain(who.last_name) && (born === null || (num(p["birth_year"]) ?? Number(day(p["born_on"])?.slice(0, 4) ?? born.slice(0, 4))) === Number(born.slice(0, 4))));
+  if (plainOf(who.last_name) === "" || plainOf(who.first_name) === "") return [];
+  return [...all.people.values()].filter((p) => plainOf(p["first_name"]) === plainOf(who.first_name) && plainOf(p["last_name"]) === plainOf(who.last_name) && (born === null || (num(p["birth_year"]) ?? Number(day(p["born_on"])?.slice(0, 4) ?? born.slice(0, 4))) === Number(born.slice(0, 4))));
 }
 
 // ── somebody new ─────────────────────────────────────────────────────────────
@@ -156,7 +157,7 @@ export const listOf = (value: unknown): string[] => {
   return Array.isArray(list) ? list.map(String) : list !== null && typeof list === "object" ? Object.entries(list).filter(([, v]) => yes(v)).map(([k]) => k) : [];
 };
 /** The one on the list who filled the form in; undefined for a mother who joins with nobody but her children. */
-export const applicantAmong = (application: Row, list: readonly Row[]): Row | undefined => list.find((one) => plain(one["first_name"]) === plain(application["first_name"]) && plain(one["last_name"]) === plain(application["last_name"]));
+export const applicantAmong = (application: Row, list: readonly Row[]): Row | undefined => list.find((one) => plainOf(one["first_name"]) === plainOf(application["first_name"]) && plainOf(one["last_name"]) === plainOf(application["last_name"]));
 /** The group for somebody's year of birth, where a department has exactly one that fits. */
 export function groupFor(groups: Iterable<Row>, department: string, born: unknown): Row | null {
   const year = Number(day(born)?.slice(0, 4) ?? Number.NaN);
@@ -171,8 +172,8 @@ export async function startedOn(port: StaffPort, application: Row, list: readonl
   const known: Record<string, { person: Row; member?: Row }> = {};
   const applicant = applicantAmong(application, list);
   for (const [key, who] of [...list.map((one) => [String(one["id"]), one] as const), ...(applicant === undefined ? [["applicant", application] as const] : []), ["payer", { last_name: application["payer_name"] }] as const]) {
-    const person = since.find((p) => plain(nameOf(p)) === plain(nameOf(who)) && (who["born_on"] === undefined || day(p["born_on"]) === day(who["born_on"])));
-    if (person === undefined || plain(nameOf(who)) === "") continue;
+    const person = since.find((p) => plainOf(nameOf(p)) === plainOf(nameOf(who)) && (who["born_on"] === undefined || day(p["born_on"]) === day(who["born_on"])));
+    if (person === undefined || plainOf(nameOf(who)) === "") continue;
     const member = members.find((m) => m["person_id"] === person["id"]);
     known[key] = { person, ...(member === undefined ? {} : { member }) };
   }

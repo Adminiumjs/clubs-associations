@@ -7,12 +7,12 @@ import { hrefOf } from "../../app/address.ts";
 import { Dep, Shirt } from "../../components/club.tsx";
 import { Failed, type useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, classes, Go, Icon, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Go, Icon, TextField, type IconName } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { mailOf, nameOf, register, type Register } from "../../staff/ports/office.ts";
+import { mailOf, nameOf, plainOf, register, type Register } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import type { StaffView } from "../../surface-nav.ts";
@@ -29,18 +29,20 @@ export interface OfficeProps {
   side?: ReactNode;
   /** The red next step and what else is done from here: beside the page, on a phone right under its head. */
   act?: ReactNode;
+  /** A form: its button stays in sight beside it, and stands under it on a phone. */
+  form?: boolean;
   onBack?: () => void;
   actions?: ReactNode;
   className?: string;
   children: ReactNode;
 }
-export const Office = ({ title, no, size = 150, say, note, side, act, onBack, actions, className, children }: OfficeProps) => (
+export const Office = ({ title, no, size = 150, say, note, side, act, form = false, onBack, actions, className, children }: OfficeProps) => (
   <Page
     title={no === undefined ? title : <Shirt name={title} no={no} size={size} />}
     onBack={onBack}
     actions={actions}
     sub={say === undefined && note === undefined ? undefined : <span className="o-say"><span className="o-lead">{say}</span>{note === undefined ? null : <span className="row wrap">{note}</span>}</span>}
-    className={classes("o", no !== undefined && "shirted", (side !== undefined || act !== undefined) && "beside", className)}
+    className={classes("o", no !== undefined && "shirted", (side !== undefined || act !== undefined) && "beside", form && "form", className)}
   >
     {side === undefined && act === undefined ? null : (
       <aside className="o-aside">
@@ -177,6 +179,29 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
           ))}
         </article>
       ))}
+    </div>
+  );
+}
+/** Somebody the club knows already, member or not, found by a few letters. */
+export function FindPerson({ all, label, hint, not = [], onPick }: { all: Register; label: ReactNode; hint?: ReactNode; not?: readonly string[]; onPick: (person: Row) => void }) {
+  const { t } = useI18n();
+  const [typed, setTyped] = useState("");
+  const words = plainOf(typed).split(/\s+/).filter((w) => w !== "");
+  const found = words.length === 0 || typed.trim().length < 2 ? null : [...all.people.values()].filter((p) => !not.includes(String(p["id"])) && words.every((w) => plainOf(nameOf(p)).includes(w)));
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <TextField label={label} hint={hint} type="search" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+      {found === null ? null : found.length === 0 ? <p className="mut" role="status">{t("office.find.none")}</p> : (
+        <ul className="rows" aria-label={t("office.find.list")}>
+          {found.slice(0, 6).map((p) => (
+            <li key={String(p["id"])} className="row" style={{ paddingBlock: 4 }}>
+              <span className="grow"><b><bdi>{nameOf(p)}</bdi></b> <span className="mut">{[str(p["birth_year"]), str(p["street"])].filter((x) => x !== null).join(", ")}</span></span>
+              <Btn aria-label={t("office.find.takeWho", { name: nameOf(p) })} onClick={() => { setTyped(""); onPick(p); }}>{t("office.find.take")}</Btn>
+            </li>
+          ))}
+          {found.length > 6 ? <li className="mut">{t("office.find.more", { n: found.length - 6 })}</li> : null}
+        </ul>
+      )}
     </div>
   );
 }

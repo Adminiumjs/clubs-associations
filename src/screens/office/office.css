@@ -120,6 +120,21 @@
     min-width: 0;
   }
 }
+@media (min-width: 1200px) {
+  .jy .o.beside.form .o-aside {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+}
+@media (max-width: 1199px) {
+  .jy .o.form .o-aside {
+    order: 3;
+  }
+  .jy .o.form .o-act {
+    order: 4;
+  }
+}
 @media (min-width: 900px) {
   .jy .o .p-head > .btn.sq {
     display: none;
@@ -171,6 +186,9 @@
   }
   .jy .o-side {
     order: 3;
+  }
+  .jy .o.form .o-act {
+    order: 4;
   }
   .jy .o-open {
     margin-inline: -16px;
@@ -275,8 +293,29 @@
   .jy .o-list tbody {
     display: block;
   }
-  .jy .o-list thead {
+  .jy .o-list thead,
+  .jy .o-list thead tr {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .jy .o-list th {
+    display: block;
+    width: auto !important;
+    padding: 0;
+    border: 0;
+  }
+  .jy .o-list th:not(:first-child) {
     display: none;
+  }
+  .jy .o-list th .vh {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    clip-path: none;
+    font-weight: 500;
   }
   .jy .o-list tr {
     display: grid;

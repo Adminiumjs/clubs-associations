@@ -100,11 +100,11 @@ export async function dropRun(port: StaffPort, run: string): Promise<void> {
 /** Ready for the second look: Adminium takes the word only when count and sum are the ones expected. */
 export const readyForLook = (port: StaffPort, run: string): Promise<Row> => port.update("fee_runs", run, { state: "checked" });
 /** "Yes, announce": one press by somebody who did not make the run. The run first, then its bills; pressed again it goes on. */
-export async function announce(port: StaffPort, run: string): Promise<void> {
+export async function announce(port: StaffPort, run: string, onPart?: (done: number, of: number) => void): Promise<void> {
   const row = (await port.row("fee_runs", run))!;
   if (row["state"] === "checked") await port.update("fee_runs", run, { looked: 1, state: "announced" });
   const open = await port.rows("bills", { where: [{ column: "run_id", op: "eq", value: run }, { column: "state", op: "eq", value: "draft" }] });
-  await port.updateMany("bills", open.map((b) => id(b["id"])), { state: "announced" }, { state: "draft" });
+  await port.updateMany("bills", open.map((b) => id(b["id"])), { state: "announced" }, { from: { state: "draft" }, ...(onPart === undefined ? {} : { onPart }) });
 }
 
 /** The bills a bank file for this day would take: announced, by debit, with something open, told in time, on a mandate that is good. */
@@ -143,8 +143,8 @@ export const uploaded = (port: StaffPort, file: string, fingerprint: string): Pr
 export async function booked(port: StaffPort, file: string, refused: readonly string[] = [], on?: string): Promise<Row> {
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }, { column: "state", op: "eq", value: "sent" }] });
   const out = lines.filter((l) => refused.includes(id(l["id"]))).map((l) => id(l["id"]));
-  if (out.length > 0) await port.updateMany("debit_lines", out, { state: "refused", returned_on: on ?? today(port) }, { state: "sent" });
-  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, { state: "sent" });
+  if (out.length > 0) await port.updateMany("debit_lines", out, { state: "refused", returned_on: on ?? today(port) }, { from: { state: "sent" } });
+  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, { from: { state: "sent" } });
   return port.update("debit_files", file, { state: "booked" });
 }
 /** Money the bank took back, with its reason. */

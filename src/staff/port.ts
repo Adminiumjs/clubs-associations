@@ -69,8 +69,12 @@ export interface StaffPort {
    * them: refused (`ROW_CHANGED`) when somebody else was quicker, so two people never both change one member.
    */
   update(table: string, id: string, patch: Row, from?: Row, seen?: Row): Promise<Row>;
-  /** The same change to many rows, two hundred at a time. A call that is refused changes none of its two hundred; the ones before it stay. */
-  updateMany(table: string, ids: readonly string[], patch: Row, from?: Row): Promise<void>;
+  /**
+   * The same change to many rows, fifty at a time: a bill that moves is added up again in its run, and two hundred of them take
+   * longer than a page waits for an answer. A call that is refused changes none of its fifty; the ones before it stay, so
+   * whoever calls this must be able to go on from there. `onPart` hears how many are done.
+   */
+  updateMany(table: string, ids: readonly string[], patch: Row, options?: { from?: Row; onPart?: (done: number, of: number) => void }): Promise<void>;
   remove(table: string, id: string): Promise<void>;
   /** A photo sent for a file column: what the column then holds. */
   upload(table: string, column: string, file: Blob, name: string, recordId?: string): Promise<string>;

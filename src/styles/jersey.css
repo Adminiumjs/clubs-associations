@@ -292,6 +292,7 @@ body {
 
 /* ── the number, as on the back of a shirt: hollow is still with us, solid has gone out ── */
 .jy .shirt {
+  --px: min(var(--want), calc((100vw - 56px) / var(--wide)));
   --sw: max(2.4px, calc(var(--px) * 0.045));
   display: flex;
   flex-direction: column;

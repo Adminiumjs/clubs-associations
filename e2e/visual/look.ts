@@ -25,7 +25,12 @@ export async function drawn(page: Page): Promise<void> {
 }
 /** Nothing wider than the screen, axe finds nothing, a finger hits what is pressed (44 px, or a word in a line). */
 export async function sound(page: Page, said: readonly string[]): Promise<void> {
-  expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "wider than the screen").toBeLessThanOrEqual(0);
+  const wide = await page.evaluate(() => {
+    const room = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= room) return [];
+    return [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > room + 1).map((el) => `${el.tagName} ${String(el.className).slice(0, 80)} ${String(Math.round(el.getBoundingClientRect().right))}`).slice(0, 12);
+  });
+  expect.soft(wide, "wider than the screen").toEqual([]);
   expect.soft((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), "axe").toEqual([]);
   const small = await page.evaluate(() => {
     const seen = (el: HTMLElement) => el.offsetParent !== null || getComputedStyle(el).position === "fixed";

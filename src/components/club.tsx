@@ -19,14 +19,16 @@ export function Sum({ of, className }: { of: unknown; className?: string }) {
 }
 
 // ── A · the number, as on the back of a shirt ──
+/** How wide a number is in this face, in its own size: a figure four fifths, a dot or a gap a third. */
+const wide = (no: string): number => [...no].reduce((all, c) => all + (/[.,\s']/.test(c) ? 0.32 : 0.82), 0);
 /**
  * `hollow`: it is still with us, nobody was told, and it can be thrown away. `fill` (0 to 1): so much of it has gone out.
- * Neither: it has gone out, and nothing on it is changed any more.
+ * Neither: it has gone out, and nothing on it is changed any more. A long sum is drawn smaller, so that a phone shows it whole.
  */
 export function Shirt({ name, no, size = 150, hollow = false, fill }: { name: ReactNode; no: string; size?: number; hollow?: boolean; fill?: number }) {
   const told = hollow ? 0 : fill;
   return (
-    <div className="shirt" style={{ "--px": `${String(size)}px` } as CSSProperties}>
+    <div className="shirt" style={{ "--want": `${String(size)}px`, "--wide": wide(no) } as CSSProperties}>
       <span className="nm">{name}</span>
       <bdi dir="ltr" className={classes("no", /\p{Sc}/u.test(no) && "mo")}>
         <span className={told === undefined ? "out" : "hol"}>{no}</span>

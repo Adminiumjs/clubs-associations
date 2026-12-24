@@ -160,7 +160,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const next = !writes ? null
     : open !== undefined && here ? <Next icon="check" busy={saving.busy} line={t("office.member.waits", { name: str(all.people.get(String(open["guardian_id"]))?.["first_name"]) ?? first })} onPress={() => does(() => confirmNotice(port, open), t("office.today.confirmed", { name: nameOf(person), day: f.dayYear(day(open["last_day"])!) }))}>{t("office.member.confirm")}</Next>
       : ended && member["told_on"] == null ? <Next icon="printer" line={t("office.member.mustHear", { name: first })} onPress={() => setLetter(true)}>{t("office.today.letter")}</Next>
-        : here && child && payer === null ? <Next icon="arrow-right" line={t("office.member.noPayer")} onPress={() => (home === undefined ? setAct("person") : goStaff("household", String(home["id"])))}>{t("office.member.choosePayer")}</Next>
+        : here && child && payer === null ? <Next icon="arrow-right" line={t("office.member.noPayer")} onPress={() => goStaff("household", home === undefined ? `p${id}` : String(home["id"]))}>{t("office.member.choosePayer")}</Next>
           : null;
   return (
     <Office
@@ -206,7 +206,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
         </>
       ) : null}
       {together.length === 0 && !here ? null : (
-        <Part title={t("office.member.belongs", { name: first })} right={home === undefined ? undefined : <ToBtn view="household" rest={String(home["id"])}>{t("office.member.household")}</ToBtn>}>
+        <Part title={t("office.member.belongs", { name: first })} right={here ? <ToBtn view="household" rest={home === undefined ? `p${id}` : String(home["id"])}>{t("office.member.household")}</ToBtn> : undefined}>
           {together.length === 0 ? <p style={{ paddingTop: 12 }}>{t("office.member.alone", { name: first })}</p> : (
             <ul className="rows">
               {together.map((p) => {

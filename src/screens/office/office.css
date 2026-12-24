@@ -466,3 +466,51 @@
     display: none;
   }
 }
+
+/* ── a household ── */
+.jy .o-pays {
+  justify-content: space-between;
+  width: 230px;
+  max-width: 100%;
+}
+.jy .o-home td {
+  padding-block: 6px;
+}
+@media (max-width: 899px) {
+  .jy .o-home,
+  .jy .o-home tbody {
+    display: block;
+  }
+  .jy .o-home thead {
+    display: none;
+  }
+  .jy .o-home tr {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .jy .o-home tr:first-child {
+    border-top: 0;
+  }
+  .jy .o-home td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .jy .o-home td:nth-child(n + 4) {
+    grid-column: 2 / -1;
+    padding-top: 4px;
+  }
+  .jy .o-pays {
+    width: 100%;
+  }
+}
+@media (min-width: 900px) {
+  .jy .o-home :is(th, td):last-child {
+    width: 230px;
+    padding-inline-end: 0;
+  }
+}

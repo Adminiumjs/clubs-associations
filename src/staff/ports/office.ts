@@ -73,7 +73,7 @@ export async function register(port: StaffPort): Promise<Register> {
   return {
     club: settings ?? {}, members, people: byId(people), kinds: byId(kinds), departments: byId(departments), groups: byId(groups),
     inDepartments: groupBy(inDepartments, "member_id"), inGroups: groupBy(inGroups.filter((g) => yes(g["active"])), "member_id"),
-    households: homes, householdPeople,
+    households: homes, householdPeople: householdPeople.filter((h) => holds(h, on)),
     householdOf: new Map(householdPeople.filter((h) => holds(h, on)).flatMap((h) => { const home = homes.get(String(h["household_id"])); return home === undefined ? [] : [[String(h["person_id"]), home] as const]; })),
   };
 }
@@ -392,6 +392,15 @@ export async function households(port: StaffPort): Promise<{ household: Row; peo
 }
 /** Somebody else pays for one member from the next run on; whoever pays for the whole household anyway needs no name of their own. */
 export const paysFor = (port: StaffPort, member: Row, household: Row | null, payer: string): Promise<Row> => port.update("members", String(member["id"]), { payer_id: payer === idOf(household?.["payer_id"]) || (household === null && payer === String(member["person_id"])) ? null : payer });
+/** One payer for everybody in the household: whoever had one of their own has none any more. */
+export async function paysForAll(port: StaffPort, household: Row, members: readonly Row[], payer: string): Promise<void> {
+  if (idOf(household["payer_id"]) !== payer) await port.update("households", String(household["id"]), { payer_id: payer }, undefined, { payer_id: household["payer_id"] ?? null });
+  for (const m of members) if (idOf(m["payer_id"]) !== null) await port.update("members", String(m["id"]), { payer_id: null });
+}
+/** Out of the household from today: the price goes by who is left, and whoever paid only for being there pays no more. */
+export async function outOfHousehold(port: StaffPort, place: Row): Promise<void> {
+  await port.update("household_people", String(place["id"]), { to_on: addDays(today(port), -1) });
+}
 export const priceByHand = (port: StaffPort, household: Row, rule: string, reason: string, until: string | null): Promise<Row> => change(port, "households", household, { price_rule_id: rule, price_reason: reason.trim(), price_until: until });
 export const countAgain = (port: StaffPort, household: Row): Promise<Row> => change(port, "households", household, { price_rule_id: null, price_reason: null, price_until: null });
 

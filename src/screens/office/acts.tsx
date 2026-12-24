@@ -32,7 +32,7 @@ export function Menu({ port, all, member, person, onClose, onPick }: ActProps & 
         {go("person", t("office.menu.person"))}
         {isHere(member) ? go("places", t("office.menu.places")) : null}
         {isHere(member) ? go("photos", t("office.menu.photos")) : null}
-        {home === undefined ? null : <Btn wide onClick={() => goStaff("household", String(home["id"]))}>{t("office.menu.payer")}</Btn>}
+        <Btn wide onClick={() => goStaff("household", home === undefined ? `p${String(person["id"])}` : String(home["id"]))}>{t("office.menu.payer")}</Btn>
         {child ? go("parent", t("office.menu.parent")) : null}
         {isHere(member) ? go("membership", t("office.menu.membership")) : null}
         {member["state"] === "active" ? go("notice", t("office.menu.notice")) : null}

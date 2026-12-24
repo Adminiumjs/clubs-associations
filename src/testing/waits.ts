@@ -1,6 +1,6 @@
 /**
  * A test of something the released Adminium cannot do yet: it stands beside the others, is skipped, and says what it waits for.
- * `CONTRACT_WAITING=parts-with-departure` (or `all`) runs it against an Adminium that can.
+ * `CONTRACT_WAITING=two-addresses` (or `all`) runs it against an Adminium that can.
  */
 import type { it as It } from "vitest";
 

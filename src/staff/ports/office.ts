@@ -175,8 +175,12 @@ export const applicantAmong = (application: Row, list: readonly Row[]): Row | un
 /** The group for somebody's year of birth, where a department has exactly one that fits. */
 export function groupFor(groups: Iterable<Row>, department: string, born: unknown): Row | null {
   const year = Number(day(born)?.slice(0, 4) ?? Number.NaN);
-  const fit = [...groups].filter((g) => yes(g["active"]) && String(g["department_id"]) === department && (g["born_from"] != null || g["born_to"] != null) && year >= (num(g["born_from"]) ?? 0) && year <= (num(g["born_to"]) ?? 9999));
-  return fit.length === 1 ? fit[0]! : null;
+  const mine = [...groups].filter((g) => yes(g["active"]) && String(g["department_id"]) === department);
+  const aged = (g: Row) => g["born_from"] != null || g["born_to"] != null;
+  const fit = mine.filter((g) => aged(g) && year >= (num(g["born_from"]) ?? 0) && year <= (num(g["born_to"]) ?? 9999));
+  // A group without years is for all ages: it counts where none fits the year.
+  const either = fit.length > 0 ? fit : mine.filter((g) => !aged(g));
+  return either.length === 1 ? either[0]! : null;
 }
 /** People whom a take-in that broke off made already: they came after the application did, with the same name and birthday. */
 export async function startedOn(port: StaffPort, application: Row, list: readonly Row[]): Promise<Record<string, { person: Row; member?: Row }>> {
@@ -319,6 +323,15 @@ export async function quit(port: StaffPort, place: Row, last: string): Promise<v
 export async function outOfGroups(port: StaffPort, places: readonly string[]): Promise<void> {
   if (places.length === 0 || !port.has("sport")) return;
   for (const g of await port.rows("group_members", { where: [among("department_member_id", places), is("active", true)] })) await port.update("group_members", String(g["id"]), { active: false });
+}
+/** Somebody typed in by hand goes into the group of their years too, as somebody from an application does. */
+export async function intoTheirGroups(port: StaffPort, member: Row, departments: readonly string[], groups: Iterable<Row>, born: unknown): Promise<void> {
+  if (departments.length === 0 || !port.has("sport")) return;
+  const all = [...groups];
+  for (const place of await port.rows("department_members", { where: [is("member_id", member["id"]), among("department_id", departments)] })) {
+    const group = groupFor(all, String(place["department_id"]), born);
+    if (group !== null) await intoGroup(port, place, String(group["id"]));
+  }
 }
 /** Into a group of a department somebody is in; `from` is the place they leave for it. */
 export async function intoGroup(port: StaffPort, place: Row, group: string, from: Row | null = null): Promise<void> {

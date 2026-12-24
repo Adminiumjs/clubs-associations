@@ -15,7 +15,7 @@ import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { carry } from "../../lib/pieces.tsx";
 import { today } from "../../staff/port.ts";
-import { addGuardian, addHousehold, addMember, alike, comeBack, intoHousehold, isHere, nameOf, payerOf, signInWith, type AsWhat } from "../../staff/ports/office.ts";
+import { addGuardian, addHousehold, addMember, alike, comeBack, intoHousehold, intoTheirGroups, isHere, nameOf, payerOf, signInWith, type AsWhat } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
 import { activeOf, FindPerson, Line, Office, saved, Trouble, useRegister } from "./parts.tsx";
 
@@ -88,6 +88,7 @@ export default function AddMember({ port }: ScreenProps) {
         if (made.person === undefined) keep({ person: await port.save("people", { first_name: form.first.trim() || null, last_name: form.last.trim(), born_on: form.born || null, birth_year: form.born === "" ? null : Number(form.born.slice(0, 4)), ...place, email: mail, sign_in_email: await signInWith(port, mail), phone: form.phone.trim() || null, language: str(housemate?.["language"]) }) });
         if (made.member === undefined) keep({ member: (await addMember(port, { person: made.person!, member: values, departments: form.departments })).member });
       }
+      await intoTheirGroups(port, made.member!, form.departments, all.groups.values(), born);
       const me = String(made.person!["id"]);
       if (pays === "new" && made.payer === undefined) keep({ payer: await port.save("people", { first_name: form.payerFirst.trim() || null, last_name: form.payerLast.trim(), email: form.payerMail.trim() || null, sign_in_email: await signInWith(port, form.payerMail), ...place }) });
       const payer = pays === "new" ? String(made.payer!["id"]) : pays === "known" ? form.payer! : pays === "home" ? homePayer! : me;
@@ -102,8 +103,9 @@ export default function AddMember({ port }: ScreenProps) {
       if (child && form.parent && payer !== me) await addGuardian(port, payer, made.person!);
       const name = nameOf(made.person!);
       // The next one of the family keeps what they share; the last name is typed again only where it differs.
-      draft = { ...BLANK, last: str(made.person!["last_name"]) ?? "", kind, from, street: form.street, zip: form.zip, town: form.town, with: me, pays: "home", parent: form.parent };
-      setForm(draft);
+      // Only for whoever goes on with the family: somebody who comes back later starts with an empty form, not in this household.
+      draft = BLANK;
+      setForm({ ...BLANK, last: str(made.person!["last_name"]) ?? "", kind, from, street: form.street, zip: form.zip, town: form.town, with: me, pays: "home", parent: form.parent });
       setMissing(false);
       setDone({ member: made.member!, name });
       saved();
@@ -115,7 +117,7 @@ export default function AddMember({ port }: ScreenProps) {
         title={t("office.new.done", { name: done.name })}
         say={<span className="row"><Patch no={done.member["number_seq"]} /><span>{t("office.new.doneSay")}</span></span>}
         onBack={back}
-        act={<><Next icon="plus" line={t("office.new.nextLine")} onPress={() => setDone(null)}>{t("office.new.next")}</Next><Btn wide icon="plus" onClick={() => { draft = BLANK; setForm(BLANK); setDone(null); }}>{t("office.new.another")}</Btn></>}
+        act={<><Next icon="plus" line={t("office.new.nextLine")} onPress={() => { draft = form; setDone(null); }}>{t("office.new.next")}</Next><Btn wide icon="plus" onClick={() => { draft = BLANK; setForm(BLANK); setDone(null); }}>{t("office.new.another")}</Btn></>}
       >
         <div className="rule row wrap" style={{ paddingTop: 18 }}>
           <NextLess id={String(done.member["id"])} name={done.name} />

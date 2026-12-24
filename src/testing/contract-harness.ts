@@ -90,7 +90,7 @@ export function addOnBundle(key: string): Bundle {
 }
 
 /**
- * This repo's app: its manifest, its sample and a stand-in page for each side; `version` packs it as a later one, and
+ * This repo's app: its manifest, its sample and a stand-in page for each side (the built ones with `CONTRACT_PAGES=1`); `version` packs it as a later one, and
  * `edit` changes the manifest first (a forged entry the install must refuse).
  */
 export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
@@ -107,6 +107,15 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     // Adminium reads which skins fit from the file beside the page.
     "customer/skin-contract.json": readFileSync(join(REPO, "public", "skin-contract.json")),
   };
+  // The pages themselves, as `npm run build:surface` left them: for a walk in a real browser.
+  if (process.env["CONTRACT_PAGES"] === "1") {
+    const from = join(REPO, "dist-surface", manifest.key);
+    const add = (at: string): void => {
+      if (statSync(at).isDirectory()) for (const name of readdirSync(at)) add(join(at, name));
+      else files[relative(from, at)] = readFileSync(at);
+    };
+    add(from);
+  }
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   return { ...bundle(files), key: manifest.key, version };
 }

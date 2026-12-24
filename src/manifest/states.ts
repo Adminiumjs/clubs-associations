@@ -22,7 +22,8 @@ export const STATES: Record<string, Word> = {
     "active",
     {
       active: ["leaving", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
-      leaving: ["left", "active", "died"],
+      // Whoever has given notice can still be struck off before the last day.
+      leaving: ["left", "active", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
       left: [],
       // The board thinks better of it, within the four weeks for objecting: the same membership, with the same number.
       struck: [{ to: "active", undo: true, roles: [BOARD], clears: ["leaves_on", "left_reason", "told_on", "told_how"], requires: { time: { before: { column: "leaves_on", time: "00:00", plus: { days: OBJECT_DAYS + 1 } } } } }],

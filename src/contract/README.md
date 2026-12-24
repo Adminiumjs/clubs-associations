@@ -20,4 +20,5 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `CONTRACT_ENGINES=sqlite` | Runs one database only |
 | `CONTRACT_DB_SUFFIX` | Keeps two runs on one machine apart |
 | `CONTRACT_PORT_BASE` | The first port (6241) |
+| `CONTRACT_PAGES=1` | Packs the built pages (`npm run build:surface` first), for a walk in a browser |
 | `CONTRACT_WAITING=all` | Also runs what waits for a later Adminium (`src/manifest/pending.ts`) |

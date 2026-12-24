@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { World } from "../../data/world.ts";
 import { staff } from "../../staff/state.ts";
 import { clean, control, dialog, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
+import { groupFor } from "../../staff/ports/office.ts";
 import type { StaffView } from "../../surface-nav.ts";
 
 afterEach(clean);
@@ -58,7 +59,50 @@ describe("an empty club", () => {
   });
 });
 
+describe("the first steps", () => {
+  it("stay on the departments after the first one, so that its groups can follow", async () => {
+    const { page } = await openStaff("setup", { as: "petra", prepare: (world) => { nobody(world); world.rows.set("settings", [{ id: "1", club_name: "SV Example", country: "DE", email: "club@example.com" }]); } });
+    await press(control(page, "Add the first department"));
+    await type(field(dialog(), "Name"), "Swimming");
+    await press(control(dialog(), "Save"));
+    await settle();
+    expect(has(page, "Add a group")).toBe(true);
+  });
+});
 describe("somebody new", () => {
+  it("is not put into the household of the one before them, unless that is what was pressed", async () => {
+    const { page } = await openStaff("members", { as: "lena", rest: "new" });
+    await type(field(page, "First name"), "Ida");
+    await type(field(page, "Last name"), "Quast");
+    await type(field(page, "Birthday"), "1990-05-05");
+    await press(control(page, /Save$/));
+    await press(control(page, "Back to the members"));
+    const { page: again } = await openStaff("members", { as: "lena", rest: "new" });
+    expect([field(again, "Last name").value, textOf(main(again)).includes("Lives with")]).toEqual(["", false]);
+    await type(field(again, "Last name"), "Quast");
+    await type(field(again, "First name"), "Uwe");
+    await type(field(again, "Birthday"), "1991-05-05");
+    await press(control(again, /Save$/));
+    await press(control(again, /One more of the family/));
+    expect([field(again, "Last name").value, textOf(main(again)).includes("Lives with Uwe Quast")]).toEqual(["Quast", true]);
+    await press(control(again, "Empty the form"));
+  });
+  it("typed in by hand goes into the group of their years, and a group without years is for all", async () => {
+    const prepare = (w: World) => {
+      nobody(w);
+      rows(w, "member_kinds").push({ id: "1", name: "Member", active: true });
+      rows(w, "departments").push({ id: "1", name: "Swimming", active: true });
+      rows(w, "groups").push({ id: "1", department_id: "1", name: "Dolphins", born_from: 2016, born_to: 2020, active: true }, { id: "2", department_id: "1", name: "Evening", born_from: 1960, born_to: 2005, active: true });
+    };
+    const { page, world } = await openStaff("members", { as: "lena", rest: "new", prepare });
+    await type(field(page, "First name"), "Ada");
+    await type(field(page, "Last name"), "Zimt");
+    await type(field(page, "Birthday"), "1990-05-05");
+    await press(control(page, "Swimming"));
+    await press(control(page, /Save$/));
+    expect(rows(world, "group_members").map((g) => String(g["group_id"]))).toEqual(["2"]);
+    expect(groupFor([{ id: "1", department_id: "1", active: true }], "1", "1970-01-01")).toMatchObject({ id: "1" });
+  });
   it("is asked about when the club knows them, and is not made twice", async () => {
     const { page, world } = await openStaff("members", { as: "lena", rest: "new" });
     const daniel = personOf(world, "Okafor", "Daniel");

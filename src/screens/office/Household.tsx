@@ -35,7 +35,8 @@ async function readHome(port: StaffPort, all: Register, rest: string): Promise<H
     members.length === 0 ? null : priceOf(port, household, members.map((m) => String(m["id"])), term), port.me().can("fee_rules", "read") ? port.rows("fee_rules", { order: "position.asc" }) : [],
     payers.length === 0 || !port.me().can("bills", "read") ? [] : port.rows("bills", { where: [{ column: "payer_id", op: "in", value: payers }, { column: "state", op: "eq", value: "announced" }] }),
   ]);
-  return { all, household, people, members, priced, rules, bills, term };
+  // Without a fee sheet there is no price to show, and nought would look like one.
+  return { all, household, people, members, priced: rules.length === 0 ? null : priced, rules, bills, term };
 }
 
 export default function Household({ port, rest }: ScreenProps) {
@@ -126,7 +127,7 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
       {priced === null || lines.length === 0 ? null : (
         <Part title={t("office.home.how")}><Price home={home} payers={payers} first={first} by={byHand ? household : null} /></Part>
       )}
-      {priced === null && members.length > 0 ? <p className="mut">{t("office.home.noSums")}</p> : null}
+      {priced === null && members.length > 0 ? <p className="mut">{t(me.can("fee_rules", "read") && rules.length === 0 ? "office.home.noFees" : "office.home.noSums")}</p> : null}
       <Paying port={port} payers={payers.map((p) => all.people.get(p)).filter((p) => p !== undefined)} />
       {people.length > 1 && writes && household !== null ? <p className="row wrap">{people.map((p) => <Btn key={String(p["id"])} kind="quiet" onClick={() => setSheet({ out: p })}>{t("office.home.outName", { name: first(p["id"]) })}</Btn>)}</p> : null}
       {sheet === "price" ? <ByHand port={port} household={household!} rules={rules} onClose={() => setSheet(null)} /> : null}

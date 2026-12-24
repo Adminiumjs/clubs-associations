@@ -3369,6 +3369,18 @@
             "leaving": [
               "left",
               "active",
+              {
+                "to": "struck",
+                "roles": [
+                  "board"
+                ]
+              },
+              {
+                "to": "excluded",
+                "roles": [
+                  "board"
+                ]
+              },
               "died"
             ],
             "left": [],

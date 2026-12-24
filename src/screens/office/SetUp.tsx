@@ -38,13 +38,15 @@ export default function SetUp({ port }: ScreenProps) {
   const { t } = useI18n();
   const read = useClub(port);
   const [drafts, onDraft] = useDrafts();
-  // Undefined: nobody has picked a step, so the first one still open is shown. Null: all are shut.
+  // Undefined: not read yet, so the first one still open will be shown. Null: all are shut.
   const [picked, setPicked] = useState<SetUpStep | null | undefined>(undefined);
   if (read.status !== "ready") return <Office title={t("nav.setup")}><Reading read={read} /></Office>;
   const club = read.value;
   const steps = STEPS.filter((s) => s !== "book" || port.has(BOOK));
   const done = steps.filter((s) => isDone(s, club));
   const now = picked === undefined ? (steps.find((s) => !isDone(s, club)) ?? null) : picked;
+  // Fixed once it is shown: a first department makes its step done, and the page must not move on under somebody's hands.
+  if (picked === undefined) setPicked(now);
   const after = (s: SetUpStep) => { const later = steps.slice(steps.indexOf(s) + 1); setPicked(later.find((x) => !isDone(x, club)) ?? later[0] ?? null); };
   const ready = FIRST.every((s) => isDone(s, club));
   return (

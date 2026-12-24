@@ -86,7 +86,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     const tie = ties.get(p)?.[0];
     const theirs = ageOf(all.people.get(p), on);
     return list([
-      ...(tie === undefined ? [t(theirs !== null && theirs < 18 ? "office.member.child" : "office.member.same")] : [t(String(tie["person_id"]) === id ? (tie["state"] === "active" ? "office.member.parent" : "office.member.parentWaits") : "office.member.theirChild")]),
+      ...(tie === undefined ? [t(theirs !== null && theirs < 18 ? "office.member.child" : "office.member.same")] : [t(String(tie["person_id"]) === id ? (tie["state"] === "active" ? "office.member.parent" : "office.member.parentWaits") : tie["state"] === "active" ? "office.member.theirChild" : "office.member.child", { name: first })]),
       ...(p === payer ? [here && paidBy(p) > 1 ? t("office.member.paysAll", { n: paidBy(p) }) : t("office.member.pays", { name: first })] : []),
     ]);
   };

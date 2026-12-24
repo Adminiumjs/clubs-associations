@@ -113,6 +113,11 @@ for (const [engine, there] of ENGINES)
       expect(await co.row("members", member["id"])).toMatchObject({ state: "struck", left_reason: "Did not pay" });
       ok(await back("board"));
       expect(await co.row("members", member["id"])).toMatchObject({ state: "active", leaves_on: null, left_reason: null });
+      // Whoever has given notice can be struck off too, by the board alone.
+      ok(await co.change(as("secretary"), "members", member["id"], { state: "leaving", leaves_on: "2027-12-31" }));
+      never(await co.change(as("secretary"), "members", member["id"], { state: "struck", leaves_on: "2027-01-11", left_reason: "Did not pay" }));
+      ok(await strike("struck", "2027-01-11"));
+      ok(await back("board"));
       // After the four weeks it stands, and an exclusion stands at once.
       ok(await strike("struck", "2026-12-13"));
       never(await back("board"));
@@ -127,7 +132,7 @@ for (const [engine, there] of ENGINES)
       no(await co.save(as("secretary"), "fee_exceptions", { member_id: the.mother.member["id"], rule_id: co.at.base["id"], amount: "1.00", reason: "A friend" }));
       for (const who of ["head", "trainer", "child"] as const) no(await co.save(as(who), "proofs", proof));
       // The parts of the settings that are theirs.
-      ok(await co.save(as("secretary"), "departments", { name: "Chess", short: "CHE" }), 201);
+      ok(await co.save(as("secretary"), "departments", { name: "Chess" }), 201);
       ok(await co.save(as("secretary"), "member_kinds", { name: "Guest" }), 201);
       for (const patch of [{ club_name: "Mine" }, { creditor_iban: IBANS[1] }, { office_email: "me@club-proof.dev" }]) no(await co.change(as("secretary"), "settings", co.at.settings["id"], patch));
     });

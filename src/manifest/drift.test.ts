@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { manifestText } from "./build.ts";
 import { MAIL_WORDS } from "../manifest-words/words.ts";
 import { OUTBOX } from "./outbox.ts";
+import { PUBLIC_ACCESS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
@@ -32,5 +33,12 @@ describe("the manifest", () => {
       for (const column of table.columns.filter((c) => c.type === "money" || /iban|street|zip|email|sign_in/.test(c.ref)))
         expect(readable !== undefined && !readable.includes(column.ref), `${table.ref}.${column.ref}`).toBe(true);
     }
+  });
+  it("asks for no personal column at a door a parent reads for a child: Adminium refuses the whole row then", () => {
+    for (const door of PUBLIC_ACCESS.filter((d) => d["guardian"] !== undefined))
+      for (const column of TABLES.find((t) => t.ref === door["table"])!.columns.filter((c) => (door["select"] as string[]).includes(c.ref))) {
+        const says = column.rules?.["personal"];
+        expect(says === false || (says === undefined && !/birth|phone|email|street|zip|town/.test(column.ref)), `${String(door["table"])}.${column.ref}`).toBe(true);
+      }
   });
 });

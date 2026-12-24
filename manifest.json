@@ -3217,7 +3217,7 @@
             },
             "nullable": true,
             "rules": {
-              "personal": true
+              "personal": false
             }
           },
           {
@@ -19438,7 +19438,6 @@
         "number_seq",
         "person_id",
         "person_name",
-        "birth_year",
         "kind_id",
         "state",
         "joined_on",

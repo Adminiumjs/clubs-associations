@@ -31,7 +31,8 @@ export const MEMBERS: Table = table(
     date("told_on", "Told in writing on", opt),
     choice("told_how", "Told by", { mail: "Mail", post: "Post" }, opt),
     // The family fills it in for the trainer: giving it is the yes.
-    text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: personal }),
+    // Not marked personal, or Adminium would refuse the whole row to a parent: they give this number for their child. No role reads it here without the right to personal details.
+    text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: { personal: false } }),
     // The answers about photos, each a no until somebody says yes: taken back, it is gone from every list in the same second.
     ...Object.entries(PHOTO_PURPOSES).map(([ref, label]) => bool(ref, label, false)),
     fk("changed_by_id", "people", "Changed by the parent", true),

@@ -1,0 +1,92 @@
+/* The money pages: a letter's head with its number, the page beside a narrow column, and the rows somebody answers. */
+.jy .mo-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
+.jy .mo-main { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.jy .mo-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.jy .mo-head { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px 44px; align-items: end; }
+.jy .mo-head .say-it { font-size: 25px; line-height: 1.36; }
+.jy .mo-head .beside { display: flex; flex-direction: column; gap: 12px; }
+.jy .mo-sect > h2 { margin-bottom: 14px; }
+.jy .mo-sect > .sm-h { font-size: 19px; margin-bottom: 10px; }
+.jy .mo-asks > li { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) minmax(0, 372px); gap: 8px 24px; padding: 13px 0 14px; border-top: 1px solid var(--border-strong); align-items: start; }
+.jy .mo-asks > li:first-child { border-top: 4px solid var(--fg); }
+.jy .mo-asks > li.done { grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) auto; padding: 2px 0; align-items: center; }
+.jy .mo-asks .answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.jy .mo-lines > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 28px; padding: 14px 0 16px; border-top: 1px solid var(--border-strong); align-items: start; }
+.jy .mo-lines > li:first-child { border-top: 4px solid var(--fg); }
+.jy .mo-lines .answers { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.jy .mo-lines .sum { text-align: end; font-size: 18px; }
+.jy .mo-rows > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 9px 0; border-top: 1px solid var(--border-strong); }
+.jy .mo-rows > li:first-child { border-top: 4px solid var(--fg); }
+.jy .mo-rows .when { min-width: 118px; }
+.jy .mo-when { font-family: var(--font-heading); font-size: 25px; font-weight: 800; font-stretch: 120%; line-height: 1.18; }
+.jy .mo-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 44px 32px; border: 3px dashed var(--border-control); }
+.jy .mo-drop.over { border-color: var(--fg); background: var(--surface-2); }
+.jy .mo-drop .next { width: min(100%, 324px); }
+.jy .mo-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 18px; padding: 18px 0 22px; border-top: 1px solid var(--border-strong); }
+.jy .mo-step:first-child { border-top: 4px solid var(--fg); }
+.jy .mo-step > .no { font: 850 30px/1.1 var(--font-heading); font-stretch: 120%; }
+.jy .mo-step > .in { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.jy .mo-step > .in > .next { width: min(100%, 400px); }
+.jy .mo-open { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px 36px; padding: 18px 24px 20px; background: var(--surface-2); }
+.jy .mo-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; }
+.jy .mo-find { position: relative; display: block; width: 290px; max-width: 100%; }
+.jy .mo-find > svg { position: absolute; inset-inline-start: 12px; top: 12px; }
+.jy .mo-find > input { padding-inline-start: 42px; }
+.jy .mo-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 56px; align-items: start; }
+.jy .mo-price { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--border-strong); align-items: center; }
+.jy .mo-price:first-of-type { border-top: 4px solid var(--fg); }
+.jy .mo-price input { width: 112px; text-align: end; }
+.jy .mo-old { color: var(--fg-muted); text-decoration: line-through; }
+.jy .mo-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; align-items: center; width: 100%; }
+.jy .mo-bar > :only-child { grid-column: 1 / -1; }
+.jy .mo-quote { padding: 16px 20px; border-inline-start: 4px solid var(--fg); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.jy .mo-act { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.jy :is(.mo-way, .mo-l) { display: none; }
+@media (min-width: 900px) {
+  .jy .mo-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 1200px) {
+  .jy .mo-two.with { grid-template-columns: minmax(0, 1fr) 324px; gap: 64px; }
+  .jy .mo-two.with > .mo-side { position: sticky; top: 88px; }
+}
+@media (max-width: 899px) {
+  /* The name and its sum side by side, what there is to say about it over the whole width. */
+  .jy .mo-lines > li > div:first-child:has(> h3) { display: contents; }
+  .jy .mo-lines > li > div:first-child > h3 { grid-column: 1; }
+  .jy .mo-lines > li > div:first-child > :not(h3) { grid-column: 1 / -1; grid-row: 2; }
+  .jy .mo-lines > li:has(> div:first-child > h3) > .sum { grid-column: 2; grid-row: 1; }
+  .jy .mo-head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .jy .mo-head .say-it { font-size: 20px; }
+  .jy :is(.mo-asks > li, .mo-asks > li.done, .mo-open, .mo-sheet) { grid-template-columns: minmax(0, 1fr); }
+  .jy .mo-asks > li { padding: 13px 0 16px; }
+  .jy .mo-open { padding: 14px 16px 18px; }
+  .jy .mo-drop { padding: 26px 18px; }
+  .jy .mo-find { width: 100%; }
+  .jy .mo-bar { grid-template-columns: minmax(0, 1fr); }
+  .jy .mo-step { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; }
+  .jy .way li > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .jy .mo-way { display: block; padding-top: 8px; }
+  .jy .mo-l { display: inline; }
+  .jy .mo-rows .when { min-width: 100%; }
+  .jy .mo-rows > li > .grow { flex-basis: 150px !important; }
+  .jy .mo-rows.far > li > .grow { flex-basis: 100% !important; }
+  .jy .mo-rows.far > li > :last-child { margin-inline-start: auto; }
+  /* A row of a table becomes a card: who and how much on top, the rest below. */
+  .jy .mo-tbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .jy .mo-tbl, .jy .mo-tbl > tbody { display: block; }
+  .jy .mo-tbl > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 8px 0; border-top: 1px solid var(--border-strong); }
+  .jy .mo-tbl > tbody > tr > td { padding: 2px 0; border: 0; }
+  .jy .mo-tbl > tbody > tr > td.wide { grid-column: 1 / -1; }
+  .jy .mo-tbl > tbody > tr > td:empty { display: none; }
+  .jy .mo-tbl > tbody > tr:has(> .up) > td:first-child { order: -2; }
+  .jy .mo-tbl > tbody > tr > td.up { order: -1; }
+}
+@media print {
+  .jy:has(.mo-print) .page > .p-body > :not(.mo-print) { display: none; }
+}
+
+/* A figure inside a sentence is set like the sentence. */
+.jy .mo-two :is(p, dt, li, h2, h3, span, b) > bdi.m,
+.jy .mo-print :is(p, dt, li, h2, h3, span, b) > bdi.m {
+  font: inherit;
+}

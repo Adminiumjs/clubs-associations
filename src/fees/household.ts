@@ -1,6 +1,6 @@
 import { portion, share, sum, type Cents } from "./money.ts";
 import { proofOn } from "./single.ts";
-import type { FeeBand, FeeRule, Household, HouseholdOption, HouseholdPrice, NotTaken, Proof, Why } from "./types.ts";
+import type { Exception, FeeBand, FeeRule, Household, HouseholdOption, HouseholdPrice, NotTaken, Proof, Why } from "./types.ts";
 
 /** One member's place in the price of a household for one fee and one term. */
 export interface Place {
@@ -74,6 +74,8 @@ export function bestPrice(
   fraction: (rule: FeeRule, covered: readonly Place[]) => { parts: number; of: number },
   rightRhythm: (rule: FeeRule) => boolean,
   handPrice: boolean,
+  /** A price agreed by hand for this household price, kept with one of its members. */
+  agreed: (memberId: string, rule: FeeRule) => Exception | undefined,
 ): { price: HouseholdPrice; changes: Map<string, Change>; unknown: boolean } {
   const covers: Cover[] = [];
   const cover = (rule: FeeRule, at: number, band: FeeBand, all: boolean): Cover => {
@@ -82,8 +84,10 @@ export function bestPrice(
     const price = portion(band.amount, parts, of);
     const open = covered.filter((place) => place.open && !place.beside);
     const billed = sum(covered.map((place) => place.billed));
+    // A price agreed by hand was the whole price: whoever comes later is not asked for what it was short of the sheet.
+    const settled = covered.some((place) => !place.open && agreed(place.memberId, rule) !== undefined);
     const why = rightRhythm(rule) ? (all ? undefined : misfit(covered, band)) : "rhythm";
-    return { rule, band: at, amount: band.amount, price, covered, open, billed, pays: Math.max(0, price - billed), singles: sum(open.map((place) => place.single)), ...(why ? { why } : {}) };
+    return { rule, band: at, amount: band.amount, price, covered, open, billed, pays: settled ? 0 : Math.max(0, price - billed), singles: sum(open.map((place) => place.single)), ...(why ? { why } : {}) };
   };
   for (const rule of rules) {
     const bands = rule.bands?.length ? rule.bands : [{ amount: rule.amount }];
@@ -137,7 +141,10 @@ export function bestPrice(
           singles: one.singles, saved: one.singles - one.pays, members: one.covered.map((other) => other.memberId), ...(byHand === undefined ? {} : { byHand }),
         }];
         if (payers.length > 1) why.push({ step: "share", of: one.pays, mine: theirs[at]!, all: one.singles, amount: shares[at]! });
-        changes.set(place.memberId, { amount: shares[at]!, why });
+        const own = lines.map((other) => agreed(other.memberId, one.rule)).find((found) => found !== undefined);
+        const amount = own === undefined ? shares[at]! : (own.amount ?? 0);
+        if (own !== undefined) why.push({ step: "by_hand", exceptionId: own.id, reason: own.reason, instead: shares[at]!, amount });
+        changes.set(place.memberId, { amount, why });
       });
     });
   }

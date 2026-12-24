@@ -3,13 +3,15 @@
  * `src/fees`, the file is `src/sepa`; here they meet the rows. Its screens read and save through here.
  */
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { fromCents, goOn, inParts, toCents, workOut, type Answers, type Bill, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Part, type Run } from "../../fees/index.ts";
-import { centsOf, endToEnd, fileDays, inFiles, messageId, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
-import { newKey, today, type StaffPort } from "../port.ts";
+import { chargeKey, checkSheet, fromCents, goOn, inParts, nextSheet, readChargeKey, spanOf, textsOf, toCents, workOut, type Answers, type Bill, type Charge, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Line, type Part, type Raise, type Run, type SheetProblem } from "../../fees/index.ts";
+import { addDays, centsOf, checkIban, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
+import { refusalOf, today, type StaffPort } from "../port.ts";
 
-const cents = (v: unknown): number => (v === null || v === undefined || v === "" ? 0 : (centsOf(Number(v).toFixed(2)) ?? 0));
-const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
+export const cents = (v: unknown): number => (v === null || v === undefined || v === "" ? 0 : (centsOf(Number(v).toFixed(2)) ?? 0));
+export const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 const id = (v: unknown): string => String(v);
+/** A key for a press that is the same press whenever it is made of the same things: sent again, even from another window, it finds the first one's row. */
+export const keyOf = (what: string, ...of: readonly unknown[]): string => `${what}-${sha256(JSON.stringify(of)).slice(0, 40)}`;
 
 /** The fee sheet as the sums want it. */
 export async function sheetOf(port: StaffPort): Promise<FeeRule[]> {
@@ -23,6 +25,39 @@ export async function sheetOf(port: StaffPort): Promise<FeeRule[]> {
     })),
   }));
 }
+/** The kinds of line a run makes; a reminder or a returned debit is none of them. */
+const BILLED = ["fee", "joining", "hours"];
+/** The same time a year before: `2027-H1` → `2026-H1`. */
+const yearBefore = (term: string): string => term.replace(/^\d{4}/, (y) => String(Number(y) - 1));
+/** What each payer was billed for the same time a year ago, or in the last run there was; nothing in the first year. */
+async function lastBills(port: StaffPort, run: Run, dues: readonly Row[]): Promise<Map<string, number> | undefined> {
+  const told = (await port.rows("fee_runs", { where: [{ column: "state", op: "in", value: ["announced", "closed"] }], order: "due_on.desc" })).filter((r) => id(r["id"]) !== run.id && r["term"] !== run.term && day(r["due_on"])! < run.dueOn);
+  const term = told.some((r) => r["term"] === yearBefore(run.term)) ? yearBefore(run.term) : str(told[0]?.["term"]);
+  const runs = told.filter((r) => r["term"] === term).map((r) => id(r["id"]));
+  if (runs.length === 0) return undefined;
+  const off = new Set((await port.rows("bills", { where: [{ column: "run_id", op: "in", value: runs }, { column: "state", op: "eq", value: "cancelled" }] })).map((b) => id(b["id"])));
+  const last = new Map<string, number>();
+  for (const d of dues) {
+    const payer = idOf(d["payer_id"]);
+    if (payer === null || !runs.includes(id(d["run_id"])) || off.has(id(d["bill_id"])) || ![...BILLED, "correction"].includes(id(d["kind"]))) continue;
+    last.set(payer, (last.get(payer) ?? 0) + cents(d["amount"]));
+  }
+  return last;
+}
+/** The lines that hold their key, each with what was put right on the same bill for the same member and fee. */
+function chargesOf(dues: readonly Row[]): Charge[] {
+  const place = (d: Row) => [d["bill_id"], d["member_id"], d["rule_id"]].map(String).join("/");
+  const right = new Map<string, number>();
+  for (const d of dues) if (d["kind"] === "correction") right.set(place(d), (right.get(place(d)) ?? 0) + cents(d["amount"]));
+  return dues.filter((d) => str(d["charge_key"]) !== null).map((d) => {
+    const corrected = right.get(place(d)) ?? 0;
+    right.delete(place(d));
+    // Whose line it is says its row: the key of a sample's line names a member of the sample's own list.
+    const key = readChargeKey(id(d["charge_key"]));
+    const member = idOf(d["member_id"]);
+    return { key: key === null || member === null ? id(d["charge_key"]) : chargeKey(member, key.code, key.term), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
+  });
+}
 /** Everything a run is worked out from, read once. */
 export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Promise<FeeInput> {
   const read = (table: string) => port.rows(table);
@@ -32,7 +67,11 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
   const rules = byId((await read("fee_rules")));
   const codeOf = (rule: unknown) => (idOf(rule) === null ? null : str(rules.get(id(rule))?.["code"]));
   const mandateOf = byId(mandates);
-  // A bill's correction belongs to the line of the same fee; a line that was cancelled has let go of its key.
+  const good = (p: Row): Row | null => {
+    const mandate = mandateOf.get(id(p["mandate_id"]));
+    return mandate?.["state"] === "active" ? mandate : null;
+  };
+  const last = await lastBills(port, run, dues);
   return {
     club: { yearStartsMonth: num(settings[0]?.["year_starts_month"]) ?? 1, joiningFrom: day(settings[0]?.["joining_from"]) },
     sheet,
@@ -45,9 +84,10 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
     proofs: proofs.map((p) => ({ memberId: id(p["member_id"]), what: p["what"] as "student", validUntil: day(p["valid_until"])! })),
     exceptions: exceptions.map((e) => ({ id: id(e["id"]), memberId: id(e["member_id"]), code: codeOf(e["rule_id"]), term: str(e["term"]), until: day(e["until"]), amount: e["amount"] === null ? null : cents(e["amount"]), reason: id(e["reason"]) })),
     hours: hours.filter((h) => h["state"] === "confirmed").map((h) => ({ memberId: id(h["member_id"]), day: day(h["day"])!, minutes: num(h["minutes"]) ?? 0, departmentId: idOf(h["department_id"]) })),
-    charges: dues.filter((d) => str(d["charge_key"]) !== null).map((d) => ({ key: id(d["charge_key"]), amount: cents(d["amount"]), runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) })),
-    payers: people.map((p) => ({ personId: id(p["id"]), email: str(p["email"]) !== null, noMail: str(p["no_mail_reason"]), mandate: idOf(p["mandate_id"]) === null ? null : { lapsesOn: day(mandateOf.get(id(p["mandate_id"]))?.["lapses_on"]) } })),
+    charges: chargesOf(dues),
+    payers: people.map((p) => ({ personId: id(p["id"]), email: str(p["email"]) !== null, noMail: str(p["no_mail_reason"]), mandate: good(p) === null ? null : { lapsesOn: day(good(p)!["lapses_on"]) } })),
     run,
+    ...(last === undefined ? {} : { last }),
     ...(answers === undefined ? {} : { answers }),
   };
 }
@@ -63,6 +103,14 @@ const billsOf = (part: Part, dueOn: string, nameOf: (bill: Bill, at: number) => 
     payer_id: bill.payerId, way: bill.way, due_on: dueOn,
     children: { dues: bill.lines.map((line, i) => ({ member_id: line.memberId, rule_id: line.ruleId, charge_key: line.key, kind: line.kind, text: nameOf(bill, i), amount: fromCents(line.amount) })) },
   }));
+async function lineTexts(port: StaffPort, result: FeeResult): Promise<(line: Line) => string> {
+  const [rules, people] = await Promise.all([port.rows("fee_rules"), port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(result.bills.flatMap((b) => b.lines.map((l) => l.personId)))] }] })]);
+  const fee = new Map(rules.map((r) => [id(r["id"]), id(r["name"])]));
+  const first = new Map(people.map((p) => [id(p["id"]), str(p["first_name"]) ?? str(p["name"]) ?? ""]));
+  return textsOf(result, (rule) => fee.get(rule) ?? "", (person) => first.get(person) ?? "");
+}
+/** How many bills each save of this run will hold: what the page draws while it saves. */
+export const partSizes = (result: FeeResult): number[] => inParts("run", result.bills, PART).map((p) => p.bills.length);
 /**
  * Saves a run, part after part. Each part carries its own key, so one that is sent again after a lost answer is the same part;
  * `onPart` hears what is in by now. Closed in the middle, `finishRun` goes on where it stopped.
@@ -74,11 +122,11 @@ export async function saveRun(port: StaffPort, days: RunDays, result: FeeResult,
   return (await port.row("fee_runs", id(run["id"])))!;
 }
 async function saveParts(port: StaffPort, run: Row, parts: readonly Part[], result: FeeResult, onPart?: (saved: number, of: number) => void, before = 0): Promise<void> {
-  const names = new Map((await port.rows("fee_rules")).map((r) => [id(r["id"]), id(r["name"])]));
+  const texts = await lineTexts(port, result);
   let saved = before;
   for (const part of parts) {
     // Adminium takes no key under 22 letters, and the sums do not know that.
-    const bills = billsOf(part, day(run["due_on"])!, (bill, i) => names.get(bill.lines[i]!.ruleId)!);
+    const bills = billsOf(part, day(run["due_on"])!, (bill, i) => texts(bill.lines[i]!));
     await port.save("fee_run_parts", { run_id: run["id"], part_no: part.no }, { children: { bills }, clientKey: `fee-run-part-${part.key}` });
     saved += part.bills.length;
     onPart?.(saved, result.bills.length);
@@ -101,10 +149,14 @@ export async function dropRun(port: StaffPort, run: string): Promise<void> {
 }
 /** Ready for the second look: Adminium takes the word only when count and sum are the ones expected. */
 export const readyForLook = (port: StaffPort, run: string): Promise<Row> => port.update("fee_runs", run, { state: "checked" });
+/** Not told yet: the run goes back to whoever made it, to be changed or thrown away. */
+export const takeBack = (port: StaffPort, run: string): Promise<Row> => port.update("fee_runs", run, { state: "writing" }, { state: "checked" });
 /** "Yes, announce": one press by somebody who did not make the run. The run first, then its bills; pressed again it goes on. */
 export async function announce(port: StaffPort, run: string, onPart?: (done: number, of: number) => void): Promise<void> {
   const row = (await port.row("fee_runs", run))!;
-  if (row["state"] === "checked") await port.update("fee_runs", run, { looked: 1, state: "announced" });
+  // Where the club wants no second look, whoever made the run tells it; the mark of a second person is not theirs to set.
+  const alone = (num(row["second_look"]) ?? 1) <= 0 && row["made_by"] === port.me().id;
+  if (row["state"] === "checked") await port.update("fee_runs", run, alone ? { state: "announced" } : { looked: 1, state: "announced" });
   const open = await port.rows("bills", { where: [{ column: "run_id", op: "eq", value: run }, { column: "state", op: "eq", value: "draft" }] });
   await port.updateMany("bills", open.map((b) => id(b["id"])), { state: "announced" }, { from: { state: "draft" }, ...(onPart === undefined ? {} : { onPart }) });
 }
@@ -114,43 +166,181 @@ export async function openForFile(port: StaffPort, dueOn: string): Promise<Row[]
   const bills = await port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }] });
   return bills.filter((b) => yes(b["can_pay"]) && idOf(b["mandate_id"]) !== null && day(b["due_on"])! <= dueOn);
 }
-/** Freezes the bills into files of at most a thousand. The numbers of the members stand in the text of each debit. */
-export async function makeFiles(port: StaffPort, dueOn: string, bills: readonly Row[], options: { run?: string; install?: string; lead: string }): Promise<Row[]> {
+/** Nobody can say yet whether a save went through: the page must not call it a failure, nor press again. */
+export class NoAnswer extends Error {
+  constructor() {
+    super("no answer yet");
+    this.name = "NoAnswer";
+  }
+}
+const PAUSES: readonly number[] = [2_000, 5_000, 10_000, 15_000, 30_000, 30_000, 30_000];
+export interface MakeFiles {
+  run?: string;
+  install?: string;
+  lead: string;
+  /** Hears how many files there are by now. */
+  onFile?: (done: number, of: number) => void;
+  /** Hears that an answer is missing and the rows are being looked at instead. */
+  onSilence?: () => void;
+  /** How long it waits between two looks, in milliseconds. */
+  pauses?: readonly number[];
+}
+/**
+ * Freezes the bills into files of at most a thousand. The numbers of the members stand in the text of each debit.
+ *
+ * A file of a thousand lines is one save and can take longer than a page waits. Then the rows say whether it is there: they
+ * are read until they do, and only after that is it `NoAnswer`. The key of a file is made of its bills, so a second press,
+ * or a second treasurer at the same moment, gets the same file and never another one.
+ */
+export async function makeFiles(port: StaffPort, dueOn: string, bills: readonly Row[], options: MakeFiles): Promise<Row[]> {
   const under = (await port.rows("dues", { where: [{ column: "bill_id", op: "in", value: bills.map((b) => b["id"]) }] })).filter((d) => idOf(d["member_id"]) !== null);
   const numbers = new Map((await port.rows("members", { where: [{ column: "id", op: "in", value: [...new Set(under.map((d) => d["member_id"]))] }] })).map((m) => [id(m["id"]), id(m["number_seq"])]));
+  const membersOf = new Map<string, Set<string>>();
+  for (const d of under) membersOf.set(id(d["bill_id"]), (membersOf.get(id(d["bill_id"])) ?? new Set()).add(numbers.get(id(d["member_id"])) ?? ""));
   const files: Row[] = [];
-  const last = num((await port.rows("debit_files", { order: "id.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
-  for (const [i, part] of inFiles(bills).entries()) {
+  const parts = inFiles(bills);
+  for (const part of parts) {
     const lines = part.map((b) => {
       const tried = (num(b["tries"]) ?? 0) + 1;
-      const mine = [...new Set(under.filter((d) => d["bill_id"] === b["id"]).map((d) => numbers.get(id(d["member_id"]))!))];
-      return { bill_id: b["id"], attempt: tried, mandate_id: b["mandate_id"], end_to_end: endToEnd(id(b["id"]), tried), text: statementText(options.lead, mine) };
+      return { bill_id: b["id"], attempt: tried, mandate_id: b["mandate_id"], end_to_end: endToEnd(id(b["id"]), tried), text: statementText(options.lead, [...(membersOf.get(id(b["id"])) ?? [])].filter((n) => n !== "")) };
     });
-    files.push(await port.save("debit_files", { message_id: messageId(options.install ?? "1", last + i + 1), due_on: dueOn, ...(options.run === undefined ? {} : { run_id: options.run }) }, { children: { debit_lines: lines }, clientKey: newKey() }));
+    // Counted just before: the file of another window may have come in meanwhile.
+    const last = num((await port.rows("debit_files", { order: "id.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
+    const values = { message_id: messageId(options.install ?? "1", last + 1), due_on: dueOn, ...(options.run === undefined ? {} : { run_id: options.run }) };
+    try {
+      files.push(await port.save("debit_files", values, { children: { debit_lines: lines }, clientKey: keyOf("bank-file", dueOn, lines.map((l) => l.end_to_end)) }));
+    } catch (error) {
+      files.push(await foundInstead(port, lines.map((l) => l.end_to_end), error, options));
+    }
+    options.onFile?.(files.length, parts.length);
   }
   return files;
 }
+/** After a save that was refused or never answered: the file that holds exactly these debits, if it is there after all. */
+async function foundInstead(port: StaffPort, wanted: readonly string[], error: unknown, { pauses = PAUSES, onSilence }: MakeFiles): Promise<Row> {
+  const silent = refusalOf(error) === null;
+  if (silent) onSilence?.();
+  const look = async (): Promise<Row | null> => {
+    const [first] = await port.rows("debit_lines", { where: [{ column: "end_to_end", op: "eq", value: wanted[0] }], limit: 1 });
+    if (first === undefined) return null;
+    // The same bills, and no others: another file may hold the first of them.
+    const all = (await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: first["file_id"] }] })).map((l) => id(l["end_to_end"]));
+    return all.length === wanted.length && all.every((e) => wanted.includes(e)) ? port.row("debit_files", id(first["file_id"])) : null;
+  };
+  for (const pause of silent ? pauses : [0]) {
+    if (pause > 0) await new Promise((done) => setTimeout(done, pause));
+    const file = await look().catch(() => null);
+    if (file !== null) return file;
+  }
+  throw silent ? new NoAnswer() : error;
+}
+/** Never sent, or sent back whole: its bills are free again, and the next file gets a number of its own. */
+export async function withdrawFile(port: StaffPort, file: string, onPart?: (done: number, of: number) => void): Promise<Row> {
+  const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }, { column: "state", op: "eq", value: "sent" }] });
+  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])), { state: "withdrawn" }, { from: { state: "sent" }, ...(onPart === undefined ? {} : { onPart }) });
+  return port.update("debit_files", file, { state: "withdrawn" });
+}
+/** A new day for bills that were told already: each payer by debit gets a new mail with it. Those that have the day are left alone, so it goes on after a stop. */
+export async function moveDue(port: StaffPort, bills: readonly Row[], dueOn: string, onPart?: (done: number, of: number) => void): Promise<void> {
+  await port.updateMany("bills", bills.filter((b) => day(b["due_on"]) !== dueOn).map((b) => id(b["id"])), { due_on: dueOn }, onPart === undefined ? {} : { onPart });
+}
+/** An account number without its spaces, however somebody wrote it down; one that is wrong stays as it is. */
+export const cleanIban = (v: unknown): string => {
+  const found = checkIban(str(v) ?? "");
+  return found.ok ? found.iban : (str(v) ?? "");
+};
 /** The file for the bank, always from the rows as they stand: written again another day it is the same to the last letter. */
 export async function textOf(port: StaffPort, file: string): Promise<WrittenFile> {
   const row = (await port.row("debit_files", file))!;
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }] });
   return writeFile({
-    messageId: id(row["message_id"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: id(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
-    lines: lines.map((l) => ({ endToEnd: id(l["end_to_end"]), cents: cents(l["amount"]), mandateRef: id(l["mandate_ref"]), signedOn: day(l["signed_on"])!, holder: write(id(l["holder"]), 70).text, iban: id(l["iban"]), text: write(str(l["text"]) ?? "-", 140).text })),
+    messageId: id(row["message_id"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: cleanIban(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
+    lines: lines.map((l) => ({ endToEnd: id(l["end_to_end"]), cents: cents(l["amount"]), mandateRef: id(l["mandate_ref"]), signedOn: day(l["signed_on"])!, holder: write(id(l["holder"]), 70).text, iban: cleanIban(l["iban"]), text: write(str(l["text"]) ?? "-", 140).text })),
   }, { count: num(row["count"]) ?? 0, totalCents: cents(row["total"]) });
 }
 /** The file is with the bank: from now on nothing in it moves. Its fingerprint tells a later copy from another file. */
 export const uploaded = (port: StaffPort, file: string, fingerprint: string): Promise<Row> => port.update("debit_files", file, { fingerprint, state: "sent" });
 /** The bank credited the file. Whatever was missing from its sum is refused first; the rest is booked. */
-export async function booked(port: StaffPort, file: string, refused: readonly string[] = [], on?: string): Promise<Row> {
+export async function booked(port: StaffPort, file: string, refused: readonly string[] = [], on?: string, onPart?: (done: number, of: number) => void): Promise<Row> {
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }, { column: "state", op: "eq", value: "sent" }] });
   const out = lines.filter((l) => refused.includes(id(l["id"]))).map((l) => id(l["id"]));
   if (out.length > 0) await port.updateMany("debit_lines", out, { state: "refused", returned_on: on ?? today(port) }, { from: { state: "sent" } });
-  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, { from: { state: "sent" } });
+  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, { from: { state: "sent" }, ...(onPart === undefined ? {} : { onPart }) });
+  await mandatesUsed(port, lines.filter((l) => !out.includes(id(l["id"]))));
   return port.update("debit_files", file, { state: "booked" });
+}
+/** A mandate that was used is good for another three years from that day. Asked by day, so that a second press finds nothing left to do. */
+async function mandatesUsed(port: StaffPort, lines: readonly Row[]): Promise<void> {
+  const byDay = new Map<string, string[]>();
+  for (const l of lines) byDay.set(day(l["due_on"])!, [...(byDay.get(day(l["due_on"])!) ?? []), id(l["mandate_id"])]);
+  for (const [on, ids] of byDay) {
+    const behind = (await port.rows("mandates", { where: [{ column: "id", op: "in", value: ids }] })).filter((m) => (day(m["last_used_on"]) ?? "") < on).map((m) => id(m["id"]));
+    if (behind.length > 0) await port.updateMany("mandates", behind, { last_used_on: on });
+  }
 }
 /** Money the bank took back, with its reason. */
 export const cameBack = (port: StaffPort, line: string, reason: string, on: string, charge?: number): Promise<Row> => port.update("debit_lines", line, { state: "returned", reason, returned_on: on, ...(charge === undefined ? {} : { bank_charge: fromCents(charge) }) });
 /** Money that came in some other way, on the bill it is for. `sum` as somebody typed it. */
 export const pay = (port: StaffPort, bill: string, sum: string, method: "bank" | "till", account: string, clientKey: string): Promise<Row> =>
   port.save("payments", { bill_id: bill, amount: fromCents(toCents(sum)), method, paid_at: new Date(port.now()).toISOString(), account_id: account }, { clientKey });
+
+// ── a price by hand, a bill put right ──
+/** A price by hand for one member, one fee and one time, with its reason. Set again, the same row is changed. */
+export async function setPrice(port: StaffPort, one: { member: string; rule: string; term: string; amount: number; reason: string }): Promise<Row> {
+  const mine = await port.rows("fee_exceptions", { where: [{ column: "member_id", op: "eq", value: one.member }, { column: "rule_id", op: "eq", value: one.rule }, { column: "term", op: "eq", value: one.term }] });
+  const values = { amount: fromCents(one.amount), reason: one.reason };
+  return mine[0] === undefined ? port.save("fee_exceptions", { member_id: one.member, rule_id: one.rule, term: one.term, ...values }) : port.update("fee_exceptions", id(mine[0]["id"]), values);
+}
+/** A line that puts a bill right after it was told: the bill itself is never written over. `amount` with its sign. */
+export const correct = (port: StaffPort, line: { bill: string; member?: string | null; rule?: string | null; amount: number; text: string }): Promise<Row> =>
+  port.save("dues", { bill_id: line.bill, kind: "correction", member_id: line.member ?? null, rule_id: line.rule ?? null, amount: fromCents(line.amount), text: line.text.slice(0, 160) });
+/** Cancelled with its reason; its lines let go of their keys, so that whoever is billed anew is not billed twice. */
+export async function cancelBill(port: StaffPort, bill: string, reason: string): Promise<void> {
+  if ((await port.row("bills", bill))?.["state"] !== "cancelled") await port.update("bills", bill, { state: "cancelled", cancel_reason: reason });
+  for (const d of await port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: bill }, { column: "charge_key", op: "not_null" }] })) await port.update("dues", id(d["id"]), { charge_key: null });
+}
+/** Paid too much: noted first, paid out by hand at the bank, and said so with the day. */
+export const noteRefund = (port: StaffPort, bill: string, amount: number, reason: string, clientKey: string): Promise<Row> => port.save("refunds", { bill_id: bill, amount: fromCents(amount), reason }, { clientKey });
+export const refundPaid = (port: StaffPort, refund: string, on: string): Promise<Row> => port.update("refunds", refund, { state: "paid", paid_on: on });
+/** A credit set against another bill of the same payer: the one line takes it out, the other puts it in. The words name both bills: broken off between the two, the second press finds the first line by them. */
+export async function setAgainst(port: StaffPort, from: Row, to: Row, words: { out: string; in: string }): Promise<number> {
+  const credit = -cents(from["balance"]);
+  if (credit <= 0) return 0;
+  const [half] = await port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: to["id"] }, { column: "kind", op: "eq", value: "correction" }, { column: "text", op: "eq", value: words.in }] });
+  const sum = half === undefined ? Math.min(credit, cents(to["balance"])) : -cents(half["amount"]);
+  if (sum <= 0) return 0;
+  if (half === undefined) await correct(port, { bill: id(to["id"]), amount: -sum, text: words.in });
+  await correct(port, { bill: id(from["id"]), amount: sum, text: words.out });
+  return sum;
+}
+
+// ── the sheet of the year after ──
+export const sheetProblems = (sheet: readonly FeeRule[]): SheetProblem[] => checkSheet(sheet);
+/** The sheet as it would be from that day, with the prices raised; nothing is kept. */
+export const draftSheet = (sheet: readonly FeeRule[], from: string, raise?: Raise): Omit<FeeRule, "id">[] => nextSheet(sheet, from, addDays(from, -1), raise);
+/** Keeps a sheet that holds from a day on. A fee that has a row for that day already is changed, so a save that stopped goes on. */
+export async function saveSheet(port: StaffPort, rows: readonly Omit<FeeRule, "id">[]): Promise<void> {
+  const there = await port.rows("fee_rules");
+  for (const r of rows) {
+    const bands = (r.bands ?? []).map((b) => ({
+      age_from: b.ageFrom ?? null, age_to: b.ageTo ?? null, with_proof: b.withProof ?? null, people_from: b.peopleFrom ?? null, people_to: b.peopleTo ?? null, adults_from: b.adultsFrom ?? null, adults_to: b.adultsTo ?? null,
+      children_from: b.childrenFrom ?? null, children_to: b.childrenTo ?? null, amount: fromCents(b.amount),
+    }));
+    const values = {
+      name: r.name, for_what: r.for, replaces_code: r.replaces ?? null, department_id: r.departmentId ?? null, kind_id: r.kindId ?? null, every: r.every, amount: fromCents(r.amount), minutes_owed: r.minutesOwed ?? null,
+      part_year: r.partYear ?? "full", age_on: r.ageOn ?? "start", to_on: r.to ?? null, position: r.position ?? 0,
+    };
+    const old = there.find((x) => x["code"] === r.code && day(x["from_on"]) === r.from);
+    if (old === undefined) await port.save("fee_rules", { code: r.code, from_on: r.from, ...values }, { children: { fee_bands: bands } });
+    else {
+      await port.update("fee_rules", id(old["id"]), values);
+      const steps = await port.rows("fee_bands", { where: [{ column: "rule_id", op: "eq", value: old["id"] }] });
+      for (const [i, band] of bands.entries()) await (steps[i] === undefined ? port.save("fee_bands", { rule_id: old["id"], ...band }) : port.update("fee_bands", id(steps[i]["id"]), band));
+      for (const step of steps.slice(bands.length)) await port.remove("fee_bands", id(step["id"]));
+    }
+  }
+}
+/** The first day of a term, by the club's own year. */
+export const startOf = (term: string, startMonth: number): string => spanOf(term, startMonth)?.from ?? `${term.slice(0, 4)}-01-01`;
+/** The member and the fee a line was billed for, read from its key. */
+export const billedFor = (key: unknown): { memberId: string; code: string; term: string } | null => readChargeKey(id(key));

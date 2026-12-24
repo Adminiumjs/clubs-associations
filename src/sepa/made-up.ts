@@ -1,4 +1,4 @@
-/** Account and creditor numbers for tests: the check digits fit, but bank code 99999999 belongs to nobody. Tests only. */
+/** Account and creditor numbers for tests: the check digits fit, but bank code 99999999 belongs to nobody. For tests and the made-up club. */
 import { rest97 } from "./iban.ts";
 import type { DebitFile, DebitLine } from "./file.ts";
 

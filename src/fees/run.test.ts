@@ -105,6 +105,16 @@ describe("a household", () => {
     expect(totals(workOut(club({ home: family }, free)))).toEqual({ a: 96_00 });
   });
 
+  it("takes the price a family has agreed on by hand, and asks nobody who comes later for the difference", () => {
+    const agreed = { exceptions: [{ id: "e", memberId: "a", code: "family", term: "2027", amount: 150_00, reason: "The board, 3 May" }] };
+    const result = workOut(club({ home: { payerId: "a", people: [a, b, c] } }, agreed));
+    expect(totals(result)).toEqual({ a: 150_00 });
+    expect(result.bills[0]!.lines[0]!.why.at(-1)).toEqual({ step: "by_hand", exceptionId: "e", reason: "The board, 3 May", instead: 180_00, amount: 150_00 });
+    expect(workOut(club({ home: family }, { ...agreed, charges: billed(result) })).bills).toEqual([]);
+    expect(totals(workOut(club({ home: family }, { exceptions: [{ ...agreed.exceptions[0]!, amount: 200_00 }] }))), "dearer, and not on top").toEqual({ a: 200_00 });
+    expect(totals(workOut(club({ home: family }, { ...agreed, run: run("2028", { dueOn: "2028-02-15" }) }))), "for that year alone").toEqual({ a: 180_00 });
+  });
+
   it("asks the family price for the part of the year in which somebody was there", () => {
     const from = { joined: "2027-07-01" };
     expect(workOut(club({ home: { payerId: "a", people: [{ ...a, ...from }, { ...b, ...from }, { ...c, ...from }] } })).totals.total).toBe(90_00 + 30_00);

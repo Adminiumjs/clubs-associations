@@ -1,0 +1,150 @@
+/** What a bank file is made of: the bills of one day that may be in it, those that need a later day, and the files there are already. */
+import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
+import { dayIn } from "../../../i18n/format.ts";
+import { addDays, checkCreditorId, checkFile, checkIban, dueAfterNotice, fileDays, isDay, nextDue, NOTICE_DAYS, write } from "../../../sepa/index.ts";
+import { cents, cleanIban, day } from "../../../staff/ports/money.ts";
+import { today, type StaffPort } from "../../../staff/port.ts";
+
+const id = (v: unknown): string => String(v);
+
+export interface Apart {
+  bill: Row;
+  /** A new account since the last mail, or a mail that is not old enough. */
+  why: "account" | "notice";
+  since: string;
+  /** The day that works for it. */
+  due: string;
+}
+export interface Unfit { bill: Row; why: "no-mandate" | "holder" | "iban" | "own" | "reference" | "signed" }
+export interface Ready {
+  due: string;
+  run: Row | null;
+  bills: Row[];
+  total: number;
+  apart: Apart[];
+  unfit: Unfit[];
+  /** Bills of the same run whose debit is on another day by now. */
+  others: { due: string; count: number; total: number }[];
+  /** Files of the same day that were not withdrawn. */
+  files: Row[];
+  people: Map<string, Row>;
+  /** Names a bank could not read, and how the file writes them. */
+  written: { from: string; to: string }[];
+}
+/**
+ * Bills whose last debit came back and about which nobody has said yet what follows. They go into no file: whoever tries again
+ * gives the bill a new day first.
+ */
+export async function undecided(port: StaffPort, bills: readonly Row[]): Promise<Set<string>> {
+  const tried = bills.filter((b) => (num(b["tries"]) ?? 0) > 0);
+  if (tried.length === 0) return new Set();
+  const back = await port.rows("debit_lines", { where: [{ column: "bill_id", op: "in", value: tried.map((b) => b["id"]) }, { column: "state", op: "in", value: ["returned", "refused"] }] });
+  const last = new Map<string, string>();
+  for (const l of back) if ((last.get(id(l["bill_id"])) ?? "") < day(l["due_on"])!) last.set(id(l["bill_id"]), day(l["due_on"])!);
+  return new Set(tried.filter((b) => (last.get(id(b["id"])) ?? "") >= day(b["due_on"])!).map((b) => id(b["id"])));
+}
+/** Each line looked at as the file will be: one that a bank sends back would send back all the others with it, and is found before anything is saved. */
+function spoiling(bills: readonly Row[], mandates: ReadonlyMap<string, Row>, into: string): Map<string, Unfit["why"]> {
+  const held = bills.filter((b) => mandates.get(id(b["mandate_id"]))?.["state"] === "active");
+  const lines = held.map((b) => {
+    const m = mandates.get(id(b["mandate_id"]))!;
+    return { endToEnd: `B${id(b["id"])}`, cents: cents(b["balance"]), mandateRef: id(m["reference"]), signedOn: day(m["signed_on"]) ?? "", holder: write(str(m["holder"]) ?? "", 70).text, iban: cleanIban(m["iban"]), text: "Fees" };
+  });
+  const out = new Map<string, Unfit["why"]>();
+  for (const p of checkFile({ messageId: "CHECK", madeAt: "", dueOn: "", creditorName: "", creditorIban: into, creditorId: "", lines })) {
+    if (p.line === undefined) continue;
+    const why = p.code === "own-account" ? "own" : p.field === "mandateRef" ? "reference" : p.field === "iban" ? "iban" : p.field === "holder" ? "holder" : p.field === "signedOn" ? "signed" : null;
+    if (why !== null) out.set(p.line.slice(1), why);
+  }
+  return out;
+}
+/** `run-7` and `due-2027-02-22`: a file that does not exist yet is known by the day it is for. */
+export async function readyFor(port: StaffPort, asked: { run?: string; due?: string }): Promise<Ready | null> {
+  const named = asked.run === undefined ? null : await port.row("fee_runs", asked.run);
+  const due = asked.due ?? day(named?.["due_on"]);
+  if (due === null || due === undefined || !isDay(due)) return null;
+  const [all, files] = await Promise.all([
+    port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] }),
+    port.rows("debit_files", { where: [{ column: "due_on", op: "eq", value: due }] }),
+  ]);
+  const back = await undecided(port, all);
+  const open = all.filter((b) => yes(b["can_pay"]) && !back.has(id(b["id"])));
+  const mine = open.filter((b) => day(b["due_on"]) === due);
+  const mandates = byId(mine.length === 0 ? [] : await port.rows("mandates", { where: [{ column: "id", op: "in", value: [...new Set(mine.flatMap((b) => idOf(b["mandate_id"]) ?? []))] }] }));
+  const people = byId(mine.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(mine.map((b) => b["payer_id"]))] }] }));
+  // Asked for by its day alone, it is still the file of a run when all of its bills are from one.
+  const from = [...new Set(mine.map((b) => idOf(b["run_id"])))];
+  const run = named ?? (from.length === 1 && from[0] != null ? await port.row("fee_runs", from[0]) : null);
+  const out: Ready = { due, run, bills: [], total: 0, apart: [], unfit: [], others: [], files: files.filter((f) => f["state"] !== "withdrawn"), people, written: [] };
+  const bad = mine.length === 0 ? new Map<string, Unfit["why"]>() : spoiling(mine, mandates, cleanIban((await port.rows("settings"))[0]?.["creditor_iban"]));
+  const seen = new Set<string>();
+  for (const bill of mine) {
+    const mandate = mandates.get(id(bill["mandate_id"]));
+    const holder = write(str(mandate?.["holder"]) ?? "", 70);
+    if (mandate === undefined || mandate["state"] !== "active") { out.unfit.push({ bill, why: "no-mandate" }); continue; }
+    if (holder.text === "") { out.unfit.push({ bill, why: "holder" }); continue; }
+    if (!checkIban(str(mandate["iban"]) ?? "").ok) { out.unfit.push({ bill, why: "iban" }); continue; }
+    if ((day(mandate["signed_on"]) ?? "9999") > today(port)) { out.unfit.push({ bill, why: "signed" }); continue; }
+    const why = bad.get(id(bill["id"]));
+    if (why !== undefined) { out.unfit.push({ bill, why }); continue; }
+    const told = day(bill["noticed_on"]) ?? today(port);
+    const since = dayIn(id(mandate["created_at"]), port.zone());
+    // The mail named an account that is not the one any more, or left less than two weeks: the payer hears of it again.
+    if (since > told) out.apart.push({ bill, why: "account", since, due: dueAfterNotice(today(port), NOTICE_DAYS) });
+    else if (addDays(told, NOTICE_DAYS) > due) out.apart.push({ bill, why: "notice", since: told, due: dueAfterNotice(told, NOTICE_DAYS) });
+    else {
+      out.bills.push(bill);
+      out.total += cents(bill["balance"]);
+      if (holder.changed && !seen.has(holder.text)) { seen.add(holder.text); out.written.push({ from: str(mandate["holder"]) ?? "", to: holder.text }); }
+    }
+  }
+  if (run !== null) for (const [other, list] of groupBy(open.filter((b) => idOf(b["run_id"]) === id(run["id"]) && day(b["due_on"]) !== due).map((b) => ({ ...b, on: day(b["due_on"]) })), "on")) out.others.push({ due: other, count: list.length, total: list.reduce((n, b) => n + cents(b["balance"]), 0) });
+  return out;
+}
+
+export interface ClubAccount {
+  /** What the club has not filled in yet, or what can't be right. */
+  missing: ("name" | "iban" | "creditor")[];
+  last4: string;
+  /** The account the bank booked the last file into, when it is another one. */
+  before: string | null;
+  changedAt: string | null;
+  changedBy: string | null;
+  /** The year since when files go into this account. */
+  since: string | null;
+}
+export async function clubAccount(port: StaffPort, club: Row): Promise<ClubAccount> {
+  const iban = checkIban(str(club["creditor_iban"]) ?? "");
+  const missing: ClubAccount["missing"] = [];
+  if (write(str(club["creditor_name"]) ?? "", 70).text === "") missing.push("name");
+  if (!iban.ok) missing.push("iban");
+  if (!checkCreditorId(str(club["creditor_id"]) ?? "").ok) missing.push("creditor");
+  const gone = await port.rows("debit_files", { where: [{ column: "state", op: "in", value: ["sent", "booked"] }], order: "id.desc" });
+  const last = str(gone[0]?.["creditor_iban"]);
+  const now = iban.ok ? iban.iban : null;
+  const same = gone.filter((f) => f["creditor_iban"] === now).at(-1);
+  return { missing, last4: now?.slice(-4) ?? "–", before: last !== null && now !== null && last !== now ? last.slice(-4) : null, changedAt: str(club["account_changed_at"]), changedBy: str(club["account_changed_by"]), since: day(same?.["created_at"]) };
+}
+/** Numbers of files that no other installation of this club has used: the day the app was set up is part of them. */
+export const installOf = (club: Row): string => {
+  const at = Date.parse(id(club["created_at"]));
+  return Number.isNaN(at) ? "1" : Math.floor(at / 1000).toString(36).toUpperCase();
+};
+/** "SEPA-TSV-Ahornfeld-2027-02-15.xml", the second of a day with a number behind it. */
+export const nameOfFile = (club: Row, file: Row, same: readonly Row[]): string => {
+  const plain = write(str(club["short_name"]) ?? str(club["club_name"]) ?? "", 70).text.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+  const at = [...same].sort((a, b) => (num(a["number_seq"]) ?? 0) - (num(b["number_seq"]) ?? 0)).findIndex((f) => id(f["id"]) === id(file["id"]));
+  return `SEPA-${plain === "" ? "" : `${plain}-`}${day(file["due_on"])!}${same.length > 1 && at >= 0 ? `-${String(at + 1)}` : ""}.xml`;
+};
+/** A day that works after the first one has passed: two weeks for the mail and time enough for the bank. */
+export const newDay = (port: StaffPort): string => nextDue(today(port), today(port));
+
+export interface Waits { key: string; due: string; count: number; total: number; from: string; until: string }
+/** Every day for which debits wait without a file, the nearest first; and how many came back and wait for an answer. */
+export async function waitsFor(port: StaffPort): Promise<{ days: Waits[]; back: number }> {
+  const open = (await port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] })).filter((b) => yes(b["can_pay"]));
+  const back = await undecided(port, open);
+  const bills = open.filter((b) => !back.has(id(b["id"])));
+  const days = [...groupBy(bills.map((b) => ({ ...b, on: day(b["due_on"]) })), "on")].map(([due, list]) => ({ key: `due-${due}`, due, count: list.length, total: list.reduce((n, b) => n + cents(b["balance"]), 0), ...fileDays(due) })).sort((a, b) => (a.due < b.due ? -1 : 1));
+  return { days, back: back.size };
+}

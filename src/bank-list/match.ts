@@ -275,6 +275,25 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     const near = new Set(words.flatMap((word) => byWord.get(word) ?? []));
     byPayer(booking, i, [...near].filter((bill) => sameName(words, names.get(bill.id)!)), "name", false);
   }
+  // One transfer for two, with both names in the text: "Beitrag Schäfer und Möller". Only when exactly one set of bills makes the sum.
+  for (const [booking, i] of bookings.map((booking, i): [Booking, number] => [booking, i])) {
+    const so = result[i];
+    if (booking.kind !== "in" || booking.cents <= 0 || (so !== undefined && !(so.kind === "bills" && so.leftCents > 0 && so.why[0] === "name"))) continue;
+    const said = [...new Set([...wordsOf(booking.text), ...wordsOf(booking.name)])].filter((word) => word.length > 3);
+    const taken = new Map(so?.kind === "bills" ? so.parts.map((part) => [part.billId, part.cents]) : []);
+    const near = [...new Set(said.flatMap((word) => byWord.get(word) ?? []))].map((bill) => ({ bill, open: (open.get(bill.id) ?? 0) + (taken.get(bill.id) ?? 0) })).filter((one) => one.open > 0)
+      .sort((a, b) => Number(isPayer(booking, b.bill) !== null) - Number(isPayer(booking, a.bill) !== null));
+    const set = onlySum(near, booking.cents);
+    if (set === null || set.length < 2) continue;
+    for (const [id, cents] of taken) open.set(id, open.get(id)! + cents);
+    result[i] = pay(booking.cents, set, ["name", "amount"], false);
+  }
+  // Half a name and the exact sum: "Walter". Whoever fits is shown, and a person says who it was.
+  for (const [booking, i] of waiting()) {
+    const words = wordsOf(booking.name).filter((word) => word.length > 2);
+    const fits = openOf([...new Set(words.flatMap((word) => byWord.get(word) ?? []))]).filter((one) => one.open === booking.cents);
+    if (fits.length > 0 && fits.length <= 6) result[i] = { kind: "choose", sure: false, why: ["name", "amount"], billIds: fits.map((one) => one.bill.id), leftCents: booking.cents };
+  }
   return result.map((one) => one ?? { kind: "none" });
 }
 

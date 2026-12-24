@@ -27,10 +27,6 @@
   "state.broken": "這個頁面出了問題。",
   "state.unloadedSub": "你儲存過的內容都還在。",
   "state.loadAgain": "重新載入",
-  "money.net": "未稅金額",
-  "money.tax": "營業稅 {rate}%",
-  "money.taxAll": "營業稅",
-  "money.total": "合計",
   "refused.role": "你的角色不能這樣做。",
   "refused.state": "這裡剛才有了變動。請再看一次，然後決定。",
   "refused.locked": "這項已經不能再改。",
@@ -43,6 +39,5 @@
   "startup.title": "頁面無法啟動",
   "startup.noConfig": "頁面沒有連接",
   "startup.closed": "這個頁面尚未開放",
-  "common.notSaid": "未說明",
-  "money.taxOn": "{x} 的營業稅 {rate}%"
+  "common.notSaid": "未說明"
 }

@@ -329,8 +329,6 @@ export class World {
         for (const w of where) if (above === undefined || !meets(above, w)) no(w.column);
       }
       for (const [child, least] of Object.entries(move.requires?.children ?? {})) if (this.rows.get(child)!.filter((r) => alike(r[this.linkOf(child, t.ref)], row["id"])).length < least) no(child);
-      for (const [child, { via, release }] of Object.entries(states.children ?? {}))
-        if (release?.when.includes(move.to) === true) for (const r of this.rows.get(child)!) if (alike(r[via], row["id"])) for (const column of release.columns) r[column] = null;
     }
     if (!timed) this.links(t, row, before);
     this.complete(t, row);
@@ -349,7 +347,7 @@ export class World {
       const above = rule === undefined ? undefined : this.find(parent.ref, row[rule.via]);
       if (states === undefined || rule === undefined || above === undefined) continue;
       const state = String(above[states.column]);
-      const locked = rule.lock === true && states.lock?.when.includes(state) === true && !Object.keys(patch).every((c) => rule.release?.columns.includes(c) === true && rule.release.when.includes(state));
+      const locked = rule.lock === true && states.lock?.when.includes(state) === true && !(what === "change" && Object.keys(patch).length > 0 && Object.entries(patch).every(([c, v]) => empty(v) && rule.release?.columns.includes(c) === true && rule.release.when.includes(state)));
       const allowed = rule.parentIn ?? (what === "create" ? rule.createIn : rule.changeIn);
       if (locked || (allowed !== undefined && !allowed.includes(state))) refuse(409, "RECORD_LOCKED", `The ${parent.ref} row above it is ${state}.`, { table: parent.ref, state });
     }

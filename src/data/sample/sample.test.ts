@@ -1,0 +1,39 @@
+/** The made-up club: rows Adminium would take, a file that is up to date, and nothing real in it. */
+import { parseManifest, sampleBundleIssues, sampleBundleSchema } from "@adminiumjs/manifest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { num, type Row } from "../rows.ts";
+import { buildSample, memoryRows, SAMPLE_FILE, sampleWorld } from "./index.ts";
+
+const root = join(import.meta.dirname, "..", "..", "..");
+const world = sampleWorld();
+const rows = (ref: string): Row[] => world.rows.get(ref)!;
+
+describe("the made-up club", () => {
+  it("holds no row Adminium would refuse", () => expect(world.refused()).toEqual([]));
+  it("has 240 members, each with a number of their own, and everybody's fee has a payer", () => {
+    expect(rows("members")).toHaveLength(240);
+    expect(new Set(rows("members").map((m) => m["number_seq"])).size).toBe(240);
+    expect(rows("departments").map((d) => rows("department_members").filter((m) => m["department_id"] === d["id"]).length)).toEqual([58, 64, 52, 26]);
+    const pays = new Map(rows("household_people").map((h) => [h["person_id"], rows("households").find((x) => x["id"] === h["household_id"])!["payer_id"]]));
+    const payers = new Set(rows("members").map((m) => m["payer_id"] ?? pays.get(m["person_id"]) ?? m["person_id"]));
+    // A hundred and fifty households, and a grandmother who pays for one child.
+    expect(payers.size).toBe(151);
+  });
+  it("makes the trainings of the weeks ahead by itself", () => {
+    const first = rows("trainings").filter((t) => t["state"] === "planned");
+    expect(first.length).toBeGreaterThanOrEqual(7 * 5);
+  });
+});
+describe("the file an operator adds", () => {
+  const text = `${JSON.stringify(buildSample())}\n`;
+  it("is up to date (npm run sample)", () => expect(readFileSync(join(root, SAMPLE_FILE), "utf8") === text).toBe(true));
+  it("passes the checks Adminium runs before it adds it", () => expect(sampleBundleIssues(sampleBundleSchema.parse(JSON.parse(text)), parseManifest(JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"))))).toEqual([]));
+  it("is small, and has no address outside example.com", () => {
+    expect([...memoryRows().values()].reduce((n, list) => n + list.length, 0)).toBeLessThanOrEqual(2_400);
+    for (const [mail] of text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(mail.endsWith("example.com"), mail).toBe(true);
+    expect(num(memoryRows().get("settings")!.length)).toBe(1);
+  });
+});

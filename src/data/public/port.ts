@@ -3,6 +3,7 @@
  * the club's browser keys, `sample.ts` the made-up club in memory; a screen never knows which. What one page needs beyond a
  * door is a function over this port, in a file beside the screens that use it.
  */
+import type { PartKey } from "../../manifest/parts.ts";
 import type { Row } from "../rows.ts";
 import type { Door, KeyName } from "./doors.ts";
 
@@ -61,6 +62,8 @@ export interface PublicPort {
   currency(): string;
   /** What the club says of itself: its name, its address, its rules in words. Read before the first screen. */
   company(): Row;
+  /** Whether the club has this part switched on (`src/manifest/parts.ts`): the doors of one that is off are not there. */
+  has(part: PartKey): boolean;
   rows(door: Door, query?: DoorQuery): Promise<Row[]>;
   row(door: Door, id: string, whom?: ForWhom): Promise<Row | null>;
   /** A row's picture as the page shows it, or null when there is none. */

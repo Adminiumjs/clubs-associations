@@ -1,8 +1,8 @@
 /**
- * Dates, times and money in the page's language, on the company's clock.
+ * Dates, times and money in the page's language, on the club's clock.
  *
- * A moment is an ISO instant and is read in the company's zone, never the device's; a day is `YYYY-MM-DD` and no zone
- * moves it. Every language writes Western digits, so a time on the page is the time on the company's wall.
+ * A moment is an ISO instant and is read in the club's zone, never the device's; a day is `YYYY-MM-DD` and no zone
+ * moves it. Every language writes Western digits, so a time on the page is the time on the club's wall.
  */
 const latin = (locale: string): string => (locale.toLowerCase().startsWith("ar") ? `${locale}-u-nu-latn-ca-gregory` : locale);
 const english = (locale: string): boolean => locale.toLowerCase().startsWith("en");
@@ -29,7 +29,7 @@ export function dayIn(moment: string, zone: string): string {
   return formatter("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone }).format(new Date(moment));
 }
 
-/** "18:00" on the company's wall. */
+/** "18:00" on the club's wall. */
 export function timeIn(moment: string, zone: string): string {
   return formatter("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(moment));
 }

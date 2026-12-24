@@ -27,10 +27,6 @@
   "state.broken": "Noget gik galt på denne side.",
   "state.unloadedSub": "Det, du har gemt, er i sikkerhed.",
   "state.loadAgain": "Indlæs igen",
-  "money.net": "Netto",
-  "money.tax": "Moms {rate} %",
-  "money.taxAll": "Moms",
-  "money.total": "I alt",
   "refused.role": "Det må din rolle ikke.",
   "refused.state": "Det har ændret sig i mellemtiden. Se på det igen, og beslut så.",
   "refused.locked": "Det kan ikke længere ændres.",
@@ -43,6 +39,5 @@
   "startup.title": "Siden kunne ikke starte",
   "startup.noConfig": "Siden er ikke forbundet",
   "startup.closed": "Siden er ikke åben endnu",
-  "common.notSaid": "Ikke oplyst",
-  "money.taxOn": "Moms {rate} % af {x}"
+  "common.notSaid": "Ikke oplyst"
 }

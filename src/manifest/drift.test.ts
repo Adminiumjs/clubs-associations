@@ -23,18 +23,14 @@ describe("the manifest", () => {
   it("says every mail and text in English", () => {
     expect(Object.entries(MAIL_WORDS["en-US"]).filter(([, words]) => (words ?? "").trim() === "")).toEqual([]);
   });
-  it("shows a guide no column of money but the rates of their own, and the desk none of a tour's", () => {
-    // What a place costs stands on the guests' page.
-    const own = { program_prices: ["price"], guides: ["pay_tour", "pay_hour", "pay_guest"], departure_guides: ["pay"] } as Record<string, string[]>;
-    for (const [key, spared] of [["guide", own], ["desk", {} as Record<string, string[]>]] as const) {
-      const role = ROLES.find((r) => r.key === key)!;
-      const limits = role.limits as unknown as Record<string, { readable?: string[] }>;
-      for (const table of key === "guide" ? TABLES : TABLES.filter((t) => t.ref === "departures")) {
-        if (!role.permissions.includes(`table:@${table.ref}:read`)) continue;
-        const money = table.columns.filter((c) => c.type === "money").map((c) => c.ref).filter((c) => !(spared[table.ref] ?? []).includes(c));
-        const readable = limits[table.ref]?.readable;
-        for (const column of money) expect(readable !== undefined && !readable.includes(column), `${key}: ${table.ref}.${column}`).toBe(true);
-      }
+  it("shows a trainer no sum of money, no address and no account", () => {
+    const role = ROLES.find((r) => r.key === "trainer")!;
+    const limits = role.limits as unknown as Record<string, { readable?: string[] }>;
+    for (const table of TABLES) {
+      if (!role.permissions.includes(`table:@${table.ref}:read`)) continue;
+      const readable = limits[table.ref]?.readable;
+      for (const column of table.columns.filter((c) => c.type === "money" || /iban|street|zip|email|sign_in/.test(c.ref)))
+        expect(readable !== undefined && !readable.includes(column.ref), `${table.ref}.${column.ref}`).toBe(true);
     }
   });
 });

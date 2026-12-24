@@ -24078,51 +24078,51 @@
     "file": "seeds/clubs.sample.json",
     "people": [
       {
-        "key": "renate",
-        "name": "Renate Vogt",
-        "email": "renate.vogt@example.com",
-        "role": "board"
-      },
-      {
-        "key": "holger",
-        "name": "Holger Lindner",
-        "email": "holger.lindner@example.com",
-        "role": "treasurer"
-      },
-      {
         "key": "petra",
-        "name": "Petra Stamm",
-        "email": "petra.stamm@example.com",
-        "role": "secretary"
+        "name": "Petra Winkler",
+        "email": "petra.winkler@example.com",
+        "role": "board"
       },
       {
         "key": "murat",
         "name": "Murat Aydin",
         "email": "murat.aydin@example.com",
-        "role": "head"
+        "role": "treasurer"
       },
       {
         "key": "lena",
-        "name": "Lena Brandt",
-        "email": "lena.brandt@example.com",
+        "name": "Lena Hoffmann",
+        "email": "lena.hoffmann@example.com",
+        "role": "secretary"
+      },
+      {
+        "key": "ines",
+        "name": "Ines Albers",
+        "email": "ines.albers@example.com",
+        "role": "head"
+      },
+      {
+        "key": "tobias",
+        "name": "Tobias Renk",
+        "email": "tobias.renk@example.com",
         "role": "trainer"
       },
       {
-        "key": "sabine",
-        "name": "Sabine Kurz",
-        "email": "sabine.kurz@example.com",
+        "key": "goran",
+        "name": "Goran Ilic",
+        "email": "goran.ilic@example.com",
         "role": "child-protection"
       },
       {
-        "key": "dieter",
-        "name": "Dieter Hahn",
-        "email": "dieter.hahn@example.com",
+        "key": "ruth",
+        "name": "Ruth Seidel",
+        "email": "ruth.seidel@example.com",
         "role": "auditor"
       },
       {
-        "key": "nora",
-        "name": "Nora Feld",
-        "email": "nora.feld@example.com",
+        "key": "nils",
+        "name": "Nils Roth",
+        "email": "nils.roth@example.com",
         "role": "set-up"
       }
     ]

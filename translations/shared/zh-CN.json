@@ -27,10 +27,6 @@
   "state.broken": "这个页面出错了。",
   "state.unloadedSub": "你保存过的内容都在。",
   "state.loadAgain": "重新加载",
-  "money.net": "不含税金额",
-  "money.tax": "增值税 {rate}%",
-  "money.taxAll": "增值税",
-  "money.total": "合计",
   "refused.role": "你的角色不能这样做。",
   "refused.state": "这里刚才有了变化。请再看一遍，然后决定。",
   "refused.locked": "这项已不能再改。",
@@ -43,6 +39,5 @@
   "startup.title": "页面无法启动",
   "startup.noConfig": "页面没有连接",
   "startup.closed": "这个页面还没有开放",
-  "common.notSaid": "未说明",
-  "money.taxOn": "{x} 的增值税 {rate}%"
+  "common.notSaid": "未说明"
 }

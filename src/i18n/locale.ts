@@ -43,7 +43,7 @@ export function pickLanguage(...candidates: readonly (string | null | undefined)
   return "en-US";
 }
 
-const KEPT = "tours-language";
+const KEPT = "clubs-language";
 
 /** The choice this browser kept, or null. */
 export function keptLanguage(): Language | null {

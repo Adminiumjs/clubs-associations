@@ -131,6 +131,8 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     zone: () => site.timezone,
     currency: () => str(company["currency"]) ?? site.currency ?? "EUR",
     company: () => company,
+    // Where Adminium does not say: yes, and its own answers decide.
+    has: (part) => site.modules?.includes(part) ?? true,
     rows,
     row: async (door, id, whom) => (await rows(door, whom)).find((r) => String(r["id"]) === id) ?? null,
     picture: (door, row, column) => {

@@ -1,5 +1,5 @@
 /**
- * One text, or one a form where a number changes the words: `{"one": "{n} guest", "other": "{n} guests"}`. `{n}` is what is
+ * One text, or one a form where a number changes the words: `{"one": "{n} member", "other": "{n} members"}`. `{n}` is what is
  * counted, and the language's own rule picks the form, so Czech has three and Arabic six. A language whose words never
  * change with a number (Chinese) has one text. Read by the build too, so nothing here may touch the page.
  */

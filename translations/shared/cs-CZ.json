@@ -27,10 +27,6 @@
   "state.broken": "Na této stránce se něco pokazilo.",
   "state.unloadedSub": "Co jste uložili, je v bezpečí.",
   "state.loadAgain": "Načíst znovu",
-  "money.net": "Bez DPH",
-  "money.tax": "DPH {rate} %",
-  "money.taxAll": "DPH",
-  "money.total": "Celkem",
   "refused.role": "Vaše role to nedovoluje.",
   "refused.state": "Mezitím se to změnilo. Podívejte se na to znovu a pak rozhodněte.",
   "refused.locked": "Tohle už se nemění.",
@@ -43,6 +39,5 @@
   "startup.title": "Stránku se nepodařilo spustit",
   "startup.noConfig": "Stránka není propojená",
   "startup.closed": "Stránka ještě není otevřená",
-  "common.notSaid": "Neuvedeno",
-  "money.taxOn": "DPH {rate} % z {x}"
+  "common.notSaid": "Neuvedeno"
 }

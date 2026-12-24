@@ -1,4 +1,4 @@
-/** Days and times on the company's clock, as the lists write them. */
+/** Days and times on the club's clock, as the lists write them. */
 import { describe, expect, it } from "vitest";
 
 import { addDays, dayIn, formatFor, instantIn, mondayOf } from "./format.ts";
@@ -8,7 +8,7 @@ const ZONE = "Europe/Berlin";
 const six = instantIn("2026-10-15", "18:00", ZONE);
 
 describe("a moment", () => {
-  it("is read in the company's zone, whatever the device's", () => {
+  it("is read in the club's zone, whatever the device's", () => {
     expect(six).toBe("2026-10-15T16:00:00.000Z");
     expect(dayIn("2026-10-15T22:30:00Z", ZONE)).toBe("2026-10-16");
     // The night the clocks go back: 09:00 is winter time already.

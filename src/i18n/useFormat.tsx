@@ -1,4 +1,4 @@
-/** Dates and money as the company writes them, for every screen under it: its zone and currency, the page's language. */
+/** Dates and money as the club writes them, for every screen under it: its zone and currency, the page's language. */
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 import { formatFor, type Format } from "./format.ts";

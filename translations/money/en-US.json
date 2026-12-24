@@ -14,7 +14,8 @@
   "mo.way.label": "Where this run stands",
   "mo.way.look": "Second look",
   "mo.way.told": "Announced",
-  "mo.way.from": "from {d}",
+  "mo.way.fromUntil": "{a} to {b}",
+  "mo.way.checked": "Checked",
   "mo.way.here": "You are here",
   "mo.run.title": "Fees {term}",
   "mo.run.hoursTitle": "Hours {term}",
@@ -344,7 +345,7 @@
   "mo.after.how": "{a} by mail, {b} by letter.",
   "mo.after.next": "What comes next",
   "mo.after.window": "{a} to {b}",
-  "mo.after.fileDo": "The bank file is made and uploaded.",
+  "mo.after.fileDo": "Make the bank file and upload it.",
   "mo.after.fileSub": "{n} debits, together {m}. {d} is the last day without a hurry.",
   "mo.after.bank": "The bank collects the debits.",
   "mo.after.bankSub": "Transfers should be there by then too.",
@@ -472,6 +473,7 @@
   "mo.odd.turned_18_self": "{first} turned 18 on {d} and pays without a parent from now on. Is that right?",
   "mo.odd.account": "Another account, or a transfer",
   "mo.why.inside": "in the price of “{fee}”",
+  "mo.way.of": "{name}, step {a} of {b}",
   "mo.debits": {
     "one": "{n} debit",
     "other": "{n} debits"

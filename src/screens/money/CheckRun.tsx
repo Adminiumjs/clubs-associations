@@ -5,7 +5,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Saving, Sum, Way } from "../../components/club.tsx";
+import { Next, NextTo, Saving, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Go, Icon, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
@@ -21,7 +21,7 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { BillTable, readNames, shownOf, type Names, type Shown } from "./Bills.tsx";
 import { again, free, isAnswered, later, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing, type Question, type Said } from "./logic/check.ts";
 import { Ask, BigDay, firstOf, Head, keepHere, kept, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay, useWide } from "./parts.tsx";
-import { useRunSteps } from "./steps.tsx";
+import { RunWay } from "./steps.tsx";
 
 /** The usual day: weeks after the term begins, or as soon as everybody can be told in time. Always one the banks work. */
 export const usualDue = (port: StaffPort, club: Row, term: string): string => {
@@ -74,7 +74,6 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
   const [price, setPriceFor] = useState<{ payer: string; member?: string } | null>(null);
   const [day, setDay] = useState(false);
   const first = useRef<HTMLDivElement>(null);
-  const steps = useRunSteps(run.dueOn);
   const wide = useWide();
   const sizes = useMemo(() => partSizes(result), [result]);
   useStay(saving.busy);
@@ -143,7 +142,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
     </>
   );
   return (
-    <MoneyPage title={title} onBack={() => goStaff("runs")} top={<Way label={t("mo.way.label")} now={0} steps={steps} />} side={side}
+    <MoneyPage title={title} onBack={() => goStaff("runs")} top={<RunWay now={0} due={run.dueOn} />} side={side}
       act={act === null ? undefined : <>{act}{(wide || open.length === 0) && totals.payers > 0 && other === undefined && errors.length === 0 ? <p className="sm">{t("mo.check.savingMails")}</p> : null}{wide ? notes : null}</>}
       brief={<span>{t("mo.check.paidOn")}<br /><b className="hd" style={{ fontSize: 19 }}>{f.day(run.dueOn)}</b></span>}>
       <Head name={title} no={totals.payers} hollow note={t(other === undefined ? "mo.check.draft" : "mo.check.draftSaved")}>{said2}{waiting > 0 ? <> {t("mo.check.waiting", { n: waiting })}</> : null}</Head>

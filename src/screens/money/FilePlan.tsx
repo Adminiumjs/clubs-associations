@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Sum, Way } from "../../components/club.tsx";
+import { Next, NextTo, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Btn, Go, Say, Tick } from "../../components/ui.tsx";
 import { num, str } from "../../data/rows.ts";
@@ -15,7 +15,7 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { Checked, FileSteps, FileSums } from "./FileSteps.tsx";
 import { clubAccount, installOf, newDay, readyFor, type Apart } from "./logic/file.ts";
 import { BigDay, Ends, Going, Head, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
-import { useRunSteps } from "./steps.tsx";
+import { RunWay } from "./steps.tsx";
 
 export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: string; due?: string } }) {
   const { t, rich, list } = useI18n();
@@ -30,7 +30,6 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   const [tried, setTried] = useState(false);
   const [quiet, setQuiet] = useState<"looking" | "unknown" | null>(null);
   const [moving, setMoving] = useState<{ done: number; of: number } | null>(null);
-  const steps = useRunSteps(read.status === "ready" ? (read.value.ready?.due ?? today(port)) : today(port), 3);
   useStay(saving.busy);
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
   const { ready, account, who } = read.value;
@@ -83,7 +82,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   const all = [...bills, ...apart.map((a) => a.bill), ...unfit.map((u) => u.bill)];
   const sums = <FileSums lines={[{ key: "in", text: rich("mo.file.inThis", { n: <b>{bills.length}</b> }), cents: total }, ...(apart.length === 0 ? [] : [{ key: "apart", text: rich("mo.file.inSecond", { n: <b>{apart.length}</b> }), cents: apart.reduce((n, a) => n + cents(a.bill["balance"]), 0) }]), ...ready.others.map((o) => ({ key: o.due, text: rich("mo.file.onOther", { n: <b>{o.count}</b>, d: f.day(o.due) }), cents: o.total }))]} total={{ text: t("mo.file.byDebit", { n: all.length + ready.others.reduce((n, o) => n + o.count, 0) }), cents: all.reduce((n, b) => n + cents(b["balance"]), 0) + ready.others.reduce((n, o) => n + o.total, 0) }} />;
   const shell = (one: { head: ReactNode; act?: ReactNode; body?: ReactNode; dayLabel?: string; dayNote?: string }) => (
-    <MoneyPage title={title} onBack={back} top={ready.run === null ? undefined : <Way label={t("mo.way.label")} now={3} steps={steps} />} act={one.act} side={<><BigDay label={one.dayLabel ?? t("mo.file.debitedOn")} at={due}>{one.dayNote}</BigDay>{sums}</>}>
+    <MoneyPage title={title} onBack={back} top={ready.run === null ? undefined : <RunWay now={3} due={due} run={ready.run} />} act={one.act} side={<><BigDay label={one.dayLabel ?? t("mo.file.debitedOn")} at={due}>{one.dayNote}</BigDay>{sums}</>}>
       {one.head}
       <Failed saving={saving} onRetry={moment === "too-late" ? late : make} />
       {moving === null ? null : <Going done={moving.done} of={moving.of} />}

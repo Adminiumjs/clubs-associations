@@ -72,9 +72,10 @@ function mandates(s: Sample): Map<string, Pays> {
   };
   for (const [name, p] of all) {
     const moved = name === NADIA.name;
-    add(mandateOf(name), p, moved ? { state: "ended", last_used_on: "2026-02-16", over_on: NADIA.told.slice(0, 10) } : { last_used_on: DUE });
+    const closed = BACK.some((b) => b.name === name && b.reason === "AC04");
+    add(mandateOf(name), p, moved ? { state: "ended", last_used_on: "2026-02-16", over_on: NADIA.told.slice(0, 10) } : { last_used_on: DUE, ...(closed ? { state: "ended", over_on: "2027-02-18" } : {}) });
     if (moved) add(mandateOf("new"), { ...p, mandate: NADIA.reference, last4: NADIA.last4, since: NADIA.told.slice(0, 10) }, { how: "typed", typed_at: NADIA.told, last_used_on: NADIA.due });
-    s.change(`person:${name}`, { mandate_id: link(moved ? mandateOf("new") : mandateOf(name)) });
+    if (!closed) s.change(`person:${name}`, { mandate_id: link(moved ? mandateOf("new") : mandateOf(name)) });
   }
   return all;
 }

@@ -37,12 +37,12 @@ export function FileList({ port }: { port: StaffPort }) {
       </Head>
       {waits.length === 0 ? null : (
         <Sect title={t("mo.files.waits")}>
-          <ul className="mo-rows">{waits.map((w) => <li key={w.key}><span className="grow"><Go {...to(w.key)}><b>{t("mo.files.for", { d: f.day(w.due) })}</b></Go><br /><span className="mut">{t("mo.files.window", { n: w.count, a: f.day(w.from), b: f.day(w.until) })}</span></span><Sum of={w.total / 100} /></li>)}</ul>
+          <ul className="mo-rows far">{waits.map((w) => <li key={w.key}><span className="grow"><Go {...to(w.key)}><b>{t("mo.files.for", { d: f.day(w.due) })}</b></Go><br /><span className="mut">{t("mo.files.window", { n: w.count, a: f.day(w.from), b: f.day(w.until) })}</span></span><Sum of={w.total / 100} /></li>)}</ul>
         </Sect>
       )}
       {files.length === 0 ? null : (
         <Sect title={t("mo.files.all")}>
-          <ul className="mo-rows">{files.map((x) => <li key={String(x["id"])}><span className="grow"><Go {...to(String(x["id"]))}><b>{t("mo.files.for", { d: f.dayYear(day(x["due_on"])!) })}</b></Go><br /><span className="mut">{t("mo.debits", { n: num(x["count"]) ?? 0 })}</span></span><StateChip of="files" state={x["state"]} /><Sum of={x["total"]} /></li>)}</ul>
+          <ul className="mo-rows far">{files.map((x) => <li key={String(x["id"])}><span className="grow"><Go {...to(String(x["id"]))}><b>{t("mo.files.for", { d: f.dayYear(day(x["due_on"])!) })}</b></Go><br /><span className="mut">{t("mo.debits", { n: num(x["count"]) ?? 0 })}</span></span><StateChip of="files" state={x["state"]} /><Sum of={x["total"]} /></li>)}</ul>
         </Sect>
       )}
     </MoneyPage>

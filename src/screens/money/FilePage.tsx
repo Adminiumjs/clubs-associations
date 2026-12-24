@@ -17,15 +17,17 @@ import { FileSteps, FileSums } from "./FileSteps.tsx";
 import { nameOfFile, newDay } from "./logic/file.ts";
 import { fold } from "./logic/find.ts";
 import { settleBy } from "./logic/settle.ts";
-import { BigDay, Ends, Going, Head, keepHere, kept, MoneyPage, NotYet, Note, Sect, useRows, useStay } from "./parts.tsx";
+import { BigDay, Ends, Going, Head, keepHere, kept, MoneyPage, NotYet, Note, Sect, useRows, useStay, useWide } from "./parts.tsx";
+import { RunWay } from "./steps.tsx";
 
-interface Read { file: Row; lines: Row[]; same: Row[]; people: Map<string, Row> }
+interface Read { file: Row; run: Row | null; lines: Row[]; same: Row[]; people: Map<string, Row> }
 async function readFile(port: StaffPort, id: string): Promise<Read | null> {
   const file = await port.row("debit_files", id);
   if (file === null) return null;
-  const [lines, near] = await Promise.all([port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: id }] }), port.rows("debit_files", { where: [{ column: "due_on", op: "eq", value: day(file["due_on"]) }], order: "id.asc" })]);
+  const of = idOf(file["run_id"]);
+  const [run, lines, near] = await Promise.all([of === null ? null : port.row("fee_runs", of), port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: id }] }), port.rows("debit_files", { where: [{ column: "due_on", op: "eq", value: day(file["due_on"]) }], order: "id.asc" })]);
   const payers = [...new Set(lines.map((l) => l["payer_id"]))];
-  return { file, lines, same: near.filter((x) => x["state"] !== "withdrawn"), people: byId(payers.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: payers }] })) };
+  return { file, run, lines, same: near.filter((x) => x["state"] !== "withdrawn"), people: byId(payers.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: payers }] })) };
 }
 export function FilePage({ port, id }: { port: StaffPort; id: string }) {
   const { t } = useI18n();
@@ -35,7 +37,7 @@ export function FilePage({ port, id }: { port: StaffPort; id: string }) {
   if (read.value === null) return <MoneyPage title={t("nav.bankfile")} onBack={() => goStaff("bankfile", "all")}><Empty act={<Btn onClick={() => goStaff("bankfile", "all")}>{t("mo.files.all")}</Btn>}>{t("mo.file.gone")}</Empty></MoneyPage>;
   return <Stage key={String(read.value.file["state"])} port={port} read={read.value} />;
 }
-function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort; read: Read }) {
+function Stage({ port, read: { file, run: ofRun, lines, same, people } }: { port: StaffPort; read: Read }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const club = useStaff((s) => s.club);
@@ -99,9 +101,11 @@ function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort;
     changed();
     goStaff("bankfile", `due-${next}`);
   });
+  const wide = useWide();
+  const at5 = state === "made" ? 3 : state === "sent" ? 4 : 5;
   const back = () => (run === null ? goStaff("bankfile", "all") : goStaff("run", run));
   const shell = (one: { head: ReactNode; act?: ReactNode; body?: ReactNode; day?: string; note?: string }) => (
-    <MoneyPage title={title} onBack={view === "plain" ? back : () => setView("plain")} act={one.act} side={<><BigDay label={one.day ?? t("mo.file.debitedOn")} at={due}>{one.note}</BigDay><FileSums lines={[{ key: "in", text: rich("mo.file.inThis", { n: <b>{count}</b> }), cents: total }]} />{same.length > 1 ? <div className="col"><p>{t("mo.file.ofFiles", { a: at + 1, b: same.length })}</p>{same.filter((x) => String(x["id"]) !== id).map((x) => <p key={String(x["id"])} className="row wrap"><Go href={hrefOf("bankfile", String(x["id"]))} onGo={() => goStaff("bankfile", String(x["id"]))}>{t("mo.file.otherFile", { n: num(x["count"]) ?? 0 })}</Go><StateChip of="files" state={x["state"]} /></p>)}</div> : null}</>}>
+    <MoneyPage title={title} onBack={view === "plain" ? back : () => setView("plain")} top={ofRun === null || state === "withdrawn" ? undefined : <RunWay now={at5} due={due} run={ofRun} />} act={one.act} side={<><BigDay label={one.day ?? t("mo.file.debitedOn")} at={due}>{one.note}</BigDay><FileSums lines={[{ key: "in", text: rich("mo.file.inThis", { n: <b>{count}</b> }), cents: total }]} />{same.length > 1 ? <div className="col"><p>{t("mo.file.ofFiles", { a: at + 1, b: same.length })}</p>{same.filter((x) => String(x["id"]) !== id).map((x) => <p key={String(x["id"])} className="row wrap"><Go href={hrefOf("bankfile", String(x["id"]))} onGo={() => goStaff("bankfile", String(x["id"]))}>{t("mo.file.otherFile", { n: num(x["count"]) ?? 0 })}</Go><StateChip of="files" state={x["state"]} /></p>)}</div> : null}</>}>
       {one.head}
       <Failed saving={saving} onRetry={changed} />
       {fault === null ? null : <Say tone="danger" icon="circle-alert" title={t(fault === "other" ? "mo.file.otherText" : "mo.file.unwritable")}>{t(fault === "other" ? "mo.file.otherTextSub" : "mo.file.unwritableSub")}</Say>}
@@ -126,12 +130,14 @@ function Stage({ port, read: { file, lines, same, people } }: { port: StaffPort;
         body: <><Sect title={t("mo.file.lateTitle")}><p>{t("mo.file.lateSub")}</p><div style={{ paddingTop: 14 }}><BigDay label={t("mo.file.nextDay")} at={next} /></div></Sect><Note icon="info">{t("mo.file.lateButSent")}</Note><div><Btn busy={saving.busy} onClick={sent}>{t("mo.file.sent")}</Btn></div></>,
         act: <Next line={t("mo.file.newMails", { n: count })} busy={saving.busy} onPress={moveOn}>{t("mo.day.take", { d: f.day(next) })}</Next>,
       });
+    const press = !down ? <Next icon="download" line={t("mo.file.by", { d: f.day(until) })} busy={saving.busy} onPress={download}>{t("mo.file.download")}</Next>
+      : <Next line={t("mo.file.showed", { m })} busy={saving.busy} onPress={sent}>{t("mo.file.sent")}</Next>;
     const open = !down ? (
-      <>{row}<p>{t("mo.file.how")}</p><Next icon="download" line={t("mo.file.by", { d: f.day(until) })} busy={saving.busy} onPress={download}>{t("mo.file.download")}</Next><p className="sm mut">{t("mo.file.twice")}</p><div><Btn kind="quiet" onClick={() => setDown(true)}>{t("mo.file.haveIt")}</Btn></div></>
+      <>{row}<p>{t("mo.file.how")}</p>{wide ? press : null}<p className="sm mut">{t("mo.file.twice")}</p><div><Btn kind="quiet" onClick={() => setDown(true)}>{t("mo.file.haveIt")}</Btn></div></>
     ) : (
-      <><p>{t("mo.file.took", { n: count, m })}</p><Next line={t("mo.file.showed", { m })} busy={saving.busy} onPress={sent}>{t("mo.file.sent")}</Next><div className="row wrap" style={{ gap: 24 }}><Btn icon="download" onClick={download}>{t("mo.file.downAgain")}</Btn><Btn kind="quiet" onClick={() => setView("back")}>{t("mo.file.saidNo")}</Btn></div></>
+      <><p>{t("mo.file.took", { n: count, m })}</p>{wide ? press : null}<div className="row wrap" style={{ gap: 24 }}><Btn icon="download" onClick={download}>{t("mo.file.downAgain")}</Btn><Btn kind="quiet" onClick={() => setView("back")}>{t("mo.file.saidNo")}</Btn></div></>
     );
-    return shell({ head: <Head name={title} no={count} hollow icon="landmark" note={t("mo.file.nothingMoves")}>{rich("mo.file.sum", { n: count, m: <b>{m}</b>, d: f.day(due), u: <b>{f.day(until)}</b> })}</Head>, note: t("mo.file.untilThen"), body: <FileSteps now={down ? 3 : 2} open={open} done={{ 1: t("mo.file.checked"), 2: rich("mo.file.downAs", { f: name }) }} /> });
+    return shell({ head: <Head name={title} no={count} hollow icon="landmark" note={t("mo.file.nothingMoves")}>{rich("mo.file.sum", { n: count, m: <b>{m}</b>, d: f.day(due), u: <b>{f.day(until)}</b> })}</Head>, note: t("mo.file.untilThen"), act: wide ? undefined : press, body: <FileSteps now={down ? 3 : 2} open={open} done={{ 1: t("mo.file.checked"), 2: rich("mo.file.downAs", { f: name }) }} /> });
   }
   if (state === "sent") {
     if (view === "short") return shell({ head: <Head name={title} no={count}>{t("mo.file.short", { n: count, m })}</Head>, body: <Missing lines={lines} total={total} people={people} busy={saving.busy} onDone={book} onBack={() => setView("plain")} /> });

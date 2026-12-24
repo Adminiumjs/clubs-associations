@@ -196,7 +196,7 @@ function Wall({ rows, departments, from, onClose }: { rows: readonly Fee[]; depa
         <p><b><bdi>{str(club["club_name"])}</bdi></b></p>
         <h2 style={{ fontSize: 34 }}>{t("mo.sheet.name")}</h2>
         <p>{t("mo.sheet.valid", { d: f.dayYear(from) })}</p>
-        <table className="tbl" style={{ marginTop: 24 }}><tbody>{rows.flatMap((r) => pricesOf(r).map((p, i) => <tr key={`${r.code}-${String(i)}`}><td>{i === 0 ? <b><bdi>{r.name}</bdi></b> : <span style={{ paddingInlineStart: 18 }}>{step(p)}</span>}{i === 0 && r.for === "department" && str(departments.get(String(r.departmentId))?.["name"]) !== r.name ? <span className="mut"> {str(departments.get(String(r.departmentId))?.["name"])}</span> : null}{i === 0 ? <Under fee={r} price={p} /> : null}</td><td className="end"><Sum of={p.amount / 100} /></td></tr>))}</tbody></table>
+        <table className="tbl" style={{ marginTop: 24 }}><tbody>{rows.flatMap((r) => pricesOf(r).map((p, i) => <tr key={`${r.code}-${String(i)}`}><td style={i === 0 ? undefined : { paddingInlineStart: 18 }}>{i === 0 ? <b><bdi>{r.name}</bdi></b> : step(p)}{i === 0 && r.for === "department" && str(departments.get(String(r.departmentId))?.["name"]) !== r.name ? <span className="mut"> {str(departments.get(String(r.departmentId))?.["name"])}</span> : null}{i === 0 ? <Under fee={r} price={p} /> : null}</td><td className="end"><Sum of={p.amount / 100} /></td></tr>))}</tbody></table>
       </Paper>
     </div>
   );

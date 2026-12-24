@@ -177,7 +177,7 @@ export async function giveBack(port: StaffPort, club: Row, { line, reason, on, t
     await cameBack(port, id(line["id"]), reason, on, took);
     await closeFile(port, id(line["file_id"]));
   }
-  await comesNext(port, club, now, next, on);
+  await comesNext(port, club, { ...now, reason }, next, on);
 }
 async function putCharge(port: StaffPort, line: Row, charge: number, words: string): Promise<void> {
   if (charge > 0 && (await port.rows("dues", { where: [{ column: "returned_line_id", op: "eq", value: line["id"] }] })).length === 0)
@@ -185,6 +185,8 @@ async function putCharge(port: StaffPort, line: Row, charge: number, words: stri
 }
 /** What follows a debit that came back. Each step looks first whether it is done. */
 export async function comesNext(port: StaffPort, club: Row, line: Row, next: Next, on: string): Promise<void> {
+  // The bank says that the account or the permission is no good: no debit from it again, whatever comes next.
+  if (["new-mandate", "stop"].includes(reasonOf(str(line["reason"])).next)) await endMandate(port, id(line["payer_id"]), idOf(line["mandate_id"]));
   if (next === "later") return;
   const bill = (await port.row("bills", id(line["bill_id"])))!;
   if (next === "again") return moveDue(port, [bill], againOn(port, club));

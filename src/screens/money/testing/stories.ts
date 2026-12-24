@@ -28,6 +28,13 @@ const add = (world: World, table: string, row: Row): Row => {
   return made;
 };
 
+/** Before their debit came back, the account of Irina Petrov was as good as any. */
+function stillGood(world: World): void {
+  const irina = personOf(world, "Irina Petrov");
+  const mandate = world.rows.get("mandates")!.find((m) => String(m["payer_id"]) === id(irina))!;
+  Object.assign(mandate, { state: "active", over_on: null });
+  irina["mandate_id"] = mandate["id"];
+}
 /** Sunday 17 January: nothing billed for 2027 yet, and the year before as it was. */
 export function january(world: World, last = true): void {
   world.setNow(at("2027-01-17 20:10"));
@@ -47,6 +54,7 @@ export function january(world: World, last = true): void {
     if (h?.mandateUsed !== undefined) m["lapses_on"] = "2027-03-12";
   }
   for (const p of world.rows.get("proofs")!) if (nameOf(world, world.rows.get("members")!.find((m) => id(m) === String(p["member_id"]))?.["person_id"]) === "Carla Bruns") p["valid_until"] = "2026-09-30";
+  stillGood(world);
   if (last) lastYear(world, now);
   settle(world);
 }
@@ -89,6 +97,7 @@ export function beforeList(world: World): void {
   for (const f of world.rows.get("debit_files")!) f["state"] = "sent";
   for (const l of world.rows.get("debit_lines")!) Object.assign(l, { state: "sent", reason: null, returned_on: null, bank_charge: null });
   world.rows.get("accounts")![0]!["list_until"] = null;
+  stillGood(world);
   settle(world);
 }
 /** What the bank's page gives for it: 24 lines, as a German savings bank writes them. */

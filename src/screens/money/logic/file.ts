@@ -45,8 +45,8 @@ export async function undecided(port: StaffPort, bills: readonly Row[]): Promise
 }
 /** `run-7` and `due-2027-02-22`: a file that does not exist yet is known by the day it is for. */
 export async function readyFor(port: StaffPort, asked: { run?: string; due?: string }): Promise<Ready | null> {
-  const run = asked.run === undefined ? null : await port.row("fee_runs", asked.run);
-  const due = asked.due ?? day(run?.["due_on"]);
+  const named = asked.run === undefined ? null : await port.row("fee_runs", asked.run);
+  const due = asked.due ?? day(named?.["due_on"]);
   if (due === null || due === undefined || !isDay(due)) return null;
   const [all, files] = await Promise.all([
     port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] }),
@@ -57,6 +57,9 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
   const mine = open.filter((b) => day(b["due_on"]) === due);
   const mandates = byId(mine.length === 0 ? [] : await port.rows("mandates", { where: [{ column: "id", op: "in", value: [...new Set(mine.flatMap((b) => idOf(b["mandate_id"]) ?? []))] }] }));
   const people = byId(mine.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(mine.map((b) => b["payer_id"]))] }] }));
+  // Asked for by its day alone, it is still the file of a run when all of its bills are from one.
+  const from = [...new Set(mine.map((b) => idOf(b["run_id"])))];
+  const run = named ?? (from.length === 1 && from[0] != null ? await port.row("fee_runs", from[0]) : null);
   const out: Ready = { due, run, bills: [], total: 0, apart: [], unfit: [], others: [], files: files.filter((f) => f["state"] !== "withdrawn"), people, written: [] };
   const seen = new Set<string>();
   for (const bill of mine) {

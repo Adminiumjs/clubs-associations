@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../app/address.ts";
-import { Next, NextTo, Past, Saving, Sum, Way, type Happened } from "../../components/club.tsx";
+import { Next, NextTo, Past, Saving, Sum, type Happened } from "../../components/club.tsx";
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Empty, TextArea } from "../../components/ui.tsx";
@@ -23,7 +23,7 @@ import { Totals } from "./CheckRun.tsx";
 import { BillLetters } from "./Letters.tsx";
 import { leftOut, NOTHING_SAID, questionsOf, type Said } from "./logic/check.ts";
 import { BigDay, CopyLink, Head, keepHere, kept, MoneyPage, nameOf, namesOf, Note, NotYet, Sect, useRows, useStay } from "./parts.tsx";
-import { useRunSteps } from "./steps.tsx";
+import { RunWay } from "./steps.tsx";
 
 interface Read {
   run: Row;
@@ -137,11 +137,10 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const back = () => go("taking", async () => { await takeBack(port, id); });
 
   const now = state === "writing" ? (whole ? 1 : 0) : state === "checked" ? 1 : read.files.some((x) => x["state"] === "booked") ? 5 : fileMoment(due, today(port)) === "too-early" && read.files.length === 0 ? 2 : read.files.some((x) => x["state"] === "sent") ? 4 : 3;
-  const steps = useRunSteps(due, now);
   const link = hrefOf("run", id);
   const failed = <Failed saving={saving} onRetry={() => (doing === "going" ? goOn() : doing === "telling" ? tellAll() : changed())} />;
   const page = (one: { head: ReactNode; act?: ReactNode; side?: ReactNode; children?: ReactNode }) => (
-    <MoneyPage title={title} onBack={() => goStaff("runs")} top={<Way label={t("mo.way.label")} now={now} steps={steps} />} side={one.side} act={one.act}>
+    <MoneyPage title={title} onBack={() => goStaff("runs")} top={<RunWay now={now} due={due} run={run} />} side={one.side} act={one.act}>
       {one.head}
       {failed}
       {one.children}
@@ -151,7 +150,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     </MoneyPage>
   );
   const dropBtn = <Btn kind="quiet" onClick={() => setAsk("drop")}>{t("mo.run.drop")}</Btn>;
-  const side = <><BigDay label={t("mo.check.paidOn")} at={due} /><Totals result={{ totals }} /></>;
+  const side = <><BigDay label={t("mo.check.paidOn")} at={due}>{t("mo.check.bankWorks")}</BigDay><Totals result={{ totals }} /></>;
 
   // ── saving, or stopped half way ──
   if (saving.busy && (doing === "going" || doing === "telling") && part !== null) {

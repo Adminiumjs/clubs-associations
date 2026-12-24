@@ -120,7 +120,7 @@ export default function Behind({ port }: ScreenProps) {
   );
 }
 function Table({ rows, what }: { rows: readonly Late[]; what: (l: Late) => ReactNode }) {
-  const { t } = useI18n();
+  const { t, colon } = useI18n();
   const f = useFormat();
   return (
     <table className="tbl rule mo-tbl">
@@ -132,9 +132,9 @@ function Table({ rows, what }: { rows: readonly Late[]; what: (l: Late) => React
             <tr key={String(l.payer["id"])}>
               <td><b><bdi>{str(l.payer["name"])}</bdi></b>{byPost(l.payer) ? <span className="row" style={{ display: "inline-flex", gap: 5, marginInlineStart: 8, verticalAlign: -4 }}><Icon name="mail-x" size={18} />{t("mo.byPost")}</span> : null}</td>
               <td className="wide">{what(l)}</td>
-              <td className="wide">{f.dayYear(l.since)}</td>
-              <td className="wide">{level === 0 ? <span className="mut">{t("mo.late.none")}</span> : t("mo.late.count", { n: level })}</td>
-              <td className="end"><Sum of={l.open / 100} /></td>
+              <td className="wide"><span className="mo-l mut">{t("mo.late.since")}{colon}</span>{f.dayYear(l.since)}</td>
+              <td className="wide"><span className="mo-l mut">{t("mo.late.reminders")}{colon}</span>{level === 0 ? <span className="mut">{t("mo.late.none")}</span> : t("mo.late.count", { n: level })}</td>
+              <td className="end up"><Sum of={l.open / 100} /></td>
             </tr>
           );
         })}

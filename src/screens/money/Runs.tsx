@@ -67,7 +67,7 @@ export default function Runs({ port }: ScreenProps) {
       {!treasurer && open === undefined ? <Note icon="info">{t("mo.runs.board")}</Note> : null}
       {runs.length === 0 ? null : (
         <Sect title={t("mo.runs.all")}>
-          <ul className="mo-rows">
+          <ul className="mo-rows far">
             {runs.map((r) => <li key={String(r["id"])}><span className="grow"><Go {...run(String(r["id"]))}><b><bdi>{String(r["title"])}</bdi></b></Go><br /><span className="mut">{t("mo.runs.due", { n: num(r["payers"]) ?? 0, d: f.dayYear(day(r["due_on"])!) })}</span></span><StateChip of="runs" state={r["state"]} /><Sum of={r["wanted"]} /></li>)}
           </ul>
         </Sect>

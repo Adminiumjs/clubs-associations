@@ -140,7 +140,7 @@ export class World {
     return who.roles.length === 0 || this.held(who, ref, action).length > 0;
   }
   private need(who: Who, ref: string, action: Action): void {
-    if (!this.can(who, ref, action)) refuse(403, "FORBIDDEN", "Your role may not do this.", { table: ref, action });
+    if (!this.can(who, ref, action)) refuse(403, "TABLE_FORBIDDEN", "Your role may not do this.", { table: ref, action });
   }
   /** What this person's roles leave of a table's columns, or null for all of them. Two roles add up. */
   private limited(who: Who, ref: string, action: Action, what: "readable" | "creatable" | "writable"): Set<string> | null {

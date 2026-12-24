@@ -137,7 +137,7 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
       title: t("office.today.parent", { name: someone(guardian), child: list(children.map((m) => str(all.people.get(String(m["person_id"]))?.["first_name"]) ?? "")) }), sub: t("office.today.parentSub"), act: look("member", String(children[0]!["id"])),
     });
   }
-  if (me.can("members", "update")) {
+  if (me.can("notices", "update")) {
     // Whoever pays may be no member: then what is known of them stands with somebody they pay for.
     const reach = new Map(hereOf);
     for (const m of hereOf.values()) {

@@ -3,11 +3,11 @@
  *
  *   board             everything about members and meetings; of the money the bills, and of an account its last four. Announces a
  *                     run somebody else made, closes a year, and is the only one to strike a member or change the settings.
- *   treasurer         fees, bank, gifts and the book. Nobody else reads an account number.
- *   secretary         people, members, applications, meetings. Whether a bill is paid, and no amount.
+ *   treasurer         fees, bank, gifts and the book, who pays for whom and what a household pays. Nobody else reads an account number.
+ *   secretary         people, members, applications, proofs, meetings. Whether a bill is paid, and no amount.
  *   head              their own departments: groups, training, helpers, hours.
  *   trainer           their own groups: names, years of birth, the phone a family gave for this, and marks.
- *   child-protection  that a certificate was looked at. Nobody else reads it.
+ *   child-protection  that a certificate was looked at, and who trains which group. Nobody else reads the first.
  *   auditor           the book of the years they are named for.
  *   set-up            installs, imports and switches parts; taken away once the club runs.
  *
@@ -46,6 +46,7 @@ const ANSWERED: Record<string, string[]> = {
   bills: ["balance", "link_token"],
   bank_lines: ["left"],
   mandates: ["link_token"],
+  members: ["link_token"],
   payments: ["payment_ref", "provider", "currency", "refunded", "fee"],
   trainings: ["slot_id", "slot_on"],
   trainings_not_made: ["slot_id", "slot_on", "reason", "detail"],
@@ -113,7 +114,8 @@ const TREASURER_PERMISSIONS = [
   ...grant([...OF_THE_TREASURER, ...HUMANS, "members", "department_members", "applications", "application_people", "settings", "messages"], "read_pii"),
   ...grant(OF_THE_TREASURER, "create", "update", "export"),
   ...grant(["people"], "create", "update"),
-  ...grant(["settings"], "update"),
+  // Who pays, and the price of a household: a member and a household are the office's otherwise.
+  ...grant(["members", "households", "settings"], "update"),
   // A run that is not announced can be taken apart, and a step of a fee that is wrong.
   ...grant(["dues", "bills", "fee_run_parts", "fee_runs", "fee_bands"], "delete"),
   ...pagesFor([...OF_THE_TREASURER, "messages"]),
@@ -133,6 +135,8 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", ...RUN_TYPED] },
   people: { creatable: ["first_name", "last_name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
+  members: { writable: ["payer_id"] },
+  households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },
   settings: { writable: TREASURER_SETTINGS },
   book_years: { writable: ["name", "from_on", "to_on", "state"], writableValues: { state: ["open", "checking"] } },
 };
@@ -143,11 +147,13 @@ const SECRETARY_PERMISSIONS = [
   "app:@:staff",
   ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "messages"], "read"),
   ...grant(OF_THE_SECRETARY, "read_pii", "create", "update", "export"),
-  ...grant(["mandates"], "create"),
+  ...grant(["mandates", "proofs"], "create"),
   ...grant(["agenda_items"], "delete"),
   ...pagesFor([...OF_THE_SECRETARY, "messages"]),
 ];
 const SECRETARY_LIMITS: Record<string, Limit> = {
+  // Only the board takes back what the board decided.
+  members: { writable: typed("members", ["taken_back_at"]), creatable: typed("members", ["taken_back_at"]) },
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   bills: { readable: ["id", "number_seq", "run_id", "payer_id", "way", "due_on", "state", "is_paid"] },
   // Copied from the application, or typed from paper; never read back.
@@ -181,7 +187,13 @@ const TRAINER_LIMITS: Record<string, Limit> = {
 };
 
 // ── child protection, auditor, set-up ────────────────────────────────────────
-const CHILD_PERMISSIONS = ["app:@:staff", ...grant(["certificate_notes"], "read", "create", "update"), ...grant(["people"], "read")];
+const CHILD_PERMISSIONS = ["app:@:staff", ...grant(["certificate_notes"], "read", "create", "update"), ...grant(["people", "settings", "groups", "group_staff"], "read")];
+const CHILD_LIMITS: Record<string, Limit> = {
+  people: { readable: ["id", "name", "user_id"] },
+  settings: { readable: ["id", "club_name", "short_name", "logo", "color"] },
+  groups: { readable: ["id", "name", "active"] },
+  group_staff: { readable: ["id", "group_id", "user_id", "task", "from_on", "to_on"] },
+};
 const AUDITOR_READS = ["book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
 const AUDITOR_LIMITS: Record<string, Limit> = {
   ...read("book_years", "year_balances", "entries"),
@@ -202,7 +214,7 @@ const WRITTEN: Role[] = [
   { key: SECRETARY, name: "Secretary", secondFactor: true, permissions: SECRETARY_PERMISSIONS, limits: SECRETARY_LIMITS },
   { key: HEAD, name: "Head of department", permissions: HEAD_PERMISSIONS, limits: HEAD_LIMITS },
   { key: TRAINER, name: "Trainer", modules: [SPORT], permissions: TRAINER_PERMISSIONS, limits: TRAINER_LIMITS },
-  { key: CHILD_PROTECTION, name: "Child protection", secondFactor: true, permissions: CHILD_PERMISSIONS, limits: { people: { readable: ["id", "name"] } } },
+  { key: CHILD_PROTECTION, name: "Child protection", secondFactor: true, permissions: CHILD_PERMISSIONS, limits: CHILD_LIMITS },
   { key: AUDITOR, name: "Auditor", modules: [BOOK], permissions: ["app:@:staff", ...grant(AUDITOR_READS, "read")], limits: AUDITOR_LIMITS },
   { key: SET_UP, name: "Set-up", secondFactor: true, permissions: SET_UP_PERMISSIONS, limits: {} },
 ];

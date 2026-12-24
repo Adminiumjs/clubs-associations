@@ -1,6 +1,6 @@
 /**
- * What the public pages may read and do, one entry a door. Three browser keys: the club's page, and two that open one row each
- * by a private link in a mail: a bill to pay, and a mandate somebody else may have typed.
+ * What the public pages may read and do, one entry a door. Four browser keys: the club's page, and three that open one row each
+ * by a private link in a mail: a bill to pay, a mandate somebody else may have typed, and why the board ended a membership.
  *
  * A stranger sees the club, its departments and prices, and may ask to join. Everything about a person needs a sign-in by
  * mail, and then reaches that person and the children on a link the office has checked. An account number typed never comes back.
@@ -10,7 +10,8 @@ import { GENDERS, PHOTO_PURPOSES } from "./tables/people.ts";
 type Word = Record<string, unknown>;
 export const BILL = "bill";
 export const MANDATE = "mandate";
-export const PUBLIC_KEYS = { [BILL]: {}, [MANDATE]: {} };
+export const DECISION = "decision";
+export const PUBLIC_KEYS = { [BILL]: {}, [MANDATE]: {}, [DECISION]: {} };
 
 const only = (column: string, value: unknown) => ({ column, op: "eq", value });
 const oneOf = (column: string, ...value: string[]) => ({ column, op: "in", value });
@@ -163,6 +164,9 @@ const LINKED: Word[] = [
   // ── "that was not me": stops a mandate, and can do nothing else ──
   { table: "mandates", key: MANDATE, methods: ["GET", "PATCH"], claim: { by: "token", column: "link_token", own: true, address: "payer_email" }, select: ["id", "reference", "last4", "signed_on", "state"], writable: ["state"], writableValues: { state: ["ended"] }, writableWhen: { state: ["active"] } },
   { table: "settings", key: MANDATE, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "form_of_address", "email", "phone", "country"] },
+  // ── why the board ended a membership: Adminium puts no personal detail of a row into a mail, so the reason stands here, for them alone ──
+  { table: "members", key: DECISION, ...GET, claim: { by: "token", column: "link_token", own: true, address: "person_email" }, select: ["id", "state", "leaves_on", "left_reason"], filters: [oneOf("state", "struck", "excluded")] },
+  { table: "settings", key: DECISION, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "form_of_address", "email", "phone", "country"] },
 ];
 
 export const PUBLIC_ACCESS: Word[] = [...OPEN, JOIN, ...MEMBER_DOORS, ...LINKED];

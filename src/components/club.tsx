@@ -214,7 +214,7 @@ export function PhotoAnswers({ member }: { member: Row }) {
       {Object.entries(PHOTO_ANSWERS).map(([column, word]) => (
         <li key={column} className="row">
           <span className="grow">{t(word)}</span>
-          {yes(member[column]) ? <Chip tone="pos" icon="check">{t("common.yes")}</Chip> : <Chip icon="x">{t("common.no")}</Chip>}
+          {yes(member[column]) ? <Chip tone="pos" icon="check">{t("common.yes")}</Chip> : <Chip icon="camera-off">{t("common.no")}</Chip>}
         </li>
       ))}
     </ul>
@@ -231,7 +231,7 @@ export function Past({ events }: { events: readonly Happened[] }) {
     <ol className="rows">
       {events.map((e) => (
         <li key={e.key} className="row wrap" style={{ gap: "2px 14px" }}>
-          <span className="mut" style={{ minWidth: 130 }}><Day>{f.day(e.at)}</Day></span>
+          <span className="mut" style={{ minWidth: 130 }}><Day>{f.dayYear(e.at)}</Day></span>
           <span className="grow">{e.what}{e.who == null ? null : <span className="mut">, <bdi>{e.who}</bdi></span>}</span>
         </li>
       ))}

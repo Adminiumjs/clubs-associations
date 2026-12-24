@@ -22,5 +22,6 @@ export const MEMBER_SCREENS: Record<CustomerView, ComponentType<MemberProps>> = 
   papers: piece(() => import("../screens/member/Papers.tsx")),
   bill: piece(() => import("../screens/member/Bill.tsx")),
   stop: piece(() => import("../screens/member/Stop.tsx")),
+  decision: piece(() => import("../screens/member/Decision.tsx")),
   legal: piece(() => import("../screens/member/LegalText.tsx")),
 };

@@ -11,10 +11,10 @@ import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { ageOf, birthdayAt, checkGuardian, confirmNotice, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
+import { ageOf, birthdayAt, canTakeBack, checkGuardian, confirmNotice, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Back, Died, Membership, Menu, Notice, OtherDay, Parent, Photos, PlaceEnds, Places, Strike, type Act } from "./acts.tsx";
+import { Back, Died, Membership, Menu, Notice, OtherDay, Parent, Photos, PlaceEnds, Places, Proof, Strike, TakeBack, type Act } from "./acts.tsx";
 import { StruckLetter } from "./Letter.tsx";
 import { Happened, Office, Part, PersonSheet, registerOf, saved, To, ToBtn, Trouble, WriteTo } from "./parts.tsx";
 
@@ -61,7 +61,8 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const [letter, setLetter] = useState(false);
   const on = today(port);
   const me = port.me();
-  const writes = me.can("members", "update");
+  // The treasurer changes who pays, on the household's page, and nothing here.
+  const writes = me.can("notices", "update");
   const person = all.people.get(String(member["person_id"]))!;
   const [id, state, here] = [String(person["id"]), String(member["state"]), isHere(member)];
   const first = str(person["first_name"]) ?? nameOf(person);
@@ -137,6 +138,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     ...more.proofs.map((p) => ({ key: `p-${String(p["id"])}`, at: String(p["created_at"]), what: t(`office.past.${String(p["what"]) as "student"}`, { day: f.date(day(p["valid_until"])!) }) })),
     ...more.terms.map((x) => ({ key: `t-${String(x["id"])}`, at: day(x["from_on"])!, what: t("office.past.office", { until: day(x["to_on"]) === null ? "…" : f.date(day(x["to_on"])!) }) })),
     ...(state === "struck" || state === "excluded" ? [{ key: "end", at: last ?? on, what: t(state === "struck" ? "office.past.struck" : "office.past.excluded") }] : state === "left" && last !== null ? [{ key: "end", at: last, what: t("office.past.left") }] : state === "died" && last !== null ? [{ key: "end", at: last, what: t("office.past.died") }] : []),
+    ...(day(member["taken_back_at"]) === null ? [] : [{ key: "taken-back", at: String(member["taken_back_at"]), what: t("office.past.takenBack") }]),
     ...(day(member["told_on"]) === null ? [] : [{ key: "told", at: day(member["told_on"])!, what: t("office.past.told") }]),
     ...more.mails.filter((m) => m["sent_at"] != null).slice(-6).map((m) => ({ key: `m-${String(m["id"])}`, at: String(m["sent_at"]), what: t("office.past.mail", { what: t(`office.mail.${String(m["kind"])}` as "office.mail.welcome") }) })),
   ];
@@ -145,9 +147,9 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const props = { port, all, member, person, onClose: () => setAct(null) };
   const sheet = act === null ? null : typeof act === "object" ? <PlaceEnds {...props} place={act.ends} />
     : act === "menu" ? <Menu {...props} onPick={setAct} /> : act === "person" ? <PersonSheet {...props} /> : act === "membership" ? <Membership {...props} /> : act === "places" ? <Places {...props} /> : act === "photos" ? <Photos {...props} />
-      : act === "parent" ? <Parent {...props} /> : act === "notice" ? <Notice {...props} /> : act === "strike" ? <Strike {...props} /> : act === "died" ? <Died {...props} /> : act === "back" ? <Back {...props} /> : open === undefined ? null : <OtherDay {...props} notice={open} />;
+      : act === "parent" ? <Parent {...props} /> : act === "notice" ? <Notice {...props} /> : act === "strike" ? <Strike {...props} /> : act === "died" ? <Died {...props} /> : act === "back" ? <Back {...props} /> : act === "takeBack" ? <TakeBack {...props} /> : act === "proof" ? <Proof {...props} /> : open === undefined ? null : <OtherDay {...props} notice={open} />;
 
-  const sentStruck = more.mails.find((m) => m["kind"] === "struck");
+  const sentStruck = more.mails.find((m) => (m["kind"] === "struck" || m["kind"] === "struck_child") && String(m["created_at"]).slice(0, 10) >= (last ?? on));
   const ended = state === "struck" || state === "excluded";
   if (letter && ended)
     return (
@@ -181,6 +183,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
         {ended && member["told_on"] != null ? <Btn wide icon="printer" onClick={() => setLetter(true)}>{t("office.member.letterAgain")}</Btn> : null}
         {mail === null || state === "died" ? null : <WriteTo wide to={mail}>{t("office.today.write", { name: str(mail["first_name"]) ?? nameOf(mail) })}</WriteTo>}
         {writes && here ? <Btn wide icon="pencil" onClick={() => setAct("menu")}>{t("office.member.change")}</Btn> : null}
+        {ended && current === undefined && me.roles.includes("board") && canTakeBack(member, on) ? <Btn wide icon="undo-2" onClick={() => setAct("takeBack")}>{t("office.member.takeBack")}</Btn> : null}
         {writes && !here && state !== "died" && current === undefined ? <Btn wide icon="user-plus" onClick={() => setAct("back")}>{t("office.member.back", { name: first })}</Btn> : null}
         <Trouble saving={saving} />
       </>}

@@ -228,7 +228,7 @@ describe("small things that go wrong", () => {
     await seenCertificate(goran, String(first!["person_id"]), "2027-02-20", "2027-03-01", "2032-02-20");
     const mine = (await goran.rows("certificate_notes")).filter((n) => n["person_id"] === first!["person_id"]);
     expect(mine.filter((n) => (n["last_duty_on"] ?? null) === null)).toHaveLength(1);
-    expect(await code(lena.rows("certificate_notes"))).toBe("FORBIDDEN");
+    expect(await code(lena.rows("certificate_notes"))).toBe("TABLE_FORBIDDEN");
   });
 });
 

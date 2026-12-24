@@ -1,6 +1,6 @@
 /**
  * Who sees and does what at every public door: a stranger, a member, a parent with a checked link, somebody holding the link of
- * one bill or one mandate. What is theirs opens, nothing else does, and nothing they typed about money is ever read back.
+ * one bill, one mandate or one decision of the board. What is theirs opens, nothing else does, and nothing they typed about money is ever read back.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -10,14 +10,15 @@ import { clubOn, IBANS, ok, why, type Row } from "../testing/club.ts";
 import { ENGINES, type Reply } from "../testing/contract-harness.ts";
 
 const FOR_ALL: readonly Door[] = ["settings", "departments", "groups", "slots", "kinds", "fees", "steps"];
-const OPEN: Record<"stranger" | "member" | "by the bill's link" | "by the mandate's link", readonly Door[]> = {
+const OPEN: Record<"stranger" | "member" | "by the bill's link" | "by the mandate's link" | "by the decision's link", readonly Door[]> = {
   stranger: FOR_ALL,
   member: [...FOR_ALL, "me", "members", "my_departments", "my_places", "consents", "my_groups", "trainings", "bills", "lines", "mandates", "club_account"],
   "by the bill's link": ["bill", "bill_club"],
   "by the mandate's link": ["mandate", "mandate_club"],
+  "by the decision's link": ["decision", "decision_club"],
 };
 /** What no door says to anybody, whoever asks. */
-const NEVER = ["iban", "typed_iban", "form_iban", "holder", "typed_holder", "sign_in_email", "note", "link_token", "tax_number", "tax_office", "payer_name", "payer_email", "charge_key", "left_reason", "typed_from"];
+const NEVER = ["iban", "typed_iban", "form_iban", "holder", "typed_holder", "sign_in_email", "note", "link_token", "tax_number", "tax_office", "payer_name", "payer_email", "charge_key", "left_reason", "typed_from", "person_email"];
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
@@ -25,7 +26,7 @@ for (const [engine, there] of ENGINES)
     type Page = Awaited<ReturnType<typeof co.visitor>>;
     const never = (reply: Reply<unknown>, what = "") => expect(reply.status, `${what} ${JSON.stringify(reply.body).slice(0, 300)}`).toBeGreaterThanOrEqual(400);
     const pages = {} as Record<keyof typeof OPEN, Page>;
-    const the = {} as Record<"jana" | "mia" | "olaf" | "tim", { person: Row; member: Row }>;
+    const the = {} as Record<"jana" | "mia" | "olaf" | "tim" | "karl", { person: Row; member: Row }>;
     let [mandate, janas, olafs, place, training, stranger]: Row[] = [];
     const link = async (table: string, id: unknown) => String((await co.row(table, id))["link_token"]);
     const application = (mail: string, more: Row = {}): Row => ({ first_name: "Nora", last_name: "Neu", email: mail, street: "Bachweg 2", zip: "12345", town: "Ahornfeld", language: "en-US", payer_is: "applicant", ...more });
@@ -59,6 +60,9 @@ for (const [engine, there] of ENGINES)
       for (const b of await co.rows("bills")) await co.set("bills", b["id"], { state: "announced" }, co.staff.board.caller);
       const bills = await co.rows("bills");
       [janas, olafs] = [the.jana, the.olaf].map((p) => bills.find((b) => String(b["payer_id"]) === String(p.person["id"]))!);
+      the.karl = await co.join("Karl", "Zorn", "1980-05-06", { mail: "karl" });
+      await co.set("members", the.karl.member["id"], { state: "struck", leaves_on: "2027-01-11", left_reason: "Two years without a fee" }, co.staff.board.caller);
+      pages["by the decision's link"] = await co.visitor("decision", await link("members", the.karl.member["id"]));
       pages.stranger = await co.visitor();
       pages.member = await co.member(co.mailbox("jana"));
       pages["by the bill's link"] = await co.visitor("bill", await link("bills", janas!["id"]));
@@ -73,12 +77,21 @@ for (const [engine, there] of ENGINES)
         for (const door of read) {
           const rows = await pages[name].list(refOf(door));
           const said = new Set(rows.flatMap((r) => Object.keys(r)));
-          expect(NEVER.filter((c) => said.has(c)), `${name} at ${door}`).toEqual([]);
+          // Why the board decided so is said at one door, to the one it concerns.
+          expect(NEVER.filter((c) => said.has(c) && !(door === "decision" && c === "left_reason")), `${name} at ${door}`).toEqual([]);
           expect(JSON.stringify(rows), `${name} at ${door}`).not.toMatch(/Olaf|Hidden Lane|story/);
           // The club's own account stands on the pages where somebody transfers to it, and nowhere else.
           if (!["club_account", "bill_club"].includes(door)) expect(said.has("creditor_iban"), door).toBe(false);
         }
       });
+    it("says why the board ended a membership by that member's own link, and to no other member", async () => {
+      expect(await pages["by the decision's link"].list(refOf("decision"))).toEqual([expect.objectContaining({ state: "struck", left_reason: "Two years without a fee" })]);
+      // The link of somebody who is a member opens nothing.
+      const other = await co.visitor("decision");
+      const reply = await other.open(await link("members", the.jana.member["id"]));
+      expect(reply.status === 200 ? await other.list(refOf("decision")) : []).toEqual([]);
+      never(await pages["by the decision's link"].change(refOf("decision"), the.karl.member["id"], { left_reason: "None" }), "written by the member");
+    });
     it("asks for a key at every door", async () => {
       for (const door of ALL_DOORS) never(await fetch(`${co.base}/api/v1/public/records/${refOf(door)}`).then(async (r) => ({ status: r.status, body: await r.text(), details: {}, code: undefined })), `${keyOf(door)}: ${door}`);
     });

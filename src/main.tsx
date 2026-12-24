@@ -56,6 +56,7 @@ async function openLink(port: PublicPort, view: CustomerView): Promise<void> {
   if (link === null) return;
   if (view === "bill") await port.open("bill", link.token);
   else if (view === "stop") await port.open("mandate", link.token);
+  else if (view === "decision") await port.open("decision", link.token);
   else await port.openSignIn(link.token);
   history.replaceState(history.state, "", `${location.pathname}${location.search}`);
 }

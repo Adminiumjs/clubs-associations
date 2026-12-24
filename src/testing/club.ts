@@ -37,7 +37,7 @@ const TWO_FACTORS: ReadonlySet<StaffKey> = new Set(["board", "treasurer", "secre
 export const EVERYBODY = Object.keys(ROLE) as StaffKey[];
 export interface Mail { to: string; subject: string; text: string; html?: string }
 /** Whose browser key: the club's page, or one row's private link. */
-export type KeyName = "customer" | "bill" | "mandate";
+export type KeyName = "customer" | "bill" | "mandate" | "decision";
 /** Numbers made for examples: their check digits are right and no bank has them. */
 export const IBANS = ["DE89370400440532013000", "DE02120300000000202051", "DE02500105170137075030", "AT611904300234573201"] as const;
 

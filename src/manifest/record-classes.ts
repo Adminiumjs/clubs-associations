@@ -33,7 +33,7 @@ export const RECORD_CLASSES = [
   // Thirteen months a payer may object, and whoever collected has to show the mandate.
   keep("mandates", "Mandates", ["mandates"], "payer_id", 3, "years", ["over_on"], { ...but("typed_holder", "typed_iban", "form_holder", "form_iban", "holder", "iban", "typed_from"), law: "contract" }),
   keep("membership-papers", "Proofs, exceptions, notices", ["proofs", "fee_exceptions", "notices"], "member_id", 3, "years", ["member_id", "leaves_on"]),
-  keep("members", "Former members", ["members"], "person_id", 3, "years", ["leaves_on"], but("left_reason", "payer_id", "trainer_phone")),
+  keep("members", "Former members", ["members"], "person_id", 3, "years", ["leaves_on"], but("left_reason", "payer_id", "trainer_phone", "person_email")),
   keep("contact", "Contact data", ["people"], null, 1, "years", ["done_on"], but("email", "sign_in_email", "phone", "street", "zip", "town", "born_on", "gender", "note")),
   keep("application-people", "People on applications", ["application_people"], null, 6, "months", ["application_id", "closed_on"], but("first_name", "last_name", "born_on", "gender")),
   keep("applications", "Applications", ["applications"], null, 6, "months", ["closed_on"], but("first_name", "last_name", "email", "phone", "street", "zip", "town", "payer_name", "payer_email", "iban", "holder", "typed_from")),

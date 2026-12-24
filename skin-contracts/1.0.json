@@ -55,6 +55,7 @@
     "calendar-range",
     "calendar-x",
     "camera",
+    "camera-off",
     "chart-column",
     "check",
     "chevron-down",
@@ -236,6 +237,7 @@
       "papers",
       "bill",
       "stop",
+      "decision",
       "legal"
     ],
     "bare": []

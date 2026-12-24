@@ -139,9 +139,36 @@ describe("one member", () => {
     const { page: chairs } = await member("Okafor", "Grace", "petra");
     expect([/Strike/.test(secretary), /IBAN|DE\d\d/.test(secretary), /IBAN|DE\d\d/.test(textOf(chairs))]).toEqual([false, false, false]);
   });
-  it("is only to be read for the treasurer", async () => {
-    const { page } = await member("Okafor", "Grace", "murat");
+  it("is only to be read for the treasurer, who says on the household's page who pays", async () => {
+    const { page, world } = await member("Okafor", "Grace", "murat");
     expect(has(page, /^Change$/)).toBe(false);
+    const home = rows(world, "household_people").find((h) => h["person_id"] === personOf(world, "Okafor", "Grace")["id"])!;
+    const { page: his } = await openStaff("household", { as: "murat", rest: String(home["household_id"]) });
+    expect([has(his, /^Set a price by hand$|by hand/i), has(his, /moves out|Add/)]).toEqual([true, false]);
+    expect(his.querySelectorAll("button.o-pays").length).toBeGreaterThan(0);
+  });
+  it("has a proof written down by the secretary, with the day a new one is asked for", async () => {
+    const { page, world } = await member("Okafor", "Grace", "lena");
+    const before = rows(world, "proofs").length;
+    await press(control(page, /^Change/));
+    await press(control(dialog(), "A proof for a lower fee"));
+    await press(control(dialog(), /Student or trainee/));
+    await type(field(dialog(), "Good until"), "2027-09-30");
+    await press(control(dialog(), "Save"));
+    expect(rows(world, "proofs")).toHaveLength(before + 1);
+    expect(rows(world, "proofs").at(-1)).toMatchObject({ what: "student", valid_until: "2027-09-30", remind_on: "2027-09-02" });
+  });
+  it("is put back on the list by the board alone", async () => {
+    const { world } = await openStaff("today", { as: "petra" });
+    const grace = memberOf(world, "Okafor", "Grace");
+    const id = String(grace["id"]);
+    const prepare = (w: World) => { Object.assign(memberOf(w, "Okafor", "Grace"), { state: "struck", leaves_on: "2027-03-01", left_reason: "Two years without a fee" }); };
+    const { page: hers } = await openStaff("member", { as: "lena", rest: id, prepare });
+    expect(has(hers, "The board has changed its mind")).toBe(false);
+    const { page, world: now } = await openStaff("member", { as: "petra", rest: id, prepare });
+    await press(control(page, "The board has changed its mind"));
+    await press(control(dialog(), "Put the name back"));
+    expect(memberOf(now, "Okafor", "Grace")).toMatchObject({ state: "active", left_reason: null, leaves_on: null, number_seq: grace["number_seq"] });
   });
 });
 
@@ -150,6 +177,7 @@ describe("the settings", () => {
     const words = async (as: string) => { const { page } = await openStaff("settings", { as }); return [...main(page).querySelectorAll("li b")].map(textOf); };
     expect(await words("murat")).toEqual(["Bank account and debits", "Joining fee and reminders", "Gifts and the tax office", "Cash book"]);
     expect(await words("petra")).toHaveLength(12);
+    expect(await words("lena")).toHaveLength(4);
   });
   it("keep what was typed while somebody looks at another part", async () => {
     const { page } = await openStaff("settings", { as: "petra", rest: "club" });

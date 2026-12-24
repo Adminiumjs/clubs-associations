@@ -62,7 +62,10 @@ export const LAYOUTS: Record<string, Layout> = {
   confirm_parent: { marks: {}, link: { url: "{{inviteLink}}", label: "confirm" } },
   leaving_received: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   goodbye: { marks: {} },
-  struck: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]], more: () => [text("words", "{{member.left_reason}}", "member.left_reason")] },
+  // The reason is a personal detail, which no mail carries: it stands behind their own link. A parent is told whom to ask.
+  struck: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]], link: { url: "{{booking_url}}decision#{{member.link_token}}", label: "reason" } },
+  struck_back: { marks: {} },
+  struck_child: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]] },
   proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
   turn_18: { marks: { "{DAY}": "{{guardian.person_id.born_on}}" }, link: page("", "myPage") },
   notice: {

@@ -8,6 +8,7 @@ import { MAIL_WORDS } from "../manifest-words/words.ts";
 import { OUTBOX } from "./outbox.ts";
 import { PUBLIC_ACCESS } from "./public.ts";
 import { ROLES } from "./roles.ts";
+import { ABOUT } from "./tables/messages.ts";
 import { TABLES } from "./tables.ts";
 
 const manifest = JSON.parse(manifestText()) as Record<string, unknown>;
@@ -23,6 +24,15 @@ describe("the manifest", () => {
   });
   it("says every mail and text in English", () => {
     expect(Object.entries(MAIL_WORDS["en-US"]).filter(([, words]) => (words ?? "").trim() === "")).toEqual([]);
+  });
+  it("lets no mail count on a personal detail of a row: Adminium leaves it out, and the mail would promise what isn't there", () => {
+    const about: Record<string, string> = Object.fromEntries(Object.entries(ABOUT).map(([name, [, table]]) => [name, table]));
+    const mails = manifest["emailTemplates"] as Record<string, unknown>[];
+    expect(mails.length).toBeGreaterThan(30);
+    const asked = mails.flatMap((mail) => [...JSON.stringify(mail).matchAll(/\{\{([a-z_]+)\.([a-z_0-9]+)/g)].map(([, link, column]) => ({ mail: String(mail["key"]), table: about[link!], column: column! })));
+    const found = asked.filter(({ table, column }) => table !== undefined && TABLES.find((t) => t.ref === table)?.columns.find((c) => c.ref === column)?.rules?.["personal"] === true);
+    expect(asked.some(({ table }) => table === "members")).toBe(true);
+    expect(found).toEqual([]);
   });
   it("shows a trainer no sum of money, no address and no account", () => {
     const role = ROLES.find((r) => r.key === "trainer")!;

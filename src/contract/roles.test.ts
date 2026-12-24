@@ -102,6 +102,47 @@ for (const [engine, there] of ENGINES)
       no(await co.save(as("board"), "payments", { bill_id: bill!["id"], amount: "60.00", method: "bank", paid_at: "2027-01-11T08:00:00Z" }));
       ok(await co.change(as("board"), "settings", co.at.settings["id"], { phone: "030 0000 43" }));
     });
+    it("the board takes back that a name was struck off, within four weeks, and nobody else does", async () => {
+      const { member } = await co.join("Otto", "Kern", "1975-01-01", { mail: "otto" });
+      const strike = (state: string, on: string, m = member) => co.change(as("board"), "members", m["id"], { state, leaves_on: on, left_reason: "Did not pay" });
+      const back = (who: StaffKey, m = member) => co.change(as(who), "members", m["id"], { state: "active" }, "struck");
+      ok(await strike("struck", "2027-01-11"));
+      never(await back("secretary"));
+      never(await back("treasurer"));
+      no(await co.change(as("secretary"), "members", member["id"], { taken_back_at: "2027-01-11T08:00:00Z" }));
+      expect(await co.row("members", member["id"])).toMatchObject({ state: "struck", left_reason: "Did not pay" });
+      ok(await back("board"));
+      expect(await co.row("members", member["id"])).toMatchObject({ state: "active", leaves_on: null, left_reason: null });
+      // After the four weeks it stands, and an exclusion stands at once.
+      ok(await strike("struck", "2026-12-13"));
+      never(await back("board"));
+      const other = await co.join("Udo", "Kern", "1976-01-01");
+      ok(await strike("excluded", "2027-01-11", other.member));
+      never(await co.change(as("board"), "members", other.member["id"], { state: "active" }, "excluded"));
+    });
+    it("the secretary writes down a proof and never what it is worth, and the club's own data stay shut", async () => {
+      const proof = { member_id: the.mother.member["id"], what: "student", valid_until: "2027-09-30", remind_on: "2027-09-02" };
+      const made = ok(await co.save(as("secretary"), "proofs", proof), 201).data;
+      no(await co.change(as("secretary"), "proofs", made["id"], { valid_until: "2030-09-30" }));
+      no(await co.save(as("secretary"), "fee_exceptions", { member_id: the.mother.member["id"], rule_id: co.at.base["id"], amount: "1.00", reason: "A friend" }));
+      for (const who of ["head", "trainer", "child"] as const) no(await co.save(as(who), "proofs", proof));
+      // The parts of the settings that are theirs.
+      ok(await co.save(as("secretary"), "departments", { name: "Chess", short: "CHE" }), 201);
+      ok(await co.save(as("secretary"), "member_kinds", { name: "Guest" }), 201);
+      for (const patch of [{ club_name: "Mine" }, { creditor_iban: IBANS[1] }, { office_email: "me@club-proof.dev" }]) no(await co.change(as("secretary"), "settings", co.at.settings["id"], patch));
+    });
+    it("the treasurer says who pays and what a household costs, and nothing else of either", async () => {
+      const home = await co.make("households", { name: "Berg", payer_id: the.mother.person["id"] }, { household_people: [{ person_id: the.mother.person["id"], as_what: "adult" }, { person_id: the.mia.person["id"], as_what: "child" }] });
+      ok(await co.change(as("treasurer"), "members", the.mia.member["id"], { payer_id: null }));
+      ok(await co.change(as("treasurer"), "households", home["id"], { price_rule_id: co.at.family["id"], price_reason: "The board said so", price_until: "2027-12-31" }));
+      ok(await co.change(as("treasurer"), "members", the.mia.member["id"], { payer_id: the.mother.person["id"] }));
+      for (const patch of [{ trainer_phone: "0400 0000 99" }, { kind_id: co.at.supporter["id"] }, { photo_website: true }, { joined_on: "2019-01-01" }]) no(await co.change(as("treasurer"), "members", the.mia.member["id"], patch));
+      no(await co.change(as("treasurer"), "households", home["id"], { name: "Mine" }));
+      never(await co.change(as("treasurer"), "members", the.leo.member["id"], { state: "leaving", leaves_on: "2027-12-31" }));
+      no(await co.save(as("treasurer"), "members", { person_id: the.mother.person["id"], kind_id: co.at.active["id"], joined_on: "2027-01-01" }));
+      no(await co.save(as("treasurer"), "household_people", { household_id: home["id"], person_id: the.leo.person["id"], as_what: "child" }));
+      for (const who of ["head", "trainer", "child"] as const) never(await co.change(as(who), "members", the.mia.member["id"], { payer_id: null }));
+    });
     it("the treasurer reads the accounts, changes no member and no name of the club", async () => {
       const [mandate] = await co.rows("mandates", as("treasurer"));
       expect(IBANS).toContain(mandate!["iban"]);
@@ -115,7 +156,12 @@ for (const [engine, there] of ENGINES)
     it("a certificate is read by whoever looks after them, and by nobody else", async () => {
       expect(await ids("child", "certificate_notes")).toEqual([String(theirs!["id"])]);
       const [person] = await co.rows("people", as("child"));
-      expect(Object.keys(person!).sort()).toEqual(["id", "name"]);
+      expect(Object.keys(person!).sort()).toEqual(["id", "name", "user_id"]);
+      const [club] = await co.rows("settings", as("child"));
+      expect(club).toHaveProperty("club_name");
+      hides(club!, "email", "creditor_iban", "office_email", "board_email", "street");
+      expect((await co.rows("group_staff", as("child"))).map((r) => String(r["user_id"])).sort()).toContain(co.staff.trainer.id);
+      no(await co.save(as("child"), "group_staff", { group_id: co.at.minis["id"], user_id: co.staff.child.id }));
       for (const table of ["members", "bills", "group_members"]) no(await as("child").get(co.url(table)));
       no(await as("setup").get(co.url("certificate_notes")));
     });

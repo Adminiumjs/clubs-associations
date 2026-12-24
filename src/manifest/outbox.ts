@@ -43,8 +43,10 @@ const WRITTEN: Producer[] = [
   { kind: "leaving_received", ...link("leaving"), ...onNew("notices") },
   { kind: "leaving_received", ...link("leaving"), ...TO_PARENTS, ...onNew("notices") },
   { kind: "goodbye", ...link("member"), ...onTo("members", "state", "left") },
-  { kind: "struck", ...link("member"), ...onTo("members", "state", ["struck", "excluded"]) },
-  { kind: "struck", ...link("member"), ...TO_PARENTS, ...onTo("members", "state", ["struck", "excluded"]) },
+  // Each time: the board may take it back, and decide again a year later.
+  { kind: "struck", ...link("member"), repeat: true, ...onTo("members", "state", ["struck", "excluded"]) },
+  { kind: "struck_child", ...link("member"), repeat: true, ...TO_PARENTS, ...onTo("members", "state", ["struck", "excluded"]) },
+  ...[{}, TO_PARENTS].map((whom): Producer => ({ kind: "struck_back", ...link("member"), repeat: true, ...whom, ...onMove("members", ["taken_back_at"], [is("state", "active"), there("taken_back_at")]) })),
   { kind: "proof_ends", ...link("proof"), ...onNew("proofs"), due: { date: "remind_on", days: 0, at: MORNING } },
   { kind: "turn_18", ...link("guardian"), ...onTo("guardian_links", "state", "active", there("warn_on")), due: { date: "warn_on", days: 0, at: MORNING }, dropWhen: [{ column: "state", in: ["ended"], reason: "no-longer-needed" }] },
   // ── what is owed ──

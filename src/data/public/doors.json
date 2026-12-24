@@ -35,5 +35,7 @@
   "bill": ["bill", "clubs_bills_claimed"],
   "bill_club": ["bill", "clubs_settings_verified_2"],
   "mandate": ["mandate", "clubs_mandates_claimed"],
-  "mandate_club": ["mandate", "clubs_settings_verified_3"]
+  "mandate_club": ["mandate", "clubs_settings_verified_3"],
+  "decision": ["decision", "clubs_members_claimed"],
+  "decision_club": ["decision", "clubs_settings_verified_4"]
 }

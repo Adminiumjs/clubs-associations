@@ -23,7 +23,7 @@ const SPORTS: readonly StaffRole[] = ["head"];
 export const OPENS: Record<StaffView, readonly StaffRole[]> = {
   today: ["board", "treasurer", "secretary"],
   members: OFFICE, applications: OFFICE, application: OFFICE, member: ["board", "secretary", "treasurer"], household: ["board", "secretary", "treasurer"],
-  certificates: ["child-protection"], setup: ["set-up", "board"], settings: ["board", "treasurer"],
+  certificates: ["child-protection"], setup: ["set-up", "board"], settings: ["board", "treasurer", "secretary"],
   fees: MONEY, runs: RUNS, run: RUNS, bank: MONEY, bankfile: MONEY, returned: MONEY, behind: RUNS,
   meetings: OFFICE, meeting: OFFICE, meetingday: OFFICE, minutes: OFFICE,
   gifts: MONEY, book: MONEY, year: RUNS, audit: ["auditor"],
@@ -39,7 +39,7 @@ export type Group = "bar" | "more";
 const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
   board: { bar: ["today", "members", "runs", "meetings", "figures"], more: ["settings"] },
   treasurer: { bar: ["today", "fees", "bank", "behind", "gifts", "book"], more: ["settings"] },
-  secretary: { bar: ["today", "members", "applications", "meetings", "figures"] },
+  secretary: { bar: ["today", "members", "applications", "meetings", "figures"], more: ["settings"] },
   head: { bar: ["training", "department", "duties"] },
   trainer: { bar: ["training"] },
   "child-protection": { bar: ["certificates"] },

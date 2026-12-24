@@ -3209,6 +3209,14 @@
             }
           },
           {
+            "ref": "taken_back_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Decision taken back at"
+            },
+            "nullable": true
+          },
+          {
             "ref": "trainer_phone",
             "type": "text",
             "maxLength": 32,
@@ -3302,6 +3310,39 @@
                 "follow": true
               }
             }
+          },
+          {
+            "ref": "person_email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "Email of the member"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "email",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": true
+            }
+          },
+          {
+            "ref": "link_token",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Link"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "code": {
+                "length": 16
+              }
+            }
           }
         ],
         "keyField": "person_name",
@@ -3331,7 +3372,32 @@
               "died"
             ],
             "left": [],
-            "struck": [],
+            "struck": [
+              {
+                "to": "active",
+                "undo": true,
+                "roles": [
+                  "board"
+                ],
+                "clears": [
+                  "leaves_on",
+                  "left_reason",
+                  "told_on",
+                  "told_how"
+                ],
+                "requires": {
+                  "time": {
+                    "before": {
+                      "column": "leaves_on",
+                      "time": "00:00",
+                      "plus": {
+                        "days": 29
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "excluded": [],
             "died": []
           },
@@ -3584,6 +3650,25 @@
             }
           },
           {
+            "ref": "left_on",
+            "type": "date",
+            "label": {
+              "en-US": "Left the group on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": {
+                  "column": "active",
+                  "values": [
+                    false
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "person_id",
             "type": "fk",
             "references": "people",
@@ -3612,6 +3697,22 @@
                 "via": "department_member_id",
                 "from": "member_id",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "ends_on",
+            "type": "date",
+            "label": {
+              "en-US": "Last day in the department"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "department_member_id",
+                "from": "to_on",
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -11987,6 +12088,8 @@
               "leaving_received",
               "goodbye",
               "struck",
+              "struck_child",
+              "struck_back",
               "proof_ends",
               "turn_18",
               "notice",
@@ -12039,6 +12142,12 @@
                   },
                   "struck": {
                     "en-US": "Membership ended by the board"
+                  },
+                  "struck_child": {
+                    "en-US": "Membership of a child ended by the board"
+                  },
+                  "struck_back": {
+                    "en-US": "The board took its decision back"
                   },
                   "proof_ends": {
                     "en-US": "A proof runs out"
@@ -14437,6 +14546,7 @@
             "left_reason",
             "told_on",
             "told_how",
+            "taken_back_at",
             "trainer_phone",
             "photo_website",
             "photo_press",
@@ -14455,6 +14565,7 @@
             "left_reason",
             "told_on",
             "told_how",
+            "taken_back_at",
             "trainer_phone",
             "photo_website",
             "photo_press",
@@ -14954,6 +15065,8 @@
         "table:@entries:export",
         "table:@people:create",
         "table:@people:update",
+        "table:@members:update",
+        "table:@households:update",
         "table:@settings:update",
         "table:@dues:delete",
         "table:@bills:delete",
@@ -15202,6 +15315,19 @@
             "no_mail_since",
             "no_mail_reason",
             "email"
+          ]
+        },
+        "members": {
+          "writable": [
+            "payer_id"
+          ]
+        },
+        "households": {
+          "writable": [
+            "payer_id",
+            "price_rule_id",
+            "price_reason",
+            "price_until"
           ]
         },
         "settings": {
@@ -15646,6 +15772,7 @@
         "table:@closures:update",
         "table:@closures:export",
         "table:@mandates:create",
+        "table:@proofs:create",
         "table:@agenda_items:delete",
         "page:@clubs-members:view",
         "page:@clubs-people:view",
@@ -15662,6 +15789,44 @@
         "page:@clubs-terms:view"
       ],
       "limits": {
+        "members": {
+          "writable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "told_on",
+            "told_how",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at"
+          ],
+          "creatable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "told_on",
+            "told_how",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at"
+          ]
+        },
         "applications": {
           "readable": [
             "id",
@@ -16050,44 +16215,6 @@
             "active"
           ]
         },
-        "members": {
-          "creatable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at"
-          ],
-          "writable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at"
-          ]
-        },
         "department_members": {
           "creatable": [
             "department_id",
@@ -16158,6 +16285,14 @@
             "last_day",
             "reason",
             "state"
+          ]
+        },
+        "proofs": {
+          "creatable": [
+            "member_id",
+            "what",
+            "valid_until",
+            "remind_on"
           ]
         },
         "duties": {
@@ -16744,13 +16879,43 @@
         "table:@certificate_notes:read",
         "table:@certificate_notes:create",
         "table:@certificate_notes:update",
-        "table:@people:read"
+        "table:@people:read",
+        "table:@settings:read",
+        "table:@groups:read",
+        "table:@group_staff:read"
       ],
       "limits": {
         "people": {
           "readable": [
             "id",
-            "name"
+            "name",
+            "user_id"
+          ]
+        },
+        "settings": {
+          "readable": [
+            "id",
+            "club_name",
+            "short_name",
+            "logo",
+            "color"
+          ]
+        },
+        "groups": {
+          "readable": [
+            "id",
+            "name",
+            "active"
+          ]
+        },
+        "group_staff": {
+          "readable": [
+            "id",
+            "group_id",
+            "user_id",
+            "task",
+            "from_on",
+            "to_on"
           ]
         },
         "certificate_notes": {
@@ -17607,6 +17772,7 @@
             "left_reason",
             "told_on",
             "told_how",
+            "taken_back_at",
             "trainer_phone",
             "photo_website",
             "photo_press",
@@ -17625,6 +17791,7 @@
             "left_reason",
             "told_on",
             "told_how",
+            "taken_back_at",
             "trainer_phone",
             "photo_website",
             "photo_press",
@@ -18834,7 +19001,8 @@
       "empties": [
         "left_reason",
         "payer_id",
-        "trainer_phone"
+        "trainer_phone",
+        "person_email"
       ]
     },
     {
@@ -19106,7 +19274,8 @@
   ],
   "publicKeys": {
     "bill": {},
-    "mandate": {}
+    "mandate": {},
+    "decision": {}
   },
   "publicAccess": [
     {
@@ -20228,6 +20397,55 @@
         "phone",
         "country"
       ]
+    },
+    {
+      "table": "members",
+      "key": "decision",
+      "methods": [
+        "GET"
+      ],
+      "claim": {
+        "by": "token",
+        "column": "link_token",
+        "own": true,
+        "address": "person_email"
+      },
+      "select": [
+        "id",
+        "state",
+        "leaves_on",
+        "left_reason"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "in",
+          "value": [
+            "struck",
+            "excluded"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "settings",
+      "key": "decision",
+      "methods": [
+        "GET"
+      ],
+      "level": "verified",
+      "select": [
+        "id",
+        "club_name",
+        "short_name",
+        "logo",
+        "color",
+        "page_look",
+        "form_of_address",
+        "email",
+        "phone",
+        "country"
+      ]
     }
   ],
   "payments": {
@@ -20852,6 +21070,8 @@
       "leaving_received": "clubs-leaving-received",
       "goodbye": "clubs-goodbye",
       "struck": "clubs-struck",
+      "struck_child": "clubs-struck-child",
+      "struck_back": "clubs-struck-back",
       "proof_ends": "clubs-proof-ends",
       "turn_18": "clubs-turn-18",
       "notice": "clubs-notice",
@@ -20889,6 +21109,8 @@
       "leaving_received": "service",
       "goodbye": "service",
       "struck": "service",
+      "struck_child": "service",
+      "struck_back": "service",
       "proof_ends": "service",
       "turn_18": "service",
       "notice": "service",
@@ -21045,6 +21267,7 @@
       {
         "kind": "struck",
         "link": "member_id",
+        "repeat": true,
         "onChange": {
           "table": "members",
           "column": "state",
@@ -21055,8 +21278,9 @@
         }
       },
       {
-        "kind": "struck",
+        "kind": "struck_child",
         "link": "member_id",
+        "repeat": true,
         "each": {
           "from": "person_id",
           "through": [
@@ -21081,6 +21305,68 @@
           "to": [
             "struck",
             "excluded"
+          ]
+        }
+      },
+      {
+        "kind": "struck_back",
+        "link": "member_id",
+        "repeat": true,
+        "onChange": {
+          "table": "members",
+          "columns": [
+            "taken_back_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "active"
+            },
+            {
+              "column": "taken_back_at",
+              "isNull": false
+            }
+          ]
+        }
+      },
+      {
+        "kind": "struck_back",
+        "link": "member_id",
+        "repeat": true,
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "person_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "members",
+          "columns": [
+            "taken_back_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "active"
+            },
+            {
+              "column": "taken_back_at",
+              "isNull": false
+            }
           ]
         }
       },
@@ -22129,7 +22415,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The board of {{appName}} has decided to end the membership on {{member.leaves_on}}. The reason is below. You may object in writing."
+                  "The board of {{appName}} has decided to end your membership on {{member.leaves_on}}. The reason stands on your own page: the button opens it, and nobody else has this link. You may object in writing."
                 ]
               }
             },
@@ -22146,13 +22432,85 @@
               }
             },
             {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Read the reason",
+                "url": "{{booking_url}}decision#{{member.link_token}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-struck-child",
+      "name": {
+        "en-US": "Membership of a child ended by the board"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "A membership has ended",
+          "preheader": "A decision of the board.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The membership of your child has ended"
+              }
+            },
+            {
               "block": "email.text",
-              "id": "words",
+              "id": "body",
               "data": {
                 "paras": [
-                  "{{member.left_reason}}"
-                ],
-                "onlyWith": "member.left_reason"
+                  "The board of {{appName}} has decided to end it on {{member.leaves_on}}. For the reason, please ask the office: {{practice.phone|}}. You may object in writing."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Last day",
+                    "amount": "{{member.leaves_on}}"
+                  }
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-struck-back",
+      "name": {
+        "en-US": "The board took its decision back"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "The membership goes on",
+          "preheader": "The board has changed its mind.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The membership goes on"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The board of {{appName}} has taken back its decision to end the membership. It goes on with the same number, and nothing has to be done."
+                ]
               }
             }
           ],
@@ -23553,6 +23911,68 @@
     }
   ],
   "automations": [
+    {
+      "key": "end-places",
+      "name": {
+        "en-US": "Places in groups end with the department"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "60"
+        },
+        "forEach": {
+          "table": "group_members",
+          "where": [
+            {
+              "left": {
+                "field": "active"
+              },
+              "op": "is",
+              "right": "true"
+            },
+            {
+              "left": {
+                "field": "ends_on"
+              },
+              "op": "more_than_ago",
+              "right": {
+                "amount": 1,
+                "unit": "days"
+              }
+            }
+          ],
+          "once": "per-spell"
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Places in groups end with the department"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "End the place"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "active": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
     {
       "key": "tell-application",
       "name": {

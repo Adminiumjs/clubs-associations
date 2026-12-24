@@ -30,6 +30,8 @@ export const MEMBERS: Table = table(
     text("left_reason", 300, "Why", { ...opt, rules: { ...personal, ...askedWhen("state", "struck", "excluded") } }),
     date("told_on", "Told in writing on", opt),
     choice("told_how", "Told by", { mail: "Mail", post: "Post" }, opt),
+    // The board took its decision back: the member is told again.
+    at("taken_back_at", "Decision taken back at", opt),
     // The family fills it in for the trainer: giving it is the yes.
     // Not marked personal, or Adminium would refuse the whole row to a parent: they give this number for their child. No role reads it here without the right to personal details.
     text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: { personal: false } }),
@@ -40,6 +42,9 @@ export const MEMBERS: Table = table(
     at("hours_told_at", "Told of the hours still to do", opt),
     text("person_name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     int("birth_year", "Year of birth", { ...opt, rules: followed("person_id", "birth_year") }),
+    // What the board decided stands behind this link, and the link goes only to the address the mail goes to.
+    text("person_email", 254, "Email of the member", { ...opt, rules: { ...followed("person_id", "email"), ...personal } }),
+    text("link_token", 40, "Link", { ...opt, unique: true, rules: { code: { length: 16 } } }),
   ],
   { keyField: "person_name" },
 );
@@ -61,8 +66,11 @@ export const GROUP_MEMBERS: Table = table(
     fk("group_id", "groups", "Group"),
     fk("department_member_id", "department_members", "Member of the department"),
     bool("active", "In the group", true),
+    date("left_on", "Left the group on", { ...opt, rules: stampDay("active", false) }),
     fk("person_id", "people", "Person", true, { rules: taken("department_member_id", "person_id") }),
     fk("member_id", "members", "Member", true, { rules: taken("department_member_id", "member_id") }),
+    // The last day in the department is the last day in its groups: a rule lets go of the place.
+    date("ends_on", "Last day in the department", { ...opt, rules: followed("department_member_id", "to_on") }),
     ...FROM_PERSON,
   ],
   { keyField: "name", module: SPORT, unique: [["group_id", "department_member_id"]], belongs: [{ via: "group_id" }] },

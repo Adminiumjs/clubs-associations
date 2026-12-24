@@ -10,12 +10,12 @@ import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, lastDayFor, nameOf, quit, signInWith, strike, type Register } from "../../staff/ports/office.ts";
+import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, lastDayFor, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
 import { activeOf, Ask, FindPerson, Line, saved } from "./parts.tsx";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
-export type Act = "menu" | "person" | "membership" | "places" | "photos" | "parent" | "notice" | "strike" | "died" | "back" | "day" | { ends: Row };
+export type Act = "menu" | "person" | "membership" | "places" | "photos" | "parent" | "notice" | "strike" | "died" | "back" | "day" | "takeBack" | "proof" | { ends: Row };
 export interface ActProps { port: StaffPort; all: Register; member: Row; person: Row; onClose: () => void }
 const nameIn = (p: Row) => str(p["first_name"]) ?? nameOf(p);
 
@@ -35,6 +35,7 @@ export function Menu({ port, all, member, person, onClose, onPick }: ActProps & 
         <Btn wide onClick={() => goStaff("household", home === undefined ? `p${String(person["id"])}` : String(home["id"]))}>{t("office.menu.payer")}</Btn>
         {child ? go("parent", t("office.menu.parent")) : null}
         {isHere(member) ? go("membership", t("office.menu.membership")) : null}
+        {isHere(member) && port.me().can("proofs", "create") ? go("proof", t("office.menu.proof")) : null}
         {member["state"] === "active" ? go("notice", t("office.menu.notice")) : null}
         {isHere(member) && port.me().roles.includes("board") ? go("strike", t("office.menu.strike")) : null}
         {member["state"] !== "died" && isHere(member) ? go("died", t("office.menu.died")) : null}
@@ -245,6 +246,40 @@ export function Strike({ port, member, person, onClose }: ActProps) {
       <TextField label={t("office.strike.on")} type="date" max={today(port)} value={on} onChange={(e) => setOn(e.target.value)} />
       <TextArea label={t("office.strike.reason")} hint={t("office.strike.reasonHint")} maxLength={300} rows={4} value={reason} onChange={(e) => setReason(e.target.value)} />
       <Say tone="warn" icon="circle-alert">{t("office.strike.warn", { name: nameIn(person) })}</Say>
+    </Ask>
+  );
+}
+export function TakeBack({ port, member, person, onClose }: ActProps) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const save = () => void saving.run(async () => {
+    await takeBack(port, member);
+    saved(t("office.takeBack.done", { name: nameOf(person) }));
+    onClose();
+  });
+  return (
+    <Ask title={t("office.takeBack.title", { name: nameIn(person) })} go={t("office.takeBack.go")} saving={saving} onGo={save} onClose={onClose}>
+      <p>{t("office.takeBack.say", { name: nameIn(person), no: String(member["number_seq"]) })}</p>
+      <p>{t("office.takeBack.mail")}</p>
+    </Ask>
+  );
+}
+export function Proof({ port, member, person, onClose }: ActProps) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const on = today(port);
+  const [what, setWhat] = useState<string | null>(null);
+  const [until, setUntil] = useState("");
+  const save = () => void saving.run(async () => {
+    await seenProof(port, member, what!, until);
+    saved(t("office.proof.done"));
+    onClose();
+  });
+  return (
+    <Ask title={t("office.proof.title", { name: nameIn(person) })} go={t("common.save")} saving={saving} onGo={save} onClose={onClose} off={what === null || until === "" || until < on}>
+      <Choose stack label={t("office.proof.what")} value={what} onPick={setWhat} list={(["student", "unemployed", "disabled"] as const).map((value) => ({ value, label: t(`office.proof.${value}`) }))} />
+      <TextField label={t("office.proof.until")} hint={t("office.proof.untilHint")} type="date" min={on} value={until} error={until !== "" && until < on ? t("office.proof.over") : undefined} onChange={(e) => setUntil(e.target.value)} />
+      <Line icon="eye-off">{t("office.proof.noPaper")}</Line>
     </Ask>
   );
 }

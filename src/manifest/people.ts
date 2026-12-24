@@ -13,6 +13,7 @@ export const PEOPLE = [
     consent: { column: "help_ok", purpose: "newsletter" },
     copies: [
       copy("members", "person_name", "name", "person_id"),
+      copy("members", "person_email", "email", "person_id"),
       copy("members", "trainer_phone", "phone", "person_id"),
       copy("department_members", "name", "name", "person_id"),
       copy("department_members", "trainer_phone", "phone", "person_id"),

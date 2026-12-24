@@ -6,8 +6,9 @@ import { formatFor } from "../i18n/format.ts";
 import { dueAfterNotice } from "../sepa/index.ts";
 import { readToday, waiting } from "../screens/office/today.ts";
 import { newKey, today, type StaffPort } from "../staff/port.ts";
-import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, change, checkGuardian, comeBack, confirmNotice, died, groupFor, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, withdrawNotice } from "../staff/ports/office.ts";
+import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, canTakeBack, change, checkGuardian, comeBack, confirmNotice, countAgain, died, groupFor, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceByHand, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, takeBack, withdrawNotice } from "../staff/ports/office.ts";
 import { preview } from "../staff/ports/money.ts";
+import { refOf } from "../data/public/doors.ts";
 import { clubOn, IBANS, ok, why, ZONE, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
@@ -158,8 +159,12 @@ for (const [engine, there] of ENGINES)
       // The half-year that has begun keeps its price; from the next one each pays alone.
       const later = async (term: string) => (await priceOf(s(), household, ids, term))!.lines.reduce((sum, l) => sum + l.amount, 0);
       expect([await later("2027-H1"), await later("2027-H2")]).toEqual([7_000, 9_000]);
-      // The treasurer looks, and leaves the family to the office.
-      expect(await code(paysFor(murat!, ruth.member, household, String(karl.person["id"])))).toBe("TABLE_FORBIDDEN");
+      // The treasurer changes who pays and the price, and leaves the family to the office.
+      const [hers, home_] = [await memberNow(ruth.member), (await s().row("households", String(household["id"])))!];
+      expect(await code(paysFor(murat!, hers, home_, String(karl.person["id"])))).toBe("taken");
+      expect(await code(priceByHand(murat!, home_, String(co.at.family["id"]), "The board said so", "2027-12-31"))).toBe("taken");
+      expect(await code(countAgain(murat!, (await s().row("households", String(household["id"])))!))).toBe("taken");
+      expect(await code(outOfHousehold(murat!, (await s().rows("household_people", { where: [{ column: "person_id", op: "eq", value: ruth.person["id"] }] }))[0]!))).toBe("TABLE_FORBIDDEN");
     });
 
     it("types in a signed sheet, and can't read the account afterwards", async () => {
@@ -193,11 +198,40 @@ for (const [engine, there] of ENGINES)
       expect((await memberNow(member))["state"]).toBe("active");
       await strike(b(), await memberNow(member), "struck", "2027-01-11", "Two years without a fee");
       expect(await memberNow(member)).toMatchObject({ state: "struck", left_reason: "Two years without a fee" });
-      await co.until(async () => (await co.mails(co.mailbox("paul"))).find((m) => m.text.includes("has decided to end the membership")), "the board's mail", 90_000, 1_000);
-      // The board thinks better of it: a new membership, and the old one stays in the history.
+      const mail = await co.until(async () => (await co.mails(co.mailbox("paul"))).find((m) => m.text.includes("has decided to end your membership")), "the board's mail", 90_000, 1_000);
+      // Adminium leaves the reason out of the mail; it says where the reason stands, and the link opens it.
+      expect(mail.text).not.toContain("Two years without a fee");
+      const token = /decision#([A-Za-z0-9_-]{8,})/.exec(mail.text)?.[1];
+      const page = await co.visitor("decision", token);
+      expect((await page.list(refOf("decision"))).map((r) => r["left_reason"])).toEqual(["Two years without a fee"]);
+      // The board thinks better of it: the same membership, and the member hears it.
+      expect(canTakeBack(await memberNow(member), "2027-01-11")).toBe(true);
+      await takeBack(b(), await memberNow(member));
+      expect(await memberNow(member)).toMatchObject({ state: "active", left_reason: null, leaves_on: null, number_seq: member["number_seq"] });
+      expect(day((await place())["to_on"])).toBeNull();
+      expect(yes((await s().rows("group_members", { where: [{ column: "member_id", op: "eq", value: member["id"] }] }))[0]!["active"])).toBe(true);
+      expect(await page.list(refOf("decision"))).toEqual([]);
+      await co.until(async () => (await co.mails(co.mailbox("paul"))).find((m) => m.text.includes("has taken back its decision")), "the mail that it goes on", 90_000, 1_000);
+      // Struck again, a second mail goes: one a kind for ever would be silent.
+      await strike(b(), await memberNow(member), "struck", "2027-01-11", "Two years without a fee");
+      await co.until(async () => (await co.mails(co.mailbox("paul"))).filter((m) => m.text.includes("has decided to end your membership")).length === 2, "the second mail", 90_000, 1_000);
+      // Whoever comes back later has a new membership, and the old one stays in the history.
       const again = await comeBack(s(), person, { ...kind(), joined_on: "2027-01-11" }, [String(co.at.swimming["id"])]);
       expect(again["number_seq"]).not.toBe(member["number_seq"]);
       expect((await s().rows("members", { where: [{ column: "person_id", op: "eq", value: person["id"] }] })).map((m) => m["state"]).sort()).toEqual(["active", "struck"]);
+    });
+
+    it("sends a parent no promise of a reason, and no link that is the child's", async () => {
+      const mother = await addMember(s(), { person: { first_name: "Rita", last_name: "Falk", born_on: "1984-01-01", email: co.mailbox("rita"), language: "en-US", ...home }, member: kind() });
+      const child = await addMember(s(), { person: { first_name: "Ben", last_name: "Falk", born_on: "2015-01-01", ...home }, member: { ...kind(), payer_id: mother.person["id"] } });
+      await co.make("guardian_links", { guardian_id: mother.person["id"], person_id: child.person["id"], state: "waiting" });
+      const tie = await co.find("guardian_links", (g) => String(g["person_id"]) === String(child.person["id"]));
+      await co.set("guardian_links", tie["id"], { office_confirmed_at: co.iso(co.now()), guardian_proved_at: co.iso(co.now()) });
+      await co.until(async () => (await co.row("guardian_links", tie["id"]))["state"] === "active", "the checked parent", 30_000, 500);
+      await strike(b(), await memberNow(child.member), "struck", "2027-01-11", "Hit the referee");
+      const mail = await co.until(async () => (await co.mails(co.mailbox("rita"))).find((m) => m.text.includes("your child")), "the mail to the parent", 90_000, 1_000);
+      expect(mail.text).toContain("please ask the office");
+      expect(mail.text).not.toMatch(/decision#|Hit the referee/);
     });
 
     it("writes nothing more to somebody who died", async () => {

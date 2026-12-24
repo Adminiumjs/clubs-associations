@@ -21,6 +21,8 @@ export const MEMBER_MAILS: Kind[] = [
   on("leaving_received", "Notice to leave received"),
   off("goodbye", "Goodbye"),
   always("struck", "Membership ended by the board"),
+  always("struck_child", "Membership of a child ended by the board"),
+  always("struck_back", "The board took its decision back"),
   on("proof_ends", "A proof runs out"),
   on("turn_18", "Of age soon"),
 ];

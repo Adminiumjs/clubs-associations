@@ -11,6 +11,9 @@ const to = (state: string, ...conditions: Word[]) => ({ to: state, requires: { w
 const NIGHT = "03:00";
 const life = (initial: string, moves: Record<string, unknown[]>, more: Word = {}): Word => ({ column: "state", initial, moves, ...more });
 
+/** So long after the board's decision somebody may object, and the board may take it back. */
+export const OBJECT_DAYS = 28;
+
 export const STATES: Record<string, Word> = {
   // Active is Adminium's to write, once both proofs are there; coming of age ends it.
   guardian_links: life("waiting", { waiting: ["active", "ended"], active: ["waiting", "ended"], ended: ["waiting"] }),
@@ -21,7 +24,8 @@ export const STATES: Record<string, Word> = {
       active: ["leaving", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
       leaving: ["left", "active", "died"],
       left: [],
-      struck: [],
+      // The board thinks better of it, within the four weeks for objecting: the same membership, with the same number.
+      struck: [{ to: "active", undo: true, roles: [BOARD], clears: ["leaves_on", "left_reason", "told_on", "told_how"], requires: { time: { before: { column: "leaves_on", time: "00:00", plus: { days: OBJECT_DAYS + 1 } } } } }],
       excluded: [],
       died: [],
     },

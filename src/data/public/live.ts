@@ -13,7 +13,7 @@ const PAGE = 100;
 /** A save that got no answer, or was told to wait, is sent again by itself: after so many milliseconds, with the same key. */
 export const AGAIN = [2_000, 5_000, 15_000] as const;
 /** The keys whose way in is a link in a mail. */
-const BY_LINK = ["bill", "mandate"] as const;
+const BY_LINK = ["bill", "mandate", "decision"] as const;
 
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError) throw new Refused(error.status, error.code, error.message, (error as { params?: Record<string, unknown> }).params ?? {});

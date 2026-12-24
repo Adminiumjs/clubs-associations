@@ -56,7 +56,9 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
   const { all, household, people, members, priced, rules, bills, term } = home;
   const on = today(port);
   const me = port.me();
-  const writes = me.can("members", "update");
+  // The office keeps the family; the treasurer says who pays and what the household costs, and no more.
+  const writes = me.can("household_people", "update");
+  const picks = me.can("members", "update");
   const [asks, setAsks] = useState<Row | null>(null);
   const [sheet, setSheet] = useState<"price" | "add" | { person: Row } | { out: Row } | null>(null);
   const first = (p: unknown) => { const row = all.people.get(String(p)); return str(row?.["first_name"]) ?? nameOf(row); };
@@ -86,10 +88,10 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
         ...payers.map((p): [ReactNode, ReactNode] => { const b = bill(p); return [payers.length === 1 ? t("office.home.bill") : t("office.home.billOf", { name: first(p) }), b === undefined ? <span key="n" className="mut">{t("office.member.noBill")}</span> : <StateChip key="b" of="bills" state={billState(b, on)} />]; }),
       ]} />}
       act={<>
-        {without.length > 0 && writes ? <Next line={t("office.member.noPayer")} onPress={() => setAsks(without[0]!)}>{t("office.member.choosePayer")}</Next> : null}
+        {without.length > 0 && picks ? <Next line={t("office.member.noPayer")} onPress={() => setAsks(without[0]!)}>{t("office.member.choosePayer")}</Next> : null}
         {writes ? <Btn wide icon="user-plus" onClick={() => setSheet("add")}>{t("office.home.add")}</Btn> : null}
         {hands ? <><Btn wide onClick={() => setSheet("price")}>{t("office.home.byHand")}</Btn><p className="mut sm">{t("office.home.byHandSub")}</p></> : null}
-        {!writes ? <p className="mut">{t("office.home.readOnly")}</p> : null}
+        {writes ? null : <p className="mut">{t(picks ? "office.home.paysOnly" : "office.home.readOnly")}</p>}
       </>}
     >
       {without.length > 0 ? <Say tone="danger" icon="circle-alert" title={t("office.home.nobodyPays", { name: list(without.map((m) => first(m["person_id"]))) })}>{t("office.home.nobodyPaysSub")}</Say> : null}
@@ -110,8 +112,8 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
                   <td>{str(p["birth_year"]) ?? "–"}</td>
                   <td>{m === undefined ? <span className="mut">{t("office.home.notMember")}</span> : <Deps list={departments} />}</td>
                   <td>
-                    {m === undefined ? null : payer === null && !writes ? <span className="row bad"><Icon name="circle-alert" size={20} />{t("office.home.nobodyWord")}</span>
-                      : writes ? <button type="button" className="btn o-pays" aria-expanded={asks === m} onClick={() => setAsks(asks === m ? null : m)}>{payer === null ? <span className="row bad"><Icon name="circle-alert" size={20} />{t("office.home.nobodyWord")}</span> : <bdi>{nameOf(all.people.get(payer))}</bdi>}<Icon name="chevron-down" size={20} /></button> : <bdi>{nameOf(all.people.get(payer!))}</bdi>}
+                    {m === undefined ? null : payer === null && !picks ? <span className="row bad"><Icon name="circle-alert" size={20} />{t("office.home.nobodyWord")}</span>
+                      : picks ? <button type="button" className="btn o-pays" aria-expanded={asks === m} onClick={() => setAsks(asks === m ? null : m)}>{payer === null ? <span className="row bad"><Icon name="circle-alert" size={20} />{t("office.home.nobodyWord")}</span> : <bdi>{nameOf(all.people.get(payer))}</bdi>}<Icon name="chevron-down" size={20} /></button> : <bdi>{nameOf(all.people.get(payer!))}</bdi>}
                   </td>
                 </tr>
               );
@@ -146,6 +148,8 @@ function WhoPays({ port, home, member, onClose }: { port: StaffPort; home: Home;
   const saving = useSaving();
   const { all, household, people, members, bills } = home;
   const on = today(port);
+  // Somebody new comes in at the office, with their address for signing in.
+  const adds = port.me().can("household_people", "update");
   const now = payerOf(all, member, on);
   const person = String(member["person_id"]);
   const name = str(all.people.get(person)?.["first_name"]) ?? nameOf(all.people.get(person));
@@ -181,13 +185,13 @@ function WhoPays({ port, home, member, onClose }: { port: StaffPort; home: Home;
       {to !== "other" ? null : found !== null ? <div className="row wrap"><Line icon="check">{nameOf(all.people.get(found))}</Line><Btn kind="quiet" onClick={() => setFound(null)}>{t("office.new.payerOther")}</Btn></div> : (
         <>
           <FindPerson all={all} label={t("office.new.payerFind")} not={[person]} onPick={(p) => setFound(String(p["id"]))} />
-          <h3>{t("office.parent.new")}</h3>
+          {!adds ? null : <><h3>{t("office.parent.new")}</h3>
           <div className="o-cols">
             <TextField label={t("office.f.first")} maxLength={80} {...field("first")} /><TextField label={t("office.f.last")} maxLength={80} {...field("last")} />
             <div className="wide"><TextField label={t("office.f.mail")} type="email" maxLength={254} {...field("mail")} /></div>
             <div className="wide"><TextField label={t("office.f.street")} maxLength={120} {...field("street")} /></div>
             <TextField label={t("office.f.zip")} maxLength={12} {...field("zip")} /><TextField label={t("office.f.town")} maxLength={80} {...field("town")} />
-          </div>
+          </div></>}
         </>
       )}
       {to !== null && household !== null && members.length > 1 ? <Tick on={everybody} onChange={setEverybody} label={t("office.pays.everybody")} /> : null}

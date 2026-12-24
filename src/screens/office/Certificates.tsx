@@ -21,17 +21,18 @@ const day = (v: unknown) => str(v)?.slice(0, 10) ?? null;
 const YEARS = 5;
 const SOON = 60;
 export default function Certificates({ port }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(async () => {
-    const [notes, people] = await Promise.all([port.rows("certificate_notes"), port.rows("people")]);
-    return { notes, people: byId(people) };
+    const trains = port.has("sport") && port.me().can("group_staff", "read");
+    const [notes, people, staff, groups] = await Promise.all([port.rows("certificate_notes"), port.rows("people"), trains ? port.rows("group_staff") : [], trains ? port.rows("groups") : []]);
+    return { notes, people: byId(people), staff, groups: byId(groups) };
   }, [port, version]));
   const [open, setOpen] = useState<{ what: "see"; person: Row | null } | { what: "end"; note: Row; name: string } | null>(null);
   if (read.status === "loading") return <Office title={t("nav.certificates")}><Loading /></Office>;
   if (read.status === "error") return <Office title={t("nav.certificates")}><NotRead error={read.error} onRetry={read.reload} /></Office>;
-  const { notes, people } = read.value;
+  const { notes, people, staff, groups } = read.value;
   const on = today(port);
   const name = (n: Row) => str(people.get(String(n["person_id"]))?.["name"]) ?? "–";
   // The newest look of each person counts; the ones before it went out with it.
@@ -40,6 +41,17 @@ export default function Certificates({ port }: ScreenProps) {
   const rows = [...newest.values()].sort((a, b) => String(a["next_on"]).localeCompare(String(b["next_on"])));
   const due = rows.filter((n) => day(n["next_on"])! <= addDays(on, SOON));
   const rest = rows.filter((n) => !due.includes(n));
+  // Who trains a group today and has shown nothing yet. Somebody who is on no list of the club can't be named here.
+  const accounts = new Map([...people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), p] as const])));
+  const missing = new Map<string, { person: Row; groups: string[] }>();
+  for (const s of staff) {
+    const person = accounts.get(String(s["user_id"]));
+    if (person === undefined || newest.has(String(person["id"])) || (day(s["to_on"]) ?? "9999") < on) continue;
+    const one = missing.get(String(person["id"])) ?? { person, groups: [] };
+    const group = str(groups.get(String(s["group_id"]))?.["name"]);
+    if (group !== null && !one.groups.includes(group)) one.groups.push(group);
+    missing.set(String(person["id"]), one);
+  }
   const row = (n: Row) => {
     const next = day(n["next_on"])!;
     return (
@@ -59,6 +71,20 @@ export default function Certificates({ port }: ScreenProps) {
       side={<Part title={t("office.cert.what")} small><div className="col" style={{ paddingTop: 12 }}><p>{t("office.cert.whatSay")}</p><p>{t("office.cert.who")}</p></div></Part>}
     >
       {rows.length === 0 ? <div className="rule col" style={{ paddingTop: 16 }}><p>{t("office.cert.noneSub")}</p></div> : null}
+      {missing.size === 0 ? null : (
+        <Part title={t("office.cert.missing")}>
+          <ul className="rows">
+            {[...missing.values()].map(({ person, groups: of }) => (
+              <li key={String(person["id"])} className="o-asked cert">
+                <b style={{ fontSize: 19 }}><bdi>{str(person["name"])}</bdi></b>
+                <span className="mut">{list(of)}</span>
+                <span><Chip tone="warn" icon="clock-alert">{t("office.cert.nothing")}</Chip></span>
+                <span className="row wrap"><Btn icon="eye" aria-label={t("office.cert.seeWho", { name: str(person["name"]) ?? "" })} onClick={() => setOpen({ what: "see", person })}>{t("office.cert.see")}</Btn></span>
+              </li>
+            ))}
+          </ul>
+        </Part>
+      )}
       {due.length === 0 ? null : <Part title={t("office.cert.soon")}><ul className="rows">{due.map(row)}</ul></Part>}
       {rest.length === 0 ? null : <Part title={t("office.cert.later")}><ul className="rows">{rest.map(row)}</ul></Part>}
       {open?.what === "see" ? <See port={port} person={open.person} people={[...people.values()]} onClose={() => setOpen(null)} /> : null}

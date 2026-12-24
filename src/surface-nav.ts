@@ -25,7 +25,7 @@ export type StaffView =
   | "department" | "training" | "duties" | "figures"
   // bringing a list in
   | "import";
-export type CustomerView = "home" | "join" | "owe" | "account" | "leave" | "training" | "meeting" | "hours" | "papers" | "bill" | "stop" | "legal";
+export type CustomerView = "home" | "join" | "owe" | "account" | "leave" | "training" | "meeting" | "hours" | "papers" | "bill" | "stop" | "decision" | "legal";
 export type View = CustomerView | StaffView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
@@ -41,7 +41,7 @@ const YEAR = "table:@entries:read";
 const TRAINING = "table:@attendance:create";
 const DUTIES = "table:@duties:create";
 const CERTIFICATES = "table:@certificate_notes:create";
-const SETTINGS = "table:@settings:update";
+const SETTINGS = "table:@settings:read";
 const SET_UP = "table:@settings:create";
 
 export const SURFACE_NAV = [
@@ -57,6 +57,7 @@ export const SURFACE_NAV = [
   { id: "papers", path: "papers", view: "papers", side: "customer", labelKey: "member.papers" },
   { id: "bill", path: "bill", view: "bill", side: "customer", labelKey: "member.bill" },
   { id: "stop", path: "stop", view: "stop", side: "customer", labelKey: "member.stop" },
+  { id: "decision", path: "decision", view: "decision", side: "customer", labelKey: "member.decision" },
   // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today", requires: "app:@:staff" },
   { id: "members", path: "members", view: "members", side: "staff", icon: "users", labelKey: "nav.members", requires: OFFICE },
@@ -115,5 +116,6 @@ export const SURFACE_PARAMS = [
   staff("duties", "duties"),
   staff("figures", "figures"),
   staff("import", "import"),
+  staff("setup", "set-up"),
   staff("settings", "settings"),
 ] as const satisfies readonly SurfaceParamEntry<View>[];

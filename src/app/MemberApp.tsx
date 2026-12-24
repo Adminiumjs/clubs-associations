@@ -26,7 +26,7 @@ const TABS: readonly Tab[] = [
   { view: "account", label: "member.me", icon: "user-round", under: ["leave"] },
 ];
 /** Opened by a private link in a mail: about one thing, and no way to anything else. */
-const ALONE: readonly CustomerView[] = ["bill", "stop"];
+const ALONE: readonly CustomerView[] = ["bill", "stop", "decision"];
 
 export function MemberApp() {
   const { t, locale, dir } = useI18n();

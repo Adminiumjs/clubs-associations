@@ -9,6 +9,7 @@ import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts
 import { ageOn, termAt, type HouseholdPrice } from "../../fees/index.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
+import { OBJECT_DAYS } from "../../manifest/states.ts";
 import { PHOTO_PURPOSES } from "../../manifest/tables/people.ts";
 import { today, type StaffPort } from "../port.ts";
 import { preview } from "./money.ts";
@@ -374,6 +375,32 @@ export async function giveNotice(port: StaffPort, member: Row, { received, last,
 export async function strike(port: StaffPort, member: Row, how: "struck" | "excluded", on: string, reason: string): Promise<void> {
   if (member["state"] !== how) await port.update("members", String(member["id"]), { state: how, leaves_on: on, left_reason: reason.trim() }, undefined, { state: member["state"] });
   await endPlaces(port, String(member["id"]), on, true);
+}
+/** Whether the board may still take it back: a name struck off, within the days for objecting. An exclusion stays. */
+export const canTakeBack = (member: Row, on: string): boolean => member["state"] === "struck" && day(member["leaves_on"]) !== null && on <= addDays(day(member["leaves_on"])!, OBJECT_DAYS);
+/** The same membership goes on, with its number, its departments and its groups; whoever had given notice is leaving again. */
+export async function takeBack(port: StaffPort, member: Row): Promise<void> {
+  if (!canTakeBack(member, today(port))) return;
+  const last = day(member["leaves_on"])!;
+  const id = String(member["id"]);
+  const ended = (await port.rows("department_members", { where: [is("member_id", id)] })).filter((p) => day(p["to_on"]) === last || (day(p["to_on"]) === day(p["from_on"]) && day(p["from_on"])! > last));
+  if (ended.length > 0 && port.has("sport")) {
+    const groups = await port.rows("group_members", { where: [among("department_member_id", ended.map((p) => String(p["id"]))), is("active", false)] });
+    // The strike let go of all of them on one day, the newest; the ones left before stay left.
+    const then = groups.map((g) => day(g["left_on"]) ?? "").sort().at(-1) ?? "";
+    if (then >= last) for (const g of groups) if (day(g["left_on"]) === then) await port.update("group_members", String(g["id"]), { active: true });
+  }
+  for (const p of ended) await port.update("department_members", String(p["id"]), { to_on: null });
+  await port.update("members", id, { state: "active", taken_back_at: new Date(port.now()).toISOString() }, { state: "struck" });
+  const [notice] = await port.rows("notices", { where: [is("member_id", id), is("state", "confirmed")], limit: 1 });
+  if (notice !== undefined && (day(notice["last_day"]) ?? "") >= today(port)) await confirmNotice(port, notice);
+}
+/** Seen by the office; from then on the fee with this proof counts, until the day it runs out. */
+export const PROOF_WARNS = 28;
+export async function seenProof(port: StaffPort, member: Row, what: string, until: string): Promise<void> {
+  const on = today(port);
+  const ahead = addDays(until, -PROOF_WARNS);
+  await port.save("proofs", { member_id: member["id"], what, valid_until: until, remind_on: ahead > on ? ahead : null });
 }
 /** The letter that says so is in the post. */
 export const told = (port: StaffPort, member: Row, on: string): Promise<Row> => port.update("members", String(member["id"]), { told_on: on, told_how: "post" });

@@ -1,4 +1,4 @@
-/** What happens by itself, each rule one the club can switch off. None writes money or ends a membership: they tell people. */
+/** What happens by itself, each rule one the club can switch off. None writes money or ends a membership: they tell people, and end a place in a group. */
 import { l } from "./labels.ts";
 import { BOARD, CHILD_PROTECTION, SECRETARY, TREASURER } from "./role-keys.ts";
 
@@ -23,6 +23,8 @@ const tell = (roles: string[], title: string, body: string, urgent = false) => (
 
 const OFFICE = [SECRETARY, BOARD];
 export const AUTOMATIONS = [
+  // A trainer sees nobody any more who has left the department.
+  rule("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }], once: "per-spell" } }, "End the place", { kind: "record.update", values: { active: "false" } }),
   rule("tell-application", "Somebody wants to join", created("applications"), "Tell the office", tell(OFFICE, "A new application", "{{record.number_seq}}")),
   rule("tell-notice", "Somebody gives notice", created("notices"), "Tell the office", tell(OFFICE, "A notice to leave", "{{record.last_day}}")),
   rule("tell-parent", "A parent has to be checked", created("guardian_links", is("state", "waiting")), "Tell the office", tell(OFFICE, "Check a parent", "{{record.guardian_name}}")),

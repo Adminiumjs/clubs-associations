@@ -38,7 +38,7 @@ const ENTRIES = PUBLIC_ACCESS as unknown as Entry[];
 /** Each door's entry in the manifest: `doors.json` names them in the manifest's order. */
 const DOORS = Object.fromEntries(ALL_DOORS.map((door, i) => [door, ENTRIES[i]!])) as Record<Door, Entry>;
 /** What each private link opens: the one row that carries it. */
-const LINKED: Record<Exclude<KeyName, "customer">, string> = { bill: "bills", mandate: "mandates" };
+const LINKED: Record<Exclude<KeyName, "customer">, string> = { bill: "bills", mandate: "mandates", decision: "members" };
 
 export interface SamplePublic {
   /** Whoever is signed in, by their person's id. */

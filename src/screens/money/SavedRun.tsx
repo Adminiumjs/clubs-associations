@@ -8,21 +8,21 @@ import { hrefOf } from "../../app/address.ts";
 import { Next, NextTo, Past, Sum, type Happened } from "../../components/club.tsx";
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Empty, Say, TextArea } from "../../components/ui.tsx";
-import { groupBy, idOf, num, str, type Row } from "../../data/rows.ts";
+import { Btn, Empty, Say, SelectField, TextArea } from "../../components/ui.tsx";
+import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import type { Run } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { fileMoment } from "../../sepa/index.ts";
-import { announce, cents, day, dropRun, finishRun, preview, readyForLook, takeBack } from "../../staff/ports/money.ts";
+import { announce, answersOf, askAgain, cents, day, dropRun, finishRun, preview, readyForLook, takeBack } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
-import { changed, goStaff, useStaff } from "../../staff/state.ts";
+import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { BillActs } from "./BillActs.tsx";
 import { BillTable, highest, isPost, readNames, shownRows, type Names, type Shown } from "./Bills.tsx";
 import { Totals } from "./CheckRun.tsx";
 import { BillLetters } from "./Letters.tsx";
-import { leftOut, NOTHING_SAID, questionsOf, type Said } from "./logic/check.ts";
-import { BigDay, CopyLink, Head, keepHere, kept, MoneyPage, nameOf, namesOf, Note, NotYet, Sect, useRows, useStay } from "./parts.tsx";
+import { NOTHING_SAID, questionsOf, type Said } from "./logic/check.ts";
+import { BigDay, CopyLink, Head, MoneyPage, nameOf, namesOf, Note, NotYet, Sect, useRows, useStay } from "./parts.tsx";
 import { RunWay } from "./steps.tsx";
 
 interface Read {
@@ -30,6 +30,8 @@ interface Read {
   bills: Shown[];
   names: Names;
   who: Map<string, string>;
+  /** Who was asked to look: the sign-in of the person. */
+  asked: string | null;
   exceptions: Row[];
   files: Row[];
   last4: Map<string, string>;
@@ -39,25 +41,23 @@ interface Read {
   out: string[];
   left: { who: string | null; kind: string; n: number }[];
 }
-/** The run as it would be worked out today, with what was said before it was saved. */
-async function askAgain(port: StaffPort, run: Row, bills: readonly Shown[]): Promise<{ plan: Run; said: Said }> {
+/** The run as it would be worked out today, with what was answered before it was saved: that stands on the run. */
+async function planOf(port: StaffPort, run: Row, bills: readonly Shown[]): Promise<{ plan: Run; said: Said }> {
   const id = String(run["id"]);
-  const said = kept(`run-${id}`, NOTHING_SAID);
+  const said: Said = { ...NOTHING_SAID, ...(answersOf(run) as Partial<Said>) };
   const hours = bills.length > 0 && bills.every((b) => b.row !== null) && (await port.rows("dues", { where: [{ column: "run_id", op: "eq", value: id }] })).every((d) => d["kind"] === "hours");
   const plan: Run = { id, term: String(run["term"]), dueOn: day(run["due_on"])!, ...(hours ? { fees: false, hours: String(run["term"]) } : {}) };
-  if (said.later.length > 0) return { plan, said };
-  // Saved on another device: whose bill was left out shows in what the run expects.
-  const full = await preview(port, plan, said);
-  return { plan, said: { ...said, later: leftOut(full, new Set(bills.map((b) => b.payer)), { payers: num(run["payers_wanted"]) ?? 0, total: cents(run["wanted"]) }) ?? [] } };
+  return { plan, said };
 }
 async function readRun(port: StaffPort, id: string): Promise<Read | null> {
   const run = await port.row("fee_runs", id);
   if (run === null) return null;
   const mine = [{ column: "run_id", op: "eq" as const, value: id }];
   const early = ["writing", "checked"].includes(String(run["state"]));
-  const [rows, dues, names, who, exceptions, files, mandates] = await Promise.all([
+  const [rows, dues, names, who, exceptions, files, mandates, lookers] = await Promise.all([
     port.rows("bills", { where: mine }), port.rows("dues", { where: mine }), readNames(port), namesOf(port), port.rows("fee_exceptions", { where: [{ column: "term", op: "eq", value: run["term"] }] }),
     port.me().can("debit_files", "read") ? port.rows("debit_files", { where: mine }) : [], port.rows("mandates"),
+    idOf(run["asked_id"]) === null ? [] : port.rows("lookers", { where: [{ column: "id", op: "eq", value: run["asked_id"] }] }),
   ]);
   const bills = shownRows(rows, groupBy(dues, "bill_id"), names);
   let before: number | null = null;
@@ -68,13 +68,13 @@ async function readRun(port: StaffPort, id: string): Promise<Read | null> {
     const now = await preview(port, { id, term: String(run["term"]), dueOn: day(run["due_on"])! }).catch(() => null);
     if (now !== null) {
       const there = new Set(bills.map((b) => b.payer));
-      out.push(...now.bills.filter((b) => !there.has(b.payerId)).map((b) => b.payerId));
+      out.push(...(answersOf(run).later ?? []).filter((p) => !there.has(p)));
       const last = now.bills.filter((b) => there.has(b.payerId) && b.last !== undefined);
       if (last.length * 2 > bills.length) before = last.reduce((all, b) => all + (b.last ?? 0), 0);
       left = questionsOf(now).filter((q) => q.one.payerId === undefined || there.has(q.one.payerId)).map((q) => ({ kind: q.kind, n: q.all.length, who: q.all.length > 1 ? null : nameOf(names.people, names.members.get(q.one.memberId ?? "")?.["person_id"] ?? q.one.payerId) }));
     }
   }
-  return { run, bills, names, who, exceptions: early ? exceptions : [], files, before, out, left, last4: new Map(mandates.map((m) => [String(m["id"]), str(m["last4"]) ?? "–"])) };
+  return { run, bills, names, who, asked: str(lookers[0]?.["user_id"]), exceptions: early ? exceptions : [], files, before, out, left, last4: new Map(mandates.map((m) => [String(m["id"]), str(m["last4"]) ?? "–"])) };
 }
 
 export function SavedRun({ port, id }: { port: StaffPort; id: string }) {
@@ -102,6 +102,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const [unfit, setUnfit] = useState(false);
   const [ask, setAsk] = useState<"announce" | "wrong" | "drop" | null>(null);
   const [letters, setLetters] = useState(false);
+  const [whom, setWhom] = useState("");
   useStay(saving.busy);
   const me = port.me();
   const mine = run["made_by"] === me.id;
@@ -121,13 +122,12 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     void saving.run(work).then(() => { setPart(null); changed(); });
   };
   const goOn = () => go("going", async () => {
-    const { plan, said } = await askAgain(port, run, bills);
+    const { plan, said } = await planOf(port, run, bills);
     if (!(await finishRun(port, run, await preview(port, plan, said), (done, of) => setPart({ done, of })))) setUnfit(true);
   });
   const drop = (after: () => void) => go("dropping", async () => {
     if (state === "checked") await takeBack(port, id);
     await dropRun(port, id);
-    keepHere(`run-${id}`, null);
     after();
   });
   const tellAll = () => { setAsk(null); go("telling", async () => {
@@ -146,10 +146,15 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
       {one.children}
       {ask === "drop" ? <Sheet title={t("mo.run.dropTitle")} onClose={() => setAsk(null)} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={() => { setAsk(null); drop(() => goStaff("runs")); }}>{t("mo.run.dropYes")}</Btn><Btn kind="quiet" onClick={() => setAsk(null)}>{t("common.cancel")}</Btn></div>}><p>{t("mo.run.dropSub", { n: payers })}</p></Sheet> : null}
       {ask === "announce" ? <Sheet title={t("mo.tell.title")} onClose={() => setAsk(null)} foot={<div className="row wrap"><Btn kind="main" size="big" icon="send" onClick={tellAll}>{t("mo.tell.yes")}</Btn><Btn kind="quiet" onClick={() => setAsk(null)}>{t("mo.tell.no")}</Btn></div>}>{mails > 0 ? <p>{t("mo.tell.mails", { n: mails })}</p> : null}{post.length > 0 ? <p>{t("mo.tell.letters", { n: post.length })}</p> : null}<p>{t("mo.tell.debits", { d: f.day(due) })}</p></Sheet> : null}
-      {ask === "wrong" ? <WrongSheet port={port} run={run} maker={maker} mailTo={str(club["treasurer_email"])} onClose={() => setAsk(null)} /> : null}
+      {ask === "wrong" ? <WrongSheet port={port} run={run} maker={maker} onClose={() => setAsk(null)} /> : null}
     </MoneyPage>
   );
   const dropBtn = <Btn kind="quiet" onClick={() => setAsk("drop")}>{t("mo.run.drop")}</Btn>;
+  const note = str(run["sent_back_note"]);
+  const wrong = note === null ? null : <Say tone="warn" icon="undo-2" title={t("mo.run.cameBack", { who: who.get(String(run["sent_back_by"])) ?? t("mo.run.somebody") })}>{note}</Say>;
+  // A mail goes only where the club sends any, and this one among them.
+  const mailed = yes(club["mails_on"] ?? true) && yes(club["run_look_on"] ?? true);
+  const others = [...who].filter(([user]) => user !== me.id).sort((a, b) => a[1].localeCompare(b[1]));
   const side = <><BigDay label={t("mo.check.paidOn")} at={due}>{t("mo.check.bankWorks")}</BigDay><Totals result={{ totals }} /></>;
 
   // ── saving, or stopped half way ──
@@ -176,14 +181,14 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     return page({
       head: <Head name={title} no={payers} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.saved", { n: payers, m: f.money(total / 100) })} {t(alone ? "mo.run.alone" : "mo.run.askSecond")}</Head>,
       side,
-      act: !treasurer ? undefined : alone ? <><Next line={t("mo.tell.line", { a: mails, b: post.length })} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next>{dropBtn}</> : <><Next line={t("mo.run.askLine")} busy={saving.busy} onPress={() => go("asking", async () => { await readyForLook(port, id); })}>{t("mo.run.ask")}</Next>{dropBtn}</>,
-      children: <>{alone ? <p>{t("mo.run.aloneSub")}</p> : <p>{t("mo.run.askSub")}</p>}{decided}{alone ? ten : null}{all}</>,
+      act: !treasurer ? undefined : alone ? <><Next line={t("mo.tell.line", { a: mails, b: post.length })} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next>{dropBtn}</> : <><Next line={t("mo.run.askLine")} busy={saving.busy} onPress={() => go("asking", async () => { await readyForLook(port, id, whom === "" ? null : whom); })}>{whom === "" ? t("mo.run.ask") : t("mo.run.askWho", { who: who.get(whom) ?? "" })}</Next>{dropBtn}</>,
+      children: <>{wrong}{alone ? <p>{t("mo.run.aloneSub")}</p> : <p>{t("mo.run.askSub")}</p>}{alone || !treasurer || others.length === 0 ? null : <SelectField label={t("mo.run.who")} hint={t(mailed ? "mo.run.whoHint" : "mo.run.whoHintNoMail")} value={whom} options={[{ value: "", label: t("mo.run.whoAny") }, ...others.map(([value, label]) => ({ value, label }))]} onChange={(e) => setWhom(e.target.value)} />}{decided}{alone ? ten : null}{all}</>,
     });
   if (state === "checked" && (mine || !me.can("fee_runs", "update")))
     return page({
       head: <Head name={title} no={payers} hollow icon="eye" note={t("mo.look.still")}>{rich("mo.look.waits", { n: payers, m: f.money(total / 100) })}</Head>,
       side,
-      act: mine ? <CopyNext href={link} /> : undefined,
+      act: !mine ? undefined : read.asked === null ? <CopyNext href={link} /> : <div className="rule col" style={{ paddingTop: 14 }}><p>{t(mailed ? "mo.look.askedMail" : "mo.look.askedNoMail", { who: who.get(read.asked) ?? t("mo.run.somebody"), d: f.day(String(run["asked_at"])) })}</p><div className="row wrap">{mailed ? <Btn icon="mail" busy={saving.busy && doing === "asking"} onClick={() => go("asking", async () => { await askAgain(port, id, read.asked!); })}>{t("mo.look.remind", { who: who.get(read.asked) ?? t("mo.run.somebody") })}</Btn> : null}<CopyLink href={link}>{t("mo.look.copy")}</CopyLink></div></div>,
       children: (
         <>
           <Note icon="info">{t("mo.look.whoCan")}</Note>
@@ -232,7 +237,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     ),
   });
 }
-/** The other person hears of it from whoever made the run: the app sends no mail for this yet, and says so. */
+/** Nobody was named, so nobody gets a mail: whoever made the run tells somebody. */
 function CopyNext({ href }: { href: string }) {
   const { t } = useI18n();
   return <div className="rule col" style={{ paddingTop: 14 }}><p>{t("mo.look.tellThem")}</p><div><CopyLink href={href}>{t("mo.look.copy")}</CopyLink></div></div>;
@@ -278,28 +283,27 @@ function happened({ run, who, files }: Read, t: ReturnType<typeof useI18n>["t"],
   for (const x of files) events.push({ key: `file-${String(x["id"])}`, at: String(x["created_at"]), what: t("mo.past.file", { n: num(x["count"]) ?? 0, m: f.money(num(x["total"]) ?? 0) }) });
   return events.reverse();
 }
-/** The run goes back; what is wrong is written to its maker from the reader's own mail program, for the app keeps no such note. */
-function WrongSheet({ port, run, maker, mailTo, onClose }: { port: StaffPort; run: Row; maker: string; mailTo: string | null; onClose: () => void }) {
+/** The run goes back with a word about what is wrong: it stands on the run until it is given on again. */
+function WrongSheet({ port, run, maker, onClose }: { port: StaffPort; run: Row; maker: string; onClose: () => void }) {
   const { t } = useI18n();
   const saving = useSaving();
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
-  const [done, setDone] = useState(false);
   const save = () => {
     setTried(true);
     if (text.trim() === "") return;
     void saving.run(async () => {
       try {
-        await takeBack(port, String(run["id"]));
+        await takeBack(port, String(run["id"]), text.trim());
       } catch (error) {
         // The answer got lost, but the run is back: that is what was asked for.
         if (refusalOf(error) !== null || (await port.row("fee_runs", String(run["id"])))?.["state"] !== "writing") throw error;
       }
-      setDone(true);
+      tell(t("mo.wrong.done", { who: maker }));
+      onClose();
+      changed();
     });
   };
-  const mail = `mailto:${encodeURIComponent(mailTo ?? "")}?subject=${encodeURIComponent(String(run["title"]))}&body=${encodeURIComponent(text)}`;
-  if (done) return <Sheet title={t("mo.wrong.done")} onClose={() => { onClose(); changed(); }}><p>{t("mo.wrong.doneSub", { who: maker })}</p><blockquote className="mo-quote" style={{ margin: 0 }}><p>{text}</p></blockquote><div className="row wrap"><a className="btn p" href={mail}>{t("mo.wrong.mail", { who: maker })}</a></div></Sheet>;
   return (
     <Sheet title={t("mo.wrong.title")} onClose={onClose} foot={<div className="col"><Next line={t("mo.wrong.line")} busy={saving.busy} onPress={save}>{t("mo.wrong.send")}</Next><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
       <p>{t("mo.wrong.sub", { who: maker })}</p>

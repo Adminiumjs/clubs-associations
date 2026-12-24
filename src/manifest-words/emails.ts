@@ -97,6 +97,9 @@ export const LAYOUTS: Record<string, Layout> = {
   office_leaving: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   office_returned: { marks: { "{FILE}": "{{file.message_id}}" }, facts: [["file", "{FILE}"]] },
   office_term_ends: { marks: { "{OFFICE}": "{{term.office_id.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
+  run_look: { marks: { ...OF_RUN, "{PAYERS}": "{{run.payers}}", "{SUM}": "{{run.total.money}}" }, facts: [["run", "{RUN}"], ["bills", "{PAYERS}"], ["amount", "{SUM}"], ["collected", "{DAY}"]] },
+  // What is wrong may name a member: it stands on the page of the run, and the mail says so.
+  run_back: { marks: OF_RUN, facts: [["run", "{RUN}"]] },
   file_from: { marks: OF_RUN, facts: RUN_FACTS },
   file_last: { marks: OF_RUN, facts: RUN_FACTS },
 };

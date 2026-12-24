@@ -79,7 +79,7 @@ const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(
 // ── board ────────────────────────────────────────────────────────────────────
 const OF_THE_BOARD = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
 const BOARD_LEDGER = ["accounts", "categories", "book_years", "year_balances", "auditors"];
-const BOARD_READS = [...OF_THE_BOARD, "settings", ...TRAINING, ...SHEET, "fee_runs", "fee_run_parts", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders", "mandates", ...GIVEN, ...LEDGER, "messages"];
+const BOARD_READS = [...OF_THE_BOARD, "settings", ...TRAINING, ...SHEET, "lookers", "fee_runs", "fee_run_parts", "arrears", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders", "mandates", ...GIVEN, ...LEDGER, "messages"];
 const BOARD_PERMISSIONS = [
   "app:@:staff",
   "privacy:@:people",
@@ -88,6 +88,8 @@ const BOARD_PERMISSIONS = [
   ...grant([...OF_THE_BOARD, "settings"], "read_pii", "create", "update", "export"),
   ...grant(BOARD_LEDGER, "create", "update"),
   ...grant(["fee_runs", "bills"], "update"),
+  // What to do about somebody who still owes after two reminders. A decision is not changed: the next one counts.
+  ...grant(["arrears"], "create"),
   ...grant(["agenda_items"], "delete"),
   ...pagesFor([...OF_THE_BOARD, "settings", ...LEDGER, ...SHEET, "bills", "fee_runs", "messages"]),
 ];
@@ -95,7 +97,7 @@ const BOARD_LIMITS: Record<string, Limit> = {
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   mandates: { readable: ["id", "payer_id", "last4", "state", "signed_on", "how", "lapses_on"] },
   bills: { writable: ["state"], writableValues: { state: ["announced"] } },
-  fee_runs: { writable: ["state", "looked"], writableValues: { state: ["announced", "writing"] } },
+  fee_runs: { writable: ["state", "looked", "sent_back_note"], writableValues: { state: ["announced", "writing"] } },
   messages: MAIL_LOG,
 };
 
@@ -107,20 +109,21 @@ const TREASURER_SETTINGS = [
   "tax_office", "tax_number", "tax_notice_kind", "tax_notice_on", "tax_notice_until", "purposes_text", "fees_deductible", "machine_receipts_told_on", "receipt_wording_checked_on", "receipt_wording_checked_by",
   "joining_from", "cash_box_on", "open_year_id", "dues_category_id", "gifts_category_id", "main_account_id", "online_account_id",
 ];
-const TREASURER_READS = [...HUMANS, "members", "notices", ...PLACES, ...HELP, "member_kinds", "settings", "messages", "money_events", "applications", "application_people"];
+const TREASURER_READS = [...HUMANS, "members", "notices", ...PLACES, ...HELP, "member_kinds", "settings", "messages", "money_events", "arrears", "lookers", "applications", "application_people"];
 const TREASURER_PERMISSIONS = [
   "app:@:staff",
   ...grant([...OF_THE_TREASURER, ...TREASURER_READS], "read"),
   ...grant([...OF_THE_TREASURER, ...HUMANS, "members", "department_members", "applications", "application_people", "settings", "messages"], "read_pii"),
   ...grant(OF_THE_TREASURER, "create", "update", "export"),
   ...grant(["people"], "create", "update"),
+  ...grant(["lookers"], "create"),
   // Who pays, and the price of a household: a member and a household are the office's otherwise.
   ...grant(["members", "households", "settings"], "update"),
   // A run that is not announced can be taken apart, and a step of a fee that is wrong.
   ...grant(["dues", "bills", "fee_run_parts", "fee_runs", "fee_bands"], "delete"),
   ...pagesFor([...OF_THE_TREASURER, "messages"]),
 ];
-const RUN_TYPED = ["title", "term", "due_on", "file_from", "file_until", "file_last_call", "payers_wanted", "wanted"];
+const RUN_TYPED = ["title", "term", "due_on", "file_from", "file_until", "file_last_call", "payers_wanted", "wanted", "answers"];
 const TREASURER_LIMITS: Record<string, Limit> = {
   // What was billed, paid, sent to the bank or put in the book is put right by a second row, never written over.
   dues: { writable: ["charge_key"] },
@@ -133,7 +136,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   donations: { writable: ["person_id", "purpose", "state", "returned_on", "bank_line_id"] },
   entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
-  fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", ...RUN_TYPED] },
+  fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", "asked_id", "asked_at", "sent_back_note", ...RUN_TYPED] },
   people: { creatable: ["first_name", "last_name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
   members: { writable: ["payer_id"] },
   households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },

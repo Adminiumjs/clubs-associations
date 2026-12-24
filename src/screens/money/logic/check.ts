@@ -45,20 +45,3 @@ export const sameBills = (a: FeeResult, b: FeeResult): boolean => {
   const print = (r: FeeResult) => r.bills.map((x) => `${x.payerId}/${x.way}/${x.lines.map((l) => `${l.key}=${String(l.amount)}`).join(",")}`).join(";");
   return a.problems.length === b.problems.length && print(a) === print(b);
 };
-/**
- * Whose bill was left out when a run was saved on another device: the run knows only how many payers and which sum it expects.
- * One payer or two that explain both exactly are found; anything else is not guessed.
- */
-export function leftOut(result: FeeResult, savedPayers: ReadonlySet<string>, wanted: { payers: number; total: number }): string[] | null {
-  const over = result.totals.payers - wanted.payers;
-  const sum = result.totals.total - wanted.total;
-  if (over === 0) return sum === 0 ? [] : null;
-  const open = result.bills.filter((b) => !savedPayers.has(b.payerId));
-  if (over === 1) {
-    const fits = open.filter((b) => b.total === sum);
-    return fits.length === 1 ? [fits[0]!.payerId] : null;
-  }
-  if (over !== 2) return null;
-  const pairs = open.flatMap((a, i) => open.slice(i + 1).filter((b) => a.total + b.total === sum).map((b) => [a.payerId, b.payerId]));
-  return pairs.length === 1 ? pairs[0]! : null;
-}

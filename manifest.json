@@ -1293,6 +1293,22 @@
             }
           },
           {
+            "ref": "run_look_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: Office: a run waits for a second look"
+            }
+          },
+          {
+            "ref": "run_back_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: Office: a run was sent back"
+            }
+          },
+          {
             "ref": "file_from_on",
             "type": "bool",
             "default": true,
@@ -5122,6 +5138,43 @@
         ]
       },
       {
+        "ref": "lookers",
+        "label": {
+          "en-US": "Somebody who looks at runs"
+        },
+        "labelPlural": {
+          "en-US": "People who look at runs"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "user_id",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Signs in as"
+            },
+            "unique": true,
+            "rules": {
+              "staff": true
+            }
+          }
+        ]
+      },
+      {
         "ref": "fee_runs",
         "label": {
           "en-US": "Fee run"
@@ -5328,6 +5381,64 @@
                   "column": "state",
                   "values": [
                     "announced"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "answers",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "Answered before saving"
+            }
+          },
+          {
+            "ref": "asked_id",
+            "type": "fk",
+            "references": "lookers",
+            "label": {
+              "en-US": "Asked for a second look"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "asked_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Asked on"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "sent_back_note",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "What is wrong"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "sent_back_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Sent back by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "writing"
                   ]
                 }
               }
@@ -6995,6 +7106,114 @@
             "bill_id",
             "level"
           ]
+        ]
+      },
+      {
+        "ref": "arrears",
+        "label": {
+          "en-US": "Decision about what is owed"
+        },
+        "labelPlural": {
+          "en-US": "Decisions about what is owed"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "payer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Payer"
+            }
+          },
+          {
+            "ref": "what",
+            "type": "enum",
+            "enum": [
+              "wait",
+              "parts",
+              "meeting"
+            ],
+            "label": {
+              "en-US": "Decided"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "wait": {
+                    "en-US": "Wait"
+                  },
+                  "parts": {
+                    "en-US": "Pays in parts"
+                  },
+                  "meeting": {
+                    "en-US": "Next meeting of the board"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "until_on",
+            "type": "date",
+            "label": {
+              "en-US": "Until"
+            }
+          },
+          {
+            "ref": "note",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Note"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "decided_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Decided by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          }
         ]
       },
       {
@@ -12124,6 +12343,8 @@
               "office_leaving",
               "office_returned",
               "office_term_ends",
+              "run_look",
+              "run_back",
               "file_from",
               "file_last",
               "training_cancelled_text"
@@ -12226,6 +12447,12 @@
                   },
                   "office_term_ends": {
                     "en-US": "Office: a term of office ends"
+                  },
+                  "run_look": {
+                    "en-US": "Office: a run waits for a second look"
+                  },
+                  "run_back": {
+                    "en-US": "Office: a run was sent back"
                   },
                   "file_from": {
                     "en-US": "Office: the bank file can go"
@@ -13809,8 +14036,10 @@
         "table:@fee_bands:read",
         "table:@fee_exceptions:read",
         "table:@proofs:read",
+        "table:@lookers:read",
         "table:@fee_runs:read",
         "table:@fee_run_parts:read",
+        "table:@arrears:read",
         "table:@bills:read",
         "table:@dues:read",
         "table:@payments:read",
@@ -13952,6 +14181,7 @@
         "table:@auditors:update",
         "table:@fee_runs:update",
         "table:@bills:update",
+        "table:@arrears:create",
         "table:@agenda_items:delete",
         "page:@clubs-members:view",
         "page:@clubs-people:view",
@@ -14073,7 +14303,8 @@
         "fee_runs": {
           "writable": [
             "state",
-            "looked"
+            "looked",
+            "sent_back_note"
           ],
           "writableValues": {
             "state": [
@@ -14184,6 +14415,8 @@
             "office_leaving_on",
             "office_returned_on",
             "office_term_ends_on",
+            "run_look_on",
+            "run_back_on",
             "file_from_on",
             "file_last_on",
             "training_cancelled_text_on"
@@ -14274,6 +14507,8 @@
             "office_leaving_on",
             "office_returned_on",
             "office_term_ends_on",
+            "run_look_on",
+            "run_back_on",
             "file_from_on",
             "file_last_on",
             "training_cancelled_text_on"
@@ -14659,6 +14894,15 @@
             "state"
           ]
         },
+        "arrears": {
+          "creatable": [
+            "payer_id",
+            "what",
+            "until_on",
+            "note",
+            "client_key"
+          ]
+        },
         "duties": {
           "creatable": [
             "title",
@@ -14962,6 +15206,8 @@
         "table:@settings:read",
         "table:@messages:read",
         "table:@money_events:read",
+        "table:@arrears:read",
+        "table:@lookers:read",
         "table:@applications:read",
         "table:@application_people:read",
         "table:@fee_rules:read_pii",
@@ -15077,6 +15323,7 @@
         "table:@entries:export",
         "table:@people:create",
         "table:@people:update",
+        "table:@lookers:create",
         "table:@members:update",
         "table:@households:update",
         "table:@settings:update",
@@ -15295,11 +15542,15 @@
             "file_until",
             "file_last_call",
             "payers_wanted",
-            "wanted"
+            "wanted",
+            "answers"
           ],
           "writable": [
             "state",
             "looked",
+            "asked_id",
+            "asked_at",
+            "sent_back_note",
             "title",
             "term",
             "due_on",
@@ -15307,7 +15558,8 @@
             "file_until",
             "file_last_call",
             "payers_wanted",
-            "wanted"
+            "wanted",
+            "answers"
           ]
         },
         "people": {
@@ -15491,6 +15743,11 @@
             "until",
             "amount",
             "reason"
+          ]
+        },
+        "lookers": {
+          "creatable": [
+            "user_id"
           ]
         },
         "fee_run_parts": {
@@ -17060,6 +17317,8 @@
         "table:@proofs:read_pii",
         "table:@fee_exceptions:read",
         "table:@fee_exceptions:read_pii",
+        "table:@lookers:read",
+        "table:@lookers:read_pii",
         "table:@fee_runs:read",
         "table:@fee_runs:read_pii",
         "table:@fee_run_parts:read",
@@ -17076,6 +17335,8 @@
         "table:@reminder_rounds:read_pii",
         "table:@reminders:read",
         "table:@reminders:read_pii",
+        "table:@arrears:read",
+        "table:@arrears:read_pii",
         "table:@money_events:read",
         "table:@money_events:read_pii",
         "table:@mandates:read",
@@ -17202,6 +17463,9 @@
         "table:@fee_exceptions:create",
         "table:@fee_exceptions:update",
         "table:@fee_exceptions:import",
+        "table:@lookers:create",
+        "table:@lookers:update",
+        "table:@lookers:import",
         "table:@fee_runs:create",
         "table:@fee_runs:update",
         "table:@fee_runs:import",
@@ -17226,6 +17490,9 @@
         "table:@reminders:create",
         "table:@reminders:update",
         "table:@reminders:import",
+        "table:@arrears:create",
+        "table:@arrears:update",
+        "table:@arrears:import",
         "table:@mandates:create",
         "table:@mandates:update",
         "table:@mandates:import",
@@ -17410,6 +17677,8 @@
             "office_leaving_on",
             "office_returned_on",
             "office_term_ends_on",
+            "run_look_on",
+            "run_back_on",
             "file_from_on",
             "file_last_on",
             "training_cancelled_text_on"
@@ -17500,6 +17769,8 @@
             "office_leaving_on",
             "office_returned_on",
             "office_term_ends_on",
+            "run_look_on",
+            "run_back_on",
             "file_from_on",
             "file_last_on",
             "training_cancelled_text_on"
@@ -18035,6 +18306,14 @@
             "reason"
           ]
         },
+        "lookers": {
+          "creatable": [
+            "user_id"
+          ],
+          "writable": [
+            "user_id"
+          ]
+        },
         "fee_runs": {
           "creatable": [
             "title",
@@ -18046,6 +18325,10 @@
             "state",
             "second_look",
             "looked",
+            "answers",
+            "asked_id",
+            "asked_at",
+            "sent_back_note",
             "payers_wanted",
             "wanted"
           ],
@@ -18059,6 +18342,10 @@
             "state",
             "second_look",
             "looked",
+            "answers",
+            "asked_id",
+            "asked_at",
+            "sent_back_note",
             "payers_wanted",
             "wanted"
           ]
@@ -18189,6 +18476,22 @@
             "bill_id",
             "level",
             "open_then"
+          ]
+        },
+        "arrears": {
+          "creatable": [
+            "payer_id",
+            "what",
+            "until_on",
+            "note",
+            "client_key"
+          ],
+          "writable": [
+            "payer_id",
+            "what",
+            "until_on",
+            "note",
+            "client_key"
           ]
         },
         "mandates": {
@@ -18987,6 +19290,26 @@
         "from": [
           "member_id",
           "leaves_on"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "arrears",
+      "label": {
+        "en-US": "Decisions about what is owed"
+      },
+      "tables": [
+        "arrears"
+      ],
+      "person": {
+        "arrears": "payer_id"
+      },
+      "keep": {
+        "n": 3,
+        "unit": "years",
+        "from": [
+          "until_on"
         ]
       },
       "then": "delete"
@@ -21106,6 +21429,8 @@
       "office_leaving": "clubs-office-leaving",
       "office_returned": "clubs-office-returned",
       "office_term_ends": "clubs-office-term-ends",
+      "run_look": "clubs-run-look",
+      "run_back": "clubs-run-back",
       "file_from": "clubs-file-from",
       "file_last": "clubs-file-last",
       "training_cancelled_text": "clubs-training-cancelled-text"
@@ -21145,6 +21470,8 @@
       "office_leaving": "service",
       "office_returned": "service",
       "office_term_ends": "service",
+      "run_look": "service",
+      "run_back": "service",
       "file_from": "service",
       "file_last": "service",
       "training_cancelled_text": "service"
@@ -22097,6 +22424,79 @@
           "setting": {
             "table": "settings",
             "column": "office_term_ends_on"
+          }
+        }
+      },
+      {
+        "kind": "run_look",
+        "link": "run_id",
+        "repeat": true,
+        "staff": {
+          "from": "asked_id",
+          "user": {
+            "table": "lookers",
+            "column": "user_id"
+          }
+        },
+        "onChange": {
+          "table": "fee_runs",
+          "columns": [
+            "asked_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "checked"
+            },
+            {
+              "column": "asked_id",
+              "isNull": false
+            },
+            {
+              "column": "asked_at",
+              "isNull": false
+            }
+          ]
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "run_look_on"
+          }
+        }
+      },
+      {
+        "kind": "run_back",
+        "link": "run_id",
+        "recipient": {
+          "setting": {
+            "table": "settings",
+            "column": "treasurer_email"
+          }
+        },
+        "repeat": true,
+        "onChange": {
+          "table": "fee_runs",
+          "columns": [
+            "sent_back_note"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "writing"
+            },
+            {
+              "column": "sent_back_note",
+              "isNull": false
+            }
+          ]
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "run_back_on"
           }
         }
       },
@@ -23789,6 +24189,104 @@
                   {
                     "label": "Until",
                     "amount": "{{term.to_on}}"
+                  }
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-run-look",
+      "name": {
+        "en-US": "Office: a run waits for a second look"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Please look at “{{run.title}}”",
+          "preheader": "{{run.payers}} bills, {{run.total.money}} in all.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A second look is wanted"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "You were asked to look at {{run.title}} before anybody is told. Sign in and open it under \"Today\". There you announce it, or say what is wrong. Nothing is mailed to the members before that."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Run",
+                    "amount": "{{run.title}}"
+                  },
+                  {
+                    "label": "Bills",
+                    "amount": "{{run.payers}}"
+                  },
+                  {
+                    "label": "Amount",
+                    "amount": "{{run.total.money}}"
+                  },
+                  {
+                    "label": "Collected on",
+                    "amount": "{{run.due_on}}"
+                  }
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-run-back",
+      "name": {
+        "en-US": "Office: a run was sent back"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "{{run.title}}: something is wrong",
+          "preheader": "It has come back to be changed.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The run has come back"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Whoever looked at {{run.title}} found something to change. What it is stands on the page of the run, under \"Today\". Nobody has been told anything."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Run",
+                    "amount": "{{run.title}}"
                   }
                 ]
               }

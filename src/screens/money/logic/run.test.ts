@@ -6,16 +6,16 @@ import { sampleWorld } from "../../../data/sample/index.ts";
 import type { World } from "../../../data/world.ts";
 import type { FeeResult } from "../../../fees/index.ts";
 import type { StaffPort } from "../../../staff/port.ts";
-import { announce, cancelBill, cents, correct, dropRun, finishRun, partSizes, preview, readyForLook, saveRun, setAgainst, setPrice, takeBack } from "../../../staff/ports/money.ts";
+import { announce, answersOf, askAgain, cancelBill, cents, correct, dropRun, finishRun, partSizes, preview, readyForLook, saveRun, setAgainst, setPrice, takeBack } from "../../../staff/ports/money.ts";
 import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
 import { as, billOf, january, nameOf, personOf, saved, told } from "../testing/stories.ts";
-import { again, isAnswered, later, leftOut, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing } from "./check.ts";
+import { again, isAnswered, later, NOTHING_SAID, questionsOf, rest, sameBills, seen, standing } from "./check.ts";
 
 // A whole club is worked out many times over: slow on a busy machine, and no fault.
 vi.setConfig({ testTimeout: 120_000 });
 
-const evenings = { saved: evening(saved), told: evening(told) };
+const evenings = { january: evening((w) => { january(w); return ""; }), saved: evening(saved), told: evening(told) };
 const DAYS = { title: "Fees 2027", term: "2027", dueOn: "2027-02-15" };
 const where = (run: unknown) => [{ column: "run_id", op: "eq" as const, value: run }];
 let world: World;
@@ -60,13 +60,6 @@ describe("the questions before it is saved", () => {
     expect(result.totals.payers - without.totals.payers).toBe(1);
     expect(sameBills(result, without)).toBe(false);
     expect(sameBills(result, await preview(murat, DAYS))).toBe(true);
-    const all = new Set(without.bills.map((b) => b.payerId));
-    expect(leftOut(result, all, without.totals), "found by count and sum").toEqual([carla]);
-    expect(leftOut(result, all, { payers: without.totals.payers, total: 1 }), "not guessed").toBeNull();
-    expect(leftOut(result, all, result.totals)).toEqual([]);
-    const two = result.bills.slice(0, 2);
-    expect(leftOut(result, new Set(result.bills.slice(2).map((b) => b.payerId)), { payers: result.totals.payers - 2, total: result.totals.total - two[0]!.total - two[1]!.total })).toEqual(two.map((b) => b.payerId));
-    expect(leftOut(result, new Set(), { payers: result.totals.payers - 3, total: 0 })).toBeNull();
   });
   it("counts a price by hand, and sets it once", async () => {
     const line = result.bills.find((b) => b.payerId === String(personOf(world, "Agnieszka Nowak")["id"]))!.lines[0]!;
@@ -128,7 +121,40 @@ describe("saving", () => {
   });
 });
 
+describe("a run that goes on elsewhere", () => {
+  it("takes the answers from the run, whoever goes on and on whatever device", async () => {
+    const { world } = await evenings.january();
+    const murat = as(world, "murat");
+    const carla = String(personOf(world, "Carla Bruns")["id"]);
+    const answers = { ...NOTHING_SAID, later: [carla] };
+    const result = await preview(murat, DAYS, answers);
+    await expect(saveRun(losing(murat, "fee_run_parts", { at: 2 }), { ...DAYS, answers }, result)).rejects.toThrow();
+    const [run] = await murat.rows("fee_runs", { order: "id.desc", limit: 1 });
+    expect(answersOf(run!)).toEqual(answers);
+    expect(await finishRun(murat, run!, await preview(murat, { id: String(run!["id"]), ...DAYS }, answersOf(run!)))).toBe(true);
+    const bills = await murat.rows("bills", { where: [{ column: "run_id", op: "eq", value: run!["id"] }] });
+    expect([bills.length, bills.some((b) => String(b["payer_id"]) === carla)]).toEqual([result.totals.payers, false]);
+  });
+});
+
 describe("the second look", () => {
+  it("is asked of one person by name, who can say what is wrong", async () => {
+    const { world, it: run } = await evenings.saved();
+    const [murat, petra] = [as(world, "murat"), as(world, "petra")];
+    await takeBack(murat, run);
+    await readyForLook(murat, run, "petra");
+    const asked = (await murat.row("fee_runs", run))!;
+    expect((await murat.rows("lookers")).map((l) => [l["id"], l["user_id"]])).toEqual([[asked["asked_id"], "petra"]]);
+    world.setNow(world.now() + 60_000);
+    await askAgain(murat, run, "petra");
+    expect(await murat.rows("lookers")).toHaveLength(1);
+    expect(String((await murat.row("fee_runs", run))!["asked_at"]) > String(asked["asked_at"])).toBe(true);
+    await takeBack(petra, run, "The Wolf family pays too much.");
+    expect(await murat.row("fee_runs", run)).toMatchObject({ state: "writing", sent_back_note: "The Wolf family pays too much.", sent_back_by: "petra" });
+    // Given on again, to nobody in particular: the word is settled.
+    await readyForLook(murat, run);
+    expect(await murat.row("fee_runs", run)).toMatchObject({ state: "checked", sent_back_note: null, asked_id: null });
+  });
   it("is another person's, who can give it back", async () => {
     const { world, it: run } = await evenings.saved();
     const murat = as(world, "murat");

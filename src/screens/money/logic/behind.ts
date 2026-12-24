@@ -30,6 +30,8 @@ export interface Late {
   bills: OpenOne[];
   open: number;
   since: string;
+  /** What the board decided last about this payer; it counts until its day. */
+  decided: Row | null;
 }
 export interface Behind {
   /** The next reminder may go out today. */
@@ -40,6 +42,8 @@ export interface Behind {
   again: Late[];
   /** Two reminders: a third one would not help, the board decides. */
   board: Late[];
+  /** The board has decided, and the day it named is still ahead: nobody reminds them. */
+  waiting: Late[];
   credits: { payer: Row; bill: Row; sum: number; refund: Row | null; other: Row | null }[];
   payers: number;
   bills: number;
@@ -51,9 +55,9 @@ export interface Behind {
 }
 export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
   const now = today(port);
-  const [bills, reminders, rounds, refunds] = await Promise.all([
+  const [bills, reminders, rounds, refunds, arrears] = await Promise.all([
     port.rows("bills", { where: [{ column: "state", op: "eq", value: "announced" }, { column: "balance", op: "neq", value: 0 }], order: "due_on.asc" }),
-    port.rows("reminders"), port.rows("reminder_rounds"), port.rows("refunds", { where: [{ column: "state", op: "eq", value: "noted" }] }),
+    port.rows("reminders"), port.rows("reminder_rounds"), port.rows("refunds", { where: [{ column: "state", op: "eq", value: "noted" }] }), port.rows("arrears", { order: "id.asc" }),
   ]);
   const [people, extra, tried] = await Promise.all([
     port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(bills.map((b) => b["payer_id"]))] }] }),
@@ -71,16 +75,18 @@ export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
     const due = day(b["due_on"])!;
     return { bill: b, open: cents(b["balance"]), level, told, back: cameBack.has(id(b["id"])), from: level === 0 ? addDays(due, first) : addDays(told ?? due, second), again: b["way"] === "debit" && (num(b["tries"]) ?? 0) > 0 && due >= now ? due : null };
   };
+  const decision = new Map(arrears.map((a) => [id(a["payer_id"]), a]));
   const byPayer = groupBy(bills.filter((b) => cents(b["balance"]) > 0 && (num(b["in_file"]) ?? 0) === 0), "payer_id");
-  const out: Behind = { remind: [], soon: [], again: [], board: [], credits: [], payers: 0, bills: 0, open: 0, today: rounds.filter((r) => day(r["day"]) === now).reduce((n, r) => n + reminders.filter((x) => id(x["round_id"]) === id(r["id"])).length, 0), next: null };
+  const out: Behind = { remind: [], soon: [], again: [], board: [], waiting: [], credits: [], payers: 0, bills: 0, open: 0, today: rounds.filter((r) => day(r["day"]) === now).reduce((n, r) => n + reminders.filter((x) => id(x["round_id"]) === id(r["id"])).length, 0), next: null };
   for (const [payer, list] of byPayer) {
     const mine = list.map(open).filter((o) => day(o.bill["due_on"])! < now || o.again !== null);
     if (mine.length === 0) continue;
-    const late: Late = { payer: person.get(payer) ?? { id: payer }, bills: mine, open: mine.reduce((n, o) => n + o.open, 0), since: day(mine[0]!.bill["due_on"])! };
+    const late: Late = { payer: person.get(payer) ?? { id: payer }, bills: mine, open: mine.reduce((n, o) => n + o.open, 0), since: day(mine[0]!.bill["due_on"])!, decided: decision.get(payer) ?? null };
     out.payers += 1;
     out.bills += mine.length;
     out.open += late.open;
-    if (mine.some((o) => o.level >= 2 && addDays(o.told ?? now, first) <= now)) out.board.push(late);
+    if (stands(late.decided, now)) out.waiting.push(late);
+    else if (mine.some((o) => o.level >= 2 && addDays(o.told ?? now, first) <= now)) out.board.push(late);
     else if (mine.some((o) => mayRemind(o, now))) out.remind.push(late);
     else if (mine.every((o) => o.again !== null)) out.again.push(late);
     else out.soon.push(late);
@@ -92,6 +98,12 @@ export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
     out.credits.push({ payer: person.get(id(b["payer_id"])) ?? {}, bill: b, sum: -cents(b["balance"]), refund: noted.get(id(b["id"]))?.[0] ?? null, other: byPayer.get(id(b["payer_id"]))?.[0] ?? null });
   return out;
 }
+/** Whether a decision of the board still counts. */
+export const stands = (decided: Row | null, now: string): boolean => decided !== null && day(decided["until_on"])! >= now;
+export type Decided = "wait" | "parts" | "meeting";
+/** The board's word about somebody who still owes. It replaces the one before; nothing is written over. */
+export const decide = (port: StaffPort, { payer, decided }: Pick<Late, "payer" | "decided">, what: Decided, until: string, note: string): Promise<Row> =>
+  port.save("arrears", { payer_id: payer["id"], what, until_on: until, note: note.trim() || null }, { clientKey: keyOf("arrears", payer["id"], decided?.["id"] ?? null, what, until, note.trim()) });
 export const mayRemind = (o: OpenOne, now: string): boolean => o.again === null && o.level < 2 && o.from <= now;
 /** Whether the bank's list is new enough to say who has not paid. */
 export const isFresh = (until: string | null, now: string): boolean => until !== null && daysBetween(until, now) <= FRESH_DAYS;

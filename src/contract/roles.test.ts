@@ -4,6 +4,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { answersOf } from "../staff/ports/money.ts";
 import { clubOn, EVERYBODY, IBANS, ok, why, type Row, type StaffKey } from "../testing/club.ts";
 import { ENGINES, type Reply } from "../testing/contract-harness.ts";
 
@@ -147,6 +148,33 @@ for (const [engine, there] of ENGINES)
       no(await co.save(as("treasurer"), "members", { person_id: the.mother.person["id"], kind_id: co.at.active["id"], joined_on: "2027-01-01" }));
       no(await co.save(as("treasurer"), "household_people", { household_id: home["id"], person_id: the.leo.person["id"], as_what: "child" }));
       for (const who of ["head", "trainer", "child"] as const) never(await co.change(as(who), "members", the.mia.member["id"], { payer_id: null }));
+    });
+    it("a run keeps its answers and who was asked, and only a second person says what is wrong", async () => {
+      const run = ok(await co.save(as("treasurer"), "fee_runs", { title: "Asked", term: "2027-X", due_on: "2027-03-15", file_from: "2027-03-01", file_until: "2027-03-11", payers_wanted: 1, wanted: "5.00", answers: { later: ["7"], billRest: [], seen: [] } }), 201).data;
+      const kept = await co.row("fee_runs", run["id"]);
+      expect(answersOf(kept)).toEqual({ later: ["7"], billRest: [], seen: [] });
+      const who = ok(await co.save(as("treasurer"), "lookers", { user_id: co.staff.board.id }), 201).data;
+      expect((await co.save(as("treasurer"), "lookers", { user_id: co.staff.board.id })).status, "each person once").toBe(422);
+      ok(await co.change(as("treasurer"), "fee_runs", run["id"], { asked_id: who["id"], asked_at: "2027-01-11T08:00:00Z" }));
+      // The board reads both, and names nobody and answers nothing itself.
+      expect(await co.rows("lookers", as("board"))).toHaveLength(1);
+      for (const patch of [{ asked_id: null }, { asked_at: "2027-01-12T08:00:00Z" }, { answers: { later: [] } }, { title: "Mine" }]) no(await co.change(as("board"), "fee_runs", run["id"], patch));
+      no(await co.save(as("board"), "lookers", { user_id: co.staff.child.id }));
+      ok(await co.change(as("board"), "fee_runs", run["id"], { sent_back_note: "One bill is wrong." }));
+      no(await co.change(as("treasurer"), "lookers", who["id"], { user_id: co.staff.child.id }));
+      for (const other of ["secretary", "head", "trainer", "child", "auditor"] as const) {
+        no(await as(other).get(co.url("lookers")));
+        never(await co.change(as(other), "fee_runs", run["id"], { sent_back_note: "Mine" }));
+      }
+    });
+    it("the board alone decides about somebody behind, the treasurer reads it, and nobody writes it over", async () => {
+      const word = { payer_id: the.mother.person["id"], what: "wait", until_on: "2027-03-01", note: "Until the new job." };
+      for (const who of ["treasurer", "secretary", "head", "trainer", "child", "auditor"] as const) no(await co.save(as(who), "arrears", word));
+      const made = ok(await co.save(as("board"), "arrears", word), 201).data;
+      expect(await co.row("arrears", made["id"])).toMatchObject({ what: "wait", decided_by: co.staff.board.id });
+      expect((await co.rows("arrears", as("treasurer"))).map((r) => r["note"])).toEqual(["Until the new job."]);
+      for (const who of ["board", "treasurer"] as const) no(await co.change(as(who), "arrears", made["id"], { until_on: "2030-01-01" }));
+      for (const who of ["secretary", "head", "trainer", "child", "auditor"] as const) no(await as(who).get(co.url("arrears")));
     });
     it("the treasurer reads the accounts, changes no member and no name of the club", async () => {
       const [mandate] = await co.rows("mandates", as("treasurer"));

@@ -9,30 +9,30 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Next, NextTo, PrintBtn, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Icon, Say, TextField } from "../../components/ui.tsx";
+import { Btn, Icon, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
 import { byId, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { addDays } from "../../sepa/index.ts";
-import { cents, day, keyOf, moveDue, noteRefund, refundPaid, setAgainst } from "../../staff/ports/money.ts";
+import { cents, day, keyOf, noteRefund, refundPaid, setAgainst } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { LetterPage, PayTo } from "./Letters.tsx";
 import { bankAccount, readTo } from "./logic/bank.ts";
-import { byPost, chargeOf, isFresh, remind, roundOf, whoIsBehind, type Behind as Who, type Late } from "./logic/behind.ts";
-import { Going, Head, MoneyPage, Note, NotYet, Sect, useRows, useStay } from "./parts.tsx";
+import { byPost, chargeOf, decide, isFresh, stands, type Decided, remind, roundOf, whoIsBehind, type Behind as Who, type Late } from "./logic/behind.ts";
+import { Going, Head, MoneyPage, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
 
 interface Sent { reminder: Row; bill: Row; payer: Row }
-interface Read { who: Who; until: string | null; titles: Map<string, string>; sent: Sent[]; runs: number }
+interface Read { who: Who; until: string | null; titles: Map<string, string>; by: Map<string, string>; sent: Sent[]; runs: number }
 async function readBehind(port: StaffPort, club: Row): Promise<Read> {
   const now = today(port);
-  const [who, account, runs, rounds] = await Promise.all([whoIsBehind(port, club), bankAccount(port, club), port.rows("fee_runs"), port.rows("reminder_rounds", { where: [{ column: "day", op: "eq", value: now }] })]);
+  const [who, account, runs, rounds, by] = await Promise.all([whoIsBehind(port, club), bankAccount(port, club), port.rows("fee_runs"), port.rows("reminder_rounds", { where: [{ column: "day", op: "eq", value: now }] }), namesOf(port)]);
   const reminders = rounds.length === 0 ? [] : await port.rows("reminders", { where: [{ column: "round_id", op: "in", value: rounds.map((r) => r["id"]) }] });
   const ids = reminders.map((r) => r["bill_id"]);
   const bills = byId(ids.length === 0 ? [] : await port.rows("bills", { where: [{ column: "id", op: "in", value: ids }] }));
   const people = byId(ids.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set([...bills.values()].map((b) => b["payer_id"]))] }] }));
   const sent = reminders.flatMap((reminder): Sent[] => { const bill = bills.get(String(reminder["bill_id"])); const payer = people.get(String(bill?.["payer_id"])); return bill === undefined || payer === undefined ? [] : [{ reminder, bill, payer }]; });
-  return { who, until: readTo(account), titles: new Map(runs.map((r) => [String(r["id"]), String(r["title"])])), sent, runs: runs.length };
+  return { who, until: readTo(account), titles: new Map(runs.map((r) => [String(r["id"]), String(r["title"])])), by, sent, runs: runs.length };
 }
 export default function Behind({ port }: ScreenProps) {
   const { t, rich, list, comma } = useI18n();
@@ -51,6 +51,7 @@ export default function Behind({ port }: ScreenProps) {
   const { who, until, titles, sent } = read.value;
   const now = today(port);
   const mine = port.me().can("reminders", "create");
+  const decides = port.me().can("arrears", "create");
   const fresh = isFresh(until, now);
   const what = (l: Late): ReactNode => l.bills.map((b, i) => <span key={String(b.bill["id"])}>{i === 0 ? null : comma}<bdi>{titles.get(String(b.bill["run_id"])) ?? t("mo.find.bill", { n: String(b.bill["number_seq"]), d: f.dayYear(day(b.bill["due_on"])!) })}</bdi>{b.back ? <span className="mut">{comma}{t("mo.late.back")}</span> : null}</span>);
   const post = sent.filter((x) => byPost(x.payer));
@@ -99,7 +100,7 @@ export default function Behind({ port }: ScreenProps) {
       : post.length > 0 ? <Next icon="printer" line={t("mo.after.inTime")} onPress={() => setView("letters")}>{t("mo.after.print", { n: post.length })}</Next>
         : who.payers > 0 && !fresh ? old : undefined;
   const nobody = who.payers === 0;
-  const theirs = who.board.length === 0 ? null : <Sect title={t("mo.late.board")}><ul className="mo-lines">{who.board.map((l) => <BoardOne key={String(l.payer["id"])} late={l} mine={mine} titles={titles} onWait={() => setWait(l)} />)}</ul>{mine ? null : <p className="mut" style={{ paddingTop: 12 }}>{t("mo.late.strikes")}</p>}</Sect>;
+  const theirs = who.board.length === 0 ? null : <Sect title={t("mo.late.board")}><ul className="mo-lines">{who.board.map((l) => <BoardOne key={String(l.payer["id"])} late={l} now={now} by={read.value.by} titles={titles} {...(decides ? { onWait: () => setWait(l) } : {})} />)}</ul>{!decides ? null : <p className="mut" style={{ paddingTop: 12 }}>{t("mo.late.strikes")}</p>}</Sect>;
   return (
     <MoneyPage title={title} act={act}>
       <Head name={title} no={who.payers} {...(nobody ? { icon: "check" as const } : { icon: "landmark" as const })} note={until === null ? t("mo.late.noList") : t(until === now ? "mo.late.listToday" : "mo.late.listOld", { d: f.day(until) })}>{nobody ? t("mo.late.nobody") : rich("mo.late.sum", { n: who.payers, m: <b>{f.money(who.open / 100)}</b>, k: who.bills })}</Head>
@@ -110,12 +111,12 @@ export default function Behind({ port }: ScreenProps) {
       {mine ? null : theirs}
       {who.remind.length === 0 ? null : <Sect title={t(mine ? "mo.late.toRemind" : "mo.late.treasurerReminds", { n: who.remind.length })}>{payers}</Sect>}
       {mine ? theirs : null}
+      {who.waiting.length === 0 ? null : <Sect title={t("mo.late.decided")}><ul className="mo-lines">{who.waiting.map((l) => <BoardOne key={String(l.payer["id"])} late={l} now={now} by={read.value.by} titles={titles} {...(decides ? { onWait: () => setWait(l) } : {})} />)}</ul></Sect>}
       {who.soon.length + who.again.length === 0 ? null : (
         <Sect title={t("mo.late.notYet")}><ul className="mo-rows">{[...who.soon, ...who.again].map((l) => { const b = l.bills.find((x) => x.again !== null) ?? l.bills[0]!; return <li key={String(l.payer["id"])}><span className="grow"><b><bdi>{str(l.payer["name"])}</bdi></b><br /><span className="mut">{what(l)}. {b.again === null ? t(b.level === 0 ? "mo.late.from" : "mo.late.lastFrom", { d: f.day(b.level >= 2 ? addDays(b.told ?? now, num(club["first_after_days"]) ?? 14) : b.from) }) : t("mo.late.debitOn", { d: f.day(b.again) })}</span></span><Sum of={l.open / 100} /></li>; })}</ul></Sect>
       )}
       {who.credits.length === 0 ? null : <Sect title={t("mo.late.credits")}><ul className="mo-lines">{who.credits.map((c) => <Credit key={String(c.bill["id"])} port={port} one={c} mine={mine} />)}</ul></Sect>}
-      {mine || who.board.length === 0 ? null : <Note icon="info">{t("mo.late.tellTreasurer")}</Note>}
-      {wait === null ? null : <WaitSheet port={port} late={wait} onClose={() => setWait(null)} />}
+      {wait === null ? null : <DecideSheet port={port} late={wait} onClose={() => setWait(null)} />}
     </MoneyPage>
   );
 }
@@ -142,40 +143,53 @@ function Table({ rows, what }: { rows: readonly Late[]; what: (l: Late) => React
     </table>
   );
 }
-/** Two reminders are the end of what the app does by itself; what the board can decide stands here, and who writes it down. */
-function BoardOne({ late, mine, titles, onWait }: { late: Late; mine: boolean; titles: ReadonlyMap<string, string>; onWait: () => void }) {
+/** Two reminders are the end of what the app does by itself; what the board decided stands here, with its day. */
+function BoardOne({ late, now, by, titles, onWait }: { late: Late; now: string; by: ReadonlyMap<string, string>; titles: ReadonlyMap<string, string>; onWait?: () => void }) {
   const { t, list } = useI18n();
   const f = useFormat();
   const done = late.bills.filter((b) => b.level >= 2);
   const also = late.bills.filter((b) => b.level < 2);
   const name = (b: Late["bills"][number]) => titles.get(String(b.bill["run_id"])) ?? f.dayYear(day(b.bill["due_on"])!);
+  const word = late.decided;
+  const note = str(word?.["note"]);
+  const counts = stands(word, now);
   return (
     <li>
-      <div><h3><bdi>{str(late.payer["name"])}</bdi></h3><p style={{ marginTop: 3 }}>{t("mo.late.two", { a: list(done.map(name)) })} {also.length === 0 ? null : t("mo.late.also", { b: list(also.map(name)) })} {t("mo.late.third")}</p></div>
+      <div>
+        <h3><bdi>{str(late.payer["name"])}</bdi></h3>
+        {counts ? null : <p style={{ marginTop: 3 }}>{done.length === 0 ? null : t("mo.late.two", { a: list(done.map(name)) })} {also.length === 0 ? null : t("mo.late.also", { b: list(also.map(name)) })} {t("mo.late.third")}</p>}
+        {word === null ? null : <p style={{ marginTop: 3 }}><b>{t(`mo.late.is_${String(word["what"]) as Decided}`, { d: f.day(day(word["until_on"])!) })}</b>{note === null ? null : <> {note}</>}<br /><span className="mut">{t(counts ? "mo.late.decidedOn" : "mo.late.decidedOver", { who: by.get(String(word["decided_by"])) ?? t("mo.run.somebody"), d: f.day(String(word["created_at"])) })}</span></p>}
+      </div>
       <div className="sum"><Sum of={late.open / 100} />{late.bills.length < 2 ? null : <><br /><span className="mut" style={{ fontSize: 16 }}>{late.bills.map((b) => f.money(b.open / 100)).join(" + ")}</span></>}</div>
-      <div className="answers">{mine ? <><Btn onClick={onWait}>{t("mo.late.wait")}</Btn><span className="mut" style={{ alignSelf: "center" }}>{t("mo.late.boardSees")}</span></> : <p>{t("mo.late.choices")}</p>}</div>
+      <div className="answers">{onWait === undefined ? counts ? null : <span className="mut" style={{ alignSelf: "center" }}>{t("mo.late.boardSees")}</span> : <Btn onClick={onWait}>{t(counts ? "mo.late.decideAnew" : "mo.late.decide")}</Btn>}</div>
     </li>
   );
 }
-function WaitSheet({ port, late, onClose }: { port: StaffPort; late: Late; onClose: () => void }) {
+/** Until the day it names nobody reminds them; from the day after they are the board's again, if they still owe. */
+function DecideSheet({ port, late, onClose }: { port: StaffPort; late: Late; onClose: () => void }) {
   const { t } = useI18n();
   const f = useFormat();
   const saving = useSaving();
+  const [what, setWhat] = useState<Decided>("wait");
   const [until, setUntil] = useState(addDays(today(port), 30));
+  const [note, setNote] = useState("");
+  const who = str(late.payer["name"]) ?? "";
   const wrong = until === "" ? t("mo.day.none") : until <= today(port) ? t("mo.late.waitPast") : null;
   const save = () => {
     if (wrong !== null) return;
     void saving.run(async () => {
-      await moveDue(port, late.bills.map((b) => b.bill), until);
+      await decide(port, late, what, until, note);
       changed();
-      tell(t("mo.late.waits", { who: str(late.payer["name"]) ?? "", d: f.day(until) }));
+      tell(t("mo.late.waits", { who, d: f.day(until) }));
       onClose();
     });
   };
   return (
-    <Sheet title={t("mo.late.waitTitle", { who: str(late.payer["name"]) ?? "" })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.late.waitSave")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
+    <Sheet title={t("mo.late.waitTitle", { who })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.late.waitSave")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
       <p>{t("mo.late.waitSub")}</p>
-      <TextField type="date" label={t("mo.late.waitDay")} value={until} onChange={(e) => setUntil(e.target.value)} error={wrong} />
+      <SelectField label={t("mo.late.what")} value={what} options={(["wait", "parts", "meeting"] as const).map((value) => ({ value, label: t(`mo.late.${value}`) }))} onChange={(e) => setWhat(e.target.value as Decided)} />
+      <TextField type="date" label={t(`mo.late.day_${what}`)} value={until} onChange={(e) => setUntil(e.target.value)} error={wrong} />
+      <TextArea label={t("mo.late.note")} hint={t("mo.late.noteHint")} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
       <Failed saving={saving} onRetry={save} />
     </Sheet>
   );

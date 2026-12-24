@@ -1,6 +1,6 @@
 /**
- * A run before it exists: worked out on this page from what the club knows, with the few things only a person can say. Nothing
- * is stored but the answers, on this device; saving mails nobody.
+ * A run before it exists: worked out on this page from what the club knows, with the few things only a person can say. Until it
+ * is saved the answers are on this device; then they stand on the run. Saving mails nobody.
  */
 import { useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -89,8 +89,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
       const before = new Set((await port.rows("fee_runs")).map((r) => String(r["id"])));
       setStage({ saved: 0, of: result.bills.length });
       try {
-        const row = await saveRun(port, { title, term: run.term, dueOn: run.dueOn }, result, (saved, of) => setStage({ saved, of }));
-        keepHere(`run-${String(row["id"])}`, said);
+        const row = await saveRun(port, { title, term: run.term, dueOn: run.dueOn, answers: { later: said.later, billRest: said.billRest, seen: said.seen } as Said }, result, (saved, of) => setStage({ saved, of }));
         keepHere(where, null);
         changed();
         goStaff("run", String(row["id"]));
@@ -106,7 +105,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
           reload();
           return;
         }
-        keepHere(`run-${String(mine["id"])}`, said);
+        keepHere(where, null);
         changed();
         goStaff("run", String(mine["id"]));
       }

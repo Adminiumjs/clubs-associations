@@ -96,7 +96,7 @@ export const preview = async (port: StaffPort, run: Run, answers?: Answers): Pro
 
 /** Rows a part: a hundred take Adminium some six seconds, well inside what a page waits for. */
 const PART = { rows: 100 };
-export interface RunDays { title: string; term: string; dueOn: string }
+export interface RunDays { title: string; term: string; dueOn: string; /** What was answered: kept with the run, so that it goes on with the same bills on any device. */ answers?: Answers }
 /** Rows of a run that is being saved: its bills with their lines, as one part holds them. */
 const billsOf = (part: Part, dueOn: string, nameOf: (bill: Bill, at: number) => string) =>
   part.bills.map((bill) => ({
@@ -117,7 +117,7 @@ export const partSizes = (result: FeeResult): number[] => inParts("run", result.
  */
 export async function saveRun(port: StaffPort, days: RunDays, result: FeeResult, onPart?: (saved: number, of: number) => void): Promise<Row> {
   const file = fileDays(days.dueOn);
-  const run = await port.save("fee_runs", { title: days.title, term: days.term, due_on: days.dueOn, file_from: file.from, file_until: file.until, file_last_call: file.lastCall, payers_wanted: result.totals.payers, wanted: fromCents(result.totals.total) });
+  const run = await port.save("fee_runs", { title: days.title, term: days.term, due_on: days.dueOn, file_from: file.from, file_until: file.until, file_last_call: file.lastCall, payers_wanted: result.totals.payers, wanted: fromCents(result.totals.total), ...(days.answers === undefined ? {} : { answers: days.answers }) });
   await saveParts(port, run, inParts(id(run["id"]), result.bills, PART), result, onPart);
   return (await port.row("fee_runs", id(run["id"])))!;
 }
@@ -147,10 +147,37 @@ export async function dropRun(port: StaffPort, run: string): Promise<void> {
   for (const table of ["dues", "bills", "fee_run_parts"]) for (const row of await port.rows(table, { where })) await port.remove(table, id(row["id"]));
   await port.remove("fee_runs", run);
 }
-/** Ready for the second look: Adminium takes the word only when count and sum are the ones expected. */
-export const readyForLook = (port: StaffPort, run: string): Promise<Row> => port.update("fee_runs", run, { state: "checked" });
-/** Not told yet: the run goes back to whoever made it, to be changed or thrown away. */
-export const takeBack = (port: StaffPort, run: string): Promise<Row> => port.update("fee_runs", run, { state: "writing" }, { state: "checked" });
+/** What was answered before a run was saved, as it stands on the run. */
+export const answersOf = (run: Row): Partial<Answers> & { seen?: string[] } => {
+  const said = run["answers"];
+  return ((typeof said === "string" && said !== "" ? JSON.parse(said) : said) ?? {}) as Answers;
+};
+/** The row of somebody who signs in here and is asked to look: made the first time, found ever after. */
+async function lookerOf(port: StaffPort, user: string): Promise<unknown> {
+  const there = async () => (await port.rows("lookers", { where: [{ column: "user_id", op: "eq", value: user }], limit: 1 }))[0]?.["id"];
+  const found = await there();
+  if (found !== undefined) return found;
+  try {
+    return (await port.save("lookers", { user_id: user }))["id"];
+  } catch (error) {
+    // Somebody else asked them a moment earlier.
+    const now = await there();
+    if (now === undefined) throw error;
+    return now;
+  }
+}
+/**
+ * Ready for the second look: Adminium takes the word only when count and sum are the ones expected. Whoever is named gets a
+ * mail; nobody named, and everybody who may look finds it by themselves.
+ */
+export async function readyForLook(port: StaffPort, run: string, user: string | null = null): Promise<Row> {
+  const who = user === null ? { asked_id: null, asked_at: null } : { asked_id: await lookerOf(port, user), asked_at: new Date(port.now()).toISOString() };
+  return port.update("fee_runs", run, { state: "checked", sent_back_note: null, ...who });
+}
+/** One more mail to whoever was asked, or the first to somebody else. */
+export const askAgain = async (port: StaffPort, run: string, user: string): Promise<Row> => port.update("fee_runs", run, { asked_id: await lookerOf(port, user), asked_at: new Date(port.now()).toISOString() });
+/** Not told yet: the run goes back to whoever made it, to be changed or thrown away; from the second person with a word about what is wrong. */
+export const takeBack = (port: StaffPort, run: string, note?: string): Promise<Row> => port.update("fee_runs", run, { state: "writing", ...(note === undefined ? {} : { sent_back_note: note }) }, { state: "checked" });
 /** "Yes, announce": one press by somebody who did not make the run. The run first, then its bills; pressed again it goes on. */
 export async function announce(port: StaffPort, run: string, onPart?: (done: number, of: number) => void): Promise<void> {
   const row = (await port.row("fee_runs", run))!;

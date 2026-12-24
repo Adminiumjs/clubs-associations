@@ -51,6 +51,8 @@ export const OFFICE_MAILS: Kind[] = [
   on("office_leaving", "Office: a notice to leave"),
   on("office_returned", "Office: debits came back"),
   on("office_term_ends", "Office: a term of office ends"),
+  on("run_look", "Office: a run waits for a second look"),
+  on("run_back", "Office: a run was sent back"),
   on("file_from", "Office: the bank file can go"),
   on("file_last", "Office: last days for the bank file"),
 ];

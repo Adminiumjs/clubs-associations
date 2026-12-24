@@ -5,7 +5,7 @@
  * balance is what is owed less what was debited and paid. `charge_key` is one a member, fee and term in the whole club, so
  * nobody is billed twice for the same half-year, in whatever run.
  */
-import { asked, askedWhen, at, bool, choice, count, createdAt, date, decimal, daysAfter, fk, flag, followed, fromSettings, id, int, money, opt, pressKey, running, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, worked, type Table } from "../columns.ts";
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, decimal, daysAfter, fk, flag, followed, fromSettings, id, int, json, money, opt, pressKey, running, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, worked, type Table } from "../columns.ts";
 
 export const PROOF_KINDS = { student: "Student or trainee", unemployed: "Without work", disabled: "Disabled" };
 
@@ -57,6 +57,9 @@ export const FEE_EXCEPTIONS: Table = table("fee_exceptions", "Exception", "Excep
   id, createdAt, fk("member_id", "members", "Member"), fk("rule_id", "fee_rules", "Fee", true), text("term", 12, "Term", opt), date("until", "Until", opt), money("amount", "Pays instead", opt), text("reason", 300, "Why", { rules: { required: true } }), staffUser("made_by", "Made by", { ...opt, maxLength: 36, rules: who("create") }),
 ]);
 
+/** Whoever was ever asked to look at a run, each once: a mail goes to the address they sign in with, which no page of this app knows. */
+export const LOOKERS: Table = table("lookers", "Somebody who looks at runs", "People who look at runs", [id, createdAt, staffUser("user_id", "Signs in as", { maxLength: 36, unique: true })]);
+
 /** Count and sum are the ones expected, to the cent. */
 const COMPLETE = [{ gte: ["payers", "payers_wanted"] }, { lte: ["payers", "payers_wanted"] }, { gte: ["total", "wanted"] }, { lte: ["total", "wanted"] }];
 export const FEE_RUN_STATES = { writing: "Being saved", checked: "Waits for a second look", announced: "Announced", closed: "Closed" };
@@ -80,6 +83,12 @@ export const FEE_RUNS: Table = table(
     staffUser("made_by", "Made by", { ...opt, maxLength: 36, rules: who("create") }),
     staffUser("announced_by", "Announced by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["announced"] }) }),
     at("announced_at", "Announced", { ...opt, rules: stampNow("state", ["announced"]) }),
+    // What was answered before saving, by the numbers of payers and lines: on another device the run goes on with the same bills.
+    json("answers", "Answered before saving"),
+    fk("asked_id", "lookers", "Asked for a second look", true),
+    at("asked_at", "Asked on", opt),
+    text("sent_back_note", 1_000, "What is wrong", { ...opt, rules: { personal: false } }),
+    staffUser("sent_back_by", "Sent back by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["writing"] }) }),
     int("payers_wanted", "Bills expected"),
     money("wanted", "Sum expected"),
     count("payers", "Bills", "bills", "run_id"),
@@ -192,6 +201,17 @@ export const REMINDERS: Table = table(
   [id, createdAt, fk("round_id", "reminder_rounds", "Round"), fk("bill_id", "bills", "Bill"), fk("person_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }), int("level", "First or last", { rules: { validation: { min: 1, max: 2 } } }), money("open_then", "Open on that day", { default: 0 })],
   { unique: [["bill_id", "level"]] },
 );
+/** What the board decided about somebody who still owes after two reminders. The last one counts, until its day. */
+export const ARREARS: Table = table("arrears", "Decision about what is owed", "Decisions about what is owed", [
+  id,
+  createdAt,
+  fk("payer_id", "people", "Payer"),
+  choice("what", "Decided", { wait: "Wait", parts: "Pays in parts", meeting: "Next meeting of the board" }),
+  date("until_on", "Until"),
+  text("note", 300, "Note", { ...opt, rules: { personal: false } }),
+  staffUser("decided_by", "Decided by", { ...opt, maxLength: 36, rules: who("create") }),
+  pressKey,
+]);
 /** What the payment service said about money that went back, as Adminium writes it. */
 export const MONEY_EVENTS: Table = table("money_events", "Word of the payment service", "Words of the payment service", [
   id,

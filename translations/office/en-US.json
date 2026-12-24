@@ -103,6 +103,14 @@
   },
   "office.today.unsaved": "“{title}” is not saved to the end.",
   "office.today.unsavedSub": "Nobody has been told anything. It goes on where it stopped.",
+  "office.today.toLook": "“{title}” is saved. Give it to a second person.",
+  "office.today.toLookSub": "Nobody has been told anything yet.",
+  "office.today.sentBack": "“{title}” was sent back to you.",
+  "office.today.board": {
+    "one": "One person still owes. The board decides.",
+    "other": "{n} people still owe. The board decides."
+  },
+  "office.today.afterTwo": "after two reminders",
   "office.today.goOn": "Go on",
   "office.today.secondLook": "“{title}” waits for a second look.",
   "office.today.secondLookSub": {
@@ -594,6 +602,8 @@
   "office.mail.office_leaving": "Office: a notice to leave",
   "office.mail.office_returned": "Office: debits came back",
   "office.mail.office_term_ends": "Office: a term of office ends",
+  "office.mail.run_look": "Office: a run waits for a second look",
+  "office.mail.run_back": "Office: a run was sent back",
   "office.mail.file_from": "Office: the bank file can go",
   "office.mail.file_last": "Office: last days for the bank file",
   "office.mail.training_cancelled_text": "Text message: training called off",

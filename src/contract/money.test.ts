@@ -8,7 +8,7 @@ import { num, yes, type Row } from "../data/rows.ts";
 import { addDays } from "../sepa/index.ts";
 import { answerOf } from "../screens/money/logic/answers.ts";
 import { bankAccounts, keep, known, newAccount, place, readFor, readUntil, takeBackLine, waiting, type Answer, type Found } from "../screens/money/logic/bank.ts";
-import { remind, whoIsBehind } from "../screens/money/logic/behind.ts";
+import { decide, remind, whoIsBehind } from "../screens/money/logic/behind.ts";
 import { clubAccount, installOf, nameOfFile, readyFor } from "../screens/money/logic/file.ts";
 import { losing } from "../screens/money/testing/slow.ts";
 import { today, type StaffPort } from "../staff/port.ts";
@@ -82,11 +82,19 @@ for (const [engine, there] of ENGINES)
       const twice = await preview(murat, { term: days.term, dueOn: days.dueOn });
       expect(twice.bills).toEqual([]);
 
-      await readyForLook(murat, run);
+      // The board member who is named gets a mail at the address they sign in with, and says what is wrong; the word stays on the run.
+      const asked = async () => (await co.mails(co.staff.board.email)).filter((m) => m.text.includes("You were asked to look at First half of 2027")).length;
+      await readyForLook(murat, run, co.staff.board.id);
+      await co.until(async () => (await asked()) === 1, "the mail to whoever was asked", 120_000, 500);
       await expect(announce(murat, run), "whoever made it").rejects.toThrow();
       expect((await murat.row("fee_runs", run))!["state"]).toBe("checked");
-      await takeBack(petra, run);
-      await readyForLook(murat, run);
+      await takeBack(petra, run, "Ask Bo Falk about the swimming.");
+      const back = await co.until(async () => (await co.mails(co.mailbox("money"))).find((m) => m.text.includes("found something to change")), "the mail that it came back", 120_000, 500);
+      expect(back.text, "what is wrong may name somebody: it stands on the page alone").not.toContain("Falk");
+      expect(await murat.row("fee_runs", run)).toMatchObject({ state: "writing", sent_back_note: "Ask Bo Falk about the swimming.", sent_back_by: co.staff.board.id });
+      await readyForLook(murat, run, co.staff.board.id);
+      await co.until(async () => (await asked()) === 2, "asked again, told again", 120_000, 500);
+      expect((await murat.row("fee_runs", run))!["sent_back_note"]).toBeNull();
       const told: number[] = [];
       await announce(petra, run, (n) => told.push(n));
       expect(told.at(-1)).toBe(9);
@@ -245,5 +253,8 @@ for (const [engine, there] of ENGINES)
       await on("2027-04-14");
       for (const port of [murat, petra]) expect(names((await whoIsBehind(port, await club())).board)).toEqual(["Eli Iser"]);
       expect(yes((await billOf("Eli", petra))["is_paid"])).toBe(false);
+      await decide(petra, (await whoIsBehind(petra, await club())).board[0]!, "parts", "2027-06-30", "20 euros a month");
+      const word = await whoIsBehind(murat, await club());
+      expect([names(word.board), names(word.waiting), word.waiting[0]!.decided!["note"]]).toEqual([[], ["Eli Iser"], "20 euros a month"]);
     });
   });

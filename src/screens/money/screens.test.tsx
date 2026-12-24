@@ -80,6 +80,27 @@ describe("the yearly run", () => {
     await vi.waitFor(() => expect(textOf(page)).toContain("150 payers have been told"), 30_000);
     expect(world.rows.get("fee_runs")!.find((r) => String(r["id"]) === run)!["state"]).toBe("announced");
   });
+  it("is asked of one person, who sends it back with a word that stands on it", async () => {
+    const { page, world, it: run } = await at("saved", "murat", "run", (id) => id);
+    expect(textOf(page)).toContain("Copy the link to this page");
+    await press(control(page, "Take it back"));
+    await vi.waitFor(() => expect(textOf(next(page))).toContain("Give it to a second person"));
+    await type(field(page, "Who looks at it?"), "petra");
+    await press(next(page));
+    await vi.waitFor(() => expect(textOf(page)).toContain("Petra Winkler was asked by mail"));
+    expect(has(page, /^Mail Petra Winkler once more/)).toBe(true);
+    const row = () => world.rows.get("fee_runs")!.find((r) => String(r["id"]) === run)!;
+    const petra = await openStaff("run", { as: "petra", now: world.now(), rest: run, prepare: (w) => { for (const [ref, rows] of world.rows) w.rows.set(ref, rows); } });
+    await press(control(petra.page, "Something is wrong"));
+    await press(control(dialog(), /Send it back$/));
+    expect(textOf(dialog())).toContain("Write down what is wrong");
+    await type(field(dialog(), "What should be changed"), "Nadia has left.");
+    await press(control(dialog(), /Send it back$/));
+    await vi.waitFor(() => expect(row()).toMatchObject({ state: "writing", sent_back_note: "Nadia has left." }));
+    const again = await openStaff("run", { as: "murat", now: world.now(), rest: run, prepare: (w) => { for (const [ref, rows] of world.rows) w.rows.set(ref, rows); } });
+    expect(textOf(again.page)).toContain("Petra Winkler sent it back: something is wrong.");
+    expect(textOf(again.page)).toContain("Nadia has left.");
+  });
   it("can't be announced by whoever made it", async () => {
     const { page } = await at("saved", "murat", "run", (id) => id);
     expect([...page.querySelectorAll(".next")].map(textOf).join()).not.toContain("Announce");
@@ -203,6 +224,22 @@ describe("who is behind", () => {
     const text = textOf(page);
     expect(text.indexOf("The board decides")).toBeLessThan(text.indexOf("The treasurer reminds"));
     expect(has(page, /^Remind/)).toBe(false);
+  });
+  it("lets the board write down what it decided, and tells the treasurer", async () => {
+    const { page, world } = await at("march", "petra", "behind");
+    await press(control(page, "Write down the decision"));
+    await type(field(dialog(), "The board has decided to"), "parts");
+    await type(field(dialog(), "All of it paid by"), "2027-02-01");
+    await press(control(dialog(), "Save the decision"));
+    expect(textOf(dialog())).toContain("Take a day that is still to come.");
+    await type(field(dialog(), "All of it paid by"), "2027-06-30");
+    await type(field(dialog(), "What was agreed"), "20 euros each month.");
+    await press(control(dialog(), "Save the decision"));
+    await vi.waitFor(() => expect(textOf(page)).toContain("In parts, all of it by Wed 30 Jun. 20 euros each month."));
+    expect(textOf(page)).not.toContain("The board decides");
+    const murat = await openStaff("behind", { as: "murat", now: world.now(), prepare: (w) => { for (const [ref, rows] of world.rows) w.rows.set(ref, rows); } });
+    expect(textOf(murat.page)).toContain("Petra Winkler wrote it down on");
+    expect(has(murat.page, /decision|Decide/)).toBe(false);
   });
   it("notes a credit that is paid back, and then that it was", async () => {
     const { page, world } = await at("march", "murat", "behind");

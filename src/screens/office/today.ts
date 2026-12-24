@@ -13,12 +13,15 @@ import { today, type StaffPort } from "../../staff/port.ts";
 import { openForFile } from "../../staff/ports/money.ts";
 import { birthdayAt, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
 import type { StaffView } from "../../surface-nav.ts";
+import { stands, whoIsBehind } from "../money/logic/behind.ts";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 export interface TodayRows {
   all: Register;
   applications: Row[]; applicants: Row[]; notices: Row[]; proofs: Row[]; ties: Row[]; groupStaff: Row[]; terms: Row[]; offices: Row[]; meetings: Row[]; byPost: Row[]; closures: Row[];
-  runs: Row[]; bills: Row[]; files: Row[]; returned: Row[]; ready: Row[];
+  runs: Row[]; bills: Row[]; files: Row[]; returned: Row[]; ready: Row[]; arrears: Row[];
+  /** Who still owes after two reminders and nobody has decided about: the board alone sees them here. */
+  forBoard: Row[];
   /** People whom nobody needs any more: looked for in the first month of the club's year, when the list is due. */
   nobody: number;
 }
@@ -30,7 +33,7 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
   const money = me.roles.includes("treasurer");
   const read = (wanted: boolean, table: string, query?: Parameters<StaffPort["rows"]>[1]) => (wanted && me.can(table, "read") ? port.rows(table, query) : Promise.resolve<Row[]>([]));
   const people = all ?? (await register(port));
-  const [applications, notices, proofs, ties, groupStaff, terms, offices, meetings, closures, runs, files] = await Promise.all([
+  const [applications, notices, proofs, ties, groupStaff, terms, offices, meetings, closures, runs, files, arrears] = await Promise.all([
     read(office, "applications", { where: [{ column: "state", op: "eq", value: "new" }] }),
     read(office, "notices", { where: [{ column: "state", op: "eq", value: "new" }] }),
     read(office, "proofs"),
@@ -42,6 +45,7 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
     read(office, "closures", { where: [{ column: "to_on", op: "gte", value: on }] }),
     read(me.roles.includes("board") || money, "fee_runs", { where: [{ column: "state", op: "neq", value: "closed" }] }),
     read(money, "debit_files", { where: [{ column: "state", op: "in", value: ["made", "sent"] }] }),
+    read(money, "arrears", { order: "id.asc" }),
   ]);
   const invited = meetings.filter((m) => m["state"] === "invited");
   const inWindow = runs.filter((r) => r["state"] === "announced" && day(r["file_from"])! <= on);
@@ -52,8 +56,9 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
     read(money, "debit_lines", { where: [{ column: "state", op: "eq", value: "returned" }, { column: "returned_on", op: "gte", value: addDays(on, -60) }] }),
     money && inWindow.length > 0 ? openForFile(port, inWindow.map((r) => day(r["due_on"])!).sort().at(-1)!) : [],
   ]);
+  const forBoard = me.roles.includes("board") && me.can("arrears", "create") ? (await whoIsBehind(port, people.club)).board.map((l) => l.payer) : [];
   const firstMonth = Number(on.slice(5, 7)) === (num(people.club["year_starts_month"]) ?? 1);
-  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost, closures, runs, bills, files, returned, ready, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
+  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
 }
 
 export interface Waits {
@@ -165,7 +170,7 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
       return over.length === 0 ? [] : [{ m, over }];
     });
     if (gone.length > 0) out.push({
-      key: "gone", at: gone.map(({ m }) => day(m["leaves_on"]) ?? on).sort()[0]!, since: t("office.today.now"), title: t("office.today.gone", { n: gone.length }), sub: list(gone.slice(0, 6).map(({ m }) => someone(m["person_id"]))) + (gone.length > 6 ? " …" : ""),
+      key: "gone", at: gone.map(({ m }) => day(m["leaves_on"]) ?? on).sort()[0]!, since: t("office.today.afterTwo"), title: t("office.today.gone", { n: gone.length }), sub: list(gone.slice(0, 6).map(({ m }) => someone(m["person_id"]))) + (gone.length > 6 ? " …" : ""),
       act: { label: t("office.today.goneGo"), icon: "check", groups: gone.flatMap(({ over }) => over.map((g) => String(g["id"]))) },
     });
   }
@@ -206,7 +211,8 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
   for (const r of rows.runs) {
     const [id, title] = [String(r["id"]), str(r["title"]) ?? ""];
     const mine = String(r["made_by"] ?? "") === me.id;
-    if (r["state"] === "writing" && treasurer) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t("office.today.unsaved", { title }), sub: t("office.today.unsavedSub"), act: { label: t("office.today.goOn"), icon: "arrow-right", go: ["run", id] } });
+    const [note, whole] = [str(r["sent_back_note"]), num(r["complete"]) === 1];
+    if (r["state"] === "writing" && treasurer) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t(note !== null ? "office.today.sentBack" : whole ? "office.today.toLook" : "office.today.unsaved", { title }), sub: note ?? t(whole ? "office.today.toLookSub" : "office.today.unsavedSub"), act: { label: t("office.today.goOn"), icon: "arrow-right", go: ["run", id] } });
     if (r["state"] === "checked" && (!mine || num(r["second_look"]) === 0)) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t("office.today.secondLook", { title }), sub: t("office.today.secondLookSub", { n: num(r["payers"]) ?? 0, sum: f.money(num(r["total"]) ?? 0) }), act: look("run", id) });
   }
   if (treasurer) {
@@ -225,9 +231,11 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
     const open = byId(rows.bills);
     const back = rows.returned.filter((l) => open.has(String(l["bill_id"])));
     if (back.length > 0) out.push({ key: "returned", at: back.map((l) => day(l["returned_on"])!).sort()[0]!, since: since(back.map((l) => day(l["returned_on"])!).sort()[0]!), title: t("office.today.returned", { n: back.length }), sub: list(back.slice(0, 6).map((l) => someone(l["payer_id"]))) + (back.length > 6 ? " …" : ""), act: look("returned") });
-    const late = rows.bills.filter((b) => day(b["due_on"])! < on && !back.some((l) => l["bill_id"] === b["id"]));
+    const decided = new Map(rows.arrears.map((a) => [String(a["payer_id"]), a]));
+    const late = rows.bills.filter((b) => day(b["due_on"])! < on && !stands(decided.get(String(b["payer_id"])) ?? null, on) && !back.some((l) => l["bill_id"] === b["id"]));
     if (late.length > 0) out.push({ key: "late", at: late.map((b) => day(b["due_on"])!).sort()[0]!, since: since(late.map((b) => day(b["due_on"])!).sort()[0]!), title: t("office.today.late", { n: late.length }), sub: t("office.today.lateSub", { sum: f.money(late.reduce((n, b) => n + (num(b["balance"]) ?? 0), 0)) }), act: look("behind") });
   }
+  if (rows.forBoard.length > 0) out.push({ key: "board", at: on, since: t("office.today.now"), title: t("office.today.board", { n: rows.forBoard.length }), sub: list(rows.forBoard.slice(0, 6).map((p) => str(p["name"]) ?? "")) + (rows.forBoard.length > 6 ? " …" : ""), act: look("behind") });
   if (rows.nobody > 0) out.push({ key: "nobody", at: "9999", since: t("office.today.yearly"), title: t("office.today.nobody", { n: rows.nobody }), sub: t("office.today.nobodySub"), act: { label: t("office.today.nobodyGo", { n: rows.nobody }), icon: "arrow-right", go: ["members", "nobody"] } });
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }

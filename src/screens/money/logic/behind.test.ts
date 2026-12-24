@@ -8,7 +8,7 @@ import { cents, noteRefund, refundPaid } from "../../../staff/ports/money.ts";
 import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
 import { as, billOf } from "../testing/stories.ts";
-import { isFresh, remind, roundOf, whoIsBehind, type Late } from "./behind.ts";
+import { decide, isFresh, remind, roundOf, whoIsBehind, type Late } from "./behind.ts";
 
 // A whole club is worked out many times over: slow on a busy machine, and no fault.
 vi.setConfig({ testTimeout: 120_000 });
@@ -70,6 +70,29 @@ describe("a round of reminders", () => {
     expect((await whoIsBehind(murat, club)).board).toHaveLength(1);
     world.setNow(Date.parse(`${addDays("2027-03-29", 14)}T17:00:00Z`));
     expect(names((await whoIsBehind(murat, club)).board)).toEqual(["Anke Weiss", "Irina Petrov", "Kurt Behrens", "Rita Olsen", "Sven Lüders"]);
+  });
+  it("waits until the day the board has named, and then it is the board's once more", async () => {
+    const { murat, club, world } = await open();
+    const petra = as(world, "petra");
+    const kurt = (await whoIsBehind(petra, club)).board[0]!;
+    await expect(decide(murat, kurt, "wait", "2027-04-15", ""), "the treasurer decides nothing").rejects.toThrow();
+    await decide(petra, kurt, "wait", "2027-03-15", "");
+    // Decided anew: the last word counts, and the first one stays as it was.
+    await decide(petra, (await whoIsBehind(petra, club)).waiting[0]!, "parts", "2027-04-15", " 20 euros a month ");
+    for (const port of [murat, petra]) {
+      const now = await whoIsBehind(port, club);
+      expect([names(now.board), names(now.waiting), now.payers]).toEqual([[], ["Kurt Behrens"], 5]);
+      expect(now.waiting[0]!.decided).toMatchObject({ what: "parts", until_on: "2027-04-15", note: "20 euros a month", decided_by: "petra" });
+    }
+    expect(await murat.rows("arrears")).toHaveLength(2);
+    world.setNow(Date.parse("2027-04-16T10:00:00Z"));
+    expect(names((await whoIsBehind(petra, club)).board)).toContain("Kurt Behrens");
+  });
+  it("reminds nobody the board waits for", async () => {
+    const { murat, club, world } = await open();
+    const anke = (await whoIsBehind(murat, club)).remind.find((l) => l.payer["name"] === "Anke Weiss")!;
+    await decide(as(world, "petra"), anke, "meeting", "2027-03-20", "");
+    expect(names((await whoIsBehind(murat, club)).remind)).toEqual(["Irina Petrov", "Rita Olsen", "Sven Lüders"]);
   });
   it("is not the board's to send", async () => {
     const { world, club } = await open();

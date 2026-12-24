@@ -76,6 +76,9 @@ const WRITTEN: Producer[] = [
   { kind: "office_leaving", ...link("leaving"), ...toSetting("office_email"), ...onNew("notices", { column: "from_whom", in: ["member", "guardian"] }) },
   { kind: "office_returned", ...link("file"), ...toSetting("treasurer_email"), batchMinutes: 60, onChange: { table: "debit_lines", via: "file_id", column: "state", to: ["returned", "refused"] } },
   { kind: "office_term_ends", ...link("term"), ...toSetting("board_email"), ...onNew("office_terms", there("warn_on")), due: { date: "warn_on", days: 0, at: MORNING }, dropWhen: [{ column: "handed_over_on", isNull: false, reason: "no-longer-needed" }] },
+  // To the very person who was asked, at the address they sign in with; asked once more, it goes once more.
+  { kind: "run_look", ...link("run"), repeat: true, staff: { from: "asked_id", user: { table: "lookers", column: "user_id" } }, ...onMove("fee_runs", ["asked_at"], [is("state", "checked"), there("asked_id"), there("asked_at")]) },
+  { kind: "run_back", ...link("run"), ...toSetting("treasurer_email"), repeat: true, ...onMove("fee_runs", ["sent_back_note"], [is("state", "writing"), there("sent_back_note")]) },
   { kind: "file_from", ...link("run"), ...toSetting("treasurer_email"), ...onTo("fee_runs", "state", "announced"), due: { date: "file_from", days: 0, at: MORNING }, dropWhen: FILE_UP },
   { kind: "file_last", ...link("run"), ...toSetting("treasurer_email"), ...onTo("fee_runs", "state", "announced"), due: { date: "file_last_call", days: 0, at: MORNING }, dropWhen: FILE_UP },
 ];

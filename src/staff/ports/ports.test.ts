@@ -42,9 +42,8 @@ describe("a run on the made-up club", () => {
     const billed = new Set(result.bills.flatMap((b) => b.lines.map((l) => l.memberId)));
     expect([result.bills.length, billed.size]).toEqual([151, 240]);
     // The window closes after the first part.
-    let run: string | null = null;
     await saveRun(port, days, result, () => { throw new Error("closed"); }).catch(() => undefined);
-    run = String((await port.rows("fee_runs", { order: "id.desc", limit: 1 }))[0]!["id"]);
+    const run = String((await port.rows("fee_runs", { order: "id.desc", limit: 1 }))[0]!["id"]);
     const before = (await port.rows("bills", { where: [{ column: "run_id", op: "eq", value: run }] })).length;
     expect(before).toBeGreaterThan(0);
     expect(before).toBeLessThan(result.bills.length);

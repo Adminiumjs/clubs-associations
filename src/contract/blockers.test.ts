@@ -148,7 +148,8 @@ for (const [engine, there] of ENGINES)
       await booked("file_id", "120.00");
       expect([money((await co.row("bills", aylin["id"], tr))["balance"]), money((await co.row("bills", dora["id"], tr))["balance"]), await inBook("line_id")]).toEqual(["0.00", "50.00", []]);
       // What was sent to the bank is never written over.
-      for (const [table, id, values] of [["debit_lines", ofAylin!["id"], { bill_id: dora["id"] }], ["debit_files", file["id"], { due_on: "2027-03-01" }], ["entries", (await co.rows("entries", tr))[0]!["id"], { amount: "1.00" }], ["payments", (await co.rows("payments", tr))[0]!["id"], { amount: "1.00" }]] as const)
+      const anEntry = await until(async () => (await co.rows("entries", tr))[0]?.["id"], "a line of the book");
+      for (const [table, id, values] of [["debit_lines", ofAylin!["id"], { bill_id: dora["id"] }], ["debit_files", file["id"], { due_on: "2027-03-01" }], ["entries", anEntry, { amount: "1.00" }], ["payments", (await co.rows("payments", tr))[0]!["id"], { amount: "1.00" }]] as const)
         refused(await co.change(tr, table, id, values), 403, "COLUMN_FORBIDDEN");
       // Taken back later: owed again, and a minus in the book. That one names the bank's reason.
       refused(await co.change(tr, "debit_lines", ofAylin!["id"], { state: "returned", returned_on: "2027-02-20" }), 422);

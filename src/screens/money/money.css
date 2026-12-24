@@ -50,6 +50,11 @@
   .jy .mo-two.with > .mo-side { position: sticky; top: 88px; }
 }
 @media (max-width: 899px) {
+  /* The name and its sum side by side, what there is to say about it over the whole width. */
+  .jy .mo-lines > li > div:first-child:has(> h3) { display: contents; }
+  .jy .mo-lines > li > div:first-child > h3 { grid-column: 1; }
+  .jy .mo-lines > li > div:first-child > :not(h3) { grid-column: 1 / -1; grid-row: 2; }
+  .jy .mo-lines > li:has(> div:first-child > h3) > .sum { grid-column: 2; grid-row: 1; }
   .jy .mo-head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .jy .mo-head .say-it { font-size: 20px; }
   .jy :is(.mo-asks > li, .mo-asks > li.done, .mo-open, .mo-sheet) { grid-template-columns: minmax(0, 1fr); }

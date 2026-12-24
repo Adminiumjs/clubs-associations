@@ -89,7 +89,6 @@ describe("giving notice", () => {
 describe("training and helping", () => {
   it("two children in one group: who cannot come is asked, and only that one is marked", async () => {
     const { page, world } = await openMember("training", { as: "Agnieszka Nowak", prepare: twoInOneGroup });
-    await press(control(page, /can't come on Thu 4 Mar/));
     await press(control(page, "Jan"));
     await press(control(page, "Tell the trainer"));
     expect(rows(world, "attendance").map((a) => [String(oneOf(world, "group_members", { id: a["group_member_id"] })["member_id"]), a["mark"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);

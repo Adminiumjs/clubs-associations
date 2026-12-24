@@ -47,6 +47,16 @@ describe("who is in the file", () => {
     const ready = (await readyFor(murat, { run }))!;
     expect([ready.bills.length, ready.others.reduce((n, o) => n + o.count, 0)]).toEqual([130, 1]);
   });
+  it("finds the one line that would send all the others back, before anything is saved", async () => {
+    const mandateOf = (name: string) => world.rows.get("mandates")!.find((m) => String(m["id"]) === String(personOf(world, name)["mandate_id"]))!;
+    mandateOf("Jan Uhland")["iban"] = (await club())["creditor_iban"];
+    mandateOf("Selin Brandt")["reference"] = "MÜLLER #1";
+    mandateOf("Nadia Haddad")["iban"] = String(mandateOf("Nadia Haddad")["iban"]).replace(/(.{4})/g, "$1 ");
+    const ready = (await readyFor(murat, { run }))!;
+    expect(ready.unfit.map((u) => [nameOf(world, u.bill["payer_id"]), u.why]).sort()).toEqual([["Jan Uhland", "own"], ["Selin Brandt", "reference"]]);
+    const [file] = await makeFiles(murat, DUE, ready.bills, { lead: "Fees 2027", run });
+    expect(await textOf(murat, String(file!["id"]))).toMatchObject({ ok: true, count: 130 });
+  });
   it("puts a bill whose mail is not two weeks old into a second file", async () => {
     const jan = billOf(world, "Jan Uhland");
     jan["noticed_on"] = "2027-02-05";

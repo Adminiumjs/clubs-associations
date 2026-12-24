@@ -4,7 +4,7 @@
  */
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { chargeKey, checkSheet, fromCents, goOn, inParts, nextSheet, readChargeKey, spanOf, textsOf, toCents, workOut, type Answers, type Bill, type Charge, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Line, type Part, type Raise, type Run, type SheetProblem } from "../../fees/index.ts";
-import { addDays, centsOf, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
+import { addDays, centsOf, checkIban, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
 import { refusalOf, today, type StaffPort } from "../port.ts";
 
 export const cents = (v: unknown): number => (v === null || v === undefined || v === "" ? 0 : (centsOf(Number(v).toFixed(2)) ?? 0));
@@ -244,13 +244,18 @@ export async function withdrawFile(port: StaffPort, file: string, onPart?: (done
 export async function moveDue(port: StaffPort, bills: readonly Row[], dueOn: string, onPart?: (done: number, of: number) => void): Promise<void> {
   await port.updateMany("bills", bills.filter((b) => day(b["due_on"]) !== dueOn).map((b) => id(b["id"])), { due_on: dueOn }, onPart === undefined ? {} : { onPart });
 }
+/** An account number without its spaces, however somebody wrote it down; one that is wrong stays as it is. */
+export const cleanIban = (v: unknown): string => {
+  const found = checkIban(str(v) ?? "");
+  return found.ok ? found.iban : (str(v) ?? "");
+};
 /** The file for the bank, always from the rows as they stand: written again another day it is the same to the last letter. */
 export async function textOf(port: StaffPort, file: string): Promise<WrittenFile> {
   const row = (await port.row("debit_files", file))!;
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }] });
   return writeFile({
-    messageId: id(row["message_id"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: id(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
-    lines: lines.map((l) => ({ endToEnd: id(l["end_to_end"]), cents: cents(l["amount"]), mandateRef: id(l["mandate_ref"]), signedOn: day(l["signed_on"])!, holder: write(id(l["holder"]), 70).text, iban: id(l["iban"]), text: write(str(l["text"]) ?? "-", 140).text })),
+    messageId: id(row["message_id"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: cleanIban(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
+    lines: lines.map((l) => ({ endToEnd: id(l["end_to_end"]), cents: cents(l["amount"]), mandateRef: id(l["mandate_ref"]), signedOn: day(l["signed_on"])!, holder: write(id(l["holder"]), 70).text, iban: cleanIban(l["iban"]), text: write(str(l["text"]) ?? "-", 140).text })),
   }, { count: num(row["count"]) ?? 0, totalCents: cents(row["total"]) });
 }
 /** The file is with the bank: from now on nothing in it moves. Its fingerprint tells a later copy from another file. */

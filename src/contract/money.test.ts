@@ -57,7 +57,8 @@ for (const [engine, there] of ENGINES)
       const home = await co.make("households", { name: "Berg", payer_id: who["Ada"]!.person["id"] });
       for (const [name, as] of [["Ada", "adult"], ["Ben", "adult"], ["Carl", "child"]] as const) await co.make("household_people", { household_id: home["id"], person_id: who[name]!.person["id"], as_what: as });
       await co.make("department_members", { department_id: co.at.swimming["id"], member_id: who["Bo"]!.member["id"], from_on: "2024-01-01" });
-      for (const name of ["Ada", "Bo", "Dana", "Hugo"]) await co.mandate(who[name]!.person);
+      // Not the club's own account, which is the first of these numbers.
+      for (const [i, name] of ["Ada", "Bo", "Dana", "Hugo"].entries()) await co.mandate(who[name]!.person, { typed_iban: IBANS[1 + (i % 3)], typed_last4: IBANS[1 + (i % 3)]!.slice(-4) });
       await co.set("settings", co.at.settings["id"], { charge_2: "5.00", return_charge: "bank" });
       await on("");
     }, 600_000);
@@ -134,7 +135,7 @@ for (const [engine, there] of ENGINES)
       const file = files.find((f) => f["state"] === "made")!;
       expect(file["message_id"]).not.toBe(mine!["message_id"]);
       const [one, two] = [await textOf(murat, String(file["id"])), await textOf(await co.portOf("treasurer"), String(file["id"]))];
-      if (!one.ok || !two.ok) throw new Error("the file can't be written");
+      if (!one.ok || !two.ok) throw new Error(JSON.stringify([one, two]).slice(0, 600));
       expect(two.xml).toBe(one.xml);
       expect([one.count, one.xml.includes("Ada Berg")]).toEqual([4, true]);
       expect(nameOfFile(await club(), file, files)).toMatch(/^SEPA-.+-2027-02-15(-2)?\.xml$/);

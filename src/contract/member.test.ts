@@ -14,7 +14,7 @@ import { livePublic } from "../data/public/live.ts";
 import { idOfMeeting, readInvitations } from "../data/public/meeting.ts";
 import { activeMandate, first, payingOf, readOwing, referenceOf, useAccount } from "../data/public/owe.ts";
 import { cameOfAge, keyOf, readFamily, today, type Family } from "../data/public/people.ts";
-import { asksForCode, isRefusal, isSignedOut, type PublicPort } from "../data/public/port.ts";
+import { asksForCode, isRefusal, isSignedOut, isTooOften, type PublicPort } from "../data/public/port.ts";
 import { readPrices } from "../data/public/prices.ts";
 import { cantCome, readTrainings, sayCantCome } from "../data/public/training.ts";
 import { num, yes } from "../data/rows.ts";
@@ -26,20 +26,37 @@ import { accept, addHousehold } from "../staff/ports/office.ts";
 import { clubOn, IBANS, MINUTE, ok, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
-const LINK = /#([A-Za-z0-9_-]{16,})/;
+/** The link that signs somebody in, and the shorter one that opens one row. */
+const [SIGN_IN, OF_A_ROW] = [/#([A-Za-z0-9_-]{20,})/, /#([A-Za-z0-9_-]{16})\b/];
+/** Adminium sends one address three sign-in mails in fifteen minutes. */
+const [MAILS, WITHIN] = [3, 16 * MINUTE];
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = clubOn(engine, "member", { online: true, staff: ["board", "treasurer", "secretary"] });
     const link = async (table: string, id: unknown) => String((await co.row(table, id))["link_token"]);
     const refused = (work: Promise<unknown>) => work.then(() => null, (error: unknown) => error as { code?: string; status?: number });
     /** The office at its desk: who has been away is signed in again. */
-    const desk = async (who: "board" | "treasurer" | "secretary") => co.portOf(who);
+    const seen = new Map<string, number>();
+    const desk = async (who: "board" | "treasurer" | "secretary") => {
+      if (co.now() - (seen.get(who) ?? opened) > 20 * MINUTE) await co.again(who);
+      seen.set(who, co.now());
+      return co.portOf(who);
+    };
+    const asked = new Map<string, number[]>();
     const signIn = async (page: PublicPort, who: string): Promise<void> => {
       const mail = co.mailbox(who);
+      const lately = (asked.get(who) ?? []).filter((at) => at > co.now() - WITHIN);
+      if (lately.length >= MAILS) await co.later(lately.at(-MAILS)! + WITHIN);
       const before = (await co.mails(mail)).length;
-      await page.sendLink(mail, "en-US");
-      const came = await co.until(async () => (await co.mails(mail)).slice(before).find((m) => LINK.test(m.text)), `the sign-in mail for ${who}`, 60_000, 250);
-      expect(await page.openSignIn(LINK.exec(came.text)![1]!)).toBe(true);
+      // Every browser of this bench is one visitor to Adminium, and that one may ask so many times an hour.
+      await page.sendLink(mail, "en-US").catch(async (error: unknown) => {
+        if (!isTooOften(error)) throw error;
+        await co.later(co.now() + 61 * MINUTE);
+        await page.sendLink(mail, "en-US");
+      });
+      asked.set(who, [...lately, co.now()]);
+      const came = await co.until(async () => (await co.mails(mail)).slice(before).find((m) => SIGN_IN.test(m.text)), `the sign-in mail for ${who}`, 60_000, 250);
+      expect(await page.openSignIn(SIGN_IN.exec(came.text)![1]!)).toBe(true);
       expect(page.holds("customer")).toBe(true);
     };
     const as = (who: string, run: (page: PublicPort) => Promise<void>) =>
@@ -61,13 +78,14 @@ for (const [engine, there] of ENGINES)
       }
     };
     /** The office ties a parent to a child, and has checked the two. */
-    const tie = (parent: Row, child: Row) => co.make("guardian_links", { guardian_id: parent["id"], person_id: child["id"] }, undefined, co.staff.secretary.caller);
-    const checked = async (one: Row) => ok(await co.change(co.staff.secretary.caller, "guardian_links", one["id"], { office_confirmed_at: co.iso(co.now()), state: "active" }));
+    const tie = async (parent: Row, child: Row) => (await desk("secretary")).save("guardian_links", { guardian_id: parent["id"], person_id: child["id"] });
+    const checked = async (one: Row) => (await desk("secretary")).update("guardian_links", String(one["id"]), { office_confirmed_at: co.iso(co.now()), state: "active" });
     const named = (family: Family | null, first: string) => family!.people.find((p) => p.first === first)!;
     const the = {} as Record<"rosa" | "ivo" | "lia" | "otto", { person: Row; member: Row }>;
-    let [ties, bill]: [Row[], Row] = [[], {}];
+    let [ties, bill, opened]: [Row[], Row, number] = [[], {}, 0];
 
     beforeAll(async () => {
+      opened = co.now();
       // Parents who live apart, and their child with one of them; and somebody who pays by transfer.
       the.rosa = await co.join("Rosa", "Falk", "1985-02-03", { mail: "rosa" });
       the.ivo = await co.join("Ivo", "Maier", "1983-05-06", { mail: "ivo" });
@@ -145,7 +163,7 @@ for (const [engine, there] of ENGINES)
       await announce(petra, String(run["id"]));
       expect(await co.find("bills", (b) => String(b["payer_id"]) === String(the.otto.person["id"]))).toMatchObject({ state: "announced", way: "transfer" });
       // Only a bill somebody made while they rehearse can be paid in test mode: one more, in a run of its own.
-      const extra = await co.make("fee_runs", { title: "Club shirts", term: "2027", due_on: days.dueOn, payers_wanted: 1, wanted: "25.00" });
+      const extra = await co.make("fee_runs", { title: "Club shirts", term: "2027", due_on: days.dueOn, file_from: days.dueOn, file_until: days.dueOn, payers_wanted: 1, wanted: "25.00" });
       const part = await co.make("fee_run_parts", { run_id: extra["id"], part_no: 1 });
       bill = await co.make("bills", { part_id: part["id"], payer_id: the.otto.person["id"], way: "transfer", due_on: days.dueOn }, { dues: [{ member_id: the.otto.member["id"], text: "Club shirt", amount: "25.00" }] });
       await co.set("fee_runs", extra["id"], { state: "checked" });
@@ -237,9 +255,9 @@ for (const [engine, there] of ENGINES)
       // Held back for two minutes: whoever types twice is told once.
       await co.later(co.now() + 3 * MINUTE);
       const mail = await co.until(async () => (await co.mails(co.mailbox("rosa"))).find((m) => /3201/.test(m.text)), "the mail about the account", 90_000);
-      expect(mail.text).toMatch(LINK);
+      expect(mail.text).toMatch(OF_A_ROW);
       await co.inBrowser(async (page) => {
-        expect(await page.open("mandate", LINK.exec(mail.text)![1]!)).toBe(true);
+        expect(await page.open("mandate", OF_A_ROW.exec(mail.text)![1]!)).toBe(true);
         const [seen] = await page.rows("mandate");
         expect([String(seen!["id"]), JSON.stringify(seen).includes("AT61")]).toEqual([made, false]);
         await page.change("mandate", made, { state: "ended" });
@@ -302,6 +320,7 @@ for (const [engine, there] of ENGINES)
       const office = await desk("secretary");
       const hers = rows.find((n) => n["from_whom"] === "member")!;
       await office.update("notices", String(hers["id"]), { state: "confirmed" });
+      await office.update("members", String(hers["member_id"]), { state: "leaving", leaves_on: String(hers["last_day"]).slice(0, 10) });
       await as("rosa", async (page) => {
         const family = await readFamily(page);
         const rosa = named(family, "Rosa");
@@ -336,7 +355,10 @@ for (const [engine, there] of ENGINES)
         expect(parent).toMatchObject({ ended: false, name: "Ivo Maier" });
         await page.accept(parent!.id);
       });
-      await co.later(Date.parse("2027-01-15T08:40:00Z"));
+      // Adminium looks once an hour: it asks on the birthday, and a day later it ends what nobody said yes to.
+      await co.later(Date.parse("2027-01-13T10:21:00Z"));
+      await co.until(async () => ((await co.row("guardian_links", both[1]!["id"]))["of_age_asked_at"] !== null ? true : null), "Nele is asked", 90_000, 1_000);
+      await co.later(Date.parse("2027-01-14T12:21:00Z"));
       await as("ivo", async (page) => {
         await co.until(async () => ((await page.family()).children.some((l) => l.name.startsWith("Nele") && l.reaches) ? null : true), "the link that ran out", 60_000, 2_000);
         expect((await readFamily(page))!.people.map((p) => p.first).sort()).toEqual(["Ivo", "Kim", "Lia"]);

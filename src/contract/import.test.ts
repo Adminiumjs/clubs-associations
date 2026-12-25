@@ -112,13 +112,15 @@ for (const [engine, there] of ENGINES)
 
     it("leaves in the club what was there: a household grows, whoever leaves is leaving, a proof waits", async () => {
       const text = [
-        "Nr;Vorname;Nachname;Geb.;Haushalt;Eintritt;Austritt;Ermäßigung;Ermäßigt bis;Beitrag;Abteilung;Kegeln",
-        "901;Selin;Brandt;1.5.1985;7;1.1.2015;;;;;;", "902;Mila;Brandt;9.6.2015;7;1.1.2020;;;;;Swimming;x", "903;Jan;Ohm;1.1.2004;;1.1.2020;;Student;31.12.2027;;;", "904;Uta;Pohl;1.1.1950;;1.1.1990;31.12.2027;;;;;", "905;Gerd;Ehren;1.1.1940;;1.1.1980;;;;0;;",
+        "Nr;Vorname;Nachname;Geb.;Haushalt;Eintritt;Austritt;Ermäßigung;Ermäßigt bis;Beitrag;Abteilung;Kegeln;E-Mail",
+        "901;Selin;Brandt;1.5.1985;7;1.1.2015;;;;;;", "902;Mila;Brandt;9.6.2015;7;1.1.2020;;;;;Swimming;x", "903;Jan;Ohm;1.1.2004;;1.1.2020;;Student;31.12.2027;;;;jan@proof.club-proof.dev", "904;Uta;Pohl;1.1.1950;;1.1.1990;31.12.2027;;;;;", "905;Gerd;Ehren;1.1.1940;;1.1.1980;;;;0;;",
       ].join("\n");
       const first = await look(nils, text);
       const map = first.done.plan.members.map((m) => m.departments);
       expect(map[1]).toContain("swimming");
       const a = await bringIn(nils, first.done.plan, first.options);
+      // The mail to whoever has a proof waits for the end of it, with their address on it.
+      await expect.poll(async () => (await co.rows("messages")).map((m) => [m["kind"], m["state"], String(m["due_at"]).slice(0, 7)]), { timeout: 60_000 }).toEqual([["proof_ends", "queued", "2027-12"]]);
       const members = (await co.rows("members")).filter((m) => Number(m["number_seq"]) > 900);
       expect(members.map((m) => [Number(m["number_seq"]), m["state"]]).sort((x, y) => Number(x[0]) - Number(y[0]))).toEqual([[901, "active"], [902, "active"], [903, "active"], [904, "leaving"], [905, "active"]]);
       expect([(await co.rows("proofs")).length, (await co.rows("fee_exceptions")).length]).toEqual([1, 1]);

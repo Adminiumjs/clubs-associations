@@ -222,7 +222,7 @@ export async function bringIn(port: StaffPort, plan: Plan, options: BringIn): Pr
   if (leaving.length > 0) await port.updateMany("members", leaving, { state: "leaving" }, { from: { state: "active" } });
 
   const mandates = await rowsOf("mandates", await parts("mandates", "mandates", plan.mandates, (m) => ({
-    payer_id: personId(m.payer), reference: m.reference, typed_holder: m.holder, typed_iban: m.iban, typed_last4: m.last4, signed_on: m.signed, last_used_on: m.used, how: "imported",
+    payer_id: personId(m.payer), old_reference: m.reference, typed_holder: m.holder, typed_iban: m.iban, typed_last4: m.last4, signed_on: m.signed, last_used_on: m.used, how: "imported",
   })), plan.mandates.length);
   // Which mandate a person pays by stands on the person, and each is another one: one change after the other.
   const payers = new Map((await port.rows("people", { where: [among("id", mandates.map((m) => m["payer_id"]))] })).map((p) => [id(p), p]));
@@ -435,7 +435,10 @@ export async function takeBack(port: StaffPort, list: string, onPart?: (done: nu
       under("dues", "run_id", mine.runs), under("bills", "run_id", mine.runs), under("fee_run_parts", "run_id", mine.runs), under("department_members", "member_id", mine.members), under("proofs", "member_id", mine.members), under("fee_exceptions", "member_id", mine.members),
       under("household_people", "household_id", mine.households), under("household_people", "person_id", mine.people), under("people", "mandate_id", mine.mandates),
     ]);
+    // A mail that waits for the day a proof ends has its address written on it already: it goes with the proof.
+    const waiting = (await under("messages", "proof_id", proofs)).filter((m) => m["sent_at"] == null);
     const all: readonly (readonly [string, readonly string[]])[] = [
+      ["messages", waiting.map(id)],
       ["dues", dues.map(id)], ["bills", bills.map(id)], ["fee_run_parts", runParts.map(id)], ["fee_runs", mine.runs.map(id)], ["proofs", proofs.map(id)], ["fee_exceptions", exceptions.map(id)], ["department_members", places.map(id)], ["members", mine.members.map(id)],
       ["household_people", [...new Set([...homes, ...alsoHomes].map(id))]], ["households", mine.households.map(id)], ["mandates", mine.mandates.map(id)], ["people", mine.people.map(id)], ["import_parts", mine.parts],
     ];

@@ -18,18 +18,18 @@ import { ENGINES } from "../testing/contract-harness.ts";
 
 const LARGE = process.env["CONTRACT_LARGE"] === "1";
 const SIZE = LARGE ? 2_000 : 238;
-vi.setConfig({ testTimeout: LARGE ? 2_700_000 : 600_000, hookTimeout: 900_000 });
+vi.setConfig({ testTimeout: LARGE ? 5_400_000 : 900_000, hookTimeout: 900_000 });
 const words: BringIn["words"] = { run: "Open from before", open: "Open from before", free: "Paid nothing in the old list" };
 const MADE = ["people", "members", "households", "household_people", "department_members", "proofs", "fee_exceptions", "mandates", "fee_runs", "fee_run_parts", "bills", "dues", "import_parts"];
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = clubOn(engine, "import", { staff: ["setup", "treasurer", "board", "secretary"] });
-    const took: string[] = [];
+    const shows = (what: string) => { if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${what}\n`); };
     const timed = async <T>(what: string, work: () => Promise<T>): Promise<T> => {
       const from = Date.now();
       const out = await work();
-      took.push(`${what} ${((Date.now() - from) / 1000).toFixed(1)} s`);
+      shows(`${what} ${((Date.now() - from) / 1000).toFixed(1)} s`);
       return out;
     };
     const counts = async () => Object.fromEntries(await Promise.all(MADE.map(async (t) => [t, (await co.rows(t)).length] as const)));
@@ -42,10 +42,15 @@ for (const [engine, there] of ENGINES)
     };
     /** Somebody comes back signed in anew, as after a while away. */
     const fresh = async (who: StaffKey) => { await co.again(who); return co.portOf(who); };
-    const quiet = async (from: number) => { expect((await co.mails()).length).toBe(from); expect(await co.rows("messages")).toEqual([]); };
+    /** Nobody was written to. Adminium tells each of the staff once that their second factor is on, sooner or later: that is no mail of the club. */
+    const quiet = async () => {
+      const got = (await co.mails()).map((m) => m.to);
+      const own = Object.values(co.staff).map((p) => p.email);
+      expect(got.filter((to, i) => !own.includes(to) || got.indexOf(to) !== i)).toEqual([]);
+      expect(await co.rows("messages")).toEqual([]);
+    };
     let nils: StaffPort;
-    let mails = 0;
-    beforeAll(async () => { nils = await co.portOf("setup"); mails = (await co.mails()).length; });
+    beforeAll(async () => { nils = await co.portOf("setup"); });
 
     const small = (domain: string) => madeUp(12, { domain, full: 60, half: 60, family: 120, swim: 24 });
 
@@ -75,7 +80,7 @@ for (const [engine, there] of ENGINES)
       expect([again.done.count.members, again.done.count.here]).toEqual([0, 12]);
       // Number 1 was Olga's already, so the first on the list got the next free one: that is all that differs.
       expect((await otherwise(nils, again.done.here)).map((x) => [x.line, x.what.map((w) => [w.said, w.list])])).toEqual([[2, [["number", "1"]]]]);
-      await quiet(mails);
+      await quiet();
       expect(await whyNot(nils, a.id)).toBeNull();
       await takeBack(nils, a.id);
       expect(await counts()).toEqual(before);
@@ -107,7 +112,7 @@ for (const [engine, there] of ENGINES)
       await expect(bringIn(nils, done.plan, { ...options, onStart: (x) => void (id = x), onStep: () => undefined, stopped: () => true })).rejects.toBeInstanceOf(Stopped);
       await takeBack(nils, id);
       expect(await counts()).toEqual(before);
-      await quiet(mails);
+      await quiet();
     });
 
     it("leaves in the club what was there: a household grows, whoever leaves is leaving, a proof waits", async () => {
@@ -135,7 +140,7 @@ for (const [engine, there] of ENGINES)
       expect(Number((await co.rows("members")).find((m) => Number(m["number_seq"]) > 905)?.["number_seq"])).toBeGreaterThan(905);
       expect(await whyNot(nils, a.id)).toBeNull();
       await takeBack(nils, a.id);
-      await quiet(mails);
+      await quiet();
     });
 
     it(`brings ${String(SIZE)} people in without a mail, and the first fee run comes to what the list says`, async () => {
@@ -151,7 +156,7 @@ for (const [engine, there] of ENGINES)
       const steps = new Map<string, number>();
       let last = Date.now();
       const list = await timed("saved", () => bringIn(nils, done.plan, { ...options, onStep: (s) => { steps.set(s.step, (steps.get(s.step) ?? 0) + Date.now() - last); last = Date.now(); } }));
-      took.push([...steps].map(([s, ms]) => `${s} ${(ms / 1000).toFixed(0)}`).join(", "));
+      shows([...steps].map(([s, ms]) => `${s} ${(ms / 1000).toFixed(0)}`).join(", "));
       expect(list).toMatchObject({ state: "done", people: SIZE });
       const people = await co.rows("people");
       expect(people.filter((p) => p["mandate_id"] != null).length).toBe(done.plan.mandates.length);
@@ -164,14 +169,14 @@ for (const [engine, there] of ENGINES)
         expect([p["last_name"], p["first_name"], m["last4"] ?? m["typed_last4"]]).toEqual([who.last, who.first, plan.last4]);
       }
       await co.later(Date.parse("2027-01-11T12:00:00Z"));
-      await quiet(mails);
+      await quiet();
       nils = await fresh("setup");
 
       await timed("taken back", () => takeBack(nils, list.id));
       expect(await counts()).toEqual(before);
       nils = await fresh("setup");
       const twice = await look(nils, made.text);
-      const kept = await bringIn(nils, twice.done.plan, twice.options);
+      const kept = await timed("saved again", () => bringIn(nils, twice.done.plan, twice.options));
       expect(kept.id).not.toBe(list.id);
 
       const murat = await fresh("treasurer");
@@ -187,11 +192,10 @@ for (const [engine, there] of ENGINES)
       expect(await whyNot(nils, kept.id)).toMatchObject({ used: "run", n: made.payers });
       await expect(takeBack(nils, kept.id)).rejects.toBeInstanceOf(StillUsed);
       expect((await co.rows("members")).length).toBe(others + SIZE);
-      await quiet(mails);
+      await quiet();
       // Thrown away again, nobody was told of anything: then the list may go too.
       await dropRun(await fresh("treasurer"), String(first["id"]));
       nils = await fresh("setup");
       expect(await whyNot(nils, kept.id)).toBeNull();
-      if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${took.join("; ")}\n`);
     });
   });

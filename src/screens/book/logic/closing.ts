@@ -1,6 +1,6 @@
 /** What has to be true before a month or a year is closed, each as a question with its answer; and what a closed month means for a day. */
 import { yes, type Row } from "../../../data/rows.ts";
-import { firstBelow, halves, lastOf, monthOf, monthsOf, type AccountLine, type Entry, type Half } from "./entries.ts";
+import { firstBelow, halves, lastOf, monthOf, monthsOf, total, type AccountLine, type Entry, type Half } from "./entries.ts";
 import type { Beside, Missing } from "./missing.ts";
 
 /**
@@ -18,6 +18,9 @@ export const shutUntil = (closed: ReadonlyMap<string, Entry>): string | null => 
 export const isShut = (day: string, until: string | null): boolean => until !== null && day <= until;
 /** Lines that came into a month after it was closed: the bank's list was read again, or a file was late. They are named, not hidden. */
 export const cameLater = (entries: readonly Entry[], month: string, closing: Entry | undefined): Entry[] => (closing === undefined ? [] : entries.filter((e) => monthOf(e.day) === month && e.no > closing.no));
+
+/** Lines that take each other back in every account: a shut month still holds what its closing line says. */
+export const evenOut = (list: readonly Entry[]): boolean => [...new Set(list.map((e) => e.accountId))].every((a) => total(list.filter((e) => e.accountId === a)) === 0);
 
 export interface MonthChecks {
   month: string;

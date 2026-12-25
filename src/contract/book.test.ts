@@ -20,7 +20,7 @@ import { losing } from "../screens/money/testing/slow.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import {
-  accountsOf, addPhoto, beside, checksOf, closeMonth, closeYear, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, type Book, type Entry,
+  accountsOf, addPhoto, beside, checksOf, closeMonth, closeYear, heldOn, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, type Book, type Entry,
 } from "../staff/ports/book.ts";
 import { announce, cents, makeFiles, preview, readyForLook, saveRun, textOf, uploaded } from "../staff/ports/money.ts";
 import { clubOn, IBANS, until, why } from "../testing/club.ts";
@@ -239,6 +239,8 @@ for (const [engine, there] of ENGINES)
       expect((await murat.rows("people", { where: [{ column: "name", op: "ilike", value: "%lang%" }, { column: "name", op: "ilike", value: "%do%" }], limit: 7 })).map((p) => str(p["name"]))).toEqual(["Dora Lang"]);
       const gift = await nameGiver(murat, b, entry, { person: String(dora["id"]), day: entry.day, cents: entry.cents, way: "bank", purpose: null }, "It stands as a gift of its own");
       let now = await settled();
+      // January was shut: the gift's line and the one that takes the bank's back stand there together, and it holds what it closed with.
+      expect(heldOn(now, "2027-01-31")).toEqual(heldOn(b, "2027-01-31"));
       for (const e of now.entries.filter((x) => !x.sorted)) await sort(murat, e.id);
       now = await book();
       expect([holds(now), beside(now)!.agrees, now.entries.filter((e) => e.from?.link === "donation_id").map((e) => e.cents)]).toEqual([[742_90, 85_00, 0], true, [50_00]]);

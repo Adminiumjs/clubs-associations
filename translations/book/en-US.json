@@ -296,6 +296,10 @@
     "one": "One entry came after the closing.",
     "other": "{n} entries came after the closing."
   },
+  "bk.month.lateEven": {
+    "one": "{n} entry came after the closing and changes no balance.",
+    "other": "{n} entries came after the closing. They take each other back, so the balances are the same."
+  },
   "bk.month.lateSub": "The balances on the closing line don't hold them: {list}",
   "bk.month.prev": "The month before",
   "bk.month.next": "The next month",

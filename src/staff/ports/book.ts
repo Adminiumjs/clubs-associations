@@ -261,8 +261,7 @@ export interface Right { cents: number; accountId: string; categoryId: string; t
  * The wrong line stays as it is. A second one takes it back and says why; a third one, if there is something right to write, holds
  * it. Each names the one before it, and each line can be named once: pressed twice, nothing is written twice.
  */
-export async function putRight(port: StaffPort, book: Book, wrong: Entry, right: Right | null, why: string): Promise<void> {
-  const at = dayOfRight(book);
+export async function putRight(port: StaffPort, book: Book, wrong: Entry, right: Right | null, why: string, at: { day: string; year: Row } | null = dayOfRight(book)): Promise<void> {
   if (at === null) throw new Error("no year is open for this day");
   const after = async (of: string): Promise<Row | null> => (await port.rows("entries", { where: [{ column: "corrects_id", op: "eq", value: of }] }))[0] ?? null;
   const common = { year_id: at.year["id"], day: at.day, sorted: true };
@@ -360,18 +359,24 @@ export async function lastGift(port: StaffPort): Promise<number> {
   return num((await port.rows("donations", { order: "id.desc", limit: 1 }))[0]?.["id"]) ?? 0;
 }
 /**
+ * Adminium writes a gift's line on the gift's own day, even into a month that is shut. The line it stands for is taken back on that
+ * same day: the two are nought together, and the month still holds what its closing says and what the bank had.
+ */
+const sameDay = (book: Book, entry: Entry): { day: string; year: Row } | null =>
+  book.year["state"] !== "closed" && entry.day >= day(book.year["from_on"])! && entry.day <= day(book.year["to_on"])! ? { day: entry.day, year: book.year } : dayOfRight(book);
+/**
  * A gift that came by the bank's list has a line in the book already, and Adminium writes one for every gift. The first is taken
  * back, so that the money stands there once.
  */
 export async function nameGiver(port: StaffPort, book: Book, entry: Entry, one: Gift, why: string): Promise<Row> {
   const gift = await noteGift(port, { ...one, bankLine: entry.bankLineId! }, 0);
-  await putRight(port, book, entry, null, why);
+  await putRight(port, book, entry, null, why, sameDay(book, entry));
   return gift;
 }
 /** Sent back: refused while it stands on a receipt. `entry` is the bank's own line of it, if the book has one: it would stand there twice. */
 export async function returnGift(port: StaffPort, book: Book | null, gift: string, on: string, entry: Entry | null, why: string): Promise<void> {
   if ((await port.row("donations", gift))?.["state"] !== "returned") await port.update("donations", gift, { state: "returned", returned_on: on });
-  if (entry !== null && book !== null) await putRight(port, book, entry, null, why);
+  if (entry !== null && book !== null) await putRight(port, book, entry, null, why, sameDay(book, entry));
 }
 
 // ── receipts ──

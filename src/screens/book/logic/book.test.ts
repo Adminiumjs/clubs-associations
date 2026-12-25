@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Row } from "../../../data/rows.ts";
-import { cameLater, carriedOver, closings, isShut, monthChecks, shutUntil, yearAfter, yearChecks, type CheckInput } from "./closing.ts";
+import { cameLater, carriedOver, closings, evenOut, isShut, monthChecks, shutUntil, yearAfter, yearChecks, type CheckInput } from "./closing.ts";
 import { countOf } from "./count.ts";
 import { accountLines, afterEach, firstBelow, halves, holds, lastOf, monthsOf, rootOf, total, yearSheet, type Entry } from "./entries.ts";
 import { guess, habits, offered } from "./guess.ts";
@@ -169,6 +169,7 @@ describe("a month and its closing", () => {
     expect(monthChecks("2027-01", at({ entries: [line("2027-01-05", 1), line("2027-02-05", 1, { sorted: false })], listUntil: null })).ok).toBe(true);
     expect(monthChecks("2027-02", at({ closed: new Map([["2027-01", shut("2027-01")]]) })).ok).toBe(true);
   });
+  it("holds what it closed with when later lines take each other back, account by account", () => expect([[line("2027-01-05", 5), line("2027-01-05", -5)], [line("2027-01-05", 5), line("2027-01-05", -5, { accountId: "box" })], []].map(evenOut)).toEqual([true, false, true]));
   it("names what came after it was closed", () => { const [early, closing, late] = [line("2027-01-05", 1), shut("2027-01"), line("2027-01-20", 1)]; expect(cameLater([early, closing, late], "2027-01", closing).map((e) => e.id)).toEqual([late.id]); });
 });
 

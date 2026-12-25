@@ -183,7 +183,7 @@ export function MonthTicks({ checks, book }: { checks: MonthChecks; book: Book }
       {checks.before === null ? null : <Check ok={false} title={t("bk.month.before")}>{t("bk.month.beforeSub", { m: f.month(`${checks.before}-01`) })}</Check>}
       <Check ok={checks.unsorted.length === 0} title={t("bk.month.sorted")}>{checks.unsorted.length === 0 ? null : t("bk.month.unsorted", { n: checks.unsorted.length })}</Check>
       <Check ok={checks.missing.length === 0} title={t("bk.month.nothingMissing")}>{checks.missing.length === 0 ? null : t("bk.month.missing", { n: checks.missing.length })}</Check>
-      {checks.listRead === null ? null : <Check ok={checks.listRead && (bank === null || bank.difference === 0)} title={t("bk.month.bank")}>{!checks.listRead ? t("bk.month.listOld", { d: f.dayYear(String(book.main?.["list_until"]).slice(0, 10)) }) : bank === null || bank.difference === 0 ? null : t("bk.month.bankOff", { m: m(Math.abs(bank.difference)) })}</Check>}
+      {checks.listRead === null ? null : <Check ok={checks.listRead && (bank === null || bank.agrees)} title={t("bk.month.bank")}>{!checks.listRead ? t("bk.month.listOld", { d: f.dayYear(String(book.main?.["list_until"]).slice(0, 10)) }) : bank === null || bank.agrees ? null : bank.difference === 0 ? t("bk.bank.offSame") : t("bk.month.bankOff", { m: m(Math.abs(bank.difference)) })}</Check>}
       {checks.halves.length === 0 ? null : <Check ok={false} title={t("bk.month.halves")}>{t("bk.month.halvesSub", { n: checks.halves.length })}</Check>}
       {below === undefined ? null : <Check ok={false} title={t("bk.month.below")}>{t("bk.month.belowSub", { m: m(below.cents), d: f.day(below.day) })}</Check>}
     </ul>

@@ -9,10 +9,10 @@ import { idOf, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { day as dayOf } from "../../staff/ports/money.ts";
-import { addPhoto, beside, checksOf, moveToYear, place, providerAccount, putRight, sortBetween, sortPayout, waitingHalf, writeBankLine, writeMissing, type Book, type Entry } from "../../staff/ports/book.ts";
+import { addPhoto, beside, checksOf, moveToYear, place, providerAccount, putRight, sortBetween, sortPayout, waitingHalf, writeBankLine, writeCharge, writeMissing, type Book, type Entry } from "../../staff/ports/book.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { Head, MoneyPage, Note, Sect } from "../money/parts.tsx";
+import { Head, MoneyPage, Sect } from "../money/parts.tsx";
 import { cameLater } from "./logic/closing.ts";
 import { firstBelow, halves, inOrder, monthOf, rootOf, takenBackBy, type Half } from "./logic/entries.ts";
 import { chargesIn, guess, habits, offered, simple, type Guess } from "./logic/guess.ts";
@@ -127,7 +127,7 @@ export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
     unsorted.length > 0 ? [unsorted.length, t("bk.sort.say", { n: unsorted.length }), unsorted.some((e) => e.bankLineId !== null) ? <><Icon name="landmark" size={22} />{t("bk.sort.from")}</> : null]
       : wrong.length > 0 ? [wrong.length, t("bk.wrong.say", { n: wrong.length }), null]
         : half.length > 0 ? [half.length, t("bk.half.say", { n: half.length }), null]
-          : [0, t("bk.sort.done"), list === null ? null : list.difference === 0 ? <><Icon name="check" size={22} />{t("bk.bank.agrees", { d: f.day(list.to!) })}</> : null];
+          : [0, t("bk.sort.done"), list === null ? null : list.agrees ? <><Icon name="check" size={22} />{t("bk.bank.agrees", { d: f.day(list.to!) })}</> : null];
   const below = book.accounts.filter((a) => a["kind"] === "cash_box").map((a) => ({ a, at: firstBelow(book.entries, book.openings.get(String(a["id"])) ?? 0, String(a["id"])) })).find((x) => x.at !== null);
   return (
     <MoneyPage title={t("nav.book")} side={<><InAccounts book={book} />{tools}</>} {...(act === undefined ? {} : { act })}>
@@ -146,7 +146,7 @@ export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
         </Sect>
       )}
       {book.unlike.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("bk.unlike.title", { n: book.unlike.length })}>{book.unlike.map(({ entry, cents }) => t("bk.unlike.one", { what: titleOf(t, book, entry), a: m(entry.cents), b: m(cents) })).join(" ")}</Say>}
-      {list === null || list.difference === 0 ? null : <BankBeside port={port} book={book} write={write} busy={saving.busy} />}
+      {list === null || list.agrees ? null : <BankBeside port={port} book={book} write={write} busy={saving.busy} />}
       {unsorted.length > 0 && !sorted ? <div><Btn kind="quiet" icon="chevron-down" onClick={() => setSorted(true)}>{t("bk.list.show")}</Btn></div> : <InTheBook port={port} book={book} />}
     </MoneyPage>
   );
@@ -241,11 +241,12 @@ export function BankBeside({ port, book, write, busy, until }: { port: StaffPort
   const f = useFormat();
   const { m } = useSums();
   const list = beside(book, until);
-  if (list === null || (list.onlyBank.length === 0 && list.onlyBook.length === 0)) return null;
+  if (list === null || list.agrees) return null;
   return (
-    <Sect title={t("bk.bank.off", { m: m(Math.abs(list.difference)) })}>
+    <Sect title={list.difference === 0 ? t("bk.bank.offSame") : t("bk.bank.off", { m: m(Math.abs(list.difference)) })}>
       <p style={{ marginBottom: 12 }}>{t("bk.bank.offSub", { from: f.date(list.from!), to: f.date(list.to!) })}</p>
       <ul className="rule bk-plain">
+        {list.charges.map((c) => <li key={`c${c.line.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(c.line.day)}</Day></span><span className="grow"><b><bdi>{c.line.name ?? c.line.text}</bdi></b><br /><span className="bad">{t("bk.bank.charge")}</span></span><Amt of={c.cents} /><Btn busy={busy} onClick={() => write(() => writeCharge(port, book, c, chargesIn(book.categories), t("bk.bank.chargeText")))}>{t("bk.bank.write")}</Btn></li>)}
         {list.onlyBank.map((l) => <li key={`l${l.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(l.day)}</Day></span><span className="grow"><b><bdi>{[l.name, l.text].filter((x) => x !== null).join(", ")}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBank")}</span></span><Amt of={l.cents} /><Btn busy={busy} onClick={() => write(() => writeBankLine(port, book, l))}>{t("bk.bank.write")}</Btn></li>)}
         {list.onlyBook.map((e) => <li key={`e${e.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(e.day)}</Day></span><span className="grow"><b><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBook")}</span></span><Amt of={e.cents} /><To view="book" rest={`fix-${e.id}`}>{t("bk.fix")}</To></li>)}
       </ul>

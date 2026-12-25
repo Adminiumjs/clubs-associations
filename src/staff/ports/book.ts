@@ -114,7 +114,7 @@ async function notElsewhere(port: StaffPort, list: readonly Missing[]): Promise<
 export function beside(book: Book, until = "9999"): Beside | null {
   const list = day(book.main?.["list_until"]);
   if (book.bank === null || book.main === null || list === null || book.bank.size === 0) return null;
-  const found = besideTheBank([...book.bank.values()], book.entries, { payments: book.sources.payments ?? [], gifts: book.sources.gifts ?? [] }, id(book.main["id"]), list < until ? list : until, day(book.year["from_on"])!);
+  const found = besideTheBank([...book.bank.values()], book.entries, { payments: book.sources.payments ?? [], gifts: book.sources.gifts ?? [], returned: book.sources.returned ?? [] }, id(book.main["id"]), list < until ? list : until, day(book.year["from_on"])!);
   return found.from === null ? null : found;
 }
 export const accountsOf = (book: Book): AccountLine[] => accountLines(book.accounts, book.balances, book.entries, id(book.year["id"]));
@@ -209,6 +209,11 @@ export async function writeMissing(port: StaffPort, book: Book, one: Missing): P
 export async function writeBankLine(port: StaffPort, book: Book, line: BankLine): Promise<void> {
   if (book.main === null || (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: line.id }] })).length > 0) return;
   await port.save("entries", { year_id: yearFor(book, line.day)["id"], account_id: book.main["id"], day: line.day, amount: fromCents(line.cents), text: [line.name, line.text].filter((x) => x !== null).join(", ").slice(0, 200) || null, bank_line_id: line.id, sorted: false });
+}
+/** What the bank took for a debit that came back, in the same line: the debit itself stands in the book by itself, and this beside it. */
+export async function writeCharge(port: StaffPort, book: Book, { line, cents: sum }: Beside["charges"][number], category: string | null, text: string): Promise<void> {
+  if (book.main === null || (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: line.id }] })).length > 0) return;
+  await port.save("entries", { year_id: yearFor(book, line.day)["id"], account_id: book.main["id"], day: line.day, amount: fromCents(sum), text: text.slice(0, 200), bank_line_id: line.id, ...(category === null ? { sorted: false } : { category_id: category, sorted: true }) });
 }
 export const moveToYear = (port: StaffPort, entry: string, year: string): Promise<Row> => port.update("entries", entry, { year_id: year });
 export const addPhoto = async (port: StaffPort, entry: string, file: Blob, name: string): Promise<Row> => port.update("entries", entry, { photo: await port.upload("entries", "photo", file, name, entry) });

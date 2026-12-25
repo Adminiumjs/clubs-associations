@@ -74,6 +74,10 @@ export interface Beside {
   onlyBank: BankLine[];
   /** In the book on this account, on no line of the bank. */
   onlyBook: Entry[];
+  /** Debits that came back: the bank took its charge in the same line, and the book has the debit alone. */
+  charges: { line: BankLine; cents: number }[];
+  /** Every line of the one stands in the other. A difference of nought alone does not say so. */
+  agrees: boolean;
 }
 /** Days a line of the book may lie beside the bank's own day: a debit of a Saturday is booked on Monday. */
 const APART = 5;
@@ -83,10 +87,10 @@ const apart = (a: string, b: string): number => Math.abs(Date.parse(`${a}T12:00:
  * Whether the book holds for the bank account just what the bank's list says. Lines are put together by what links them (the
  * line itself, or the payments noted on it), then by sum and nearest day; what is left on either side is named.
  */
-export function besideTheBank(lines: readonly BankLine[], entries: readonly Entry[], noted: { payments: readonly Row[]; gifts: readonly Row[] }, account: string, listUntil: string | null, start: string): Beside {
+export function besideTheBank(lines: readonly BankLine[], entries: readonly Entry[], noted: { payments: readonly Row[]; gifts: readonly Row[]; returned: readonly Row[] }, account: string, listUntil: string | null, start: string): Beside {
   const known = lines.filter((l) => l.state !== "ignored");
   const first = known.reduce<string | null>((min, l) => (min === null || l.day < min ? l.day : min), null);
-  const empty: Beside = { from: null, to: null, bank: 0, book: 0, difference: 0, onlyBank: [], onlyBook: [] };
+  const empty: Beside = { from: null, to: null, bank: 0, book: 0, difference: 0, onlyBank: [], onlyBook: [], charges: [], agrees: true };
   if (first === null || listUntil === null) return empty;
   const [from, to] = [first > start ? first : start, listUntil];
   const within = (at: string) => at >= from && at <= to;
@@ -124,11 +128,24 @@ export function besideTheBank(lines: readonly BankLine[], entries: readonly Entr
     left.delete(near);
     open.delete(l.id);
   }
+  const charges: Beside["charges"] = [];
+  for (const row of noted.returned) {
+    const took = cents(row["bank_charge"]);
+    const e = took <= 0 ? undefined : [...left].find((x) => x.from?.link === "line_id" && x.from.id === String(row["id"]));
+    const l = e === undefined ? undefined : [...open.values()].filter((x) => x.cents === e.cents - took && apart(x.day, e.day) <= APART).sort((a, b) => apart(a.day, e.day) - apart(b.day, e.day))[0];
+    if (e === undefined || l === undefined) continue;
+    const noted = byLine.get(l.id) ?? [];
+    if (noted.reduce((n, x) => n + x.cents, 0) !== (noted.length === 0 ? 0 : -took)) continue;
+    open.delete(l.id);
+    for (const x of [e, ...noted]) left.delete(x);
+    if (noted.length === 0 && within(l.day)) charges.push({ line: l, cents: -took });
+  }
   const onlyBank = [...open.values()].filter((l) => within(l.day));
   const onlyBook = [...left].filter((e) => within(e.day));
   const [bank, book] = [known.filter((l) => within(l.day)).reduce((n, l) => n + l.cents, 0), mine.filter((e) => within(e.day)).reduce((n, e) => n + e.cents, 0)];
   // Not bank less book: a pair that lies across the edge of the days is no difference.
-  return { from, to, bank, book, difference: onlyBank.reduce((n, l) => n + l.cents, 0) - onlyBook.reduce((n, e) => n + e.cents, 0), onlyBank, onlyBook };
+  const difference = onlyBank.reduce((n, l) => n + l.cents, 0) + charges.reduce((n, c) => n + c.cents, 0) - onlyBook.reduce((n, e) => n + e.cents, 0);
+  return { from, to, bank, book, difference, onlyBank, onlyBook, charges, agrees: onlyBank.length + onlyBook.length + charges.length === 0 };
 }
 
 // ── the pay provider ──

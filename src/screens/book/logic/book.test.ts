@@ -84,11 +84,11 @@ describe("what the book ought to hold", () => {
 
 describe("the bank's list beside the book", () => {
   const bank = (id: string, day: string, cents: number, state = "matched"): BankLine => ({ id, day, cents, state, name: null, text: null });
-  const none = { payments: [], gifts: [] };
+  const none = { payments: [], gifts: [], returned: [] };
   it("agrees by what ties a line to an entry, then by sum and nearest day", () => {
     const list = [bank("1", "2027-02-01", 100_00), bank("2", "2027-02-02", 192_00), bank("3", "2027-02-15", 300_00), bank("4", "2027-02-16", 100_00, "ignored")];
     const book = [line("2027-02-01", 100_00, { bankLineId: "1" }), line("2027-02-02", 96_00, { from: { link: "payment_id", id: "a" } }), line("2027-02-02", 96_00, { from: { link: "payment_id", id: "b" } }), line("2027-02-13", 300_00, { from: { link: "file_id", id: "1" } })];
-    const found = besideTheBank(list, book, { payments: [{ id: "a", bank_line_id: "2" }, { id: "b", bank_line_id: "2" }], gifts: [] }, "bank", "2027-02-20", "2027-01-01");
+    const found = besideTheBank(list, book, { payments: [{ id: "a", bank_line_id: "2" }, { id: "b", bank_line_id: "2" }], gifts: [], returned: [] }, "bank", "2027-02-20", "2027-01-01");
     expect([found.from, found.to, found.bank, found.book, found.difference, found.onlyBank, found.onlyBook]).toEqual(["2027-02-01", "2027-02-20", 592_00, 592_00, 0, [], []]);
   });
   it("names what stands on one side only", () => {
@@ -104,6 +104,22 @@ describe("the bank's list beside the book", () => {
     expect(besideTheBank([bank("1", "2027-02-11", -120_00)], [wrong, back], none, "bank", "2027-03-10", "2027-01-01").onlyBank.map((l) => l.id)).toEqual(["1"]);
   });
   it("does not call a pair across the first or last day a difference", () => expect(besideTheBank([bank("1", "2027-03-01", 50_00), bank("0", "2027-02-01", 1)], [line("2027-02-28", 50_00), line("2027-02-01", 1)], none, "bank", "2027-02-28", "2027-01-01").difference).toBe(0));
+  it("names the charge the bank kept from a debit that came back, once", () => {
+    const back = line("2027-02-18", -60_00, { from: { link: "line_id", id: "7" } });
+    const other = line("2027-02-18", -60_00, { from: { link: "line_id", id: "8" } });
+    const returned = [{ id: 7, bank_charge: "3.50" }, { id: 8, bank_charge: "3.50" }];
+    // The first in one line with its charge; for the second the bank booked them apart.
+    const list = [bank("1", "2027-02-18", -63_50), bank("2", "2027-02-18", -60_00), bank("3", "2027-02-18", -3_50)];
+    const book = [back, other, line("2027-02-18", -3_50, { bankLineId: "3" })];
+    const found = besideTheBank(list, book, { ...none, returned }, "bank", "2027-02-28", "2027-01-01");
+    expect([found.difference, found.charges, found.onlyBank, found.onlyBook, found.agrees]).toEqual([-3_50, [{ line: list[0], cents: -3_50 }], [], [], false]);
+    const after = besideTheBank(list, [...book, line("2027-02-18", -3_50, { bankLineId: "1" })], { ...none, returned }, "bank", "2027-02-28", "2027-01-01");
+    expect([after.difference, after.agrees]).toEqual([0, true]);
+  });
+  it("does not agree because two wrong sums cancel out", () => {
+    const found = besideTheBank([bank("1", "2027-02-01", 50_00), bank("2", "2027-02-01", -50_00)], [], none, "bank", "2027-02-28", "2027-01-01");
+    expect([found.difference, found.agrees]).toEqual([0, false]);
+  });
   it("says nothing where no list was read", () => expect(besideTheBank([], [line("2027-02-01", 1)], none, "bank", null, "2027-01-01").from).toBeNull());
 });
 
@@ -144,7 +160,7 @@ describe("a month and its closing", () => {
     ["a line waits", "2027-01", { entries: [line("2027-01-05", 1, { sorted: false })] }, "ok", false], ["the list is old", "2027-01", { listUntil: "2027-01-30" }, "listRead", false],
     ["the box went below zero", "2027-01", { entries: [line("2027-01-05", -1, { accountId: "box" })] }, "ok", false], ["half a move", "2027-01", { entries: [line("2027-01-05", 1, { betweenKey: "q" })] }, "ok", false],
     ["money without a line", "2027-01", { missing: [{ link: "payment_id", id: "1", day: "2027-01-31", cents: 1, accountId: null, text: null }] }, "ok", false],
-    ["the bank disagrees", "2027-01", { beside: () => ({ from: "", to: "", bank: 1, book: 0, difference: 1, onlyBank: [], onlyBook: [] }) }, "ok", false],
+    ["the bank disagrees", "2027-01", { beside: () => ({ from: "", to: "", bank: 1, book: 0, difference: 1, onlyBank: [], onlyBook: [], charges: [], agrees: false }) }, "ok", false],
   ] as const)("stays open: %s", (_, month, more, key, is) => {
     const checks = monthChecks(month, at(more as Partial<CheckInput>));
     expect([checks[key], checks.ok]).toEqual([is, false]);

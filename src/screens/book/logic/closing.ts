@@ -62,7 +62,7 @@ export function monthChecks(month: string, at: CheckInput): MonthChecks {
     month, over: at.today > last, before, unsorted: until.filter((e) => !e.sorted), missing: at.missing.filter((m) => m.day <= last), listRead: at.listUntil === null ? null : at.listUntil >= last, bank,
     halves: halves(until, at.between), below: belowIn(at.accounts, until, at.openings),
   };
-  return { ...out, ok: out.over && out.before === null && out.unsorted.length === 0 && out.missing.length === 0 && out.listRead !== false && (bank === null || bank.difference === 0) && out.halves.length === 0 && out.below.length === 0 };
+  return { ...out, ok: out.over && out.before === null && out.unsorted.length === 0 && out.missing.length === 0 && out.listRead !== false && (bank === null || bank.agrees) && out.halves.length === 0 && out.below.length === 0 };
 }
 
 export interface YearChecks {

@@ -30,7 +30,7 @@ export function EmptyOne() {
 }
 
 export function Take({ onTake, onBack }: { onTake: (name: string, sheet: Sheet, print: string) => void; onBack?: (() => void) | undefined }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [paste, setPaste] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export function Take({ onTake, onBack }: { onTake: (name: string, sheet: Sheet, 
       setFault(error instanceof SheetFailed ? error.why : "broken");
     }
   });
-  const choose = (file: File | undefined) => { if (file !== undefined) read(file.name, async () => readBytes(new Uint8Array(await file.arrayBuffer()))); };
+  const choose = (file: File | undefined) => { if (file !== undefined) read(file.name, async () => readBytes(new Uint8Array(await file.arrayBuffer()), locale)); };
   // Cells copied out of a spreadsheet need no field to land in.
   const pasted = (e: ClipboardEvent) => {
     const text = e.clipboardData.getData("text/plain");

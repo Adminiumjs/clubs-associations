@@ -14,6 +14,7 @@
   "import.field.house": "Hausnummer",
   "import.field.zip": "Postleitzahl",
   "import.field.town": "Ort",
+  "import.field.place": "PLZ und Ort",
   "import.field.country": "Land",
   "import.field.kind": "Mitgliedsart",
   "import.field.joined": "Eingetreten am",
@@ -71,6 +72,7 @@
   "import.col.some": "{n} von {of} übernommen",
   "import.col.noHead": "Spalte {n}",
   "import.col.pick": "Was steht in „{c}“?",
+  "import.col.which": "Das kann zweierlei sein. Was ist es?",
   "import.col.none": "Nicht übernommen",
   "import.col.change": "Ändern",
   "import.col.changeWho": "„{c}“ ändern",
@@ -89,6 +91,7 @@
     "other": "{list} werden ausgelassen."
   },
   "import.col.healthSub": "Hier geht es um die Gesundheit von jemandem. Dafür hat die Mitgliederliste eines Vereins keinen Platz, und übernehmen lässt es sich nicht.",
+  "import.col.stateSub": "Das ist eine Nummer, die der Staat einer Person gibt. Ein Verein braucht sie nicht, und übernehmen lässt sie sich nicht.",
   "import.check.title": "Prüfen",
   "import.check.first": "Fehler zuerst",
   "import.check.none": "Nichts zu berichtigen.",
@@ -116,6 +119,10 @@
     "one": "Kein Nachname. Diese Zeile lässt sich nicht lesen und wird ausgelassen.",
     "other": "Kein Nachname. Diese Zeilen lassen sich nicht lesen und werden ausgelassen."
   },
+  "import.f.name_long": {
+    "one": "Der Familienname kann das erste Zeichen sein oder die ersten zwei.",
+    "other": "Bei diesen Namen kann der Familienname das erste Zeichen sein oder die ersten zwei."
+  },
   "import.f.bad_born": {
     "one": "Diesen Geburtstag kann es nicht geben. Die Zeile wird ausgelassen.",
     "other": "Diese Geburtstage kann es nicht geben. Die Zeilen werden ausgelassen."
@@ -130,8 +137,8 @@
     "other": "Personen mit diesen Namen sind schon da, und kein Geburtstag unterscheidet sie."
   },
   "import.f.no_joined": {
-    "one": "Niemand weiß, seit wann. Für den Beitrag braucht es einen Tag.",
-    "other": "Der Tag des Eintritts fehlt. Für den Beitrag braucht es einen."
+    "one": "Der Tag des Eintritts fehlt oder lässt sich nicht lesen. Für den Beitrag braucht es ihn.",
+    "other": "Die Tage des Eintritts fehlen oder lassen sich nicht lesen. Für den Beitrag braucht es sie."
   },
   "import.f.bad_left": {
     "one": "Diesen letzten Tag gibt es nicht. Die Mitgliedschaft läuft weiter.",
@@ -147,15 +154,15 @@
   },
   "import.f.mail_shared": {
     "one": "Eine Mailadresse für {n} Person. {who} meldet sich damit an.",
-    "other": "Eine Mailadresse für {n} Personen. {who} meldet sich damit an, bei den anderen steht sie nur dabei."
+    "other": "Eine Mailadresse für {n} Personen. {who} meldet sich damit an. Auch die anderen bekommen dorthin Post, anmelden können sie sich damit nicht."
   },
   "import.f.mail_sharedMany": {
-    "one": "{n} Mailadresse ist geteilt. Wer zahlt, meldet sich damit an; bei den anderen steht sie nur dabei.",
-    "other": "{n} Mailadressen sind geteilt. In jedem Haushalt meldet sich damit an, wer zahlt; bei den anderen steht sie nur dabei."
+    "one": "{n} Mailadresse ist geteilt. Wer zahlt, meldet sich damit an. Auch die anderen bekommen dorthin Post, anmelden können sie sich damit nicht.",
+    "other": "{n} Mailadressen sind geteilt. In jedem Haushalt meldet sich damit an, wer zahlt. Auch die anderen bekommen dorthin Post, anmelden können sie sich damit nicht."
   },
   "import.f.mail_taken": {
-    "one": "Mit dieser Adresse meldet sich hier schon jemand an. Sie bleibt nur für Post.",
-    "other": "Mit diesen Adressen meldet sich hier schon jemand an. Sie bleiben nur für Post."
+    "one": "Mit dieser Adresse meldet sich hier schon jemand an. Die Post des Mitglieds geht dorthin, anmelden kann es sich damit nicht.",
+    "other": "Mit diesen Adressen meldet sich hier schon jemand an. Die Post der Mitglieder geht dorthin, anmelden können sie sich damit nicht."
   },
   "import.f.bad_number": {
     "one": "Das ist keine Mitgliedsnummer. Es gibt eine neue.",
@@ -176,6 +183,14 @@
   "import.f.new_kind": {
     "one": "Diese Mitgliedsart gibt es noch nicht.",
     "other": "Diese Mitgliedsart gibt es noch nicht. {n} Personen haben sie."
+  },
+  "import.f.bad_tick": {
+    "one": "Das heißt weder ja noch nein. Die Person kommt nicht in „{v}“.",
+    "other": "Diese Zellen sagen weder ja noch nein. Die Personen kommen nicht in „{v}“."
+  },
+  "import.f.not_read": {
+    "one": "Das ist nicht zu verstehen. „{f}“ bleibt leer.",
+    "other": "Diese Zellen sind nicht zu verstehen. „{f}“ bleibt dort leer."
   },
   "import.f.home_no_payer": {
     "one": "In diesem Haushalt steht nicht, wer zahlt.",
@@ -202,6 +217,10 @@
     "one": "Hier soll ein Betrag stehen.",
     "other": "Hier sollen Beträge stehen."
   },
+  "import.f.other_money": {
+    "one": "Dieser Betrag ist nicht in der Währung des Vereins. Er wird nicht übernommen.",
+    "other": "Diese Beträge sind nicht in der Währung des Vereins. Sie werden nicht übernommen."
+  },
   "import.f.free": {
     "one": "Laut Liste beitragsfrei.",
     "other": "Laut Liste beitragsfrei."
@@ -218,6 +237,10 @@
     "one": "Diese Kontonummer kann nicht stimmen. Bis du die richtige hast, wird per Überweisung gezahlt.",
     "other": "Diese Kontonummern können nicht stimmen. Bis du die richtigen hast, wird per Überweisung gezahlt."
   },
+  "import.f.no_iban": {
+    "one": "Diese Kontonummer ist keine IBAN. Frag nach der IBAN: Sie beginnt mit zwei Buchstaben und steht auf dem Kontoauszug. Bis du sie hast, wird per Überweisung gezahlt.",
+    "other": "Diese Kontonummern sind keine IBANs. Frag nach den IBANs: Sie beginnen mit zwei Buchstaben und stehen auf den Kontoauszügen. Bis du sie hast, wird per Überweisung gezahlt."
+  },
   "import.f.iban_country": {
     "one": "Von einem Konto in diesem Land kann nicht abgebucht werden. Gezahlt wird per Überweisung.",
     "other": "Von Konten in diesen Ländern kann nicht abgebucht werden. Gezahlt wird per Überweisung."
@@ -225,8 +248,8 @@
   "import.f.two_accounts": "Zwei Konten für eine Person, die zahlt. Es gilt das mit der Endung {who}.",
   "import.f.two_accountsMany": "Zahlende mit zwei Konten. Es gilt jeweils das eigene Konto.",
   "import.f.mandate_old": {
-    "one": "Zuletzt an diesem Tag benutzt. Ein Mandat endet, wenn es drei Jahre nicht benutzt wird. Bis ein neues unterschrieben ist, wird per Überweisung gezahlt.",
-    "other": "Diese Mandate wurden drei Jahre nicht benutzt und sind beendet. Bis neue unterschrieben sind, wird per Überweisung gezahlt."
+    "one": "Seit diesem Tag wurde nichts eingezogen. Ein Mandat endet nach drei Jahren ohne Lastschrift, und dieses ist für die nächste zu alt. Bis ein neues unterschrieben ist, wird per Überweisung gezahlt.",
+    "other": "Ein Mandat endet nach drei Jahren ohne Lastschrift, und diese sind für die nächste zu alt. Bis neue unterschrieben sind, wird per Überweisung gezahlt."
   },
   "import.f.bad_reference": {
     "one": "Diese Referenz ist vergeben, oder eine Bank würde sie ablehnen. Es gibt eine neue.",
@@ -244,20 +267,22 @@
   "import.way.another": "Das ist jemand anderes",
   "import.way.addPayer": "Zum Zahlen mit aufnehmen",
   "import.way.noLess": "Kein niedrigerer Beitrag",
-  "import.way.without": "In Ordnung",
+  "import.way.full": "Ab jetzt der volle Beitrag",
   "import.way.merge": "Zu einer Person zusammenlegen",
   "import.way.both": "Das sind zwei Personen",
   "import.way.same": "Das ist dieselbe Person",
-  "import.way.new": "In Ordnung",
-  "import.way.year": "Seit Anfang dieses Jahres",
+  "import.way.new": "Neue Nummer vergeben",
+  "import.way.newRef": "Neue Referenz vergeben",
+  "import.way.year": "Seit Beginn des Vereinsjahres",
   "import.way.today": "Seit heute",
-  "import.way.stays": "In Ordnung",
-  "import.way.cut": "In Ordnung",
-  "import.way.right": "In Ordnung",
+  "import.way.stays": "Mitgliedschaft läuft weiter",
+  "import.way.cut": "Ende abschneiden",
+  "import.way.shared": "Adresse gemeinsam nutzen",
+  "import.way.mailOnly": "Nur für Post nutzen",
   "import.way.make": "Anlegen",
   "import.way.leave": "Weglassen",
   "import.way.adult": "Die erste erwachsene Person nehmen",
-  "import.way.own": "In Ordnung",
+  "import.way.own": "Dieses eine Konto nehmen",
   "import.way.later": "Später klären",
   "import.way.self": "Selbst zahlen lassen",
   "import.way.each": "Alle zahlen für sich",
@@ -267,9 +292,14 @@
   "import.way.sheet": "Beitragsordnung anwenden",
   "import.way.free": "Beitragsfrei lassen",
   "import.way.other": "Niedrigerer Beitrag, ohne den Grund",
-  "import.way.none": "In Ordnung",
   "import.way.transfer": "Vorerst per Überweisung",
   "import.way.noOpen": "Nichts ist offen",
+  "import.way.noSum": "Ohne diesen Betrag",
+  "import.way.empty": "Leer lassen",
+  "import.way.is_out": "Nicht in „{v}“",
+  "import.way.is_in": "In „{v}“",
+  "import.way.one_sign": "Das erste Zeichen",
+  "import.way.two_signs": "Die ersten zwei",
   "import.way.noMail": "Ohne Mailadresse",
   "import.way.note": "Als Notiz behalten",
   "import.way.since": "Seit {d}",
@@ -337,6 +367,7 @@
   },
   "import.go.on": "Weitermachen",
   "import.go.away": "Bis zu eurem ersten Beitragslauf kannst du den ganzen Import verwerfen.",
+  "import.go.long": "Lass dieses Fenster offen und den Computer an. Bleibt es stehen, nimm später dieselbe Datei, gib dieselben Antworten und mach weiter.",
   "import.loose": "Diese Liste ist so lang, dass der Browser sie sich nicht merken kann. Wenn du die Seite neu lädst, nimm die Datei noch einmal.",
   "import.ahead.title": "Euer erster Beitragslauf",
   "import.ahead.none": "Die Beitragsordnung ist noch leer, deshalb kann niemand sagen, was der erste Lauf ergibt. Trag eure Beiträge vor dem ersten Lauf ein.",
@@ -420,6 +451,7 @@
     "one": "{n} Person ist schon da. Nichts wurde geändert.",
     "other": "Alle {n} Personen sind schon da. Nichts wurde geändert."
   },
+  "import.twice.same": "Nichts wurde geändert.",
   "import.twice.out": {
     "one": "{n} Zeile lässt sich nicht lesen.",
     "other": "{n} Zeilen lassen sich nicht lesen."
@@ -456,7 +488,7 @@
   "import.step.open": "Offene Beträge",
   "import.out.title": "Wird zurückgenommen",
   "import.out.say": "Alles, was mit der Liste kam, wird gelöscht.",
-  "import.out.of": "{n} von {of} Einträgen gelöscht",
+  "import.out.of": "{n} von {of} Einträgen zurückgenommen",
   "import.cut.in": "Auf halbem Weg stehen geblieben",
   "import.cut.say": "Was drin ist, bleibt. Mach weiter; niemand kommt doppelt hinein.",
   "import.cut.none": "Es wurde noch nichts gespeichert.",

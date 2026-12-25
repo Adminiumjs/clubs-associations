@@ -14,6 +14,7 @@
   "import.field.house": "House number",
   "import.field.zip": "Postcode",
   "import.field.town": "Town",
+  "import.field.place": "Postcode and town",
   "import.field.country": "Country",
   "import.field.kind": "Kind of member",
   "import.field.joined": "Joined on",
@@ -71,6 +72,7 @@
   "import.col.some": "{n} of {of} taken over",
   "import.col.noHead": "Column {n}",
   "import.col.pick": "What is in “{c}”?",
+  "import.col.which": "This can be two things. Which is it?",
   "import.col.none": "Not taken over",
   "import.col.change": "Change",
   "import.col.changeWho": "Change “{c}”",
@@ -89,6 +91,7 @@
     "other": "{list} are left out."
   },
   "import.col.healthSub": "This speaks of somebody's health. A club's list of members has no place for that, and it can't be taken over.",
+  "import.col.stateSub": "This is a number the state gives a person. A club does not need it, and it can't be taken over.",
   "import.check.title": "Check",
   "import.check.first": "faults first",
   "import.check.none": "Nothing to put right.",
@@ -116,9 +119,13 @@
     "one": "No last name. This row can't be read and is left out.",
     "other": "No last name. These rows can't be read and are left out."
   },
+  "import.f.name_long": {
+    "one": "The family name can be the first character or the first two.",
+    "other": "In these names the family name can be the first character or the first two."
+  },
   "import.f.bad_born": {
-    "one": "There is no such day. Left out.",
-    "other": "These birthdays are no days in the calendar. Left out."
+    "one": "This can't be a birthday. The row is left out.",
+    "other": "These can't be birthdays. The rows are left out."
   },
   "import.f.twice": "The same person is on line {who} too.",
   "import.f.twiceMany": {
@@ -130,8 +137,8 @@
     "other": "People with these names are here already, and no birthday tells them apart."
   },
   "import.f.no_joined": {
-    "one": "Nobody knows since when. The fee needs a day.",
-    "other": "There is no day of joining. The fee needs one."
+    "one": "The day of joining is missing or can't be read. The fee needs one.",
+    "other": "The days of joining are missing or can't be read. The fee needs them."
   },
   "import.f.bad_left": {
     "one": "There is no such last day. They stay a member.",
@@ -147,15 +154,15 @@
   },
   "import.f.mail_shared": {
     "one": "One mail address for {n} person. {who} signs in with it.",
-    "other": "One mail address for {n} people. {who} signs in with it; the others are listed."
+    "other": "One mail address for {n} people. {who} signs in with it. The others get mail there too, but can't sign in with it."
   },
   "import.f.mail_sharedMany": {
-    "one": "{n} mail address is shared. The payer signs in with it; the others are listed.",
-    "other": "{n} mail addresses are shared. In each household the payer signs in with it; the others are listed."
+    "one": "{n} mail address is shared. The payer signs in with it. The others get mail there too, but can't sign in with it.",
+    "other": "{n} mail addresses are shared. In each household the payer signs in with it. The others get mail there too, but can't sign in with it."
   },
   "import.f.mail_taken": {
-    "one": "Somebody here signs in with this address already. It is kept for letters only.",
-    "other": "People here sign in with these addresses already. They are kept for letters only."
+    "one": "Somebody here signs in with this address already. The member's mail goes there, but they can't sign in with it.",
+    "other": "People here sign in with these addresses already. The members' mail goes there, but they can't sign in with them."
   },
   "import.f.bad_number": {
     "one": "This is no member number. They get a new one.",
@@ -176,6 +183,14 @@
   "import.f.new_kind": {
     "one": "There is no such kind of member yet.",
     "other": "There is no such kind of member yet. {n} people are of it."
+  },
+  "import.f.bad_tick": {
+    "one": "This says neither yes nor no. They are not put in “{v}”.",
+    "other": "These cells say neither yes nor no. They are not put in “{v}”."
+  },
+  "import.f.not_read": {
+    "one": "This is not understood. “{f}” stays empty.",
+    "other": "These cells are not understood. “{f}” stays empty there."
   },
   "import.f.home_no_payer": {
     "one": "Nobody in this household is marked as the payer.",
@@ -202,6 +217,10 @@
     "one": "This should be a sum.",
     "other": "These should be sums."
   },
+  "import.f.other_money": {
+    "one": "This sum is not in the club's currency. It is not taken over.",
+    "other": "These sums are not in the club's currency. They are not taken over."
+  },
   "import.f.free": {
     "one": "The list says that they pay nothing.",
     "other": "The list says that they pay nothing."
@@ -218,6 +237,10 @@
     "one": "This account number can't be right. They pay by transfer until you have the right one.",
     "other": "These account numbers can't be right. They pay by transfer until you have the right ones."
   },
+  "import.f.no_iban": {
+    "one": "This account number is no IBAN. Ask for the IBAN: it starts with two letters and is on the bank statement. They pay by transfer until you have it.",
+    "other": "These account numbers are no IBANs. Ask for the IBANs: they start with two letters and are on the bank statements. They pay by transfer until you have them."
+  },
   "import.f.iban_country": {
     "one": "No debits can be made from an account in this country. They pay by transfer.",
     "other": "No debits can be made from accounts in these countries. They pay by transfer."
@@ -225,8 +248,8 @@
   "import.f.two_accounts": "Two accounts for one payer. The one ending in {who} is used.",
   "import.f.two_accountsMany": "Payers with two accounts. The payer's own is used.",
   "import.f.mandate_old": {
-    "one": "Last used on this day. A mandate ends after three years without use, so they pay by transfer until they sign a new one.",
-    "other": "These mandates were not used for three years and have ended. They pay by transfer until they sign new ones."
+    "one": "Nothing was debited since this day. A mandate ends after three years without use, and this one is too old for the next debit. They pay by transfer until they sign a new one.",
+    "other": "A mandate ends after three years without use, and these are too old for the next debit. They pay by transfer until they sign new ones."
   },
   "import.f.bad_reference": {
     "one": "This reference is taken, or a bank would refuse it. A new one is made.",
@@ -237,27 +260,29 @@
     "other": "These should be sums. Nothing is noted as open."
   },
   "import.f.credit": {
-    "one": "The club owes them this. A first bill can't hold it.",
-    "other": "The club owes them something. A first bill can't hold it."
+    "one": "The club owes them this. The first bill can't take it off.",
+    "other": "The club owes them something. The first bills can't take it off."
   },
   "import.way.noBirthday": "Bring them in without a birthday",
   "import.way.another": "It is somebody else",
   "import.way.addPayer": "Add them as a payer",
   "import.way.noLess": "No lower fee",
-  "import.way.without": "That is right",
+  "import.way.full": "The full fee from now on",
   "import.way.merge": "Make one person of them",
   "import.way.both": "They are two people",
   "import.way.same": "It is the same person",
-  "import.way.new": "That is right",
-  "import.way.year": "Since the start of this year",
+  "import.way.new": "Give a new number",
+  "import.way.newRef": "Make a new reference",
+  "import.way.year": "Since the start of the club's year",
   "import.way.today": "Since today",
-  "import.way.stays": "That is right",
-  "import.way.cut": "That is right",
-  "import.way.right": "That is right",
+  "import.way.stays": "Keep them as members",
+  "import.way.cut": "Cut the end off",
+  "import.way.shared": "Share the address",
+  "import.way.mailOnly": "Use it for mail only",
   "import.way.make": "Make it",
   "import.way.leave": "Leave it out",
   "import.way.adult": "Take the first adult",
-  "import.way.own": "That is right",
+  "import.way.own": "Use this one account",
   "import.way.later": "Settle it later",
   "import.way.self": "They pay for themselves",
   "import.way.each": "Each pays for themselves",
@@ -267,9 +292,14 @@
   "import.way.sheet": "Use the fee sheet",
   "import.way.free": "Keep them free",
   "import.way.other": "Lower fee, without the reason",
-  "import.way.none": "That is right",
   "import.way.transfer": "By transfer for now",
   "import.way.noOpen": "Nothing is open",
+  "import.way.noSum": "Without this sum",
+  "import.way.empty": "Leave it empty",
+  "import.way.is_out": "Not in “{v}”",
+  "import.way.is_in": "In “{v}”",
+  "import.way.one_sign": "The first character",
+  "import.way.two_signs": "The first two",
   "import.way.noMail": "Without an address",
   "import.way.note": "Keep it as a note",
   "import.way.since": "Since {d}",
@@ -285,7 +315,7 @@
   "import.q.homes": "This list has no households.",
   "import.q.homesSub": {
     "one": "Then everybody pays a single price, and no family price counts. {n} family lives at one address. Go on?",
-    "other": "Then everybody pays a single price, and no family price counts. {n} families live at one address. Go on?"
+    "other": "Then everybody pays a single price, and no family price counts. {n} families each live at an address of their own. Go on?"
   },
   "import.q.homesMake": "Make households from the same address",
   "import.q.homesSingle": "Go on with single prices",
@@ -337,6 +367,7 @@
   },
   "import.go.on": "Go on",
   "import.go.away": "Until your first fee run you can throw the whole import away.",
+  "import.go.long": "Leave this window open and the computer on. If it stops, take the same file later, give the same answers and go on.",
   "import.loose": "This list is too long for the browser to keep. If you load the page anew, take the file again.",
   "import.ahead.title": "Your first fee run",
   "import.ahead.none": "The fee sheet is still empty, so nobody can say what the first run will come to. Put your fees in before the first run.",
@@ -414,12 +445,13 @@
     "other": "A list of {n} people was not taken back to the end ({d})."
   },
   "import.half.finish": "Take back the rest",
-  "import.twice.title": "You have imported this file before, on {d}.",
+  "import.twice.title": "This file was imported before, on {d}.",
   "import.twice.all": "Everybody on this list is here already.",
   "import.twice.say": {
     "one": "{n} person is here already. Nothing was changed.",
     "other": "All {n} people are here already. Nothing was changed."
   },
+  "import.twice.same": "Nothing was changed.",
   "import.twice.out": {
     "one": "{n} row cannot be read.",
     "other": "{n} rows cannot be read."
@@ -456,7 +488,7 @@
   "import.step.open": "Open amounts",
   "import.out.title": "Taking it back",
   "import.out.say": "Everything that came with the list goes.",
-  "import.out.of": "{n} of {of} rows gone",
+  "import.out.of": "{n} of {of} entries taken back",
   "import.cut.in": "It stopped halfway",
   "import.cut.say": "What is in is kept. Go on, and nobody comes in twice.",
   "import.cut.none": "Nothing was saved yet.",

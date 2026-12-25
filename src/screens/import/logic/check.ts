@@ -8,9 +8,11 @@ import { checkIban } from "../../../sepa/index.ts";
 import { plain, reference as cleanReference } from "../../../bank-list/text.ts";
 import { addDays, daysBetween } from "../../../sepa/days.ts";
 import { ageOn } from "../../../fees/index.ts";
-import { bareWords, speaksOfHealth, yesNo, type FieldKey, type Mapping } from "./fields.ts";
+import { bareWords, crossesOut, lastComesFirst, secret, speaksOfHealth, ticksOf, western, yesNo, type FieldKey, type Mapping } from "./fields.ts";
 import type { NewHome, NewMandate, NewMember, NewPerson, Open, Plan, Ref } from "./plan.ts";
-import { isMail, listIn, monthComesFirst, readCountry, readDay, readGender, readNumber, readPhone, readProof, readSum, splitName } from "./read.ts";
+import {
+  countsFrom1912, isMail, joinName, listIn, mayBeCutTwice, monthComesFirst, nameKey, paysAlone, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, saysNone, saysNothing, splitName, splitPlace, wasMember,
+} from "./read.ts";
 import type { Sheet } from "./sheet.ts";
 
 // ── what is here already ─────────────────────────────────────────────────────
@@ -52,18 +54,20 @@ export interface Words {
   credit: (cents: number) => string;
   /** The kind of member where the list says none and the club has none. */
   member: string;
+  /** What stands between two names. */
+  comma?: string;
 }
-export interface Now { today: string; /** The first day of the club's year. */ yearStart: string; words: Words }
+export interface Now { today: string; /** The first day of the club's year. */ yearStart: string; /** The club's money: a sum in another is not taken for it. */ currency?: string; words: Words }
 
 // ── what is wrong ────────────────────────────────────────────────────────────
 export type FaultKind =
-  | "no_name" | "bad_born" | "twice" | "maybe_here" | "no_joined" | "bad_left" | "too_long"
+  | "no_name" | "name_long" | "bad_born" | "twice" | "maybe_here" | "no_joined" | "bad_left" | "too_long"
   | "bad_mail" | "mail_shared" | "mail_taken"
   | "bad_number" | "number_twice" | "number_taken"
-  | "new_department" | "new_kind"
+  | "new_department" | "new_kind" | "bad_tick" | "not_read"
   | "home_no_payer" | "child_alone" | "payer_unknown" | "two_payers" | "split_home"
-  | "bad_fee" | "free" | "proof_health" | "proof_ended"
-  | "bad_iban" | "iban_country" | "two_accounts" | "mandate_old" | "bad_reference"
+  | "bad_fee" | "other_money" | "free" | "proof_health" | "proof_ended"
+  | "bad_iban" | "no_iban" | "iban_country" | "two_accounts" | "mandate_old" | "bad_reference"
   | "bad_balance" | "credit";
 export interface Case {
   /** The lines in the spreadsheet it is about; the first one is the one put right. */
@@ -121,18 +125,18 @@ export interface Checked {
 }
 
 const WAYS: Record<FaultKind, readonly string[]> = {
-  no_name: ["out"], bad_born: ["out", "without"], twice: ["merge", "both"], maybe_here: ["same", "new"], no_joined: ["year", "today"], bad_left: ["stays"], too_long: ["cut"],
+  no_name: ["out"], name_long: ["one_sign", "two_signs"], bad_born: ["out", "without"], twice: ["merge", "both"], maybe_here: ["same", "new"], no_joined: ["year", "today"], bad_left: ["stays"], too_long: ["cut"],
   bad_mail: ["without"], mail_shared: ["right"], mail_taken: ["right"],
   bad_number: ["new"], number_twice: ["new"], number_taken: ["new"],
-  new_department: ["make", "leave"], new_kind: ["make"],
+  new_department: ["make", "leave"], new_kind: ["make"], bad_tick: ["is_out", "is_in"], not_read: ["empty"],
   home_no_payer: ["adult", "own"], child_alone: ["later"], payer_unknown: ["make", "self"], two_payers: ["each", "first"], split_home: ["split", "one"],
-  bad_fee: ["sheet"], free: ["free", "sheet"], proof_health: ["other", "none"], proof_ended: ["none"],
-  bad_iban: ["transfer"], iban_country: ["transfer"], two_accounts: ["own"], mandate_old: ["transfer"], bad_reference: ["new"],
+  bad_fee: ["sheet"], other_money: ["none"], free: ["free", "sheet"], proof_health: ["other", "none"], proof_ended: ["none"],
+  bad_iban: ["transfer"], no_iban: ["transfer"], iban_country: ["transfer"], two_accounts: ["own"], mandate_old: ["transfer"], bad_reference: ["new"],
   bad_balance: ["none"], credit: ["note", "none"],
 };
 const FIELD: Partial<Record<FaultKind, FieldKey>> = {
   no_name: "last", bad_born: "born", no_joined: "joined", bad_left: "left", bad_mail: "email", mail_taken: "email", bad_number: "number", number_twice: "number", number_taken: "number",
-  home_no_payer: "payer", child_alone: "payer", payer_unknown: "payer", bad_fee: "fee", free: "fee", credit: "balance", bad_iban: "iban", iban_country: "iban", bad_reference: "reference", bad_balance: "balance",
+  home_no_payer: "payer", child_alone: "payer", payer_unknown: "payer", bad_fee: "fee", free: "fee", credit: "balance", bad_iban: "iban", no_iban: "iban", iban_country: "iban", bad_reference: "reference", bad_balance: "balance",
 };
 /** Nobody has to look at these: they are told, and that is all. */
 const ONLY_TOLD: readonly FaultKind[] = ["mail_taken", "new_department", "new_kind"];
@@ -168,11 +172,9 @@ interface Line {
   into: Line | null;
   person: number;
   member: number;
-  departments: string[];
   home: Home | null;
   /** Said in the payer column; undefined: nothing. */
   payer: Ref | "self" | undefined;
-  iban: string;
 }
 /** "Nobody knows" is an answer too. */
 export const UNKNOWN = "none";
@@ -186,30 +188,44 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   const columnsOf = new Map<FieldKey, number[]>();
   map.forEach((field, c) => field !== null && columnsOf.set(field, [...(columnsOf.get(field) ?? []), c]));
   const has = (field: FieldKey): boolean => columnsOf.has(field);
+  const NAMES: readonly FieldKey[] = ["first", "last", "name"];
+  const SUMS: readonly FieldKey[] = ["fee", "balance"];
+  /** Which column a cell is taken from: the first of its kind that says something. "–" and "unknown" say nothing. */
+  const columnFor = (at: number, field: FieldKey): number | undefined => (columnsOf.get(field) ?? []).find((c) => {
+    const text = sheet.rows[at]![c]!;
+    return text !== "" && (NAMES.includes(field) || !(saysNothing(text) || (!SUMS.includes(field) && saysNone(text))));
+  });
   const cell = (at: number, field: FieldKey): string => {
     const typed = edits[`${String(sheet.lines[at])}/${field}`];
     if (typed !== undefined) return typed.trim();
-    for (const c of columnsOf.get(field) ?? []) if (sheet.rows[at]![c] !== "") return sheet.rows[at]![c]!;
-    return "";
+    const c = columnFor(at, field);
+    if (c !== undefined) return sheet.rows[at]![c]!;
+    const place = field === "zip" || field === "town" ? columnFor(at, "place") : undefined;
+    return place === undefined ? "" : splitPlace(sheet.rows[at]![place]!)[field as "zip" | "town"];
   };
 
   // ── faults, one for many rows ──
   const faults = new Map<string, Fault>();
-  const tell = (kind: FaultKind, row: Line | Line[], shown: string, more: { value?: string; who?: string; ways?: readonly string[] } = {}): string => {
+  const tell = (kind: FaultKind, row: Line | Line[], shown: string, more: { value?: string; who?: string; ways?: readonly string[]; field?: FieldKey } = {}): string => {
     const value = more.value ?? "";
-    const id = value === "" ? kind : `${kind}/${bareWords(value)}`;
+    const id = more.field !== undefined ? `${kind}/${more.field}` : value === "" ? kind : `${kind}/${bareWords(value)}`;
     let fault = faults.get(id);
     if (fault === undefined) {
       const list = [...(more.ways ?? WAYS[kind])];
       const chosen = ways[id];
       const known = chosen !== undefined && (list.includes(chosen) || (kind === "no_joined" && /^\d{4}-\d\d-\d\d$/.test(chosen)));
       const way = known ? chosen : list[0]!;
-      fault = { id, kind, field: FIELD[kind] ?? null, value, cases: [], ways: list, way, settled: known, out: way === "out" };
+      fault = { id, kind, field: more.field ?? FIELD[kind] ?? null, value, cases: [], ways: list, way, settled: known, out: way === "out" };
       faults.set(id, fault);
     }
     const lines = [row].flat();
     fault.cases.push({ lines: lines.map((l) => l.line), name: lines[0]!.name, cell: shown, ...(more.who === undefined ? {} : { who: more.who }) });
     return fault.way;
+  };
+  /** A cell with something in it that nobody understands: its place stays empty, and the page says so. */
+  const read = <T,>(row: Line, field: FieldKey, text: string, got: T | null): T | null => {
+    if (got === null && text !== "") tell("not_read", row, secret(text) ? NONE : text.slice(0, 60), { field });
+    return got;
   };
   /** One line of harmless text, cut where the club's column ends. */
   const short = (row: Line, text: string, most: number): string | null => {
@@ -225,18 +241,26 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   const monthFirst = said ?? answers.monthFirst ?? null;
   const questions: Question[] = [];
   if (said === null) questions.push({ kind: "month", n: slashed.filter((x) => /^\d{1,2}\/\d{1,2}\/\d/.test(x)).length, answered: answers.monthFirst !== undefined, example: slashed.find((x) => /^\d{1,2}\/\d{1,2}\/\d/.test(x) && monthComesFirst([x]) === null) ?? "" });
+  const daysAs = { monthFirst: monthFirst ?? false, republic: countsFrom1912(slashed) };
   /** `undefined`: there is no such day. While nobody has said which figure is the month, days are read the German way. */
   const dayOf = (text: string, before: number = latest): string | null | undefined => {
     if (text === "") return null;
-    const read = readDay(text, monthFirst ?? false, before);
-    return "day" in read ? read.day : "year" in read ? `${String(read.year)}-01-01` : undefined;
+    const got = readDay(text, daysAs, before);
+    return "day" in got ? got.day : "month" in got ? `${got.month}-01` : "year" in got ? `${String(got.year)}-01-01` : undefined;
   };
 
   // ── who is on the list ──
   const lines: Line[] = sheet.rows.map((_, at) => {
-    const whole = has("name") && cell(at, "last") === "" ? splitName(cell(at, "name")) : { first: cell(at, "first"), last: cell(at, "last") };
-    const line: Line = { at, line: sheet.lines[at]!, first: "", last: "", name: "", born: null, birthYear: null, out: false, here: null, into: null, person: -1, member: -1, departments: [], home: null, payer: undefined, iban: "" };
-    line.name = plain([whole.first, whole.last].filter((x) => x !== "").join(" "), 160);
+    const line: Line = { at, line: sheet.lines[at]!, first: "", last: "", name: "", born: null, birthYear: null, out: false, here: null, into: null, person: -1, member: -1, home: null, payer: undefined };
+    let whole = { first: cell(at, "first"), last: cell(at, "last") };
+    if (has("name") && whole.last === "") {
+      const text = cell(at, "name");
+      line.name = plain(text, 160);
+      const signs = mayBeCutTwice(text) && tell("name_long", line, text) === "two_signs" ? 2 : 1;
+      const typed = edits[`${String(line.line)}/name`] !== undefined;
+      whole = splitName(text, { lastFirst: !typed && lastComesFirst(sheet.heads[columnFor(at, "name") ?? -1] ?? ""), signs });
+    }
+    line.name = plain(joinName(whole.first, whole.last), 160);
     line.first = short(line, whole.first, 80) ?? "";
     line.last = short(line, whole.last, 80) ?? "";
     // A company or a name of one word is a last name.
@@ -254,16 +278,16 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     }
     const born = cell(line.at, "born");
     if (born !== "") {
-      const read = readDay(born, monthFirst ?? false, latest);
-      const [day, year] = "day" in read ? [read.day, Number(read.day.slice(0, 4))] : "year" in read ? [null, read.year] : [null, null];
+      const got = readDay(born, daysAs, latest);
+      const [day, year] = "day" in got ? [got.day, Number(got.day.slice(0, 4))] : "month" in got ? [null, Number(got.month.slice(0, 4))] : "year" in got ? [null, got.year] : [null, null];
       if (year === null || year < 1900 || (day ?? `${String(year)}-01-01`) > today) {
-        if (tell("bad_born", line, born) === "out") line.out = true;
+        if (tell("bad_born", line, secret(born) ? NONE : born) === "out") line.out = true;
       } else [line.born, line.birthYear] = [day, year];
     }
     if (line.out) continue;
     const last = dayOf(cell(line.at, "left"), latest + 5);
     // Whoever has left is no member any more: their details stay where they are.
-    if (last != null && last < today) {
+    if (last != null ? last < today : wasMember(cell(line.at, "kind"))) {
       line.out = true;
       gone.add(line);
       left += 1;
@@ -271,7 +295,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   }
   const age = (line: Line): number => (line.born !== null ? ageOn(line.born, today) : line.birthYear !== null ? latest - line.birthYear : 99);
   const child = (line: Line): boolean => age(line) < 18;
-  const sameName = (first: string, last: string): string => `${bareWords(first)}/${bareWords(last)}`;
+  const sameName = (first: string, last: string): string => `${nameKey(first)}/${nameKey(last)}`;
 
   // ── the same person twice, on the list or here ──
   const hereBy = new Map<string, Here[]>();
@@ -347,17 +371,30 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     if (!made.some((m) => bareWords(m) === key)) made.push(name);
     return key;
   };
-  const kindsSaid = written(fresh.map((line) => of(line, "kind")));
+  const kindsSaid = written(fresh.map((line) => of(line, "kind")).filter((text) => !wasMember(text)));
+  const kindOf = (line: Line): string => { const text = of(line, "kind"); return wasMember(text) ? "" : text; };
   const usual = [...kindNames.keys()][0] ?? bareWords(words.member);
   const departmentColumns = columnsOf.get("department") ?? [];
+  const ticks = new Map(departmentColumns.map((c) => [c, ticksOf(sheet.heads[c]!, sheet.rows.map((r) => r[c]!))]));
+  /** What is no yes and no no: said, and not taken for either. */
+  const unclear = new Map<string, boolean>();
+  for (const line of fresh.flatMap((l) => [l, ...(more.get(l) ?? [])])) {
+    if (edits[`${String(line.line)}/department`] !== undefined) continue;
+    for (const [c, tick] of ticks) {
+      const text = sheet.rows[line.at]![c]!;
+      if (tick !== null && !saysNothing(text) && yesNo(text, tick.crossed) === null) unclear.set(`${String(line.line)}/${String(c)}`, tell("bad_tick", line, secret(text) ? NONE : text.slice(0, 60), { value: tick.name }) === "is_in");
+    }
+  }
   const departmentsOf = (line: Line): string[] => {
     const typed = edits[`${String(line.line)}/department`];
     if (typed !== undefined) return listIn(typed);
     return departmentColumns.flatMap((c) => {
       const text = sheet.rows[line.at]![c]!;
-      const ticked = yesNo(text);
+      const tick = ticks.get(c) ?? null;
+      if (tick === null) return yesNo(text) === false || saysNothing(text) ? [] : listIn(text);
       // A cross stands for the heading it is under; a "no" for nothing.
-      return ticked === null ? listIn(text) : ticked && text !== "" ? [sheet.heads[c]!.replace(/\s*\d{1,2}$/, "")] : [];
+      const said = saysNothing(text) ? false : yesNo(text, tick.crossed);
+      return (said ?? unclear.get(`${String(line.line)}/${String(c)}`) ?? false) ? [tick.name] : [];
     });
   };
 
@@ -365,16 +402,18 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
 
   // ── people ──
   const personOf = (line: Line): NewPerson => {
-    const [street, house, country] = [of(line, "street"), of(line, "house"), of(line, "country")];
+    const [street, house] = [of(line, "street"), of(line, "house")];
     return {
       first: line.first === "" ? null : line.first, last: line.last, born: line.born, birthYear: line.birthYear, gender: readGender(of(line, "gender")),
       email: null, signIn: null, phone: readPhone(of(line, "phone")) || null,
-      street: short(line, house === "" || street.endsWith(house) ? street : `${street} ${house}`, 120), zip: short(line, of(line, "zip"), 12), town: short(line, of(line, "town"), 80), country: readCountry(country), note: null,
+      street: short(line, house === "" || street.endsWith(house) ? street : `${street} ${house}`, 120), zip: short(line, western(of(line, "zip")), 12), town: short(line, of(line, "town"), 80), country: readCountry(of(line, "country")), note: null,
     };
   };
   for (const line of fresh) {
     line.person = plan.people.length;
-    plan.people.push(personOf(line));
+    const person = personOf(line);
+    plan.people.push(person);
+    for (const [field, got] of [["gender", person.gender], ["country", person.country], ["phone", person.phone]] as const) read(line, field, of(line, field), got);
   }
   const refOf = (line: Line): Ref => line.here ?? line.person;
 
@@ -382,15 +421,15 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   const byName = new Map<string, Line>();
   const byNumber = new Map<number, Line>();
   for (const line of people) {
-    for (const key of [`${line.first} ${line.last}`, `${line.last} ${line.first}`].map(bareWords)) if (!byName.has(key)) byName.set(key, line);
+    for (const key of [`${line.first} ${line.last}`, `${line.last} ${line.first}`].map(nameKey)) if (!byName.has(key)) byName.set(key, line);
     const n = readNumber(of(line, "number"));
     if (n !== null && !byNumber.has(n)) byNumber.set(n, line);
   }
-  const hereNamed = new Map(there.people.flatMap((p) => [`${p.first} ${p.last}`, `${p.last} ${p.first}`].map((name) => [bareWords(name), p.id] as const)));
+  const hereNamed = new Map(there.people.flatMap((p) => [`${p.first} ${p.last}`, `${p.last} ${p.first}`].map((name) => [nameKey(name), p.id] as const)));
   const outside = new Map<string, number>();
   /** Somebody who pays and is on no row: a grandmother, or a parent who is no member. They live where the one lives they pay for. */
   const payerNamed = (name: string, line: Line): Ref | null => {
-    const key = bareWords(name);
+    const key = nameKey(name);
     if (key === "") return null;
     const known = byName.get(key);
     if (known !== undefined) return refOf(known);
@@ -405,21 +444,22 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     plan.people.push({ first: first.slice(0, 80) || null, last: last.slice(0, 80), born: null, birthYear: null, gender: null, email: null, signIn: null, phone: null, street, zip, town, country, note: null });
     return plan.people.length - 1;
   };
+  const payerCrossed = crossesOut(people.map((l) => of(l, "payer")));
   for (const line of people) {
     const text = of(line, "payer");
     if (text === "") continue;
-    const answer = yesNo(text);
-    const n = /^\D{0,3}\d+$/.test(text) ? readNumber(text) : null;
+    const answer = yesNo(text, payerCrossed);
+    const n = /^\D{0,4}\d+\D?$/u.test(western(text)) ? readNumber(text) : null;
     if (n !== null && byNumber.has(n)) line.payer = byNumber.get(n) === line ? "self" : refOf(byNumber.get(n)!);
-    else if (answer === true || /^(selbst|self|selber|eigen|own|zahler|payer|selbstzahler)$/.test(bareWords(text))) line.payer = "self";
+    else if (answer === true || paysAlone(text)) line.payer = "self";
     else if (answer === false) continue;
     else {
-      const key = bareWords(text);
+      const key = nameKey(text);
       const known = byName.get(key);
       if (known !== undefined) line.payer = known === line ? "self" : refOf(known);
       else if (hereNamed.has(key)) line.payer = hereNamed.get(key)!;
       else {
-        const whole = n === null && key.includes(" ");
+        const whole = n === null && (key.includes(" ") || /^\p{Script=Han}{2,}$/u.test(key));
         const way = tell("payer_unknown", line, text, whole ? {} : { ways: ["self"], value: "?" });
         line.payer = way === "make" ? (payerNamed(text, line) ?? "self") : child(line) ? undefined : "self";
       }
@@ -438,7 +478,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   if (!asksForHomes) {
     const groups = new Map<string, Line[]>();
     for (const line of people) {
-      const key = bareWords(of(line, "household"));
+      const key = bareWords(western(of(line, "household")));
       if (key !== "") groups.set(key, [...(groups.get(key) ?? []), line]);
     }
     for (const [key, list] of groups) {
@@ -452,7 +492,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     // Who lives at one address and shares a last name, a mail address or an account.
     const at = new Map<string, Line[]>();
     for (const line of people) if (of(line, "street") !== "") at.set(addressOf(line), [...(at.get(addressOf(line)) ?? []), line]);
-    const traces = (l: Line) => [...bareWords(l.last).split(" ").filter((w) => w.length > 2 || /^\p{Script=Han}/u.test(w)).map((w) => `n/${w}`), `m/${of(l, "email").toLowerCase()}`, `i/${of(l, "iban").replace(/\s/g, "")}`].filter((x) => x.length > 2);
+    const traces = (l: Line) => [...bareWords(l.last).split(" ").filter((w, _, all) => w.length > 2 || all.length === 1).map((w) => `n/${w}`), `m/${of(l, "email").toLowerCase()}`, `i/${of(l, "iban").replace(/\s/g, "")}`].filter((x) => x.length > 2);
     const found: [string, Line[]][] = [];
     for (const [address, list] of at) {
       let groups: { traces: Set<string>; lines: Line[] }[] = [];
@@ -472,10 +512,12 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   for (const line of people) {
     const text = of(line, "iban");
     if (text === "") continue;
-    const read = checkIban(text);
-    if (read.ok) accounts.set(line, { iban: read.iban, last4: read.last4 });
-    else if (read.fault === "country") tell("iban_country", line, `${text.replace(/\s/g, "").slice(0, 2)} … ${text.trim().slice(-4)}`);
-    else tell("bad_iban", line, text.slice(0, 42), { who: read.fault });
+    const got = checkIban(western(text));
+    if (got.ok) accounts.set(line, { iban: got.iban, last4: got.last4 });
+    else if (got.fault === "country") tell("iban_country", line, `${text.replace(/\s/g, "").slice(0, 2)} … ${text.trim().slice(-4)}`);
+    // "123456789/0800": a number of the country's own, and no IBAN that somebody mistyped.
+    else if (/^[\d\s/.-]*\d{4}[\d\s/.-]*$/.test(western(text))) tell("no_iban", line, `… ${western(text).trim().slice(-4)}`);
+    else tell("bad_iban", line, text.slice(0, 42), { who: got.fault });
   }
 
   // ── who pays: worked out ──
@@ -484,7 +526,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     const named = home.lines.filter((l) => l.payer !== undefined && l.payer !== "self").map((l) => l.payer as Ref);
     if (marked.length > 0) {
       home.payer = refOf(marked[0]!);
-      if (marked.length > 1 && tell("two_payers", marked, marked.map((l) => l.name).join(", ")) === "first") for (const l of marked) l.payer = undefined;
+      if (marked.length > 1 && tell("two_payers", marked, marked.map((l) => l.name).join(words.comma ?? ", ")) === "first") for (const l of marked) l.payer = undefined;
     } else if (named.length > 0) {
       const often = [...new Set(named)].map((ref) => [named.filter((x) => x === ref).length, ref] as const).sort((a, b) => b[0] - a[0]);
       home.payer = often[0]![1];
@@ -497,7 +539,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     const withAccount = grown.filter((l) => accounts.has(l));
     const holder = home.lines.filter((l) => accounts.has(l) && of(l, "holder") !== "").map((l) => [of(l, "holder"), l] as const)[0];
     if (withAccount.length > 0) home.payer = refOf(withAccount[0]!);
-    else if (holder !== undefined && !(grown.length === 1 && bareWords(holder[0]).includes(bareWords(grown[0]!.last)) && bareWords(holder[0]).includes(bareWords(grown[0]!.first)))) home.payer = payerNamed(...holder);
+    else if (holder !== undefined && !(grown.length === 1 && nameKey(holder[0]).includes(nameKey(grown[0]!.last)) && nameKey(holder[0]).includes(nameKey(grown[0]!.first)))) home.payer = payerNamed(...holder);
     else if (grown.length === 0) tell("child_alone", home.lines, NONE);
     else if ((!has("payer") || home.lines.length === 1) && grown.length === 1) home.payer = refOf(grown[0]!);
     else if (tell("home_no_payer", [home.lines.find(child) ?? home.lines[0]!, ...home.lines.filter((l) => l !== (home.lines.find(child) ?? home.lines[0]))], NONE, { who: grown[0]!.name }) === "adult") home.payer = refOf(grown[0]!);
@@ -510,9 +552,11 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   for (const line of people) {
     if (line.home !== null || line.payer !== undefined || !child(line)) continue;
     const holder = of(line, "holder");
-    if (accounts.has(line) && holder !== "" && bareWords(holder) !== bareWords(line.name)) line.payer = payerNamed(holder, line) ?? undefined;
+    if (accounts.has(line) && holder !== "" && nameKey(holder) !== nameKey(line.name)) line.payer = payerNamed(holder, line) ?? undefined;
     else tell("child_alone", line, NONE);
   }
+  /** A day the list need not say: one that is none is told, and stands for nothing. */
+  const dayIn = (line: Line, field: FieldKey, before?: number): string | null => { const text = of(line, field); return read(line, field, text, dayOf(text, before) ?? null); };
   /** Who pays for somebody: null for a child nobody pays for yet. */
   const payerFor = (line: Line): Ref | null => (line.payer === "self" ? refOf(line) : (line.payer ?? line.home?.payer ?? (child(line) ? null : refOf(line))));
 
@@ -546,12 +590,19 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   }
 
   // ── members ──
+  /** A sum in cents; "other" where its mark is of another money than the club's. */
+  const moneyOf = (line: Line, field: "fee" | "balance", text: string): number | "other" | null => {
+    const got = readMoney(text);
+    if (got === null || got.cents === 0 || got.marks === null || now.currency === undefined || got.marks.includes(now.currency)) return got?.cents ?? null;
+    tell("other_money", line, text.slice(0, 60), { field });
+    return "other";
+  };
   const fees: Checked["fees"] = [];
   const lineOf: number[] = [];
   let noProofDay = 0;
   for (const line of fresh) {
     const both = [line, ...(more.get(line) ?? [])];
-    const kind = oneOf("new_kind", kindNames, kindsSaid, plan.kinds, line, of(line, "kind")) ?? usual;
+    const kind = oneOf("new_kind", kindNames, kindsSaid, plan.kinds, line, kindOf(line)) ?? usual;
     if (kind === usual && kindNames.size === 0 && !plan.kinds.some((k) => bareWords(k) === usual)) plan.kinds.push(words.member);
     const list = [...new Set(both.flatMap(departmentsOf).map((name) => oneOf("new_department", departmentNames, departmentsSaid, plan.departments, line, name)).filter((x) => x !== null))];
     const since = of(line, "joined");
@@ -569,7 +620,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     if (what !== null && speaksOfHealth(reason)) what = tell("proof_health", line, NONE) === "other" ? "other" : null;
     let proof: NewMember["proof"] = null;
     if (what !== null) {
-      const until = dayOf(of(line, "proofUntil"), latest + 10) ?? given(answers.proofUntil);
+      const until = dayIn(line, "proofUntil", latest + 10) ?? given(answers.proofUntil);
       if (until === null) noProofDay += answers.proofUntil === UNKNOWN ? 0 : 1;
       else if (until < today) tell("proof_ended", line, of(line, "proofUntil") || until);
       else {
@@ -579,8 +630,11 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
       }
     }
     const sums = both.map((l) => cell(l.at, "fee")).filter((x) => x !== "");
-    const cents = sums.map(readSum);
-    if (cents.includes(null)) tell("bad_fee", line, sums[cents.indexOf(null)]!.slice(0, 60));
+    const cents = sums.map((text) => {
+      const got = moneyOf(line, "fee", text);
+      if (got === null) tell("bad_fee", line, text.slice(0, 60));
+      return got === "other" ? null : got;
+    });
     // Two rows of one person with the same sum say it twice.
     const fee = sums.length === 0 || cents.includes(null) ? null : [...new Set(cents as number[])].reduce((a, b) => a + b, 0);
     const payer = payerFor(line);
@@ -623,8 +677,8 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
       continue;
     }
     if (before !== undefined && before.made.iban !== account.iban) tell("two_accounts", before.line, `… ${before.made.last4}`, { who: account.last4 });
-    const lastly = dayOf(of(line, "used")) ?? null;
-    const onPaper = dayOf(of(line, "signed")) ?? null;
+    const lastly = dayIn(line, "used");
+    const onPaper = dayIn(line, "signed");
     if (lastly === null) noUsed += 1;
     if (onPaper === null) noSigned += 1;
     const used = lastly ?? given(answers.used);
@@ -646,7 +700,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     }
     if (kept !== null) references.add(kept.toUpperCase());
     const who = typeof payer === "number" ? plan.people[payer]! : there.people.find((p) => p.id === payer)!;
-    const holder = plain(of(line, "holder"), 70) || plain([who.first, who.last].filter((x) => x !== null && x !== "").join(" "), 70);
+    const holder = plain(of(line, "holder"), 70) || plain(joinName(who.first ?? "", who.last), 70);
     mandates.set(payer, { line, own, made: { payer, holder, iban: account.iban, last4: account.last4, reference: kept, signed, used: used !== null && used <= today ? used : null } });
   }
   plan.mandates = [...mandates.values()].map((m) => m.made);
@@ -655,14 +709,14 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
 
   // ── what was open before ──
   const open = new Map<Ref, Open>();
-  const sums = fresh.map((line) => [line, of(line, "balance")] as const).filter(([, text]) => text !== "").map(([line, text]) => [line, text, readSum(text)] as const);
-  const below = sums.filter(([, , c]) => c !== null && c < 0);
+  const sums = fresh.map((line) => [line, of(line, "balance")] as const).filter(([, text]) => text !== "").map(([line, text]) => [line, text, moneyOf(line, "balance", text)] as const);
+  const below = sums.filter(([, , c]) => typeof c === "number" && c < 0);
   // "Saldo -20" is a debt in one program and money the member has left in the next: nobody guesses that.
   if (below.length > 0) questions.push({ kind: "minus", n: below.length, answered: answers.minus !== undefined, example: below[0]![1] });
   const sign = answers.minus === "owes" ? -1 : 1;
   for (const [line, text, cents] of sums) {
     if (cents === null) tell("bad_balance", line, text.slice(0, 60));
-    if (cents === null || cents === 0) continue;
+    if (cents === null || cents === "other" || cents === 0) continue;
     const owes = cents * sign;
     const payer = payerFor(line) ?? line.person;
     if (owes < 0) {
@@ -697,6 +751,6 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   };
 }
 /** What is about the money first, then what keeps somebody out, then the rest; what is settled goes down. */
-const FIRST: readonly FaultKind[] = ["no_name", "bad_born", "home_no_payer", "child_alone", "payer_unknown", "two_payers", "bad_fee", "free", "bad_iban", "two_accounts", "mandate_old", "bad_balance", "credit", "twice", "maybe_here", "no_joined", "new_department", "new_kind"];
+const FIRST: readonly FaultKind[] = ["no_name", "name_long", "bad_born", "home_no_payer", "child_alone", "payer_unknown", "two_payers", "bad_fee", "other_money", "free", "bad_iban", "no_iban", "two_accounts", "mandate_old", "bad_balance", "credit", "twice", "maybe_here", "no_joined", "new_department", "new_kind"];
 const place = (kind: FaultKind): number => (FIRST.indexOf(kind) < 0 ? FIRST.length : FIRST.indexOf(kind));
 const inOrder = (faults: Fault[]): Fault[] => [...faults].sort((a, b) => place(a.kind) - place(b.kind));

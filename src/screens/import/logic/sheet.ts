@@ -2,7 +2,7 @@
 import { CsvFault, readRows } from "../../../bank-list/csv.ts";
 import { decode, MOST_BYTES } from "../../../bank-list/text.ts";
 import { sha256 } from "../../../sepa/index.ts";
-import { fieldNamed } from "./fields.ts";
+import { knownHeading } from "./fields.ts";
 import { excelRows, ExcelFault } from "./excel.ts";
 
 export interface Sheet {
@@ -31,11 +31,11 @@ const separatorOf = (text: string): string => {
 };
 /** The row with the headings: the first with two or more the app knows, else the first with two cells filled. */
 function headsAt(rows: readonly string[][]): number {
-  const known = rows.slice(0, HEADS_WITHIN).findIndex((r) => r.filter((c) => fieldNamed(c) !== null).length >= 2);
+  const known = rows.slice(0, HEADS_WITHIN).findIndex((r) => r.filter(knownHeading).length >= 2);
   return known >= 0 ? known : rows.findIndex((r) => r.filter((c) => c.trim() !== "").length >= 2);
 }
 export function sheetOf(all: readonly string[][]): Sheet {
-  const rows = all.map((r) => r.map((c) => c.replace(/[\u00A0\u202F]/g, " ").replace(/\u0000/g, "").trim()));
+  const rows = all.map((r) => r.map((c) => c.replace(/[\u00A0\u202F\u3000]/g, " ").replace(/[\u0000\u200B\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim()));
   if (!rows.some((r) => r.some((c) => c !== ""))) throw new SheetFailed("empty");
   const at = headsAt(rows);
   if (at < 0) throw new SheetFailed("no_heads");
@@ -60,7 +60,32 @@ export function readText(text: string): Sheet {
   }
 }
 const starts = (bytes: Uint8Array, ...with_: number[]): boolean => with_.every((b, i) => bytes[i] === b);
-export async function readBytes(bytes: Uint8Array): Promise<Sheet> {
+/** How spreadsheets save a list that is not in Unicode: for Western Europe, Czech, Arabic, simplified and traditional Chinese. */
+const LETTERS = ["windows-1252", "windows-1250", "windows-1256", "gb18030", "big5"] as const;
+/** The bytes as text. Old letters don't say which they are: the ones in which the most headings are words this page knows. */
+function lettersOf(bytes: Uint8Array, locale: string): string | null {
+  const text = decode(bytes);
+  if (text === null || bytes[0] === 0xff || bytes[0] === 0xfe) return text;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    // Czech differs from the West in letters no heading may have: there the page's own language decides.
+    const order = locale.startsWith("cs") ? [LETTERS[1], ...LETTERS.filter((x) => x !== LETTERS[1])] : LETTERS;
+    let best: { text: string; known: number } = { text, known: -1 };
+    for (const letters of order) {
+      try {
+        const read = new TextDecoder(letters, { fatal: true }).decode(bytes);
+        const start = read.split(/\r\n|\n|\r/, HEADS_WITHIN);
+        const known = Math.max(...start.map((line) => line.split(separatorOf(read)).filter((c) => knownHeading(c.replace(/^"|"$/g, ""))).length));
+        if (known > best.known) best = { text: read, known };
+      } catch {
+        // Not these letters.
+      }
+    }
+    return best.text;
+  }
+}
+export async function readBytes(bytes: Uint8Array, locale = "en-US"): Promise<Sheet> {
   if (bytes.length === 0) throw new SheetFailed("empty");
   if (bytes.length > MOST_BYTES) throw new SheetFailed("too_large");
   if (starts(bytes, 0xd0, 0xcf, 0x11, 0xe0)) throw new SheetFailed("old_excel");
@@ -72,7 +97,7 @@ export async function readBytes(bytes: Uint8Array): Promise<Sheet> {
       throw error;
     }
   }
-  const text = decode(bytes);
+  const text = lettersOf(bytes, locale);
   if (text === null || /^\s*(<|%PDF|\{\\rtf)/.test(text)) throw new SheetFailed("not_a_list");
   return readText(text);
 }

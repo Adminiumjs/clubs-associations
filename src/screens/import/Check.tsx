@@ -12,7 +12,7 @@ import type { Club } from "../../staff/ports/import.ts";
 
 const DAY = /^(19|20)\d\d-\d\d-\d\d$/;
 /** "23–26", "14, 17, 21 …": where to look in the spreadsheet. */
-export function linesText(lines: readonly number[], comma: string, most = 4): string {
+export function linesText(lines: readonly number[], { comma, gap }: { comma: string; gap: string }, most = 4): string {
   const runs: [number, number][] = [];
   for (const line of [...new Set(lines)].sort((a, b) => a - b)) {
     const last = runs.at(-1);
@@ -20,7 +20,7 @@ export function linesText(lines: readonly number[], comma: string, most = 4): st
     else runs.push([line, line]);
   }
   const shown = runs.slice(0, most).map(([a, b]) => (a === b ? String(a) : `${String(a)}–${String(b)}`));
-  return `${shown.join(comma)}${runs.length > most ? " …" : ""}`;
+  return `${shown.join(comma)}${runs.length > most ? `${gap}…` : ""}`;
 }
 
 /** A day that counts once it is a whole one: while a year is typed the field holds "0002". */
@@ -53,10 +53,11 @@ export function Ask({ question, list }: { question: Question; list: List }) {
   );
 }
 
-/** One way has another name where the fault is another one. */
+/** What a proposal does has another name where the fault is another one: a button never says no more than "yes". */
 const OWN: Partial<Record<FaultKind, Partial<Record<string, MessageKey>>>> = {
   bad_born: { without: "import.way.noBirthday" }, maybe_here: { new: "import.way.another" }, payer_unknown: { make: "import.way.addPayer" }, home_no_payer: { own: "import.way.each" },
-  proof_health: { none: "import.way.noLess" }, credit: { none: "import.way.leave" },
+  proof_health: { none: "import.way.noLess" }, proof_ended: { none: "import.way.full" }, other_money: { none: "import.way.noSum" }, bad_reference: { new: "import.way.newRef" },
+  mail_shared: { right: "import.way.shared" }, mail_taken: { right: "import.way.mailOnly" }, credit: { none: "import.way.leave" },
   bad_balance: { none: "import.way.noOpen" }, bad_mail: { without: "import.way.noMail" },
 };
 const SHOWN = 8;
@@ -80,7 +81,8 @@ export function Faults({ checked, list, club }: { checked: Checked; list: List; 
 }
 
 function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club }) {
-  const { t, comma } = useI18n();
+  const words = useI18n();
+  const { t } = words;
   const f = useFormat();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -90,7 +92,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
   if (first === undefined) return null;
   const one = cases.length === 1;
   const names = new Map([...club.kinds, ...club.departments, ...list.sheet.rows.flat().filter((x) => x !== "" && x.length < 60).map((name) => ({ name }))].reverse().map((x) => [bareWords(x.name), x.name]));
-  const wayText = (w: string): string => (w.startsWith("is:") ? t("import.way.is", { name: names.get(w.slice(3)) ?? w.slice(3) }) : DAY.test(w) ? t("import.way.since", { d: f.dayYear(w) }) : t(OWN[kind]?.[w] ?? (`import.way.${w}` as MessageKey)));
+  const wayText = (w: string): string => (w.startsWith("is:") ? t("import.way.is", { name: names.get(w.slice(3)) ?? w.slice(3) }) : DAY.test(w) ? t("import.way.since", { d: f.dayYear(w) }) : t(OWN[kind]?.[w] ?? (`import.way.${w}` as MessageKey), { v: fault.value }));
   const take = (w: string) => { change({ ways: { ...list.ways, [fault.id]: w } }); setAgain(false); };
   const here = ways.filter((w) => w.startsWith("is:"));
   const plain = ways.filter((w) => !w.startsWith("is:") && (w !== "out" || again));
@@ -104,16 +106,16 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
   // One case of these names somebody, or counts something of its own.
   const named = ["twice", "mail_shared", "split_home", "two_accounts"].includes(kind);
   const sentence = (named && !one ? `import.f.${kind}Many` : `import.f.${kind}`) as MessageKey;
-  const params = { n: !one ? cases.length : kind === "mail_shared" ? first.lines.length : kind === "split_home" ? Number(first.who) : 1, who: first.who ?? "", v: fault.value, d: DAY.test(first.cell) ? f.dayYear(first.cell) : first.cell };
+  const params = { n: !one ? cases.length : kind === "mail_shared" ? first.lines.length : kind === "split_home" ? Number(first.who) : 1, who: first.who ?? "", v: fault.value, f: field === null ? "" : t(`import.field.${field}`), d: DAY.test(first.cell) ? f.dayYear(first.cell) : first.cell };
   const settled = fault.settled && !again;
   // Told, not asked: a red sentence is for what is wrong, not for what is so.
-  const calm = ["mail_shared", "mail_taken", "new_department", "new_kind", "split_home", "free", "credit"].includes(kind);
+  const calm = ["mail_shared", "mail_taken", "new_department", "new_kind", "split_home", "free", "credit", "name_long"].includes(kind);
   return (
     <li className={classes(settled && "done")}>
-      <span className="ln" title={t("import.lines")}><span className="vh">{t("import.lines")} </span>{linesText(cases.flatMap((c) => c.lines), comma, 2)}</span>
+      <span className="ln" title={t("import.lines")}><span className="vh">{t("import.lines")} </span>{linesText(cases.flatMap((c) => c.lines), words, 2)}</span>
       <b className="who">{one ? <bdi>{first.name === "" ? t("import.noName") : first.name}</bdi> : t("import.rows", { n: cases.length })}</b>
       <div className="what">
-        {one || fault.value !== "" ? <span className="cell">{fault.value === "" || fault.value === "?" ? shown(first) : <bdi>{fault.value}</bdi>}</span> : null}
+        {one || (fault.value !== "" && kind !== "bad_tick") ? <span className="cell">{fault.value === "" || fault.value === "?" || kind === "bad_tick" ? shown(first) : <bdi>{fault.value}</bdi>}</span> : null}
         <b className={classes("said", !calm && !settled && "bad")}>{t(sentence, params)}</b>
         {one ? null : <Btn kind="quiet" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{t(open ? "import.check.hide" : "import.check.show", { n: cases.length })}</Btn>}
       </div>
@@ -135,7 +137,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
         <ul className="cases" id={id}>
           {cases.slice(0, CASES).map((c) => (
             <li key={c.lines.join()}>
-              <span className="ln">{linesText(c.lines, comma, 2)}</span><b><bdi>{c.name === "" ? t("import.noName") : c.name}</bdi></b><span className="grow">{shown(c)}</span>
+              <span className="ln">{linesText(c.lines, words, 2)}</span><b><bdi>{c.name === "" ? t("import.noName") : c.name}</bdi></b><span className="grow">{shown(c)}</span>
               {field === null ? null : <Retype line={c.lines[0]!} fault={fault} list={list} name={c.name} />}
             </li>
           ))}

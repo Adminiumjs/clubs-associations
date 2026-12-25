@@ -5,9 +5,10 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { check, type Choices } from "../screens/import/logic/check.ts";
-import { guess } from "../screens/import/logic/fields.ts";
+import { guess, type FieldKey } from "../screens/import/logic/fields.ts";
 import { forecast } from "../screens/import/logic/forecast.ts";
 import { fingerprintOf, readText } from "../screens/import/logic/sheet.ts";
+import { BY_HAND, PROGRAMS } from "../screens/import/testing/languages.ts";
 import { madeUp } from "../screens/import/testing/lists.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { bringIn, imports, otherwise, readClub, StillUsed, Stopped, takeBack, UnderWay, whyNot, type BringIn } from "../staff/ports/import.ts";
@@ -34,10 +35,11 @@ for (const [engine, there] of ENGINES)
     };
     const counts = async () => Object.fromEntries(await Promise.all(MADE.map(async (t) => [t, (await co.rows(t)).length] as const)));
     /** The list looked at beside the club as it is now. */
-    const look = async (port: StaffPort, text: string, more: Partial<Choices> = {}, but: string | null = null) => {
+    const look = async (port: StaffPort, text: string, { says = {}, ...more }: Partial<Choices> & { says?: Record<string, FieldKey> } = {}, but: string | null = null) => {
       const club = await readClub(port, but);
       const sheet = readText(text);
-      const done = check(sheet, { map: guess(sheet.heads, sheet.rows, club.there.departments).map, edits: {}, ways: {}, answers: {}, ...more }, club.there, { today: "2027-01-11", yearStart: club.yearStart, words: { credit: (c) => `Credit ${String(c)}`, member: "Member" } });
+      const { map } = guess(sheet.heads, sheet.rows, club.there.departments);
+      const done = check(sheet, { map: map.map((field, c) => says[sheet.heads[c]!] ?? field), edits: {}, ways: {}, answers: {}, ...more }, club.there, { today: "2027-01-11", yearStart: club.yearStart, currency: port.currency(), words: { credit: (c) => `Credit ${String(c)}`, member: "Member" } });
       return { club, done, options: { sheet: fingerprintOf(sheet), words } };
     };
     /** Somebody comes back signed in anew, as after a while away. */
@@ -141,6 +143,38 @@ for (const [engine, there] of ENGINES)
       expect(await whyNot(nils, a.id)).toBeNull();
       await takeBack(nils, a.id);
       await quiet();
+    });
+
+    it("reads a list out of a German club program, and a Chinese one with Taiwan's years, as they are written", async () => {
+      nils = await fresh("setup");
+      const before = await counts();
+      const saved = async (list: string) => {
+        const rows = (await co.rows("members")).filter((m) => m["import_part_id"] != null);
+        const people = new Map((await co.rows("people")).map((p) => [String(p["id"]), p]));
+        const inOnes = await co.rows("department_members");
+        const day = (x: unknown) => String(x).slice(0, 10);
+        expect(rows.length, list).toBe(2);
+        return rows.map((m) => { const p = people.get(String(m["person_id"]))!; return [p["last_name"], p["first_name"], p["born_on"] == null ? null : day(p["born_on"]), p["gender"], day(m["joined_on"]), inOnes.filter((d) => String(d["member_id"]) === String(m["id"])).length]; }).sort((a, b) => String(a[2]).localeCompare(String(b[2])));
+      };
+      const german = await look(nils, PROGRAMS.MeinVerein.text, { says: { "Übergeordnetes Mitglied": "payer" } });
+      expect(german.done.fees).toEqual([12_000, 6_000]);
+      const a = await bringIn(nils, german.done.plan, german.options);
+      expect(await saved("German")).toEqual([["Falk", "Dora", "1979-03-02", "female", "2012-01-01", 1], ["Falk", "Emil", "2014-06-05", "male", "2021-01-01", 1]]);
+      const [mandate] = (await co.rows("mandates")).filter((m) => m["import_part_id"] != null);
+      expect([mandate!["reference"], String(mandate!["signed_on"]).slice(0, 10), mandate!["last4"] ?? mandate!["typed_last4"]]).toEqual(["MV-71", "2012-01-01", "3000"]);
+      await quiet();
+      await takeBack(nils, a.id);
+
+      const chinese = await look(nils, BY_HAND["zh-TW"].text, { answers: { homes: "address", proofUntil: "none" } });
+      // The club counts in euros here, so its Taiwan dollars are said to be another money and are not taken for euros.
+      expect(chinese.done.faults.map((f) => f.kind)).toContain("other_money");
+      const b = await bringIn(nils, chinese.done.plan, chinese.options);
+      expect(await saved("Chinese")).toEqual([["陳", "美玲", "1984-04-05", "female", "2015-12-31", 2], ["陳", "志豪", "2014-06-09", "male", "2020-03-01", 1]]);
+      const again = await look(nils, BY_HAND["zh-TW"].text, { answers: { homes: "address", proofUntil: "none" } });
+      expect([again.done.count.members, again.done.count.here]).toEqual([0, 2]);
+      await quiet();
+      await takeBack(nils, b.id);
+      expect(await counts()).toEqual(before);
     });
 
     it(`brings ${String(SIZE)} people in without a mail, and the first fee run comes to what the list says`, async () => {

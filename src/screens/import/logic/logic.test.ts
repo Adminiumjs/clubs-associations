@@ -92,7 +92,7 @@ function zip(files: Record<string, string>): Uint8Array {
 
 describe("the columns", () => {
   it("are known by the headings of German and English lists", () => {
-    const known = { "Mitglieds-Nr.": "number", Vorname: "first", Nachname: "last", "Geb.": "born", "E-Mail (privat)": "email", "Straße": "street", PLZ: "zip", Ort: "town", Eintrittsdatum: "joined", Austritt: "left", "Familien-Nr.": "household", Zahler: "payer", "Abteilung 2": "department", "Beitrag €": "fee", Mandatsreferenz: "reference", "Letzte Lastschrift": "used", Kontoinhaber: "holder", Saldo: "balance", "Date of birth": "born", Postcode: "zip", "Member since": "joined", "Account holder": "holder", "Membership type": "kind" };
+    const known = { "Mitglieds-Nr.": "number", Vorname: "first", Nachname: "last", "Geb.": "born", "E-Mail (privat)": "email", "Straße": "street", PLZ: "zip", Ort: "town", Eintrittsdatum: "joined", Austritt: "left", "Familien-Nr.": "household", Zahler: "payer", "Abteilung 2": "department", "Beitrag €": "fee", Mandatsreferenz: "reference", "Letzte Lastschrift": "used", Kontoinhaber: "holder", "Date of birth": "born", Postcode: "zip", "Member since": "joined", "Account holder": "holder", "Membership type": "kind" };
     for (const [heading, field] of Object.entries(known)) expect(fieldNamed(heading), heading).toBe(field);
     for (const heading of ["Bemerkung", "BIC", "Notizen", ""]) expect(fieldNamed(heading), heading).toBeNull();
   });
@@ -113,18 +113,18 @@ describe("the columns", () => {
 
 describe("a cell", () => {
   it("holds a day in the ways lists write it", () => {
-    const day = (text: string, monthFirst: boolean | null = false) => { const r = readDay(text, monthFirst, 2027); return "day" in r ? r.day : "year" in r ? r.year : r.fault; };
+    const day = (text: string, monthFirst: boolean | null = false) => { const r = readDay(text, { monthFirst }, 2027); return Object.values(r)[0]; };
     expect(["9.6.2015", "09.06.15", "2015-06-09", "9 June 2015", "9. Juni 2015", "June 9, 2015", "42164", "9/6/2015", "2015-06-09 00:00:00"].map((t) => day(t))).toEqual(Array(9).fill("2015-06-09"));
     expect([day("6/9/2015", true), day("6/9/2015", null), day("6/6/2015", null), day("6/29/2015", null)]).toEqual(["2015-06-09", "any", "2015-06-06", "2015-06-29"]);
     expect([day("31.2.1970"), day("gestern"), day("1970"), day("1.1.45"), day("1.1.27")]).toEqual(["day", "day", 1970, "1945-01-01", "2027-01-01"]);
     expect([monthComesFirst(["3/4/2015", "3/14/2015"]), monthComesFirst(["3/4/2015", "14/3/2015"]), monthComesFirst(["3/4/2015"]), monthComesFirst(["3.4.2015"])]).toEqual([true, false, null, false]);
   });
   it("holds a sum, a number, a name, a reason", () => {
-    expect(["60", "60,00 €", "1.234,50", "€ 12.50", "120,-", "frei", "0", "-20,00", "Familie", "60/Jahr"].map(readSum)).toEqual([6_000, 6_000, 123_450, 1_250, 12_000, 0, 0, -2_000, null, null]);
+    expect(["60", "60,00 €", "1.234,50", "€ 12.50", "120,-", "frei", "0", "-20,00", "Familie", "60/Jahr"].map(readSum)).toEqual([6_000, 6_000, 123_450, 1_250, 12_000, 0, 0, -2_000, null, 6_000]);
     expect(["0012", "M-0012", "12.0", "0", "A", "12a"].map(readNumber)).toEqual([12, 12, 12, null, null, null]);
-    expect(["Brandt, Mila", "Mila Brandt", "Anna van der Berg", "Brandt"].map(splitName)).toEqual([{ first: "Mila", last: "Brandt" }, { first: "Mila", last: "Brandt" }, { first: "Anna", last: "van der Berg" }, { first: "", last: "Brandt" }]);
-    expect(["陈伟", "歐陽小明", "王小明"].map(splitName)).toEqual([{ first: "伟", last: "陈" }, { first: "小明", last: "歐陽" }, { first: "小明", last: "王" }]);
-    expect(readDay("2015年3月2日", null, 2027)).toEqual({ day: "2015-03-02" });
+    expect(["Brandt, Mila", "Mila Brandt", "Anna van der Berg", "Brandt"].map((x) => splitName(x))).toEqual([{ first: "Mila", last: "Brandt" }, { first: "Mila", last: "Brandt" }, { first: "Anna", last: "van der Berg" }, { first: "", last: "Brandt" }]);
+    expect(["陈伟", "歐陽小明", "王小明"].map((x) => splitName(x))).toEqual([{ first: "伟", last: "陈" }, { first: "小明", last: "歐陽" }, { first: "小明", last: "王" }]);
+    expect(readDay("2015年3月2日", { monthFirst: null }, 2027)).toEqual({ day: "2015-03-02" });
     expect(["étudiante", "طالبة", "學生", "chômage", "失业"].map(readProof)).toEqual(["student", "student", "student", "unemployed", "unemployed"]);
     expect(["Santé", "Zdravotní stav", "Helbred", "إعاقة", "身心障礙", "Allergies"].filter((x) => !speaksOfHealth(x))).toEqual([]);
     expect(["Schülerin", "Azubi", "arbeitslos", "ja", "nein", ""].map(readProof)).toEqual(["student", "student", "unemployed", "other", null, null]);

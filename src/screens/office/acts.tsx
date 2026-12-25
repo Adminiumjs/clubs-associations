@@ -281,7 +281,7 @@ export function Proof({ port, member, person, onClose }: ActProps) {
   });
   return (
     <Ask title={t("office.proof.title", { name: nameIn(person) })} go={t("common.save")} saving={saving} onGo={save} onClose={onClose} off={what === null || until === "" || until < on}>
-      <Choose stack label={t("office.proof.what")} value={what} onPick={setWhat} list={(["student", "unemployed", "disabled"] as const).map((value) => ({ value, label: t(`office.proof.${value}`) }))} />
+      <Choose stack label={t("office.proof.what")} value={what} onPick={setWhat} list={(["student", "unemployed", "other"] as const).map((value) => ({ value, label: t(`office.proof.${value}`) }))} />
       <TextField label={t("office.proof.until")} hint={t("office.proof.untilHint")} type="date" min={on} value={until} error={until !== "" && until < on ? t("office.proof.over") : undefined} onChange={(e) => setUntil(e.target.value)} />
       <Line icon="eye-off">{t("office.proof.noPaper")}</Line>
     </Ask>

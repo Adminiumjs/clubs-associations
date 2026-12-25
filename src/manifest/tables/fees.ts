@@ -7,7 +7,8 @@
  */
 import { asked, askedWhen, at, bool, choice, count, createdAt, date, decimal, daysAfter, fk, flag, followed, fromSettings, id, int, json, money, opt, pressKey, running, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, worked, type Table } from "../columns.ts";
 
-export const PROOF_KINDS = { student: "Student or trainee", unemployed: "Without work", disabled: "Disabled" };
+/** Never what a proof is about when that would say something about health: the club gives such a price its own name. */
+export const PROOF_KINDS = { student: "Student or trainee", unemployed: "Without work", other: "Other proof" };
 
 export const FEE_RULES: Table = table(
   "fee_rules",
@@ -38,7 +39,7 @@ export const FEE_RULES: Table = table(
   { keyField: "name", unique: [["code", "from_on"]] },
 );
 export const FEE_BANDS: Table = table("fee_bands", "Step of a fee", "Steps of a fee", [
-  id, createdAt, fk("rule_id", "fee_rules", "Fee"), int("age_from", "Age from", opt), int("age_to", "Age until", opt), choice("with_proof", "With a proof", PROOF_KINDS, opt), int("people_from", "People from", opt), int("people_to", "People until", opt),
+  id, createdAt, fk("rule_id", "fee_rules", "Fee"), int("age_from", "Age from", opt), int("age_to", "Age until", opt), choice("with_proof", "With a proof", PROOF_KINDS, opt), text("name", 60, "What the club calls it", { ...opt, rules: { personal: false } }), int("people_from", "People from", opt), int("people_to", "People until", opt),
   int("adults_from", "Adults from", opt), int("adults_to", "Adults until", opt), int("children_from", "Children from", opt), int("children_to", "Children until", opt), money("amount", "Amount"),
 ]);
 /** That a proof was seen and how long it is good. Never the paper. */

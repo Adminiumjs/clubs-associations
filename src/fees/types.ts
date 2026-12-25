@@ -18,7 +18,7 @@ export type PartYear =
   | "none_after_half";
 
 export type FeeFor = "club" | "department" | "joining" | "hours" | "household";
-export type ProofOf = "student" | "unemployed" | "disabled";
+export type ProofOf = "student" | "unemployed" | "other";
 
 /**
  * A price inside a fee. For a single fee the ages and the proof decide. For a household price the numbers of people do;
@@ -29,6 +29,8 @@ export interface FeeBand {
   ageFrom?: number | null;
   ageTo?: number | null;
   withProof?: ProofOf | null;
+  /** What the club calls a price with a proof. */
+  name?: string | null;
   peopleFrom?: number | null;
   peopleTo?: number | null;
   /** `adultsTo: 0` makes a price for the children alone: adults then pay beside it. */

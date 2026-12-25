@@ -143,10 +143,10 @@ function useStep(): (p: Price) => string {
   const { t, comma } = useI18n();
   return ({ of }) => {
     if (of === null) return "";
-    const { ageFrom, ageTo, adultsFrom, adultsTo, childrenFrom, childrenTo, peopleFrom, peopleTo, withProof } = of;
+    const { ageFrom, ageTo, adultsFrom, adultsTo, childrenFrom, childrenTo, peopleFrom, peopleTo, withProof, name } = of;
     const age = ageFrom != null && ageTo != null ? t("mo.step.between", { a: ageFrom, b: ageTo }) : ageTo != null ? t("mo.step.under", { n: ageTo + 1 }) : ageFrom != null ? t("mo.step.from", { n: ageFrom }) : "";
     const some = (from: number | null | undefined, to: number | null | undefined, key: "adults" | "children" | "people") => (from == null && to == null ? "" : to === 0 ? t(`mo.step.no.${key}`) : from != null && from === to ? t(`mo.step.${key}`, { n: from }) : from != null ? t(`mo.step.${key}Least`, { n: from }) : t(`mo.step.${key}Most`, { n: to! }));
-    return [some(peopleFrom, peopleTo, "people"), some(adultsFrom, adultsTo, "adults"), some(childrenFrom, childrenTo, "children"), age, withProof == null ? "" : t(`mo.proof.${withProof}`)].filter((x) => x !== "").join(comma);
+    return [some(peopleFrom, peopleTo, "people"), some(adultsFrom, adultsTo, "adults"), some(childrenFrom, childrenTo, "children"), age, withProof == null ? "" : name != null ? t("mo.proof.named", { name }) : t(`mo.proof.${withProof}`)].filter((x) => x !== "").join(comma);
   };
 }
 const StepName = ({ price }: { price: Price }) => { const step = useStep(); return <span style={{ fontSize: 18 }}>{step(price)}</span>; };

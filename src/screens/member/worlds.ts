@@ -103,7 +103,7 @@ export function meeting(w: World, more: Row = {}): Row {
 }
 export function papers(w: World): void {
   make(w, "proofs", { member_id: memberOf(w, "Selin Brandt")["id"], what: "student", valid_until: "2027-09-30", remind_on: "2027-08-30" });
-  make(w, "proofs", { member_id: memberOf(w, "Mila Brandt")["id"], what: "disabled", valid_until: "2027-02-10", remind_on: "2027-01-10" });
+  make(w, "proofs", { member_id: memberOf(w, "Mila Brandt")["id"], what: "other", valid_until: "2027-02-10", remind_on: "2027-01-10" });
   const from = person(w, "Selin Brandt")["id"];
   const a = make(w, "donations", { person_id: from, day: "2027-01-20", amount: 50, purpose: "New mats" });
   const b = make(w, "donations", { person_id: from, day: "2027-02-12", amount: 25 });

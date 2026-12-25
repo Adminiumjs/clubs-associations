@@ -20,7 +20,7 @@ export async function sheetOf(port: StaffPort): Promise<FeeRule[]> {
     id: id(r["id"]), code: id(r["code"]), name: id(r["name"]), for: r["for_what"] as FeeRule["for"], replaces: str(r["replaces_code"]), departmentId: idOf(r["department_id"]), kindId: idOf(r["kind_id"]), every: r["every"] as FeeRule["every"],
     amount: cents(r["amount"]), minutesOwed: num(r["minutes_owed"]), partYear: r["part_year"] as FeeRule["partYear"], ageOn: r["age_on"] as FeeRule["ageOn"], from: day(r["from_on"])!, to: day(r["to_on"]), position: num(r["position"]),
     bands: bands.filter((b) => b["rule_id"] === r["id"]).map((b) => ({
-      ageFrom: num(b["age_from"]), ageTo: num(b["age_to"]), withProof: str(b["with_proof"]) as "student" | null, peopleFrom: num(b["people_from"]), peopleTo: num(b["people_to"]), adultsFrom: num(b["adults_from"]), adultsTo: num(b["adults_to"]),
+      ageFrom: num(b["age_from"]), ageTo: num(b["age_to"]), withProof: str(b["with_proof"]) as "student" | null, name: str(b["name"]), peopleFrom: num(b["people_from"]), peopleTo: num(b["people_to"]), adultsFrom: num(b["adults_from"]), adultsTo: num(b["adults_to"]),
       childrenFrom: num(b["children_from"]), childrenTo: num(b["children_to"]), amount: cents(b["amount"]),
     })),
   }));
@@ -350,7 +350,7 @@ export async function saveSheet(port: StaffPort, rows: readonly Omit<FeeRule, "i
   const there = await port.rows("fee_rules");
   for (const r of rows) {
     const bands = (r.bands ?? []).map((b) => ({
-      age_from: b.ageFrom ?? null, age_to: b.ageTo ?? null, with_proof: b.withProof ?? null, people_from: b.peopleFrom ?? null, people_to: b.peopleTo ?? null, adults_from: b.adultsFrom ?? null, adults_to: b.adultsTo ?? null,
+      age_from: b.ageFrom ?? null, age_to: b.ageTo ?? null, with_proof: b.withProof ?? null, name: b.name ?? null, people_from: b.peopleFrom ?? null, people_to: b.peopleTo ?? null, adults_from: b.adultsFrom ?? null, adults_to: b.adultsTo ?? null,
       children_from: b.childrenFrom ?? null, children_to: b.childrenTo ?? null, amount: fromCents(b.amount),
     }));
     const values = {

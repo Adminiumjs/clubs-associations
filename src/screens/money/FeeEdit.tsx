@@ -12,8 +12,8 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { centsIn } from "./CheckRun.tsx";
 import { codeFor, fromApril, type Fee } from "./logic/sheet.ts";
 
-interface Step { from: string; to: string; proof: string; adultsFrom: string; adultsTo: string; childrenFrom: string; childrenTo: string; amount: string; rest: FeeBand }
-const PROOFS = ["", "student", "unemployed", "disabled"] as const;
+interface Step { from: string; to: string; proof: string; name: string; adultsFrom: string; adultsTo: string; childrenFrom: string; childrenTo: string; amount: string; rest: FeeBand }
+const PROOFS = ["", "student", "unemployed", "other"] as const;
 const EVERY = ["year", "half", "quarter", "month", "once"] as const;
 const PARTS = ["months", "quarters", "half_after_half", "none_after_half", "full"] as const;
 const WHAT = ["club", "department", "household", "joining", "hours"] as const;
@@ -37,7 +37,7 @@ export function FeeEdit({ fee, sheet, departments, kinds, startMonth, from, told
   const f = useFormat();
   const saving = useSaving();
   const text = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
-  const stepOf = (b: FeeBand): Step => ({ from: text(b.ageFrom), to: text(b.ageTo), proof: b.withProof ?? "", adultsFrom: text(b.adultsFrom), adultsTo: text(b.adultsTo), childrenFrom: text(b.childrenFrom), childrenTo: text(b.childrenTo), amount: typed(b.amount / 100, locale), rest: b });
+  const stepOf = (b: FeeBand): Step => ({ from: text(b.ageFrom), to: text(b.ageTo), proof: b.withProof ?? "", name: b.name ?? "", adultsFrom: text(b.adultsFrom), adultsTo: text(b.adultsTo), childrenFrom: text(b.childrenFrom), childrenTo: text(b.childrenTo), amount: typed(b.amount / 100, locale), rest: b });
   const [what, setWhat] = useState<FeeRule["for"]>(fee?.for ?? "club");
   const [name, setName] = useState(fee?.name ?? "");
   const [amount, setAmount] = useState(fee === null ? "" : typed(fee.amount / 100, locale));
@@ -61,7 +61,7 @@ export function FeeEdit({ fee, sheet, departments, kinds, startMonth, from, told
     if (sum === null || numbers.some((n) => n === undefined)) return null;
     const [ageFrom, ageTo, adultsFrom, adultsTo, childrenFrom, childrenTo] = numbers as (number | null)[];
     if ((ageFrom ?? 0) > (ageTo ?? 999)) return null;
-    return { ...s.rest, ageFrom: ageFrom!, ageTo: ageTo!, withProof: s.proof === "" ? null : (s.proof as "student"), adultsFrom: adultsFrom!, adultsTo: adultsTo!, childrenFrom: childrenFrom!, childrenTo: childrenTo!, amount: sum };
+    return { ...s.rest, ageFrom: ageFrom!, ageTo: ageTo!, withProof: s.proof === "" ? null : (s.proof as "student"), name: s.proof === "" || s.name.trim() === "" ? null : s.name.trim(), adultsFrom: adultsFrom!, adultsTo: adultsTo!, childrenFrom: childrenFrom!, childrenTo: childrenTo!, amount: sum };
   });
   const base = sheet.filter((r) => (r.for === "club" || r.for === "department") && !r.replaces && r.every !== "once");
   const good = name.trim() !== "" && (family || cents !== null) && (!family || steps.length > 0 || cents !== null) && bands.every((b) => b !== null) && (what !== "department" || department !== "") && (what !== "hours" || (hour !== null && hour > 0)) && (!family || stands !== "");
@@ -94,7 +94,7 @@ export function FeeEdit({ fee, sheet, departments, kinds, startMonth, from, told
               <div className="row"><b className="grow">{t("mo.fee.step", { n: i + 1 })}</b><IconBtn quiet icon="trash-2" label={t("mo.fee.dropStep", { n: i + 1 })} onClick={() => setSteps(steps.filter((_, j) => j !== i))} /></div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
                 {family ? <>{small(t("mo.fee.adultsFrom"), s.adultsFrom, (v) => set(i, { adultsFrom: v }))}{small(t("mo.fee.childrenFrom"), s.childrenFrom, (v) => set(i, { childrenFrom: v }))}{small(t("mo.fee.adultsTo"), s.adultsTo, (v) => set(i, { adultsTo: v }))}{small(t("mo.fee.childrenTo"), s.childrenTo, (v) => set(i, { childrenTo: v }))}</>
-                  : <>{small(t("mo.fee.ageFrom"), s.from, (v) => set(i, { from: v }))}{small(t("mo.fee.ageTo"), s.to, (v) => set(i, { to: v }))}<SelectField label={t("mo.fee.proof")} value={s.proof} options={PROOFS.map((p) => ({ value: p, label: t(p === "" ? "mo.proof.none" : `mo.proof.${p}`) }))} onChange={(e) => set(i, { proof: e.target.value })} /></>}
+                  : <>{small(t("mo.fee.ageFrom"), s.from, (v) => set(i, { from: v }))}{small(t("mo.fee.ageTo"), s.to, (v) => set(i, { to: v }))}<SelectField label={t("mo.fee.proof")} value={s.proof} options={PROOFS.map((p) => ({ value: p, label: t(p === "" ? "mo.proof.none" : `mo.proof.${p}`) }))} onChange={(e) => set(i, { proof: e.target.value })} />{s.proof === "" ? null : <TextField label={t("mo.fee.ownName")} hint={t("mo.fee.ownNameHint")} maxLength={60} value={s.name} onChange={(e) => set(i, { name: e.target.value })} />}</>}
                 {sum(s.amount, t("mo.fee.price"), (v) => set(i, { amount: v }))}
               </div>
             </li>

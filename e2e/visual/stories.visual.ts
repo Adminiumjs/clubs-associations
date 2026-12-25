@@ -1,12 +1,12 @@
 /**
  * Every story of the demo, played to its end with a mouse as a visitor would, on a phone and a desk, on three different days
- * of a year: Christmas, a day in summer, and a leap day.
+ * of a year: Christmas in Berlin, a day in summer in Auckland, and a leap day in Los Angeles. The club keeps its own time.
  */
 import { expect, test, type Page } from "@playwright/test";
 
 import { demo, drawn, listen, sound, viewport } from "./look.ts";
 
-const DAYS = ["2026-12-25", "2027-07-14", "2028-02-29"];
+const DAYS = [["2026-12-25", "Europe/Berlin"], ["2027-07-14", "Pacific/Auckland"], ["2028-02-29", "America/Los_Angeles"]] as const;
 const main = (page: Page) => page.getByRole("main");
 const sheet = (page: Page) => page.getByRole("dialog");
 const strip = (page: Page) => page.locator(".dm-strip");
@@ -119,24 +119,27 @@ const PLAY: Record<string, ((page: Page) => Promise<void>)[]> = {
 };
 
 for (const [id, steps] of Object.entries(PLAY))
-  for (const [i, day] of DAYS.entries())
+  for (const [i, [day, timezoneId]] of DAYS.entries())
     for (const size of i === 0 ? (["desk", "phone"] as const) : i === 1 ? (["phone"] as const) : (["desk"] as const))
-      test(`${id}, played on ${day}, ${size}`, async ({ page }) => {
-        test.setTimeout(120_000);
-        const said = listen(page);
-        await page.setViewportSize(viewport(size));
-        await page.goto(demo(`?day=${day}&story=${id}`));
-        await drawn(page);
-        for (const [n, play] of steps.entries()) {
+      test.describe(() => {
+        test.use({ timezoneId });
+        test(`${id}, played on ${day}, ${size}`, async ({ page }) => {
+          test.setTimeout(120_000);
+          const said = listen(page);
+          await page.setViewportSize(viewport(size));
+          await page.goto(demo(`?day=${day}&story=${id}`));
           await drawn(page);
-          await play(page);
-          if (n < steps.length - 1) await next(page);
-        }
-        await isDone(page);
-        await sound(page, said);
-        // And once more from the start: nothing of the first time is left.
-        await strip(page).getByRole("button", { name: "Another story" }).click();
-        await sheet(page).locator(`.dm-stories button[aria-current="true"]`).click();
-        await drawn(page);
-        await expect(strip(page).locator(".dm-dots .on")).toHaveCount(id === "audit" ? 1 : 0);
+          for (const [n, play] of steps.entries()) {
+            await drawn(page);
+            await play(page);
+            if (n < steps.length - 1) await next(page);
+          }
+          await isDone(page);
+          await sound(page, said);
+          // And once more from the start: nothing of the first time is left.
+          await strip(page).getByRole("button", { name: "Another story" }).click();
+          await sheet(page).locator(`.dm-stories button[aria-current="true"]`).click();
+          await drawn(page);
+          await expect(strip(page).locator(".dm-dots .on")).toHaveCount(id === "audit" ? 1 : 0);
+        });
       });

@@ -10,7 +10,7 @@ import { cents } from "../../staff/ports/money.ts";
 import { evening } from "../money/testing/evening.ts";
 import { losing } from "../money/testing/slow.ts";
 import {
-  accountsOf, beside, betweenCategory, checksOf, closeMonth, closeYear, dayOfRight, entriesOf, issue, lastGift, lastNumber, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, setCounted, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, waitingHalf, withdraw, writeBankLine, writeDown, writeMissing, type Book,
+  accountsOf, bankShows, beside, betweenCategory, checksOf, closeMonth, closeYear, dayOfRight, entriesOf, issue, lastGift, lastNumber, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, setCounted, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, waitingHalf, withdraw, writeBankLine, writeDown, writeMissing, type Book,
 } from "../../staff/ports/book.ts";
 import { halves, total, yearSheet } from "./logic/entries.ts";
 import { payoutOf } from "./logic/missing.ts";
@@ -177,7 +177,12 @@ describe("a month", () => {
     await expect(writeDown(murat, now, { day: "2027-01-20", cents: -1, accountId: acc(now, "cash_box"), categoryId: cat(now, "Repairs"), text: "late" }, await lastNumber(murat))).rejects.toThrow("closed");
     expect(dayOfRight(now)!.day).toBe("2027-03-01");
     // The bank's list was read up to 24 February: the last days of that month are still unknown.
-    expect(checksOf(now, "2027-02")).toMatchObject({ listRead: false, ok: false });
+    expect(checksOf(now, "2027-02")).toMatchObject({ listRead: false, ok: false, quiet: true });
+    // Nothing came after it: the treasurer has seen the balance of the last day at the bank.
+    await bankShows(murat, now, "2027-02-28");
+    await bankShows(murat, await book(), "2027-02-20");
+    const seen = await book();
+    expect([String(seen.main!["list_until"]).slice(0, 10), checksOf(seen, "2027-02").ok, beside(seen)!.agrees]).toEqual(["2027-02-28", true, true]);
   });
 });
 

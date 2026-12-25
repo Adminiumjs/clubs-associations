@@ -126,6 +126,11 @@ export const accountsOf = (book: Book): AccountLine[] => accountLines(book.accou
 export const checksOf = (book: Book, month: string): MonthChecks =>
   monthChecks(month, { entries: book.entries, openings: book.openings, accounts: book.accounts, between: book.between, closed: book.closed, missing: book.missing, today: book.today, from: day(book.year["from_on"])!, to: day(book.year["to_on"])!, listUntil: day(book.main?.["list_until"]), beside: (until) => beside(book, until) });
 
+/** The bank's list ends before a month does, and the treasurer has seen the balance of its last day at the bank: the list holds until then. */
+export async function bankShows(port: StaffPort, book: Book, until: string): Promise<void> {
+  if (book.main !== null && until > (day(book.main["list_until"]) ?? "")) await port.update("accounts", id(book.main["id"]), { list_until: until });
+}
+
 // ── sorting ──
 /** A line has its place: its category, unless the one it came with is right. */
 export const sort = (port: StaffPort, line: string, category?: string): Promise<Row> => port.update("entries", line, { ...(category === undefined ? {} : { category_id: category }), sorted: true });

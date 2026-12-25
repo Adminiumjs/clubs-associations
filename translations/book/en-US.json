@@ -273,6 +273,9 @@
   },
   "bk.month.bank": "The bank balance agrees",
   "bk.month.listOld": "The bank's list was last read up to {d}.",
+  "bk.month.shows": "My bank shows {m}",
+  "bk.month.showsLine": "The bank's list has nothing after {d}",
+  "bk.month.showsSub": "Look at your bank: on {d} the account must hold exactly this. If it shows another sum, read a newer list first.",
   "bk.month.bankOff": "{m} apart.",
   "bk.month.halves": "Every move has both halves",
   "bk.month.halvesSub": {

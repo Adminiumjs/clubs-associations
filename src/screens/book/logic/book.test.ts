@@ -163,7 +163,7 @@ describe("a month and its closing", () => {
     ["the bank disagrees", "2027-01", { beside: () => ({ from: "", to: "", bank: 1, book: 0, difference: 1, onlyBank: [], onlyBook: [], charges: [], agrees: false }) }, "ok", false],
   ] as const)("stays open: %s", (_, month, more, key, is) => {
     const checks = monthChecks(month, at(more as Partial<CheckInput>));
-    expect([checks[key], checks.ok]).toEqual([is, false]);
+    expect([checks[key], checks.ok, checks.quiet]).toEqual([is, false, key === "listRead"]);
   });
   it("is not held up by the month after it, nor by a club without a bank list", () => {
     expect(monthChecks("2027-01", at({ entries: [line("2027-01-05", 1), line("2027-02-05", 1, { sorted: false })], listUntil: null })).ok).toBe(true);

@@ -33,6 +33,7 @@
 .jy .bk-photo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
 .jy .bk-slip { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); }
 .jy .bk-hidden { display: none; }
+.jy .bk-list td:last-child a, .jy .bk-list td:last-child button { white-space: nowrap; }
 /* The year sheet: an area in bold, its categories under it. */
 .jy .bk-year th[scope="row"] { font: inherit; text-align: start; }
 .jy .bk-back .paper > .mark { font-size: 76px; }

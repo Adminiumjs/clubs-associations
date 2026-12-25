@@ -54,7 +54,7 @@ function Weeks({ port, family, again }: { port: PublicPort; family: Family; agai
   );
 }
 function Session({ port, of, onSaid }: { port: PublicPort; of: readonly One[]; onSaid: () => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const one = of[0]!;
   return (
@@ -66,7 +66,7 @@ function Session({ port, of, onSaid }: { port: PublicPort; of: readonly One[]; o
             <div className="grow">
               <p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{x.who.first}</bdi></b> <span style={x.cancelled ? { textDecoration: "line-through" } : undefined}>{f.time(x.starts)}</span></p>
               <p className="row" style={{ gap: 8 }}><Strip kind={x.department?.["strip"]} height={20} /><bdi>{x.group}</bdi></p>
-              {x === of.at(-1) ? <p className="mut">{x.place === null ? null : <><bdi>{x.place}</bdi>{", "}</>}<span style={{ whiteSpace: "nowrap" }}>{t("mb.train.until", { t: f.time(x.ends) })}</span></p> : null}
+              {x === of.at(-1) ? <p className="mut">{x.place === null ? null : <><bdi>{x.place}</bdi>{comma}</>}<span style={{ whiteSpace: "nowrap" }}>{t("mb.train.until", { t: f.time(x.ends) })}</span></p> : null}
             </div>
           </div>
         ))}

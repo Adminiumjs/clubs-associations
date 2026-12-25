@@ -80,7 +80,7 @@ export function YearPaper({ book, before, signers }: { book: Book; before: reado
   );
 }
 export function ReceiptsPaper({ year, receipts, number }: { year: string; receipts: readonly Row[]; number: (r: Row) => string }) {
-  const { t, locale } = useI18n();
+  const { t, locale, colon } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const title = t("gf.listOf", { year });
@@ -88,7 +88,7 @@ export function ReceiptsPaper({ year, receipts, number }: { year: string; receip
     <Paper label={title} lang={locale}>
       <Letterhead title={title} />
       <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("gf.h.number")}</th><th scope="col">{t("gf.h.issued")}</th><th scope="col">{t("bk.h.from")}</th><th scope="col">{t("bk.h.state")}</th><th scope="col" className="end">{t("bk.h.sum")}</th></tr></thead>
-        <tbody>{receipts.map((r) => <tr key={String(r["id"])}><td>{number(r)}</td><td><Day>{dayOf(r["issued_on"]) === null ? "–" : f.date(dayOf(r["issued_on"])!)}</Day></td><td><bdi>{str(r["name"])}</bdi></td><td>{t(r["state"] === "withdrawn" ? "receipts.withdrawn" : "receipts.issued")}{str(r["reason"]) === null ? null : `: ${str(r["reason"])!}`}</td><td className="end">{m(cents(r["total"]))}</td></tr>)}</tbody>
+        <tbody>{receipts.map((r) => <tr key={String(r["id"])}><td>{number(r)}</td><td><Day>{dayOf(r["issued_on"]) === null ? "–" : f.date(dayOf(r["issued_on"])!)}</Day></td><td><bdi>{str(r["name"])}</bdi></td><td>{t(r["state"] === "withdrawn" ? "receipts.withdrawn" : "receipts.issued")}{str(r["reason"]) === null ? null : `${colon}${str(r["reason"])!}`}</td><td className="end">{m(cents(r["total"]))}</td></tr>)}</tbody>
       </table></div>
       {receipts.length === 0 ? <p className="mut" style={{ paddingTop: 10 }}>{t("gf.listNone", { year })}</p> : null}
     </Paper>

@@ -50,7 +50,7 @@ export function Places({ port, book }: { port: StaffPort; book: Book }) {
         {byArea.map(({ area, list }) => (
           <div key={area} style={{ marginBottom: 22 }}>
             <h3 style={{ marginBottom: 8 }}>{areaName(t, area)}</h3>
-            <ul className="rule bk-plain">{list.map((c) => <li key={String(c["id"])} className="row wrap"><b className="grow"><bdi>{str(c["name"])}</bdi></b><span className="mut">{wayOf(c)}{str(c["code"]) === null ? null : `, ${str(c["code"])!}`}</span>{yes(c["active"] ?? true) ? null : <Chip icon="minus">{t("bk.unused")}</Chip>}{may && area !== BETWEEN ? <Btn icon="pencil" onClick={() => setOpen({ is: "category", row: c })}>{t("bk.change")}</Btn> : null}</li>)}</ul>
+            <ul className="rule bk-plain">{list.map((c) => <li key={String(c["id"])} className="row wrap"><b className="grow"><bdi>{str(c["name"])}</bdi></b><span className="mut">{wayOf(c)}{str(c["code"]) === null ? null : `${comma}${str(c["code"])!}`}</span>{yes(c["active"] ?? true) ? null : <Chip icon="minus">{t("bk.unused")}</Chip>}{may && area !== BETWEEN ? <Btn icon="pencil" onClick={() => setOpen({ is: "category", row: c })}>{t("bk.change")}</Btn> : null}</li>)}</ul>
           </div>
         ))}
         {may ? <div className="col" style={{ gap: 10, alignItems: "flex-start" }}><Btn icon="list" busy={saving.busy} onClick={() => write(() => usualCategories(port, USUAL.map(([key, area, way]) => ({ name: t(`bk.usual.${key}`), area, way }))), t("bk.places.saved"))}>{t("bk.usual")}</Btn><p className="hint">{t("bk.usual.sub")}</p></div> : null}

@@ -45,7 +45,7 @@ export const receiptsOf = (all: Read, gift: string): Row[] => {
 export const nameOfGiver = (all: Read, id: unknown): string => str(all.people.get(String(id))?.["name"]) ?? "–";
 
 function List({ port, all, year }: { port: StaffPort; all: Read; year: string }) {
-  const { t, locale, comma } = useI18n();
+  const { t, locale, comma, colon } = useI18n();
   const f = useFormat();
   const { m, currency } = useSums();
   const club = str(useStaff((s) => s.club)["club_name"]) ?? "";
@@ -109,8 +109,8 @@ function List({ port, all, year }: { port: StaffPort; all: Read; year: string })
                     <td><Day>{f.day(day)}</Day></td>
                     <td className="wide up2"><b><bdi>{nameOfGiver(all, gift["person_id"])}</bdi></b>
                       {back ? <><br /><span className="mut">{t("gf.row.back", { d: f.date(dayOf(gift["day"])!) })}</span></> : null}
-                      {!back && thing ? <><br /><span className="mut">{t("gf.row.thing", { ...thingOf(gift) })}</span></> : !back && gift["way"] === "waived_expense" ? <><br /><span className="mut">{t("gf.way.waived_expense")}{str(gift["purpose"]) === null ? null : `: ${str(gift["purpose"])!}`}</span></> : !back && str(gift["purpose"]) !== null ? <><br /><span className="mut"><bdi>{str(gift["purpose"])}</bdi></span></> : null}
-                      {back ? null : [...gone, ...papers.filter((r) => r["state"] !== "withdrawn")].map((r) => <span key={String(r["id"])}><br /><Go href={hrefOf("gifts", `p-${String(r["id"])}`)} onGo={() => goStaff("gifts", `p-${String(r["id"])}`)}><span className="mut"><bdi className="m">{numberOf(r, all.today)}</bdi>{r["state"] === "withdrawn" ? `, ${t("gf.row.withdrawn", { why: str(r["reason"]) ?? "" })}` : r["state"] === "making" ? `, ${t("receipts.making")}` : gone.length > 0 ? `, ${t("gf.row.instead")}` : ""}</span></Go></span>)}
+                      {!back && thing ? <><br /><span className="mut">{t("gf.row.thing", { ...thingOf(gift) })}</span></> : !back && gift["way"] === "waived_expense" ? <><br /><span className="mut">{t("gf.way.waived_expense")}{str(gift["purpose"]) === null ? null : `${colon}${str(gift["purpose"])!}`}</span></> : !back && str(gift["purpose"]) !== null ? <><br /><span className="mut"><bdi>{str(gift["purpose"])}</bdi></span></> : null}
+                      {back ? null : [...gone, ...papers.filter((r) => r["state"] !== "withdrawn")].map((r) => <span key={String(r["id"])}><br /><Go href={hrefOf("gifts", `p-${String(r["id"])}`)} onGo={() => goStaff("gifts", `p-${String(r["id"])}`)}><span className="mut"><bdi className="m">{numberOf(r, all.today)}</bdi>{r["state"] === "withdrawn" ? `${comma}${t("gf.row.withdrawn", { why: str(r["reason"]) ?? "" })}` : r["state"] === "making" ? `, ${t("receipts.making")}` : gone.length > 0 ? `, ${t("gf.row.instead")}` : ""}</span></Go></span>)}
                       {back || live !== undefined || gift["state"] === "returned" || !german || !waitsForReceipt(gift) ? null : <><br /><span className="mut">{t("gf.row.none")}</span></>}
                       {!back && gift["state"] === "returned" ? <><br /><span className="mut">{t("gf.row.sentBack", { d: f.date(dayOf(gift["returned_on"])!) })}</span></> : null}
                     </td>

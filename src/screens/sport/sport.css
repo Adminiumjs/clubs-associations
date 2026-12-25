@@ -1,0 +1,440 @@
+/* Departments, training, helping and the figures. */
+
+/* ── the stripes across the page ── */
+.jy .sp-striped {
+  position: relative;
+  padding-top: calc(var(--sp-band, 44px) + 36px) !important;
+}
+.jy .sp-band {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.jy .sp-band .strip {
+  width: 100%;
+  min-height: 0;
+  outline: 0;
+}
+.jy .sp-thumb.sp-striped {
+  --sp-band: 20px;
+}
+
+/* ── the list in the hall ── */
+.jy .sp-note {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.jy .sp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 4px solid var(--fg);
+}
+.jy .sp-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: center;
+  min-height: 57px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.jy .sp-list .tick {
+  align-items: center;
+  align-self: stretch;
+  padding: 6px 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.jy .sp-list > .in :is(.tick, .sp-name) {
+  font-weight: 700;
+}
+.jy .sp-list .tick:has(:disabled) {
+  cursor: default;
+}
+.jy .sp-name {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  font-size: 18px;
+}
+.jy .sp-name .sm {
+  font-weight: 400;
+}
+.jy .sp-marks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.jy .sp-photo,
+.jy .sp-knows {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 600 16px/1.25 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.jy .sp-marks .btn.sq {
+  margin-inline-end: -11px;
+}
+.jy .sp-list .sp-knows {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  margin: -6px 0 4px;
+  padding-inline-start: 41px;
+}
+.jy :is(.sp-photo, .sp-knows, .sp-name-btn):hover span,
+.jy .sp-name-btn:hover {
+  text-decoration: underline;
+}
+.jy .sp-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── what to know ── */
+.jy .sp-know {
+  margin: 0;
+  border-top: 4px solid var(--fg);
+}
+.jy .sp-know > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+.jy .sp-know dt {
+  color: var(--fg-muted);
+}
+.jy .sp-know dd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+.jy .sp-know .big {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* ── rows with something to press ── */
+.jy .sp-day,
+.jy .sp-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 11px 0;
+}
+.jy :is(.sp-day, .sp-member) > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.jy .sp-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.jy li.sp-who {
+  padding: 11px 0;
+}
+.jy .sp-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 400 17px/1.4 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.jy .sp-cert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jy .sp-name-btn {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.jy .sp-lab {
+  display: none;
+}
+
+/* ── tables ── */
+.jy .sp-groups td {
+  padding-block: 11px;
+}
+.jy .sp-groups td:last-child,
+.jy .sp-duties td:last-child {
+  text-align: end;
+  white-space: nowrap;
+}
+.jy .sp-size {
+  font: 800 26px/1.2 var(--font-heading);
+  font-stretch: 120%;
+}
+.jy .sp-duties .tick {
+  align-items: center;
+  padding: 5px 0;
+}
+.jy .sp-one {
+  display: inline-flex;
+  align-items: baseline;
+  margin-inline-end: 5px;
+}
+.jy .sp-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.jy .sp-links td {
+  padding-block: 3px;
+}
+
+/* ── figures ── */
+.jy .sp-facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+  padding-top: 14px;
+}
+.jy .sp-facts dd {
+  margin: 0;
+  font: 800 34px/1.2 var(--font-heading);
+  font-stretch: 120%;
+}
+.jy .sp-choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 16px 24px;
+  align-items: end;
+}
+.jy .sp-choose > :only-child {
+  grid-column: 2;
+}
+.jy .sp-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 44px;
+  align-items: start;
+}
+.jy .sp-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 36px 44px;
+  align-items: start;
+}
+.jy .sp-fig .tbl :is(th, td) {
+  padding-inline: 6px 0;
+}
+.jy .sp-fig .tbl :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.jy .sp-years .tbl {
+  table-layout: fixed;
+}
+.jy .sp-years :is(th, td):first-child {
+  width: 22%;
+}
+.jy .sp-years :is(th, td):last-child {
+  width: 13%;
+}
+@media (min-width: 1200px) {
+  .jy .sp-fig.o.beside .o-main {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .jy .sp-fig.o.beside .o-aside {
+    grid-row: 1;
+    align-self: end;
+  }
+  .jy .sp-whole.o.beside .o-aside {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+}
+.jy .sp-honours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 44px;
+  padding-top: 14px;
+}
+.jy .sp-honours ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jy .sp-honours li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  text-decoration: none;
+}
+.jy .sp-honours .big {
+  font-size: 23px;
+}
+.jy .sp-paper-head {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .jy .sp-member > .row {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
+  .jy .sp-striped {
+    padding-top: 36px !important;
+  }
+  .jy .sp-band .strip {
+    height: 20px !important;
+  }
+  .jy .o.sp-thumb.shirted h1 {
+    order: 0;
+    flex: 0 1 auto;
+  }
+  .jy .o.sp-thumb .p-head {
+    align-items: flex-end;
+  }
+  .jy .o.sp-thumb.shirted .p-head .sub-line {
+    flex: 1 1 90px;
+    order: 1;
+    padding-bottom: 6px;
+  }
+  .jy .o.sp-thumb .p-head {
+    position: relative;
+  }
+  /* The way back has a line of its own, with the face, as on every other page. */
+  .jy .o.sp-thumb .p-head > .btn.sq {
+    margin-inline-end: calc(100% - 60px);
+  }
+  /* Beside the name of the group, however wide the number is: every line above the list costs a child. */
+  .jy .o.sp-thumb .p-head > .narrow {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 16px;
+    margin: 0;
+  }
+  .jy .sp-groups,
+  .jy .sp-groups tbody,
+  .jy .sp-duties,
+  .jy .sp-duties tbody {
+    display: block;
+  }
+  .jy :is(.sp-groups, .sp-duties) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .jy :is(.sp-groups, .sp-duties) tr {
+    display: grid;
+    gap: 6px 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .jy :is(.sp-groups, .sp-duties) tr:first-child {
+    border-top: 0;
+  }
+  .jy :is(.sp-groups, .sp-duties) td {
+    padding: 0;
+    border: 0;
+  }
+  .jy .sp-groups tr {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+  .jy .sp-groups td:nth-child(3) {
+    text-align: end;
+  }
+  .jy .sp-groups td:nth-child(4) {
+    grid-column: 2;
+  }
+  .jy .sp-duties tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .jy .sp-duties td:nth-child(5) {
+    grid-area: 1 / 2;
+  }
+  .jy .sp-duties td:nth-child(3) {
+    text-align: end;
+  }
+  .jy .sp-duties td.who {
+    grid-column: 1 / -1;
+  }
+  .jy .sp-lab {
+    display: inline;
+    color: var(--fg-muted);
+  }
+  .jy .sp-duties .tick {
+    padding: 8px 0;
+  }
+  .jy .sp-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jy .sp-facts dd {
+    font-size: 27px;
+  }
+  .jy .sp-choose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jy .sp-choose > :only-child {
+    grid-column: 1;
+  }
+  .jy .sp-choose .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jy .sp-years {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jy .sp-years table + table {
+    border-top: 0;
+  }
+  .jy .sp-years table + table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .jy .sp-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .jy .sp-fig :is(.o-aside, .sp-choose) {
+    display: none;
+  }
+  .jy .sp-paper-head {
+    display: block;
+    font-size: 18px;
+  }
+  .jy .sp-years {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 20px;
+    font-size: 12px;
+  }
+  .jy .sp-fig .tbl :is(th, td) {
+    padding-block: 2px;
+  }
+  .jy .sp-fig section {
+    break-inside: avoid-page;
+  }
+}

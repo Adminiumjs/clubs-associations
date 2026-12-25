@@ -34,6 +34,7 @@
 @media (max-width: 899px) {
   .jy .im-way { display: none; }
   .jy .im-no { min-width: 32px; }
+  .jy .o-head > h2:has(.im-no) { flex: 1 0 auto; max-width: 100%; }
   .jy .im-drop { padding: 24px 18px; }
   .jy .im-cols > li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
   .jy .im-cols .ar { display: none; }

@@ -51,8 +51,8 @@
   "member.bill": "الفاتورة",
   "member.stop": "إيقاف تفويض",
   "member.decision": "قرار مجلس الإدارة",
-  "decision.struck": "في {day} قرّر مجلس إدارة {club} شطب عضويتك من قائمة الأعضاء.",
-  "decision.excluded": "في {day} قرّر مجلس إدارة {club} فصلك.",
+  "decision.struck": "يوم {day} قرّر مجلس إدارة {club} شطب عضويتك من قائمة الأعضاء.",
+  "decision.excluded": "يوم {day} قرّر مجلس إدارة {club} فصلك.",
   "decision.reason": "السبب",
   "decision.object": "يمكنك الاعتراض كتابةً وفق النظام الأساسي للنادي.",
   "decision.write": "الكتابة إلى ⁦{mail}⁩",
@@ -246,7 +246,7 @@
   "legal.back": "العودة إلى الصفحة",
   "legal.none": "هذا النص غير موجود هنا",
   "legal.noneSub": "لم ينشره النادي بعد. يُرجى سؤاله.",
-  "legal.version": "الإصدار {n}، نُشر في {day}",
+  "legal.version": "الإصدار {n}، نُشر يوم {day}",
   "legal.notTranslated": "هذا النص مكتوب باللغة: {language}. لم يترجمه أحد بعد.",
   "state.noSignal": "لا توجد إشارة."
 }

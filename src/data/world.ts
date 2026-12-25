@@ -441,7 +441,7 @@ const links = table(child).columns.filter((c) => c.references === parent);
       const named = this.find(c.references, row[c.ref]) ?? invalid(c.ref, "not-found");
       const { where = [], same = [] } = (c.rules?.["linkable"] ?? {}) as { where?: Where[]; same?: { column: string; as: string }[] };
       // What is worked out from rows that come later in a sample is judged by Adminium before they are there.
-      const worked = (TABLES.find((x) => x.ref === c.references)?.columns ?? []).flatMap((x) => (x.rules?.["formula"] === undefined && x.rules?.["rollup"] === undefined ? [] : [x.ref, (x.rules["rollup"] as { balance?: { column: string } } | undefined)?.balance?.column]));
+      const worked = !brought ? [] : (TABLES.find((x) => x.ref === c.references)?.columns ?? []).flatMap((x) => (x.rules?.["formula"] === undefined && x.rules?.["rollup"] === undefined ? [] : [x.ref, (x.rules["rollup"] as { balance?: { column: string } } | undefined)?.balance?.column]));
       if (!where.every((w) => (brought && worked.includes(w.column)) || meets(named, w)) || !same.every((x) => empty(named[x.column]) ? empty(ours(x.as)) : alike(named[x.column], ours(x.as)))) invalid(c.ref, "not-allowed");
     }
   }

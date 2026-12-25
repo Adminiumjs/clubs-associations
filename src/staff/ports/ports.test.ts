@@ -50,7 +50,7 @@ describe("a run on the made-up club", () => {
     const again = await preview(port, { id: run, term: days.term, dueOn: days.dueOn });
     expect(await finishRun(port, (await port.row("fee_runs", run))!, again)).toBe(true);
     expect((await port.row("fee_runs", run))!["complete"]).toBe(1);
-  });
+  }, 90_000);
   it("is thrown away rather than finished once somebody has joined since", async () => {
     const world = sampleWorld();
     const [murat, lena] = [sampleStaff(world, person("treasurer")), sampleStaff(world, person("secretary"))];

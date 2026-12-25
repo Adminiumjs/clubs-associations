@@ -48,7 +48,9 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
   const looking = typed.trim().length >= 2 || /^\d+$/.test(typed.trim());
   // The beginning of a name, first or last: "bra" is Brandt, and not every Ibrahim.
   const fits = (s: Seat, w: string) => plain([s.name, ...(s.young ? s.parents.map(nameOf) : [])].join(" ")).split(/[\s-]+/).some((part) => part.startsWith(w));
-  const found = !looking ? [] : seats.filter((s) => (/^\d+$/.test(typed.trim()) ? s.no === typed.trim() : words.every((w) => fits(s, w)))).sort((a, b) => a.name.localeCompare(b.name));
+  /** Found by the name of a parent: they stand below whoever has the name themselves. */
+  const byParent = (s: Seat) => !words.every((w) => plain(s.name).split(/[\s-]+/).some((part) => part.startsWith(w)));
+  const found = !looking ? [] : seats.filter((s) => (/^\d+$/.test(typed.trim()) ? s.no === typed.trim() : words.every((w) => fits(s, w)))).sort((a, b) => Number(byParent(a)) - Number(byParent(b)) || a.name.localeCompare(b.name));
   const done = () => {
     setTyped("");
     field.current?.focus();
@@ -67,7 +69,9 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
   };
   const parent = (s: Seat, who: string) => {
     const own = seats.find((x) => x.person === who);
-    desk.press([parentComes(s, who, own !== undefined && own.here !== "no" ? own.here : meeting["way"] === "online" ? "online" : "hall", now())]);
+    const where = own !== undefined && own.here !== "no" ? own.here : meeting["way"] === "online" ? "online" : "hall";
+    // "Is here" is said of the parent: a member themselves, they are counted with the same press.
+    desk.press([...(own === undefined || own.here !== "no" || own.votes ? [] : comes(seats, own, where, now())), parentComes(s, who, where, now())]);
     setGone(null);
     done();
   };

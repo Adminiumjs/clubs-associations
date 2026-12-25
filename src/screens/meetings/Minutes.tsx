@@ -30,9 +30,11 @@ async function readMinutes(port: StaffPort, id: string): Promise<Read | null> {
   const mine = [...e.people.values()].find((p) => me.id !== null && idOf(p["user_id"]) === me.id) ?? [...e.people.values()].find((p) => str(p["name"]) === me.name);
   return { evening: e, sheets, offices, leader: chairOf(offices, terms, day), writer: mine === undefined ? null : String(mine["id"]) };
 }
-/** Who holds the first of the club's offices on a day: proposed as the one in the chair, and changed with one press. */
+/** Who holds the first of the club's offices on a day: proposed as the one in the chair, and changed with one press. Offices nobody has put in order propose nobody. */
 function chairOf(offices: readonly Row[], terms: readonly Row[], on: string): string | null {
-  const first = offices.filter((o) => o["active"] !== false && o["active"] !== 0).sort((a, b) => (num(a["position"]) ?? 99) - (num(b["position"]) ?? 99) || Number(a["id"]) - Number(b["id"]))[0];
+  const all = offices.filter((o) => o["active"] !== false && o["active"] !== 0);
+  const placed = all.filter((o) => (num(o["position"]) ?? 0) > 0).sort((a, b) => num(a["position"])! - num(b["position"])!);
+  const first = placed[0] ?? (all.length === 1 ? all[0] : undefined);
   const term = terms.find((x) => String(x["office_id"]) === String(first?.["id"]) && String(x["from_on"]).slice(0, 10) <= on && (str(x["to_on"])?.slice(0, 10) ?? "9999") >= on);
   return term === undefined ? null : String(term["person_id"]);
 }

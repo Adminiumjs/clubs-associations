@@ -157,6 +157,15 @@ describe("the evening", () => {
     await press(control(page, "Is back"));
     expect(big()).toBe("6");
   });
+  it("counts a parent and the child they vote for with one press, and shows the parent first", async () => {
+    const who = (w: World, name: string): Row => { const p = w.rows.get("people")!.find((x) => x["name"] === name)!; return w.rows.get("meeting_people")!.find((r) => Number(r["id"]) >= 90_000 && r["person_id"] === p["id"])!; };
+    const { page, world } = await open(ID, { view: "meetingday", now: EVENING, prepare: inside(0, (w) => { Object.assign(settings(w), { guardian_votes: true }); for (const n of ["Selin Brandt", "Mila Brandt"]) Object.assign(who(w, n), { has_vote: true }); }) });
+    await type(page.querySelector(".gm-find input"), "Selin");
+    expect([...page.querySelectorAll(".gm-seats .who b")].map(textOf)[0]).toBe("Selin Brandt");
+    await press(control(page, "Selin Brandt is here"));
+    expect(textOf(page.querySelector(".shirt .no span"))).toBe("2");
+    expect([who(world, "Selin Brandt")["votes_here"], who(world, "Mila Brandt")["votes_here"], who(world, "Mila Brandt")["votes_through_id"]]).toEqual([true, true, who(world, "Selin Brandt")["person_id"]]);
+  });
   it("says what a count makes, refuses more votes than people, and writes it down once", async () => {
     const { page, world } = await open(AT.statutes, { view: "meetingday", now: EVENING, prepare: inside(12) });
     await count(page, 9, 3, 1);

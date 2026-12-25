@@ -2,6 +2,8 @@
  * The pages themselves, on the made-up club: what a member walks through, in each of the club's looks and in the example skin;
  * and the pages of the office, the money, the meeting, the book and the sport. Every picture is of the same minute of the same day.
  */
+import { fileURLToPath } from "node:url";
+
 import { expect, test, type Page } from "@playwright/test";
 
 import { drawn, holdClock, listen, sound, viewport, type Scheme, type Size } from "./look.ts";
@@ -52,6 +54,8 @@ for (const [look, colorScheme, size] of LOOKS)
     test.beforeEach(async ({ page }) => {
       await holdClock(page);
       if (look === "soft" || look === "poster") await wear(page, look);
+      // A built app holds no skins: Adminium hands them out, and here the folder does.
+      if (look === "pennant") await page.route("**/skins/pennant/**", (route) => route.fulfill({ path: fileURLToPath(new URL(`../..${new URL(route.request().url()).pathname}`, import.meta.url)) }));
     });
     for (const [name, as, path, says] of MEMBER)
       test(`member: ${name}, ${look}, ${colorScheme}, ${size}`, async ({ page }) => {

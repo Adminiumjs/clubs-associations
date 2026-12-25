@@ -8,6 +8,7 @@
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { ageOn, termAt, type HouseholdPrice } from "../../fees/index.ts";
 import { finds as findsName, plainOf, wordsOf } from "../../lib/names.ts";
+import { ADDRESS_YEARS } from "../../manifest/periods.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
 import { OBJECT_DAYS } from "../../manifest/states.ts";
@@ -465,15 +466,13 @@ export const askToSign = (port: StaffPort, payer: Row): Promise<Row> => port.upd
 
 // ── people nobody needs any more ─────────────────────────────────────────────
 export interface NotNeeded { person: Row; /** The day since when. */ since: string; member: Row | null }
-/** Two years after the last membership; until then somebody may come back, or a question about it come up. */
-export const NEEDED_YEARS = 2;
 /**
- * Whom the club keeps details of without a reason: they left more than two years ago, or pay for nobody any more, owe
+ * Whom the club keeps details of without a reason: they left longer ago than addresses are kept, or pay for nobody any more, owe
  * nothing, look after nobody, and hold no office. A proposal: the board looks through the names and decides.
  */
 export async function notNeeded(port: StaffPort, all: Register): Promise<NotNeeded[]> {
   const on = today(port);
-  const before = `${String(Number(on.slice(0, 4)) - NEEDED_YEARS)}${on.slice(4)}`;
+  const before = `${String(Number(on.slice(0, 4)) - ADDRESS_YEARS)}${on.slice(4)}`;
   const may = (table: string) => port.me().can(table, "read");
   const [bills, ties, terms, gifts, open] = await Promise.all([
     may("bills") ? port.rows("bills", { where: [is("state", "announced")] }) : [], port.rows("guardian_links", { where: [{ column: "state", op: "neq", value: "ended" }] }), port.rows("office_terms"),

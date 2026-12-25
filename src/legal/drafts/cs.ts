@@ -27,6 +27,7 @@ Zapsáno v rejstříku, který vede [soud, který vede rejstřík], číslo [č�
 
 ## Kdo odpovídá za texty
 [Jméno a poštovní adresa jednoho člověka, pokud jsou na stránce i novinky nebo zprávy.]
+[Kde to žádá zákon, jako ve Francii: kdo stránku hostuje, s adresou a telefonním číslem, a kdo odpovídá za její zveřejnění.]
 
 ## Spory se spotřebiteli
 [Zda se spolek účastní řešení sporů u orgánu pro spotřebitele, a u kterého.]
@@ -115,7 +116,7 @@ Snímky člena ukazujeme na našem webu, v tisku nebo na sociálních sítích, 
 - Adresa, datum narození, pohlaví, e-mailová adresa, telefon a poznámka kanceláře: 2 roky po vašem odchodu, pokud už nic není nezaplacené a výbor jména prošel.
 - Proč členství skončilo, kdo za vás platil, a telefonní číslo pro trenéra: 3 roky po vašem posledním dni. Doklady, ceny stanovené jen pro vás a oznámení o ukončení členství: také 3 roky po něm.
 - Co výbor rozhodl o penězích, které ještě nejsou zaplacené: 3 roky po dni, do kterého rozhodnutí platí.
-- Výzvy k platbě, platby, inkasa s číslem účtu, dary, potvrzení, výpisy z banky a peněžní deník: 11 let, aby bylo pokryto 10 celých let. [Ověřte, co ve vaší zemi žádá daňové právo.] Potom zmizí jména a částky zůstanou.
+- Výzvy k platbě, upomínky, platby, inkasa s číslem účtu, dary, potvrzení, výpisy z banky a peněžní deník s doklady: 11 let, aby bylo pokryto 10 celých let. [Ověřte, co ve vaší zemi žádá daňové právo.] Potom zmizí jména a částky zůstanou.
 - Co nám dovoluje strhávat z vašeho účtu, s číslem účtu: 3 roky po skončení.
 - Komu zavolat kvůli dítěti: 1 měsíc poté, co dítě odešlo ze skupiny.
 - Kdo přišel na trénink: 1 rok. Křestní jméno hosta: 3 měsíce.
@@ -125,7 +126,7 @@ Snímky člena ukazujeme na našem webu, v tisku nebo na sociálních sítích, 
 - Odpovědi o fotkách: 3 roky poté, co jste je vzali zpět.
 - Kdo je čí rodič a kdo patří do domácnosti: 1 rok poté, co to skončilo.
 - Které e-maily a SMS jsme poslali: 14 měsíců.
-- Co zůstává: vaše jméno, rok narození a číslo, kdy jste byli členem a ve kterých oddílech a skupinách, že jste dostali upomínku, zápisy ze schůzí a kdo měl kterou funkci. Můžete proti tomu vznést námitku. [Rozhodněte, zda spolek všechno z toho potřebuje.]
+- Co zůstává: vaše jméno, rok narození a číslo, kdy jste byli členem a ve kterých oddílech a skupinách, zápisy ze schůzí a kdo měl kterou funkci. Můžete proti tomu vznést námitku. [Rozhodněte, zda spolek všechno z toho potřebuje.]
 
 ## Co si pamatuje váš prohlížeč
 - Jazyk, který jste zvolili, dokud prohlížeč nevymažete.

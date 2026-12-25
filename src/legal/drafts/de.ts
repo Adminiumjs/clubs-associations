@@ -27,6 +27,7 @@ Registergericht: [Amtsgericht, bei dem der Verein eingetragen ist], Registernumm
 
 ## Verantwortlich für den Inhalt
 [Name und Postanschrift einer Person, falls auf der Seite auch Neuigkeiten oder Berichte stehen.]
+[Wo das Gesetz es verlangt, etwa in Frankreich: wer die Seite hostet, mit Anschrift und Telefonnummer, und wer für die Veröffentlichung verantwortlich ist.]
 
 ## Streitbeilegung
 [Ob der Verein an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilnimmt, und vor welcher.]
@@ -115,7 +116,7 @@ Bilder eines Mitglieds zeigen wir auf unserer Website, in der Zeitung oder in so
 - Anschrift, Geburtstag, Geschlecht, Mailadresse, Telefon und die Notiz des Büros: 2 Jahre nach Ihrem Austritt, wenn nichts mehr offen ist und der Vorstand die Namen durchgesehen hat.
 - Warum eine Mitgliedschaft endete, wer für Sie gezahlt hat, und die Telefonnummer für das Training: 3 Jahre nach Ihrem letzten Tag. Nachweise, Preise nur für Sie und Kündigungen: ebenfalls 3 Jahre danach.
 - Was der Vorstand über offenes Geld entschieden hat: 3 Jahre nach dem Tag, bis zu dem es gilt.
-- Rechnungen, Zahlungen, Lastschriften mit der Kontonummer, Spenden, Zuwendungsbestätigungen, die Umsätze des Bankkontos und das Kassenbuch: 11 Jahre, damit 10 ganze Jahre abgedeckt sind. [Prüfen, was das Steuerrecht verlangt.] Danach gehen die Namen, und die Summen bleiben.
+- Rechnungen, Erinnerungen, Zahlungen, Lastschriften mit der Kontonummer, Spenden, Zuwendungsbestätigungen, die Umsätze des Bankkontos und das Kassenbuch mit seinen Belegen: 11 Jahre, damit 10 ganze Jahre abgedeckt sind. [Prüfen, was das Steuerrecht verlangt.] Danach gehen die Namen, und die Summen bleiben.
 - Ihr Lastschriftmandat mit der Kontonummer: 3 Jahre nach seinem Ende.
 - Wen wir für ein Kind anrufen: 1 Monat, nachdem das Kind die Gruppe verlassen hat.
 - Wer beim Training war: 1 Jahr. Der Vorname eines Gasts: 3 Monate.
@@ -125,7 +126,7 @@ Bilder eines Mitglieds zeigen wir auf unserer Website, in der Zeitung oder in so
 - Antworten zu Fotos: 3 Jahre, nachdem Sie sie widerrufen haben.
 - Wer die Eltern eines Kindes sind und wer zu einem Haushalt gehört: 1 Jahr, nachdem das endete.
 - Welche Mails und SMS wir verschickt haben: 14 Monate.
-- Was bleibt: Ihr Name, Geburtsjahr und Ihre Nummer, wann Sie Mitglied waren und in welchen Abteilungen und Gruppen, dass Sie erinnert wurden, die Protokolle, und wer welches Amt hatte. Sie können widersprechen. [Entscheiden, ob der Verein das alles braucht.]
+- Was bleibt: Ihr Name, Geburtsjahr und Ihre Nummer, wann Sie Mitglied waren und in welchen Abteilungen und Gruppen, die Protokolle, und wer welches Amt hatte. Sie können widersprechen. [Entscheiden, ob der Verein das alles braucht.]
 
 ## Was Ihr Browser speichert
 - Die Sprache, die Sie gewählt haben, bis Sie Ihren Browser leeren.

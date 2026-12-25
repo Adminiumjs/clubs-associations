@@ -27,6 +27,7 @@ Déclarée auprès de [préfecture ou tribunal qui tient le registre], numéro [
 
 ## Qui répond des textes
 [Nom et adresse postale d’une personne, si la page contient aussi des nouvelles ou des comptes rendus.]
+[Là où la loi le demande, comme en France : l’hébergeur de la page, avec son adresse et son numéro de téléphone, et le directeur ou la directrice de la publication.]
 
 ## Litiges avec les consommateurs
 [Si l’association participe à un règlement des litiges devant un organisme pour les consommateurs, et lequel.]
@@ -115,7 +116,7 @@ Nous montrons des images d’un·e adhérent·e sur notre site internet, dans la
 - Adresse, date de naissance, genre, adresse e-mail, téléphone et note du secrétariat : 2 ans après votre départ, si plus rien n’est dû et que le bureau a passé les noms en revue.
 - Pourquoi une adhésion a pris fin, qui a payé pour vous, et le numéro de téléphone pour l’entraînement : 3 ans après votre dernier jour. Justificatifs, prix fixés pour vous seulement et annonces de départ : 3 ans après ce jour aussi.
 - Ce que le bureau a décidé au sujet des sommes encore dues : 3 ans après le jour jusqu’auquel la décision vaut.
-- Factures, paiements, prélèvements avec le numéro de compte, dons, reçus, relevés de la banque et livre de comptes : 11 ans, pour couvrir 10 années entières. [Vérifiez ce que demande le droit fiscal de votre pays.] Ensuite, les noms sont effacés et les sommes restent.
+- Factures, rappels, paiements, prélèvements avec le numéro de compte, dons, reçus, relevés de la banque et livre de comptes avec ses pièces : 11 ans, pour couvrir 10 années entières. [Vérifiez ce que demande le droit fiscal de votre pays.] Ensuite, les noms sont effacés et les sommes restent.
 - Ce qui nous autorise à prélever sur votre compte, avec le numéro de compte : 3 ans après la fin de l’autorisation.
 - Qui appeler pour un enfant : 1 mois après que l’enfant a quitté le groupe.
 - Qui est venu à un entraînement : 1 an. Le prénom d’une personne invitée : 3 mois.
@@ -125,7 +126,7 @@ Nous montrons des images d’un·e adhérent·e sur notre site internet, dans la
 - Réponses sur les photos : 3 ans après que vous les avez retirées.
 - Qui est le parent de qui, et qui fait partie d’un foyer : 1 an après la fin de ce lien.
 - Quels e-mails et SMS nous avons envoyés : 14 mois.
-- Ce qui reste : votre nom, votre année de naissance et votre numéro, quand vous étiez adhérent·e et dans quelles sections et quels groupes, le fait que vous avez reçu un rappel, les procès-verbaux, et qui a exercé quelle fonction. Vous pouvez vous y opposer. [Décidez si l’association a besoin de tout cela.]
+- Ce qui reste : votre nom, votre année de naissance et votre numéro, quand vous étiez adhérent·e et dans quelles sections et quels groupes, les procès-verbaux, et qui a exercé quelle fonction. Vous pouvez vous y opposer. [Décidez si l’association a besoin de tout cela.]
 
 ## Ce que garde votre navigateur
 - La langue que vous avez choisie, jusqu’à ce que vous vidiez votre navigateur.

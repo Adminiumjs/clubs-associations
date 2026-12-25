@@ -13,7 +13,8 @@ import { Btn, Tick } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { letGo, nameOf, NEEDED_YEARS, notNeeded, type NotNeeded } from "../../staff/ports/office.ts";
+import { ADDRESS_YEARS } from "../../manifest/periods.ts";
+import { letGo, nameOf, notNeeded, type NotNeeded } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Line, Office, Part, registerOf, saved, Trouble } from "./parts.tsx";
@@ -52,11 +53,11 @@ export default function Nobody({ port }: ScreenProps) {
   return (
     <Office
       title={title}
-      say={list.length === 0 ? undefined : t("office.nobody.say", { n: list.length, years: NEEDED_YEARS })}
+      say={list.length === 0 ? undefined : t("office.nobody.say", { n: list.length, years: ADDRESS_YEARS })}
       onBack={back}
       act={board && going.length > 0 ? <Next line={t("office.nobody.line")} onPress={() => setSure(true)}>{t("office.nobody.go", { n: going.length })}</Next> : undefined}
     >
-      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b> {t("office.nobody.noneSub", { years: NEEDED_YEARS })}</Line></div> : (
+      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b> {t("office.nobody.noneSub", { years: ADDRESS_YEARS })}</Line></div> : (
         <Part title={t("office.nobody.look")}>
           <ul className="rows">
             {list.map((n) => {

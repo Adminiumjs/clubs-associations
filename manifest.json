@@ -4072,21 +4072,6 @@
             }
           },
           {
-            "ref": "announce_ok",
-            "type": "bool",
-            "default": true,
-            "label": {
-              "en-US": "Birthdays may be announced",
-              "de-DE": "Geburtstage dürfen genannt werden",
-              "fr-FR": "L’anniversaire peut être annoncé",
-              "da-DK": "Fødselsdage må nævnes",
-              "cs-CZ": "Narozeniny se smí oznámit",
-              "ar-EG": "يُسمح بإعلان يوم الميلاد",
-              "zh-CN": "可以公布生日",
-              "zh-TW": "可以公布生日"
-            }
-          },
-          {
             "ref": "note",
             "type": "text",
             "maxLength": 500,
@@ -25985,7 +25970,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -26010,7 +25994,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -27809,7 +27792,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -27834,7 +27816,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -29740,7 +29721,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -29765,7 +29745,6 @@
             "language",
             "user_id",
             "help_ok",
-            "announce_ok",
             "note",
             "bounced_at",
             "no_mail_since",
@@ -31039,6 +31018,38 @@
       "law": "tax"
     },
     {
+      "key": "reminders",
+      "label": {
+        "en-US": "Reminders",
+        "de-DE": "Erinnerungen",
+        "fr-FR": "Rappels",
+        "da-DK": "Påmindelser",
+        "cs-CZ": "Upomínky",
+        "ar-EG": "التذكيرات",
+        "zh-CN": "缴费提醒",
+        "zh-TW": "繳費提醒"
+      },
+      "tables": [
+        "reminders"
+      ],
+      "person": {
+        "reminders": "person_id"
+      },
+      "keep": {
+        "n": 11,
+        "unit": "years",
+        "from": [
+          "bill_id",
+          "due_on"
+        ]
+      },
+      "then": "empty",
+      "empties": [
+        "person_id"
+      ],
+      "law": "tax"
+    },
+    {
       "key": "payments",
       "label": {
         "en-US": "Payments",
@@ -31260,6 +31271,31 @@
       ]
     },
     {
+      "key": "late-slips",
+      "label": {
+        "en-US": "Slips found later",
+        "de-DE": "Später gefundene Belege",
+        "fr-FR": "Erreurs trouvées plus tard",
+        "da-DK": "Bilag fundet senere",
+        "cs-CZ": "Chyby nalezené později",
+        "ar-EG": "مستندات عُثر عليها لاحقًا",
+        "zh-CN": "后来找到的凭证",
+        "zh-TW": "後來找到的憑證"
+      },
+      "tables": [
+        "entry_slips"
+      ],
+      "keep": {
+        "n": 11,
+        "unit": "years",
+        "from": [
+          "entry_id",
+          "day"
+        ]
+      },
+      "then": "delete"
+    },
+    {
       "key": "mandates",
       "label": {
         "en-US": "Mandates",
@@ -31404,7 +31440,7 @@
         "people"
       ],
       "keep": {
-        "n": 1,
+        "n": 2,
         "unit": "years",
         "from": [
           "done_on"

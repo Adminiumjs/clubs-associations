@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import { RECORD_CLASSES } from "../manifest/record-classes.ts";
 import { ROLES } from "../manifest/roles.ts";
 import { TABLES } from "../manifest/tables.ts";
-import { NEEDED_YEARS } from "../staff/ports/office.ts";
 import type { Draft } from "./drafts.ts";
 import { ARABIC } from "./drafts/ar.ts";
 import { CZECH } from "./drafts/cs.ts";
@@ -83,15 +82,17 @@ const SAID: Record<string, [string, string]> = {
 
 /** The line of "How long" each class of the manifest has, by its first words. */
 const LASTS: Record<string, string> = {
-  bills: "Bills, payments",
-  "bill-lines": "Bills, payments",
-  payments: "Bills, payments",
-  refunds: "Bills, payments",
-  debits: "Bills, payments, debits",
-  gifts: "Bills, payments, debits with the account number, gifts",
-  receipts: "Bills, payments, debits with the account number, gifts, receipts",
-  "bank-lists": "Bills, payments, debits with the account number, gifts, receipts, the lists of the bank",
-  book: "Bills, payments, debits with the account number, gifts, receipts, the lists of the bank and the cash book",
+  bills: "Bills, reminders, payments",
+  "bill-lines": "Bills, reminders, payments",
+  reminders: "Bills, reminders",
+  payments: "Bills, reminders, payments",
+  refunds: "Bills, reminders, payments",
+  debits: "Bills, reminders, payments, debits",
+  gifts: "Bills, reminders, payments, debits with the account number, gifts",
+  receipts: "Bills, reminders, payments, debits with the account number, gifts, receipts",
+  "bank-lists": "Bills, reminders, payments, debits with the account number, gifts, receipts, the lists of the bank",
+  book: "Bills, reminders, payments, debits with the account number, gifts, receipts, the lists of the bank and the cash book",
+  "late-slips": "Bills, reminders, payments, debits with the account number, gifts, receipts, the lists of the bank and the cash book with its slips",
   mandates: "What allows us to debit",
   "membership-papers": "Why a membership ended",
   arrears: "What the board decided",
@@ -143,10 +144,8 @@ describe("the privacy draft and what the app keeps", () => {
       const start = LASTS[key]!;
       const line = lines.find((l) => l.startsWith(start));
       expect(line, key).toBeDefined();
-      // An address goes when the board has said yes to the name, which the app proposes only after these years.
-      const n = key === "contact" ? Math.max(keep.n, NEEDED_YEARS) : keep.n;
       const said = /(\d+) (day|month|year)s?/.exec(line!.slice(start.length));
-      expect([Number(said?.[1]), `${said?.[2]}s`], key).toEqual([n, keep.unit]);
+      expect([Number(said?.[1]), `${said?.[2]}s`], key).toEqual([keep.n, keep.unit]);
     }
   });
   it("says of every role what it sees", () => {

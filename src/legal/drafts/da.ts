@@ -27,6 +27,7 @@ CVR-nummer: [nummer, hvis foreningen har et]
 
 ## Hvem der har ansvaret for teksterne
 [Navn og postadresse på én person, hvis siden også har nyheder eller reportager.]
+[Hvor loven kræver det, for eksempel i Frankrig: hvem der hoster siden, med adresse og telefonnummer, og hvem der er ansvarlig for at udgive den.]
 
 ## Klager fra forbrugere
 [Om foreningen er med i en ordning for klager fra forbrugere, og hvilken.]
@@ -115,7 +116,7 @@ Vi viser kun billeder af et medlem på vores hjemmeside, i avisen eller på soci
 - Adresse, fødselsdag, køn, mailadresse, telefon og kontorets note: 2 år efter, at du har forladt foreningen, hvis der ikke mangler noget, og bestyrelsen har set navnene igennem.
 - Hvorfor et medlemskab sluttede, hvem der betalte for dig, og telefonnummeret til træneren: 3 år efter din sidste dag. Dokumentation, priser kun for dig og udmeldelser: også 3 år efter den.
 - Hvad bestyrelsen besluttede om penge, der stadig mangler: 3 år efter den dag, beslutningen gælder til.
-- Regninger, betalinger, debiteringer med kontonummeret, gaver, gavekvitteringer, listerne fra banken og kassebogen: 11 år, så 10 hele år er dækket. [Tjek, hvad skatte- og bogføringsreglerne kræver.] Derefter fjernes navnene, og beløbene bliver.
+- Regninger, påmindelser, betalinger, debiteringer med kontonummeret, gaver, gavekvitteringer, listerne fra banken og kassebogen med bilag: 11 år, så 10 hele år er dækket. [Tjek, hvad skatte- og bogføringsreglerne kræver.] Derefter fjernes navnene, og beløbene bliver.
 - Det, der giver os lov til at hæve på din konto, med kontonummeret: 3 år efter, at det sluttede.
 - Hvem vi ringer til om et barn: 1 måned efter, at barnet har forladt holdet.
 - Hvem der var til træning: 1 år. Fornavnet på en gæst: 3 måneder.
@@ -125,7 +126,7 @@ Vi viser kun billeder af et medlem på vores hjemmeside, i avisen eller på soci
 - Svar om fotos: 3 år efter, at du har trukket dem tilbage.
 - Hvem der er forælder til hvem, og hvem der hører til en husstand: 1 år efter, at det sluttede.
 - Hvilke mails og sms'er vi har sendt: 14 måneder.
-- Det, der bliver: dit navn, fødselsår og nummer, hvornår du var medlem og i hvilke afdelinger og på hvilke hold, at du har fået en påmindelse, referaterne, og hvem der havde hvilken post. Du kan gøre indsigelse. [Beslut, om foreningen har brug for det hele.]
+- Det, der bliver: dit navn, fødselsår og nummer, hvornår du var medlem og i hvilke afdelinger og på hvilke hold, referaterne, og hvem der havde hvilken post. Du kan gøre indsigelse. [Beslut, om foreningen har brug for det hele.]
 
 ## Hvad din browser gemmer
 - Det sprog, du har valgt, indtil du rydder din browser.

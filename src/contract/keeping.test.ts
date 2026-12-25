@@ -6,9 +6,11 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { addPhoto } from "../staff/ports/book.ts";
 import { clubOn, DAY, IBANS, ok, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
+const PIXEL = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = clubOn(engine, "keeping", { staff: ["treasurer", "board"] });
@@ -85,6 +87,14 @@ for (const [engine, there] of ENGINES)
       await co.set("meetings", meeting["id"], { state: "invited", settings_id: co.at.settings["id"] });
       await co.set("meetings", meeting["id"], { state: "held" });
       await co.until(async () => (await co.rows("entries")).length === 2, "the two lines in the book", 90_000);
+      // Both were reminded before they paid, and a slip of each line was found later.
+      const round = await co.make("reminder_rounds", { day: "2027-01-11", bank_list_until: "2027-01-10" });
+      for (const who of ["gone", "stays"] as const) {
+        of[who]["reminders"] = (await co.make("reminders", { round_id: round["id"], bill_id: of[who]["bills"], level: 1, open_then: "60.00" }))["id"];
+        const entry = await co.find("entries", (e) => String(e["payment_id"]) === String(of[who]["payments"]));
+        await addPhoto(await co.portOf("treasurer"), String(entry["id"]), new Blob([PIXEL], { type: "image/png" }), "slip.png", true);
+        of[who]["entry_slips"] = (await co.find("entry_slips", (s) => String(s["entry_id"]) === String(entry["id"])))["id"];
+      }
       await sweep(Date.parse("2027-01-12T03:05:00Z"));
     }, 400_000);
 
@@ -93,21 +103,25 @@ for (const [engine, there] of ENGINES)
       expect((await co.row("people", the.gone.person["id"]))["street"]).toBe("Lindenweg 1");
       expect((await co.row("applications", form["id"]))["iban"]).toBe(IBANS[1]);
     });
-    it("after a year and a half: the refused application, the marks, the certificate and the address are gone", async () => {
+    it("after a year and a half: the refused application, the marks and the certificate are gone", async () => {
       await nights("2028-07-12");
       emptied(await co.row("applications", form["id"]), "first_name", "last_name", "email", "street", "iban", "holder");
       for (const table of ["attendance", "certificate_notes", "household_people"]) expect(await left("gone", table), table).toBeNull();
+      // Somebody may come back: the address stays two years.
+      expect((await left("gone", "people"))!["street"]).toBe("Lindenweg 1");
+      for (const who of ["gone", "stays"] as const) expect((await left(who, "mandates"))!["iban"], who).not.toBeNull();
+    });
+    it("after three years: the address, consents, hours, lists of meetings and the account", async () => {
+      await nights("2030-07-12");
       const person = await left("gone", "people");
       emptied(person, "email", "sign_in_email", "phone", "street", "zip", "town", "born_on");
       // The name stays as long as a paper of hers does.
       expect(person!["name"]).toBe("Gerda Muster");
-      for (const who of ["gone", "stays"] as const) expect((await left(who, "mandates"))!["iban"], who).not.toBeNull();
-    });
-    it("after three years: consents, hours, lists of meetings and the account", async () => {
-      await nights("2030-07-12");
       for (const table of ["consents", "hours", "meeting_people"]) expect(await left("gone", table), table).toBeNull();
       emptied(await left("gone", "mandates"), "iban", "holder", "typed_iban", "typed_holder");
       emptied(await left("gone", "members"), "trainer_phone");
+      expect(String((await left("gone", "reminders"))!["person_id"])).toBe(String(the.gone.person["id"]));
+      expect(await left("gone", "entry_slips")).not.toBeNull();
     });
     it("after eleven years: the papers of money keep their sums and lose the name", async () => {
       await nights("2038-07-12");
@@ -115,6 +129,8 @@ for (const [engine, there] of ENGINES)
       emptied(bill, "payer_id", "payer_email");
       emptied(due, "payer_id", "member_id", "text");
       emptied(paid, "payer_id");
+      emptied(await left("gone", "reminders"), "person_id");
+      expect(await left("gone", "entry_slips")).toBeNull();
       expect([bill!["total"], bill!["paid"], due!["amount"], paid!["amount"]].map((v) => Number(v).toFixed(2))).toEqual(["60.00", "60.00", "60.00", "60.00"]);
       expect((await co.rows("entries")).map((e) => Number(e["amount"]).toFixed(2))).toEqual(["60.00", "60.00"]);
     });

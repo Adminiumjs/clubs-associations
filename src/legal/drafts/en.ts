@@ -26,6 +26,7 @@ Registered at [court that keeps the register], number [number].
 
 ## Who answers for the texts
 [Name and postal address of one person, if the page also carries news or reports.]
+[Where the law asks for it, as in France: who hosts the page, with address and phone number, and who is responsible for publishing it.]
 
 ## Disputes with consumers
 [Whether the club takes part in dispute resolution before a consumer body, and which one.]`;
@@ -112,7 +113,7 @@ We show pictures of a member on our website, in the newspaper or on social media
 - Address, birthday, gender, mail address, phone and the note of the office: 2 years after you left, if nothing is open any more and the board has looked through the names.
 - Why a membership ended, who paid for you, and the phone number for the trainer: 3 years after your last day. Proofs, prices set for you alone and notices to leave: 3 years after it too.
 - What the board decided about money that is still open: 3 years after the day it runs to.
-- Bills, payments, debits with the account number, gifts, receipts, the lists of the bank and the cash book: 11 years, so that 10 whole years are covered. [Check what tax law asks for in your country.] After that the names go and the sums stay.
+- Bills, reminders, payments, debits with the account number, gifts, receipts, the lists of the bank and the cash book with its slips: 11 years, so that 10 whole years are covered. [Check what tax law asks for in your country.] After that the names go and the sums stay.
 - What allows us to debit your account, with the account number: 3 years after it ended.
 - Whom to call for a child: 1 month after the child left the group.
 - Who came to a training: 1 year. The first name of a guest: 3 months.
@@ -122,7 +123,7 @@ We show pictures of a member on our website, in the newspaper or on social media
 - Answers about photos: 3 years after you took them back.
 - Who is whose parent, and who belongs to a household: 1 year after it ended.
 - Which mails and text messages we sent: 14 months.
-- What stays: your name, birth year and number, when you were a member and in which departments and groups, that you were reminded, the minutes, and who held which office. You can object. [Decide whether the club needs all of it.]
+- What stays: your name, birth year and number, when you were a member and in which departments and groups, the minutes, and who held which office. You can object. [Decide whether the club needs all of it.]
 
 ## What your browser keeps
 - The language you chose, until you clear your browser.

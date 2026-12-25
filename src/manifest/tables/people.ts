@@ -33,7 +33,6 @@ export const PEOPLE: Table = table(
     staffUser("user_id", "Signs in to Adminium as", { ...opt, maxLength: 36 }),
     // Asked to help at an event: a mail that needs a yes.
     bool("help_ok", "May be asked to help", false),
-    bool("announce_ok", "Birthdays may be announced", true),
     text("note", 500, "Note", { ...opt, rules: personal }),
     at("bounced_at", "Mail came back", opt),
     date("no_mail_since", "Gets no letters since", opt),

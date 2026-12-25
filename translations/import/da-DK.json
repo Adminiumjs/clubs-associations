@@ -14,6 +14,7 @@
   "import.field.house": "Husnummer",
   "import.field.zip": "Postnummer",
   "import.field.town": "By",
+  "import.field.place": "Postnummer og by",
   "import.field.country": "Land",
   "import.field.kind": "Medlemstype",
   "import.field.joined": "Indmeldt den",
@@ -71,6 +72,7 @@
   "import.col.some": "{n} af {of} tages med",
   "import.col.noHead": "Kolonne {n}",
   "import.col.pick": "Hvad står der i “{c}”?",
+  "import.col.which": "Det kan være to ting. Hvad er det?",
   "import.col.none": "Tages ikke med",
   "import.col.change": "Ret",
   "import.col.changeWho": "Ret “{c}”",
@@ -89,6 +91,7 @@
     "other": "{list} udelades."
   },
   "import.col.healthSub": "Det handler om nogens helbred. Det har en forenings medlemsliste ikke plads til, og det kan ikke tages med.",
+  "import.col.stateSub": "Det er et nummer, som staten giver en person. En forening har ikke brug for det, og det kan ikke tages med.",
   "import.check.title": "Tjek",
   "import.check.first": "fejl først",
   "import.check.none": "Intet at rette.",
@@ -116,6 +119,10 @@
     "one": "Intet efternavn. Rækken kan ikke læses og udelades.",
     "other": "Intet efternavn. Rækkerne kan ikke læses og udelades."
   },
+  "import.f.name_long": {
+    "one": "Efternavnet kan være det første tegn eller de to første.",
+    "other": "I disse navne kan efternavnet være det første tegn eller de to første."
+  },
   "import.f.bad_born": {
     "one": "Den fødselsdag kan ikke passe. Rækken udelades.",
     "other": "De fødselsdage kan ikke passe. Rækkerne udelades."
@@ -130,8 +137,8 @@
     "other": "Der er allerede personer med de navne, og ingen fødselsdag skiller dem ad."
   },
   "import.f.no_joined": {
-    "one": "Ingen ved siden hvornår. Kontingentet skal bruge en dag.",
-    "other": "Indmeldelsesdagen mangler. Kontingentet skal bruge en."
+    "one": "Indmeldelsesdagen mangler eller kan ikke læses. Kontingentet skal bruge den.",
+    "other": "Indmeldelsesdagene mangler eller kan ikke læses. Kontingentet skal bruge dem."
   },
   "import.f.bad_left": {
     "one": "Den sidste dag findes ikke. Medlemskabet fortsætter.",
@@ -147,15 +154,15 @@
   },
   "import.f.mail_shared": {
     "one": "Én mailadresse til {n} person. {who} logger ind med den.",
-    "other": "Én mailadresse til {n} personer. {who} logger ind med den; hos de andre er den kun noteret."
+    "other": "Én mailadresse til {n} personer. {who} logger ind med den. De andre får også post der, men kan ikke logge ind med den."
   },
   "import.f.mail_sharedMany": {
-    "one": "{n} mailadresse er fælles. Betaleren logger ind med den; hos de andre er den kun noteret.",
-    "other": "{n} mailadresser er fælles. I hver husstand logger betaleren ind med den; hos de andre er den kun noteret."
+    "one": "{n} mailadresse er fælles. Betaleren logger ind med den. De andre får også post der, men kan ikke logge ind med den.",
+    "other": "{n} mailadresser er fælles. I hver husstand logger betaleren ind med den. De andre får også post der, men kan ikke logge ind med den."
   },
   "import.f.mail_taken": {
-    "one": "Der er allerede en, der logger ind med denne adresse. Den gemmes kun til post.",
-    "other": "Der er allerede nogen, der logger ind med disse adresser. De gemmes kun til post."
+    "one": "Der er allerede en, der logger ind med denne adresse. Medlemmets post sendes dertil, men medlemmet kan ikke logge ind med den.",
+    "other": "Der er allerede nogen, der logger ind med disse adresser. Medlemmernes post sendes dertil, men de kan ikke logge ind med dem."
   },
   "import.f.bad_number": {
     "one": "Det er ikke et medlemsnummer. Der gives et nyt.",
@@ -176,6 +183,14 @@
   "import.f.new_kind": {
     "one": "Den medlemstype findes ikke endnu.",
     "other": "Den medlemstype findes ikke endnu. {n} personer har den."
+  },
+  "import.f.bad_tick": {
+    "one": "Det betyder hverken ja eller nej. Personen kommer ikke i “{v}”.",
+    "other": "De celler siger hverken ja eller nej. Personerne kommer ikke i “{v}”."
+  },
+  "import.f.not_read": {
+    "one": "Det kan ikke forstås. “{f}” forbliver tomt.",
+    "other": "De celler kan ikke forstås. “{f}” forbliver tomt der."
   },
   "import.f.home_no_payer": {
     "one": "I denne husstand står der ikke, hvem der betaler.",
@@ -202,6 +217,10 @@
     "one": "Her skal stå et beløb.",
     "other": "Her skal stå beløb."
   },
+  "import.f.other_money": {
+    "one": "Beløbet er ikke i foreningens valuta. Det tages ikke med.",
+    "other": "Beløbene er ikke i foreningens valuta. De tages ikke med."
+  },
   "import.f.free": {
     "one": "Listen siger, at der ikke betales noget.",
     "other": "Listen siger, at de ikke betaler noget."
@@ -218,6 +237,10 @@
     "one": "Kontonummeret kan ikke passe. Der betales med overførsel, til du har det rigtige.",
     "other": "Kontonumrene kan ikke passe. Der betales med overførsel, til du har de rigtige."
   },
+  "import.f.no_iban": {
+    "one": "Kontonummeret er ikke et IBAN. Spørg efter IBAN: Det begynder med to bogstaver og står på kontoudtoget. Der betales med overførsel, til du har det.",
+    "other": "Kontonumrene er ikke IBAN. Spørg efter IBAN: Det begynder med to bogstaver og står på kontoudtoget. Der betales med overførsel, til du har dem."
+  },
   "import.f.iban_country": {
     "one": "Der kan ikke hæves på en konto i dette land. Der betales med overførsel.",
     "other": "Der kan ikke hæves på konti i disse lande. Der betales med overførsel."
@@ -225,8 +248,8 @@
   "import.f.two_accounts": "To konti til én betaler. Den, der ender på {who}, bruges.",
   "import.f.two_accountsMany": "Betalere med to konti. Betalerens egen bruges.",
   "import.f.mandate_old": {
-    "one": "Sidst brugt denne dag. Et mandat ophører efter tre år uden brug, så der betales med overførsel, til et nyt er underskrevet.",
-    "other": "Disse mandater har ikke været brugt i tre år og er ophørt. Der betales med overførsel, til nye er underskrevet."
+    "one": "Intet er opkrævet siden denne dag. Et mandat ophører efter tre år uden brug, og dette er for gammelt til den næste opkrævning. Der betales med overførsel, til et nyt er underskrevet.",
+    "other": "Et mandat ophører efter tre år uden brug, og disse er for gamle til den næste opkrævning. Der betales med overførsel, til nye er underskrevet."
   },
   "import.f.bad_reference": {
     "one": "Referencen er i brug, eller en bank ville afvise den. Der laves en ny.",
@@ -237,27 +260,29 @@
     "other": "Her skal stå beløb. Intet noteres som skyldigt."
   },
   "import.f.credit": {
-    "one": "Det skylder foreningen. Det kan ikke stå på en første regning.",
-    "other": "Her skylder foreningen noget. Det kan ikke stå på en første regning."
+    "one": "Det skylder foreningen. Det kan ikke trækkes fra på den første regning.",
+    "other": "Her skylder foreningen noget. Det kan ikke trækkes fra på de første regninger."
   },
   "import.way.noBirthday": "Hent ind uden fødselsdag",
   "import.way.another": "Det er en anden",
   "import.way.addPayer": "Tilføj som betaler",
   "import.way.noLess": "Intet lavere kontingent",
-  "import.way.without": "Det er fint",
+  "import.way.full": "Fuldt kontingent fra nu af",
   "import.way.merge": "Gør dem til én person",
   "import.way.both": "Det er to personer",
   "import.way.same": "Det er den samme person",
-  "import.way.new": "Det er fint",
-  "import.way.year": "Siden årets start",
+  "import.way.new": "Giv et nyt nummer",
+  "import.way.newRef": "Lav en ny reference",
+  "import.way.year": "Siden begyndelsen af foreningsåret",
   "import.way.today": "Siden i dag",
-  "import.way.stays": "Det er fint",
-  "import.way.cut": "Det er fint",
-  "import.way.right": "Det er fint",
+  "import.way.stays": "Medlemskabet fortsætter",
+  "import.way.cut": "Skær enden af",
+  "import.way.shared": "Del adressen",
+  "import.way.mailOnly": "Brug den kun til post",
   "import.way.make": "Opret",
   "import.way.leave": "Udelad",
   "import.way.adult": "Tag den første voksne",
-  "import.way.own": "Det er fint",
+  "import.way.own": "Brug den ene konto",
   "import.way.later": "Afklar det senere",
   "import.way.self": "Lad dem betale selv",
   "import.way.each": "Hver betaler for sig selv",
@@ -267,9 +292,14 @@
   "import.way.sheet": "Brug kontingentsatserne",
   "import.way.free": "Fortsat kontingentfri",
   "import.way.other": "Lavere kontingent, uden grunden",
-  "import.way.none": "Det er fint",
   "import.way.transfer": "Med overførsel indtil videre",
   "import.way.noOpen": "Intet skyldes",
+  "import.way.noSum": "Uden beløbet",
+  "import.way.empty": "Lad det være tomt",
+  "import.way.is_out": "Ikke i “{v}”",
+  "import.way.is_in": "I “{v}”",
+  "import.way.one_sign": "Det første tegn",
+  "import.way.two_signs": "De to første",
   "import.way.noMail": "Uden mailadresse",
   "import.way.note": "Behold det som note",
   "import.way.since": "Siden {d}",
@@ -337,6 +367,7 @@
   },
   "import.go.on": "Fortsæt",
   "import.go.away": "Indtil jeres første kontingentkørsel kan du kassere hele importen.",
+  "import.go.long": "Lad vinduet være åbent og computeren tændt. Hvis det stopper, så tag den samme fil senere, giv de samme svar og fortsæt.",
   "import.loose": "Listen er for lang til, at browseren kan huske den. Hvis du genindlæser siden, så tag filen igen.",
   "import.ahead.title": "Jeres første kontingentkørsel",
   "import.ahead.none": "Kontingentsatserne er stadig tomme, så ingen kan sige, hvad den første kørsel giver. Indtast jeres satser før den første kørsel.",
@@ -420,6 +451,7 @@
     "one": "{n} person er her allerede. Intet er ændret.",
     "other": "Alle {n} personer er her allerede. Intet er ændret."
   },
+  "import.twice.same": "Intet er ændret.",
   "import.twice.out": {
     "one": "{n} række kan ikke læses.",
     "other": "{n} rækker kan ikke læses."
@@ -456,7 +488,7 @@
   "import.step.open": "Skyldige beløb",
   "import.out.title": "Importen fortrydes",
   "import.out.say": "Alt, der kom med listen, slettes.",
-  "import.out.of": "{n} af {of} poster slettet",
+  "import.out.of": "{n} af {of} poster fortrudt",
   "import.cut.in": "Det stoppede halvvejs",
   "import.cut.say": "Det, der er inde, bliver. Fortsæt; ingen kommer ind to gange.",
   "import.cut.none": "Intet blev gemt endnu.",

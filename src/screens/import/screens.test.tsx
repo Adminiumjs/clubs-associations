@@ -33,6 +33,8 @@ const row = (page: HTMLElement, words: RegExp) => [...page.querySelectorAll<HTML
 beforeEach(async () => { await clean(); sessionStorage.clear(); desk.set({ list: null, loose: false, work: { is: "none" } }); });
 afterEach(async () => act(async () => clear()));
 
+/** The made-up club under numbers the sample does not have. */
+const renumbered = (size: number) => madeUp(size, { domain: "new.dev" }).text.replaceAll(/\n0*(\d+);/g, (_, n: string) => `\n${String(80_000 + Number(n))};`);
 describe("bringing a list in", () => {
   it("shows what is wrong, takes it right, and brings the rest in without a mail", async () => {
     const { page, world } = await openStaff("import", { as: "nils" });
@@ -42,10 +44,10 @@ describe("bringing a list in", () => {
     expect(textOf(page.querySelector(".shirt .no"))).toBe("1");
     expect(textOf(page)).toContain("“Allergien” is left out.");
     expect(textOf(page)).not.toContain("Nüsse");
-    expect(textOf(row(page, /Simonsen/))).toMatch(/31\.2\.1970.*There is no such day\. Left out\./);
+    expect(textOf(row(page, /Simonsen/))).toMatch(/31\.2\.1970.*This can't be a birthday\. The row is left out\./);
     expect(textOf(row(page, /Familie/))).toContain("This should be a sum.");
     await press(control(row(page, /Familie/), "Use the fee sheet"));
-    await press(control(row(page, /One mail address for 2 people\. Selina signs in/), "That is right"));
+    await press(control(row(page, /One mail address for 2 people\. Selina signs in/), "Share the address"));
     await press(control(row(page, /Simonsen/), /^Type it/));
     await type(field(row(page, /Simonsen/), "Birthday"), "28.2.1970");
     await press(control(row(page, /Simonsen/), "Take this"));
@@ -61,7 +63,7 @@ describe("bringing a list in", () => {
     // The same file once more changes nothing.
     await press(control(again, "Take another file"));
     await paste(again, BAD.replace("31.2.1970", "28.2.1970"));
-    expect(textOf(again)).toContain("All 4 people are here already. Nothing was changed.");
+    expect(textOf(again)).toContain("Everybody on this list is here already. Nothing was changed.");
     await press(control(again, "Show what is different"));
     expect(textOf(again)).toContain("Nothing is different.");
     // And back out.
@@ -89,6 +91,30 @@ describe("bringing a list in", () => {
     expect(desk.get().list!.map).toEqual(["first", "last", null]);
     expect(has(page, "Change “Krankheiten”")).toBe(false);
     expect(textOf(page)).not.toContain("Asthma");
+  });
+  it("asks which of two things a column is, and shows nothing of one with numbers of the state", async () => {
+    const { page } = await openStaff("import", { as: "nils" });
+    await paste(page, "Vorname;Nachname;Eintritt;CPR-nr.;Betrag;Bouldern\nAnna;Neumannsen;1.1.2020;010180-0000;60;x\nBo;Friisen;1.1.2020;020280-0000;60;vielleicht\nCi;Lundsen;1.1.2020;;60;x");
+    expect(textOf(page)).toContain("“CPR-nr.” is left out. This is a number the state gives a person.");
+    expect(textOf(page)).not.toMatch(/0[12]0[12]80/);
+    expect(has(page, /2 questions left/)).toBe(true);
+    const asked = (what: string) => [...page.querySelectorAll<HTMLElement>(".im-cols .ask")].find((x) => textOf(x).includes(what))!;
+    expect([...asked("Betrag").querySelectorAll("button")].map(textOf)).toEqual(["Fee", "Open amount", "Not taken over"]);
+    await press(control(asked("Betrag"), "Fee"));
+    await press(control(asked("Bouldern"), "Department"));
+    expect([page.querySelector(".im-cols .ask"), desk.get().list!.map]).toEqual([null, ["first", "last", "joined", null, "fee", "department"]]);
+    expect(textOf(page)).toContain("“vielleicht”".slice(1, -1));
+    expect(textOf(page)).toContain("This says neither yes nor no. They are not put in “Bouldern”.");
+    await press(control(page, "In “Bouldern”"));
+    expect(has(page, /Import 3 people/)).toBe(true);
+  });
+  it("never shows a cell that speaks of health, also when it stands in another column", async () => {
+    const { page } = await openStaff("import", { as: "nils" });
+    await paste(page, "Vorname;Nachname;Eintritt;Geschlecht\nAnna;Neumannsen;1.1.2020;weiblich\nBo;Friisen;1.1.2020;Asthma\nCi;Lundsen;1.1.2020;blau");
+    await press(control(page, "Show all 2"));
+    expect(textOf(page)).not.toContain("Asthma");
+    expect(textOf(page)).toContain("blau");
+    expect(textOf(page)).toContain("•••");
   });
   it("says so when it is no list, or when somebody else's is on its way", async () => {
     const { page, world } = await openStaff("import", { as: "nils" });
@@ -123,13 +149,18 @@ describe("bringing a list in", () => {
     expect(world.rows.get("people")!.filter((p) => p["last_name"] === "Brandtner").length).toBe(1);
     expect(world.rows.get("imports")!.at(-1)).toMatchObject({ state: "done" });
   });
-  it("says before it starts how long it takes, and holds the window and the computer until it is over", async () => {
+  it("says before it starts how long it takes, and what to do when it stops", async () => {
+    const { page } = await openStaff("import", { as: "nils" });
+    await paste(page, renumbered(250));
+    expect(textOf(page)).toMatch(/This takes about 2 minutes\..*window open and the computer on\..*same file later/);
+  });
+  it("holds the window and the computer until it is over", async () => {
     const { page } = await openStaff("import", { as: "nils" });
     const held: string[] = [];
     Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async (what: string) => { held.push(what); return { release: async () => void held.push("released") }; } } });
     const asks = () => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
-    await paste(page, madeUp(400, { domain: "new.dev" }).text.replaceAll(/\n0*(\d+);/g, (_, n: string) => `\n${String(80_000 + Number(n))};`));
-    expect(textOf(page)).toMatch(/This takes about 2 minutes\..*window open/);
+    await paste(page, renumbered(6));
+    expect(textOf(page)).not.toContain("This takes about");
     expect(asks()).toBe(false);
     let during = false;
     const off = desk.subscribe(() => { if (desk.get().work.is === "in") during ||= asks(); });
@@ -141,19 +172,19 @@ describe("bringing a list in", () => {
   });
   it("that was billed can't be taken back, and says why", async () => {
     const { page, world } = await openStaff("import", { as: "nils" });
-    await paste(page, madeUp(6, { domain: "new.dev" }).text.replaceAll(/\n0*(\d+);/g, (_, n: string) => `\n${String(8_000 + Number(n))};`));
-    await act(async () => undefined);
+    await paste(page, renumbered(6));
     const go = [...page.querySelectorAll<HTMLElement>(".next")].at(-1)!;
     await press(go);
     const member = world.rows.get("members")!.at(-1)!;
     world.save({ id: "", name: "", roles: [] }, "consents", { person_id: member["person_id"], purpose: "photo_website", given_at: String(member["created_at"]) });
     await press(control(page, "Take this import back"));
+    await settle();
     expect(textOf(dialog())).toContain("This import can no longer be taken back.");
   });
   it("has an empty list whose headings it knows again", () => {
     const t = ((key: string) => EN[key as keyof typeof EN]) as never;
     const heads = emptyHeads(t);
-    for (const f of FIELDS.filter((x) => !["name", "gender", "house", "country"].includes(x))) expect(heads.some((h) => fieldNamed(h.replace(/ \d$/, "")) === f), f).toBe(true);
+    for (const f of FIELDS.filter((x) => !["name", "gender", "house", "place", "country"].includes(x))) expect(heads.some((h) => fieldNamed(h.replace(/ \d$/, "")) === f), f).toBe(true);
     expect(heads.filter((h) => fieldNamed(h) === null)).toEqual([]);
   });
   it.each(LANGUAGES.filter((x) => x !== "en-US"))("reads the empty sheet it gives out in %s", async (tag) => {
@@ -161,7 +192,7 @@ describe("bringing a list in", () => {
     const t = ((key: string) => words[key]) as never;
     const heads = emptyHeads(t);
     const own = ownHeadings((x) => words[`import.field.${x}`] ?? "");
-    const kept = ["name", "gender", "house", "country"];
+    const kept = ["name", "gender", "house", "place", "country"];
     expect(new Set(guess(heads, [], [], own).map)).toEqual(new Set(FIELDS.filter((x) => !kept.includes(x))));
     expect(heads.filter((_, c) => guess(heads, [], [], own).map[c] === null)).toEqual([]);
   });

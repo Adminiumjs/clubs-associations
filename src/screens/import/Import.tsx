@@ -58,7 +58,7 @@ function useWords(): BringIn["words"] {
   return { run: t("import.word.run"), open: t("import.word.open"), free: t("import.word.free") };
 }
 function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number | null }) {
-  const { t, gap } = useI18n();
+  const { t, gap, comma } = useI18n();
   const f = useFormat();
   const list = useDesk((d) => d.list);
   const loose = useDesk((d) => d.loose);
@@ -69,11 +69,12 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
   const sheet = list?.sheet;
   // One that stopped is worked out as on the day it began: ages and reminders move on, and it would no longer be the same list.
   const asOf = half?.state === "writing" ? dayIn(half.at, port.zone()) : today(port);
-  const checked = useMemo(() => (list === null ? null : check(list.sheet, list, club.there, { today: asOf, yearStart: club.yearStart, words: { credit: (cents) => t("import.word.credit", { m: f.money(cents / 100) }), member: t("import.word.member") } })), [list, club, asOf, t, f]);
+  const checked = useMemo(() => (list === null ? null : check(list.sheet, list, club.there, { today: asOf, yearStart: club.yearStart, currency: port.currency(), words: { comma, credit: (cents) => t("import.word.credit", { m: f.money(cents / 100) }), member: t("import.word.member") } })), [list, club, asOf, port, t, comma, f]);
   const ahead = useMemo(() => (checked === null ? null : forecast(club.fees, checked, club.next, club.kinds, club.departments)), [checked, club]);
   const same = useMemo(() => half?.state === "writing" && checked !== null && planPrint(checked.plan) === half.plan, [half, checked]);
   const take = (name: string, sheet: List["sheet"], print: string) => {
-    put({ of: port.me().id, name, sheet, print, map: guess(sheet.heads, sheet.rows, club.there.departments, ownHeadings((x) => t(`import.field.${x}`))).map, edits: {}, ways: {}, answers: {} });
+    const { map, asks } = guess(sheet.heads, sheet.rows, club.there.departments, ownHeadings((x) => t(`import.field.${x}`)));
+    put({ of: port.me().id, name, sheet, print, map, asks, edits: {}, ways: {}, answers: {} });
     desk.set({ work: { is: "none" } });
     setDiffers(false);
   };
@@ -109,7 +110,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
       <Office title={t("import.title")}>
         {told}
         <Say tone="pos" icon="check" title={earlier === undefined ? t("import.twice.all") : t("import.twice.title", { d: f.dayYear(earlier.doneAt ?? earlier.at) })} act={<span className="row wrap">{differs ? null : <Btn onClick={() => setDiffers(true)}>{t("import.twice.show")}</Btn>}<Btn onClick={clear}>{t("import.twice.other")}</Btn></span>}>
-          {t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? `${gap}${t("import.twice.out", { n: count.out })}` : ""}
+          {earlier === undefined ? t("import.twice.same") : t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? `${gap}${t("import.twice.out", { n: count.out })}` : ""}
         </Say>
         {differs ? <Otherwise port={port} checked={checked} /> : null}
         {before}
@@ -119,6 +120,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
 
   const named = list.map.includes("last") || list.map.includes("name");
   const waiting = questions.filter((q) => !q.answered);
+  const asked = Object.keys(list.asks).length;
   const homes = questions.find((q) => q.kind === "homes");
   const others = questions.filter((q) => q.kind !== "homes");
   const known = list.map.filter((x) => x !== null).length;
@@ -128,8 +130,8 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
     payers: count.payers, homes: checked.plan.homes.length, mandates: checked.plan.mandates.length, open: checked.plan.open.length, openSum: checked.plan.open.flatMap((o) => o.lines).reduce((n, l) => n + l.cents, 0),
     credits: checked.faults.find((x) => x.kind === "credit" && x.way === "note")?.cases.length ?? 0, alone,
   };
-  const go = !named || count.members === 0 || (half !== null && !same) ? null : waiting.length > 0 ? (
-    <Next icon="arrow-down" line={t("import.go.before")} onPress={() => { const at = document.getElementById(waiting[0]!.kind === "homes" ? "im-homes" : "im-ask"); at?.scrollIntoView({ block: "center" }); at?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true }); }}>{t("import.go.questions", { n: waiting.length })}</Next>
+  const go = !named || count.members === 0 || (half !== null && !same) ? null : waiting.length + asked > 0 ? (
+    <Next icon="arrow-down" line={t("import.go.before")} onPress={() => { const at = document.getElementById(asked > 0 ? "im-cols" : waiting[0]!.kind === "homes" ? "im-homes" : "im-ask"); at?.scrollIntoView({ block: "center" }); at?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true }); }}>{t("import.go.questions", { n: waiting.length + asked })}</Next>
   ) : (
     <Next line={t("import.go.noMail")} onPress={() => void start(port, list, checked.plan, after, words)}>{same ? t("import.go.on") : t("import.go.in", { n: count.members })}</Next>
   );
@@ -138,7 +140,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
     <Office
       className="shirted im"
       form
-      title={<Shirt hollow name={t("import.name")} no={new Intl.NumberFormat(undefined, { useGrouping: false }).format(count.fine)} size={190} />}
+      title={<Shirt hollow name={t("import.name")} no={String(count.fine)} size={190} />}
       say={<>{t("import.say.fine", { n: count.fine })}{gap}{count.look > 0 ? t("import.say.look", { n: count.look }) : null}{gap}{count.out > 0 ? t("import.say.out", { n: count.out }) : null}</>}
       note={<><Icon name="pencil" size={20} /><span>{t("import.say.nothing")}</span></>}
       side={
@@ -148,7 +150,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
           ...(count.merged > 0 ? [[t("import.count.merged"), <b key="m">{count.merged}</b>] as const] : []), ...(count.payers > 0 ? [[t("import.count.payers"), <b key="p">{count.payers}</b>] as const] : []),
         ]} />
       }
-      act={go === null ? undefined : <>{go}{minutesFor(count.members) > 1 ? <p className="sm">{t("import.in.long", { n: minutesFor(count.members) })}{gap}{t("import.in.leave")}</p> : null}<p className="sm">{t("import.go.away")}</p></>}
+      act={go === null ? undefined : <>{go}{minutesFor(count.members) > 1 ? <p className="sm">{t("import.in.long", { n: minutesFor(count.members) })}{gap}{t("import.go.long")}</p> : null}<p className="sm">{t("import.go.away")}</p></>}
     >
       {told}
       {halfway}
@@ -161,7 +163,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
           <EmptyOne />
         </>
       ))}
-      {step(2, t("import.col.title"), <span>{left === 0 ? t("import.col.all", { n: known }) : t("import.col.some", { n: known, of: known + left })}</span>, <Columns list={list} />)}
+      {step(2, t("import.col.title"), <span>{left === 0 ? t("import.col.all", { n: known }) : t("import.col.some", { n: known, of: known + left })}</span>, <Columns list={list} />, "im-cols")}
       {!named ? null : step(3, t("import.check.title"), <span>{t("import.check.first")}</span>, (
         <>
           <Faults checked={checked} list={list} club={club} />
@@ -177,7 +179,8 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
 
 /** What the fee sheet will make of the list, beside what the list says: seen now, not when the bills are out. */
 function Ahead({ ahead, port }: { ahead: Forecast; port: StaffPort }) {
-  const { t, comma } = useI18n();
+  const words = useI18n();
+  const { t } = words;
   const f = useFormat();
   const [all, setAll] = useState(false);
   const money = (cents: number) => f.money(cents / 100);
@@ -192,7 +195,7 @@ function Ahead({ ahead, port }: { ahead: Forecast; port: StaffPort }) {
               <>
                 <Line icon="circle-alert">{t("import.ahead.differs", { n: ahead.differs.length, a: money(ahead.list), b: money(ahead.same) })}</Line>
                 <ul className="im-differs">
-                  {(all ? ahead.differs : ahead.differs.slice(0, 5)).map((d) => <li key={d.lines.join()}><span className="ln">{t("import.ahead.line", { l: linesText(d.lines, comma) })}</span><span>{t("import.ahead.list")} <Sum of={fromCents(d.list)} /></span><span>{t("import.ahead.sheet")} <Sum of={fromCents(d.sheet)} /></span></li>)}
+                  {(all ? ahead.differs : ahead.differs.slice(0, 5)).map((d) => <li key={d.lines.join()}><span className="ln">{t("import.ahead.line", { l: linesText(d.lines, words) })}</span><span>{t("import.ahead.list")} <Sum of={fromCents(d.list)} /></span><span>{t("import.ahead.sheet")} <Sum of={fromCents(d.sheet)} /></span></li>)}
                 </ul>
                 {ahead.differs.length > 5 ? <p><Btn kind="quiet" onClick={() => setAll(!all)}>{all ? t("import.check.fewer") : t("import.check.more", { n: ahead.differs.length - 5 })}</Btn></p> : null}
                 <p className="mut">{t("import.ahead.which")}</p>

@@ -14,6 +14,7 @@
   "import.field.house": "Numéro de rue",
   "import.field.zip": "Code postal",
   "import.field.town": "Ville",
+  "import.field.place": "Code postal et ville",
   "import.field.country": "Pays",
   "import.field.kind": "Type d’adhésion",
   "import.field.joined": "Date d’adhésion",
@@ -71,6 +72,7 @@
   "import.col.some": "{n} sur {of} reprises",
   "import.col.noHead": "Colonne {n}",
   "import.col.pick": "Que contient « {c} » ?",
+  "import.col.which": "Cela peut être deux choses. Laquelle ?",
   "import.col.none": "Non repris",
   "import.col.change": "Modifier",
   "import.col.changeWho": "Modifier « {c} »",
@@ -89,6 +91,7 @@
     "other": "Colonnes laissées de côté : {list}"
   },
   "import.col.healthSub": "Cela parle de la santé de quelqu’un. La liste des adhérents n’a pas de place pour cela, et ce n’est pas repris.",
+  "import.col.stateSub": "C’est un numéro que l’État donne à une personne. Une association n’en a pas besoin, et il n’est pas repris.",
   "import.check.title": "Vérifier",
   "import.check.first": "les erreurs d’abord",
   "import.check.none": "Rien à corriger.",
@@ -116,9 +119,13 @@
     "one": "Pas de nom de famille. Cette ligne est illisible et reste de côté.",
     "other": "Pas de nom de famille. Ces lignes sont illisibles et restent de côté."
   },
+  "import.f.name_long": {
+    "one": "Le nom de famille peut être le premier caractère ou les deux premiers.",
+    "other": "Dans ces noms, le nom de famille peut être le premier caractère ou les deux premiers."
+  },
   "import.f.bad_born": {
-    "one": "Ce jour n’existe pas. La ligne reste de côté.",
-    "other": "Ces dates de naissance n’existent pas dans le calendrier. Les lignes restent de côté."
+    "one": "Cette date de naissance est impossible. La ligne reste de côté.",
+    "other": "Ces dates de naissance sont impossibles. Les lignes restent de côté."
   },
   "import.f.twice": "La même personne est aussi à la ligne {who}.",
   "import.f.twiceMany": {
@@ -130,8 +137,8 @@
     "other": "Des personnes de ces noms sont déjà ici, et aucune date de naissance ne permet de les distinguer."
   },
   "import.f.no_joined": {
-    "one": "On ne sait pas depuis quand. La cotisation a besoin d’un jour.",
-    "other": "Il n’y a pas de date d’adhésion. La cotisation en a besoin."
+    "one": "La date d’adhésion manque ou est illisible. La cotisation en a besoin.",
+    "other": "Les dates d’adhésion manquent ou sont illisibles. La cotisation en a besoin."
   },
   "import.f.bad_left": {
     "one": "Ce dernier jour n’existe pas. L’adhésion continue.",
@@ -147,15 +154,15 @@
   },
   "import.f.mail_shared": {
     "one": "Une adresse e-mail pour {n} personne. {who} se connecte avec.",
-    "other": "Une adresse e-mail pour {n} personnes. {who} se connecte avec ; les autres sont dans la liste."
+    "other": "Une adresse e-mail pour {n} personnes. {who} se connecte avec. Les autres y reçoivent aussi leurs messages, mais ne peuvent pas se connecter avec."
   },
   "import.f.mail_sharedMany": {
-    "one": "{n} adresse e-mail est partagée. La personne qui paie se connecte avec ; les autres sont dans la liste.",
-    "other": "{n} adresses e-mail sont partagées. Dans chaque foyer, la personne qui paie se connecte avec ; les autres sont dans la liste."
+    "one": "{n} adresse e-mail est partagée. La personne qui paie se connecte avec. Les autres y reçoivent aussi leurs messages, mais ne peuvent pas se connecter avec.",
+    "other": "{n} adresses e-mail sont partagées. Dans chaque foyer, la personne qui paie se connecte avec. Les autres y reçoivent aussi leurs messages, mais ne peuvent pas se connecter avec."
   },
   "import.f.mail_taken": {
-    "one": "Quelqu’un se connecte déjà ici avec cette adresse. Elle est gardée seulement pour écrire.",
-    "other": "Des personnes se connectent déjà ici avec ces adresses. Elles sont gardées seulement pour écrire."
+    "one": "Quelqu’un se connecte déjà ici avec cette adresse. Les messages de l’adhérent y sont envoyés, mais il ne peut pas se connecter avec.",
+    "other": "Des personnes se connectent déjà ici avec ces adresses. Les messages des adhérents y sont envoyés, mais ils ne peuvent pas se connecter avec."
   },
   "import.f.bad_number": {
     "one": "Ce n’est pas un numéro d’adhérent. Un nouveau est attribué.",
@@ -176,6 +183,14 @@
   "import.f.new_kind": {
     "one": "Ce type d’adhésion n’existe pas encore. {n} personne l’a.",
     "other": "Ce type d’adhésion n’existe pas encore. {n} personnes l’ont."
+  },
+  "import.f.bad_tick": {
+    "one": "Cela ne veut dire ni oui ni non. La personne n’est pas mise dans « {v} ».",
+    "other": "Ces cellules ne disent ni oui ni non. Les personnes ne sont pas mises dans « {v} »."
+  },
+  "import.f.not_read": {
+    "one": "Ce contenu n’est pas compris. « {f} » reste vide.",
+    "other": "Ces cellules ne sont pas comprises. « {f} » y reste vide."
   },
   "import.f.home_no_payer": {
     "one": "Pour ce foyer, la liste ne dit pas qui paie.",
@@ -202,6 +217,10 @@
     "one": "Ce devrait être un montant.",
     "other": "Ce devraient être des montants."
   },
+  "import.f.other_money": {
+    "one": "Ce montant n’est pas dans la monnaie de l’association. Il n’est pas repris.",
+    "other": "Ces montants ne sont pas dans la monnaie de l’association. Ils ne sont pas repris."
+  },
   "import.f.free": {
     "one": "La liste dit que cette personne ne paie rien.",
     "other": "La liste dit que ces personnes ne paient rien."
@@ -218,6 +237,10 @@
     "one": "Ce numéro de compte n’est pas juste. Paiement par virement jusqu’à ce que vous ayez le bon.",
     "other": "Ces numéros de compte ne sont pas justes. Paiement par virement jusqu’à ce que vous ayez les bons."
   },
+  "import.f.no_iban": {
+    "one": "Ce numéro de compte n’est pas un IBAN. Demandez l’IBAN : il commence par deux lettres et figure sur le relevé bancaire. Paiement par virement jusqu’à ce que vous l’ayez.",
+    "other": "Ces numéros de compte ne sont pas des IBAN. Demandez les IBAN : ils commencent par deux lettres et figurent sur les relevés bancaires. Paiement par virement jusqu’à ce que vous les ayez."
+  },
   "import.f.iban_country": {
     "one": "Aucun prélèvement n’est possible sur un compte de ce pays. Paiement par virement.",
     "other": "Aucun prélèvement n’est possible sur des comptes de ces pays. Paiement par virement."
@@ -225,8 +248,8 @@
   "import.f.two_accounts": "Deux comptes pour une même personne qui paie. Celui qui se termine par {who} est utilisé.",
   "import.f.two_accountsMany": "Des personnes qui paient ont deux comptes. Leur propre compte est utilisé.",
   "import.f.mandate_old": {
-    "one": "Dernière utilisation ce jour-là. Un mandat prend fin après trois ans sans utilisation : paiement par virement jusqu’à la signature d’un nouveau.",
-    "other": "Ces mandats n’ont pas été utilisés pendant trois ans et ont pris fin. Paiement par virement jusqu’à la signature de nouveaux."
+    "one": "Rien n’a été prélevé depuis ce jour. Un mandat prend fin après trois ans sans utilisation, et celui-ci est trop ancien pour le prochain prélèvement. Paiement par virement jusqu’à la signature d’un nouveau.",
+    "other": "Un mandat prend fin après trois ans sans utilisation, et ceux-ci sont trop anciens pour le prochain prélèvement. Paiement par virement jusqu’à la signature de nouveaux."
   },
   "import.f.bad_reference": {
     "one": "Cette référence est prise, ou une banque la refuserait. Une nouvelle est créée.",
@@ -237,27 +260,29 @@
     "other": "Ce devraient être des montants. Rien n’est noté comme dû."
   },
   "import.f.credit": {
-    "one": "L’association doit cette somme à cette personne. Une première facture ne peut pas la contenir.",
-    "other": "L’association doit quelque chose à ces personnes. Une première facture ne peut pas le contenir."
+    "one": "L’association doit cette somme à cette personne. La première facture ne peut pas la déduire.",
+    "other": "L’association doit quelque chose à ces personnes. Les premières factures ne peuvent pas le déduire."
   },
   "import.way.noBirthday": "Importer sans date de naissance",
   "import.way.another": "C’est quelqu’un d’autre",
   "import.way.addPayer": "Ajouter comme personne qui paie",
   "import.way.noLess": "Pas de cotisation réduite",
-  "import.way.without": "D’accord",
+  "import.way.full": "La cotisation entière dès maintenant",
   "import.way.merge": "En faire une seule personne",
   "import.way.both": "Ce sont deux personnes",
   "import.way.same": "C’est la même personne",
-  "import.way.new": "D’accord",
-  "import.way.year": "Depuis le début de cette année",
+  "import.way.new": "Attribuer un nouveau numéro",
+  "import.way.newRef": "Créer une nouvelle référence",
+  "import.way.year": "Depuis le début de l’année de l’association",
   "import.way.today": "Depuis aujourd’hui",
-  "import.way.stays": "D’accord",
-  "import.way.cut": "D’accord",
-  "import.way.right": "D’accord",
+  "import.way.stays": "L’adhésion continue",
+  "import.way.cut": "Couper la fin",
+  "import.way.shared": "Partager l’adresse",
+  "import.way.mailOnly": "Seulement pour les messages",
   "import.way.make": "Créer",
   "import.way.leave": "Laisser de côté",
   "import.way.adult": "Prendre le premier adulte",
-  "import.way.own": "D’accord",
+  "import.way.own": "Prendre ce seul compte",
   "import.way.later": "Régler plus tard",
   "import.way.self": "La personne paie pour elle-même",
   "import.way.each": "Chaque personne paie pour elle-même",
@@ -267,9 +292,14 @@
   "import.way.sheet": "Suivre la grille des cotisations",
   "import.way.free": "Laisser gratuit",
   "import.way.other": "Cotisation réduite, sans le motif",
-  "import.way.none": "D’accord",
   "import.way.transfer": "Par virement pour l’instant",
   "import.way.noOpen": "Rien n’est dû",
+  "import.way.noSum": "Sans ce montant",
+  "import.way.empty": "Laisser vide",
+  "import.way.is_out": "Pas dans « {v} »",
+  "import.way.is_in": "Dans « {v} »",
+  "import.way.one_sign": "Le premier caractère",
+  "import.way.two_signs": "Les deux premiers",
   "import.way.noMail": "Sans adresse",
   "import.way.note": "Garder comme note",
   "import.way.since": "Depuis le {d}",
@@ -337,6 +367,7 @@
   },
   "import.go.on": "Continuer",
   "import.go.away": "Jusqu’à votre premier appel de cotisations, vous pouvez supprimer tout l’import.",
+  "import.go.long": "Laissez cette fenêtre ouverte et l’ordinateur allumé. Si tout s’arrête, reprenez plus tard le même fichier, donnez les mêmes réponses et continuez.",
   "import.loose": "Cette liste est trop longue pour que le navigateur la garde. Si vous rechargez la page, reprenez le fichier.",
   "import.ahead.title": "Votre premier appel de cotisations",
   "import.ahead.none": "La grille des cotisations est encore vide, donc personne ne peut dire ce que donnera le premier appel. Saisissez vos cotisations avant le premier appel.",
@@ -414,12 +445,13 @@
     "other": "L’import de {n} personnes n’a pas été annulé jusqu’au bout ({d})."
   },
   "import.half.finish": "Annuler le reste",
-  "import.twice.title": "Vous avez déjà importé ce fichier, le {d}.",
+  "import.twice.title": "Ce fichier a déjà été importé, le {d}.",
   "import.twice.all": "Toutes les personnes de cette liste sont déjà ici.",
   "import.twice.say": {
     "one": "{n} personne est déjà ici. Rien n’a été modifié.",
     "other": "Les {n} personnes sont déjà ici. Rien n’a été modifié."
   },
+  "import.twice.same": "Rien n’a été modifié.",
   "import.twice.out": {
     "one": "{n} ligne est illisible.",
     "other": "{n} lignes sont illisibles."
@@ -456,7 +488,7 @@
   "import.step.open": "Montants dus",
   "import.out.title": "Annulation en cours",
   "import.out.say": "Tout ce qui est venu avec la liste disparaît.",
-  "import.out.of": "{n} sur {of} lignes supprimées",
+  "import.out.of": "{n} éléments annulés sur {of}",
   "import.cut.in": "L’import s’est arrêté en cours de route",
   "import.cut.say": "Ce qui est importé est gardé. Continuez, et personne n’est importé deux fois.",
   "import.cut.none": "Rien n’a encore été enregistré.",

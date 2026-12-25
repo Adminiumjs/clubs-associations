@@ -8,6 +8,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { bringIn, Stopped, takeBack, type BringIn, type Import, type Progress } from "../../staff/ports/import.ts";
 import { changed } from "../../staff/state.ts";
 import type { Choices } from "./logic/check.ts";
+import type { Asks } from "./logic/fields.ts";
 import type { Plan } from "./logic/plan.ts";
 import type { Sheet } from "./logic/sheet.ts";
 
@@ -17,6 +18,8 @@ export interface List extends Choices {
   name: string;
   sheet: Sheet;
   print: string;
+  /** Columns that can be two things, until somebody says which. */
+  asks: Asks;
 }
 export type Work =
   | { is: "none" }
@@ -72,7 +75,7 @@ export function clear(): void {
   put(null);
   if (!["in", "out"].includes(desk.get().work.is)) desk.set({ work: { is: "none" } });
 }
-export const change = (patch: Partial<Choices>): void => {
+export const change = (patch: Partial<Choices & Pick<List, "asks">>): void => {
   const { list } = desk.get();
   if (list !== null) put({ ...list, ...patch });
 };

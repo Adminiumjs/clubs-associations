@@ -10,7 +10,10 @@
 .jy :is(.im-cols, .im-faults, .im-before, .im-differs, .im-other) > li:first-child { border-top: 0; }
 .jy .im-cols :is(.from, .ex) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jy .im-cols select { width: 100%; }
-.jy .im-faults > li { display: grid; grid-template-columns: 74px minmax(0, 190px) minmax(0, 1fr) minmax(0, 290px); gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-strong); }
+.jy .im-cols > .ask { padding-block: 12px; background: var(--surface-2); padding-inline: 12px; }
+.jy .im-cols > .ask .from { overflow-wrap: anywhere; white-space: normal; }
+.jy .im-cols .which { grid-column: 3 / -1; gap: 8px; }
+.jy .im-faults > li { display: grid; grid-template-columns: 58px minmax(0, 130px) minmax(0, 1fr) minmax(0, 270px); gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-strong); }
 .jy .im-faults .who { overflow-wrap: anywhere; }
 .jy .im-faults .what { display: flex; flex-direction: column; align-items: flex-start; }
 .jy .im-faults .cell { overflow-wrap: anywhere; }
@@ -42,6 +45,7 @@
   .jy .im-cols .to { grid-area: 2 / 1; }
   .jy .im-cols .ex { grid-area: 3 / 1; }
   .jy .im-cols .btn { grid-area: 1 / 2 / span 3; }
+  .jy .im-cols .which { grid-area: 4 / 1 / auto / span 2; }
   .jy .im-faults > li { grid-template-columns: 54px minmax(0, 1fr); }
   .jy .im-faults :is(.what, .do) { grid-column: 1 / -1; }
   .jy .im-faults .do { justify-content: flex-start; }

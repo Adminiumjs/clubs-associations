@@ -72,7 +72,9 @@ for (const [engine, there] of ENGINES)
       expect((await bringIn(nils, done.plan, options)).id).toBe(a.id);
       expect(await counts()).toEqual(after);
       const again = await look(nils, small("two.club-proof.dev").text);
-      expect([again.done.count.members, again.done.count.here, await otherwise(nils, again.done.here)]).toEqual([0, 12, []]);
+      expect([again.done.count.members, again.done.count.here]).toEqual([0, 12]);
+      // Number 1 was Olga's already, so the first on the list got the next free one: that is all that differs.
+      expect((await otherwise(nils, again.done.here)).map((x) => [x.line, x.what.map((w) => [w.said, w.list])])).toEqual([[2, [["number", "1"]]]]);
       await quiet(mails);
       expect(await whyNot(nils, a.id)).toBeNull();
       await takeBack(nils, a.id);

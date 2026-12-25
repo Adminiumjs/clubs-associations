@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractProblems, parseContract, screenKindOf, type SkinContract } from "@adminiumjs/skin-kit";
-import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { describe, expect, it } from "vitest";
 
 import { ICONS } from "../components/icons.ts";
@@ -53,5 +53,28 @@ describe("the skin contract", () => {
   it("is the one the manifest says the members' side speaks", () => {
     const sides = (buildManifest() as unknown as { frontends: { side: string; skin?: unknown }[] }).frontends;
     expect(sides.map((s) => [s.side, s.skin])).toEqual([["staff", undefined], ["customer", { contract: "1.0" }]]);
+  });
+});
+
+describe("the example skin", () => {
+  const files = read<{ addOn: { skin: { assets: string[] } } }>("skins/pennant/manifest.json").addOn.skin.assets;
+  type Skin = { slots: Record<string, { c: unknown[] }>; of: unknown };
+  const pennant = () => read<Skin>("skins/pennant/skin.json");
+  it("fits", () => {
+    expect(checkSkin(contract, pennant(), files).problems).toEqual([]);
+  });
+  const refused: [string, (s: Skin) => void][] = [
+    ["a link that runs a script", (s) => s.slots["footer"]!.c.push({ t: "link", to: "javascript:alert(1)", text: "{phoneText}" })],
+    ["a link to another site", (s) => s.slots["footer"]!.c.push({ t: "link", to: "//evil.example/x", text: "{phoneText}" })],
+    ["a field to type in", (s) => s.slots["header"]!.c.push({ t: "input", name: "pin" })],
+    ["the legal links", (s) => { s.slots["legal"] = { c: [] }; }],
+    ["something the slot is not given", (s) => s.slots["footer"]!.c.push({ t: "text", text: "{email}" })],
+    ["a header with no way to one's language", (s) => { s.slots["header"] = { t: "stack", c: [{ t: "text", text: "{brand.name}" }] } as never; }],
+    ["another major", (s) => { s.of = { app: KEY, contract: "2.0" }; }],
+  ];
+  it.each(refused)("is refused with %s", (_name, change) => {
+    const skin = pennant();
+    change(skin);
+    expect(checkSkin(contract, skin, files).ok).toBe(false);
   });
 });

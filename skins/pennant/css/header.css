@@ -1,0 +1,7 @@
+.wrap{background-color:var(--accent);color:var(--accent-fg);padding-block-end:18px;background-image:conic-gradient(from -30deg at 50% 100%,var(--bg) 0 60deg,transparent 60deg);background-size:28px 14px;background-position:0 100%;background-repeat:repeat-x}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-inline-size:1200px;margin-inline:auto;padding-block:8px;padding-inline:32px}
+.brand{color:var(--accent-fg);font-family:var(--font-heading);font-size:22px;font-weight:800;text-decoration:none;min-block-size:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+@container jersey (max-width: 899px){
+.bar{padding-inline:16px}
+.brand{font-size:19px}
+}

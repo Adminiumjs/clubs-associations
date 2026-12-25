@@ -206,6 +206,23 @@ describe("one member", () => {
     expect(rows(world, "proofs")).toHaveLength(before + 1);
     expect(rows(world, "proofs").at(-1)).toMatchObject({ what: "student", valid_until: "2027-09-30", remind_on: "2027-09-02" });
   });
+  it("is linked with the staff account they sign in with, one account to one person", async () => {
+    const { page, world } = await member("Hoffmann", "Lena", "lena");
+    const mine = () => personOf(world, "Hoffmann", "Lena")["user_id"] ?? null;
+    const account = mine();
+    const set = async (who: string) => {
+      await press(control(page, /^Change/));
+      await press(control(dialog(), "Works here: their staff account"));
+      // Nobody else's account is offered.
+      expect([...dialog().querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Does not work here", "Lena Hoffmann"]);
+      await type(field(dialog(), "Signs in as"), who);
+      await press(control(dialog(), "Save"));
+    };
+    await set("");
+    expect(mine()).toBeNull();
+    await set(String(account));
+    expect(mine()).toBe(account);
+  });
   it("is put back on the list by the board alone", async () => {
     const { world } = await openStaff("today", { as: "petra" });
     const grace = memberOf(world, "Okafor", "Grace");

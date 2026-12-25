@@ -14,7 +14,7 @@ import { today, type StaffPort } from "../../staff/port.ts";
 import { ageOf, birthdayAt, canTakeBack, checkGuardian, confirmNotice, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Back, Died, Membership, Menu, Notice, OtherDay, Parent, Photos, PlaceEnds, Places, Proof, Strike, TakeBack, type Act } from "./acts.tsx";
+import { Back, Died, Membership, Menu, Notice, OtherDay, Parent, Photos, PlaceEnds, Places, Proof, SignsInAs, Strike, TakeBack, type Act } from "./acts.tsx";
 import { StruckLetter } from "./Letter.tsx";
 import { Happened, Office, Part, PersonSheet, registerOf, saved, To, ToBtn, Trouble, WriteTo } from "./parts.tsx";
 
@@ -147,7 +147,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const props = { port, all, member, person, onClose: () => setAct(null) };
   const sheet = act === null ? null : typeof act === "object" ? <PlaceEnds {...props} place={act.ends} />
     : act === "menu" ? <Menu {...props} onPick={setAct} /> : act === "person" ? <PersonSheet {...props} /> : act === "membership" ? <Membership {...props} /> : act === "places" ? <Places {...props} /> : act === "photos" ? <Photos {...props} />
-      : act === "parent" ? <Parent {...props} /> : act === "notice" ? <Notice {...props} /> : act === "strike" ? <Strike {...props} /> : act === "died" ? <Died {...props} /> : act === "back" ? <Back {...props} /> : act === "takeBack" ? <TakeBack {...props} /> : act === "proof" ? <Proof {...props} /> : open === undefined ? null : <OtherDay {...props} notice={open} />;
+      : act === "parent" ? <Parent {...props} /> : act === "notice" ? <Notice {...props} /> : act === "strike" ? <Strike {...props} /> : act === "died" ? <Died {...props} /> : act === "back" ? <Back {...props} /> : act === "takeBack" ? <TakeBack {...props} /> : act === "proof" ? <Proof {...props} /> : act === "signsIn" ? <SignsInAs {...props} /> : open === undefined ? null : <OtherDay {...props} notice={open} />;
 
   const sentStruck = more.mails.find((m) => (m["kind"] === "struck" || m["kind"] === "struck_child") && String(m["created_at"]).slice(0, 10) >= (last ?? on));
   const ended = state === "struck" || state === "excluded";

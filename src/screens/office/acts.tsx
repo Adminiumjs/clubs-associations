@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import { useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Choose, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { PHOTO_ANSWERS } from "../../components/club.tsx";
 import { lastDay, noticeRule } from "../../data/notice.ts";
@@ -13,10 +14,11 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
+import { useAsync } from "../../state/useAsync.ts";
 import { activeOf, Ask, FindPerson, Line, saved } from "./parts.tsx";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
-export type Act = "menu" | "person" | "membership" | "places" | "photos" | "parent" | "notice" | "strike" | "died" | "back" | "day" | "takeBack" | "proof" | { ends: Row };
+export type Act = "menu" | "person" | "membership" | "places" | "photos" | "parent" | "notice" | "strike" | "died" | "back" | "day" | "takeBack" | "proof" | "signsIn" | { ends: Row };
 export interface ActProps { port: StaffPort; all: Register; member: Row; person: Row; onClose: () => void }
 const nameIn = (p: Row) => str(p["first_name"]) ?? nameOf(p);
 
@@ -37,6 +39,7 @@ export function Menu({ port, all, member, person, onClose, onPick }: ActProps & 
         {child ? go("parent", t("office.menu.parent")) : null}
         {isHere(member) ? go("membership", t("office.menu.membership")) : null}
         {isHere(member) && port.me().can("proofs", "create") ? go("proof", t("office.menu.proof")) : null}
+        {isHere(member) ? go("signsIn", t("office.menu.signsIn")) : null}
         {member["state"] === "active" ? go("notice", t("office.menu.notice")) : null}
         {isHere(member) && port.me().roles.includes("board") ? go("strike", t("office.menu.strike")) : null}
         {member["state"] !== "died" && isHere(member) ? go("died", t("office.menu.died")) : null}
@@ -281,6 +284,26 @@ export function Proof({ port, member, person, onClose }: ActProps) {
       <Choose stack label={t("office.proof.what")} value={what} onPick={setWhat} list={(["student", "unemployed", "disabled"] as const).map((value) => ({ value, label: t(`office.proof.${value}`) }))} />
       <TextField label={t("office.proof.until")} hint={t("office.proof.untilHint")} type="date" min={on} value={until} error={until !== "" && until < on ? t("office.proof.over") : undefined} onChange={(e) => setUntil(e.target.value)} />
       <Line icon="eye-off">{t("office.proof.noPaper")}</Line>
+    </Ask>
+  );
+}
+/** Which staff account is this person's: their certificate, their groups and what they hand over are found by it. It opens nothing. */
+export function SignsInAs({ port, all, person, onClose }: ActProps) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const read = useAsync(() => port.signIns(), [port]);
+  const [who, setWho] = useState(str(person["user_id"]) ?? "");
+  if (read.status !== "ready") return <Sheet title={t("office.signsIn.title", { name: nameIn(person) })} onClose={onClose}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Sheet>;
+  const taken = new Set([...all.people.values()].filter((p) => p["id"] !== person["id"]).map((p) => str(p["user_id"])));
+  const free = (read.value ?? []).filter((s) => !taken.has(s.id));
+  const save = () => void saving.run(async () => {
+    await change(port, "people", person, { user_id: who === "" ? null : who });
+    saved(t("office.saved"));
+    onClose();
+  });
+  return (
+    <Ask title={t("office.signsIn.title", { name: nameIn(person) })} go={t("common.save")} saving={saving} onGo={save} onClose={onClose}>
+      <SelectField label={t("office.signsIn.who")} hint={t("office.signsIn.hint")} value={who} onChange={(e) => setWho(e.target.value)} options={[{ value: "", label: t("office.signsIn.nobody") }, ...free.map((s) => ({ value: s.id, label: s.name }))]} />
     </Ask>
   );
 }

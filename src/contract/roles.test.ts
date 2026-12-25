@@ -89,6 +89,10 @@ for (const [engine, there] of ENGINES)
       for (const table of ["dues", "payments", "entries", "debit_files", "bank_lines", "donations", "certificate_notes"]) no(await as("secretary").get(co.url(table)));
       no(await as("secretary").get(co.url("mandates")));
       ok(await co.change(as("secretary"), "people", the.mother.person["id"], { street: "Lindenweg 2" }));
+      ok(await co.change(as("secretary"), "people", the.mother.person["id"], { user_id: co.staff.board.id }));
+      expect((await co.row("people", the.mother.person["id"]))["user_id"]).toBe(co.staff.board.id);
+      no(await co.change(as("treasurer"), "people", the.mother.person["id"], { user_id: co.staff.treasurer.id }));
+      ok(await co.change(as("secretary"), "people", the.mother.person["id"], { user_id: null }));
       // An account from a paper form goes in, and what comes back does not say it.
       const typed = ok(await co.save(as("secretary"), "mandates", { payer_id: the.mother.person["id"], reference: "PAPER-1", typed_holder: "Jana Berg", typed_iban: IBANS[1], typed_last4: IBANS[1].slice(-4), signed_on: "2027-01-08", how: "paper" }), 201);
       expect(JSON.stringify(typed.data)).not.toContain(IBANS[1]);

@@ -31,6 +31,8 @@ beforeEach(() => {
   const dolphins = world.rows.get("groups")!.find((g) => g["name"] === "Dolphins")!;
   // Tuesday's training, two days after the sample's own Monday evening.
   id = String(world.rows.get("trainings")!.find((t) => t["group_id"] === dolphins["id"] && t["state"] === "planned" && String(t["starts_at"]) > "2027-03-01")!["id"]);
+  // The sample has a child off for the dentist; here every list starts untouched.
+  world.rows.set("attendance", world.rows.get("attendance")!.filter((a) => String(a["training_id"]) !== id));
 });
 const saved = () => world.rows.get("attendance")!.filter((a) => String(a["training_id"]) === id);
 const here = () => saved().filter((a) => a["mark"] === "here").length;

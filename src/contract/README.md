@@ -13,6 +13,7 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `doors`, `roles` | Who reads and writes what: at every public door, and in every role |
 | `keeping` | What the night deletes, and what it leaves alone |
 | `large` | A year's fees for two thousand members. Only with `CONTRACT_LARGE=1` |
+| `large-meeting` | Two thousand four hundred members invited to one meeting, with a stop in the middle. Only with `CONTRACT_LARGE=1` |
 | `office`, `money`, `meetings`, `book`, `sport`, `member`, `import` | One a part of the app, with its screens |
 
 | Variable | |

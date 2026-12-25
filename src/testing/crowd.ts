@@ -1,6 +1,6 @@
 /**
  * Two thousand members, written straight into the app's tables as an import would leave them: typed in one by one through the
- * server they would take an hour. Only `src/contract/large.test.ts` asks for them.
+ * server they would take an hour. Only the files `src/contract/large*.test.ts` ask for them.
  */
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -17,9 +17,10 @@ const FIRST = 100_000;
 // Not the club's own: its bank file refuses to debit itself.
 const IBAN = "DE02120300000000202051";
 
-function crowd(kind: number, swimming: number): [table: string, columns: string[], rows: Value[][]][] {
-  const each = <T>(n: number, row: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => row(i + 1));
-  const at = "2026-12-01 00:00:00";
+type Rows = [table: string, columns: string[], rows: Value[][]];
+const each = <T>(n: number, row: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => row(i + 1));
+const at = "2026-12-01 00:00:00";
+function crowd(kind: number, swimming: number): Rows[] {
   // The payers are grown up, whoever is paid for is a child of one of them.
   const born = (i: number) => (i <= PAYERS ? 1950 + (i % 50) : 2012 + (i % 8));
   return [
@@ -31,9 +32,23 @@ function crowd(kind: number, swimming: number): [table: string, columns: string[
 }
 const LINK = "UPDATE clubs_people SET mandate_id = id, has_mandate = 1 WHERE id IN (SELECT payer_id FROM clubs_mandates)";
 
-export async function seedCrowd(engine: Engine, port: number, database: string, kind: number, swimming: number): Promise<void> {
+/** Grown-ups with an address and without one, and children whose parent is among the first of them; every third parent has two. */
+export const INVITED = { MAILED: 2_000, POSTED: 50, CHILDREN: 350, PARENTS: 250 };
+function invited(kind: number): Rows[] {
+  const { MAILED, POSTED, CHILDREN, PARENTS } = INVITED;
+  const grown = MAILED + POSTED;
+  const born = (i: number) => (i <= grown ? 1950 + (i % 50) : 2012 + (i % 8));
+  const parent = (child: number) => FIRST + 1 + ((child - 1) % PARENTS);
+  return [
+    ["people", ["id", "created_at", "first_name", "last_name", "name", "email", "born_on", "birth_year", "help_ok", "announce_ok", "has_mandate"], each(grown + CHILDREN, (i) => [FIRST + i, at, "Person", String(i), `Person ${String(i)}`, i <= MAILED ? `person${String(i)}@club-proof.dev` : null, `${String(born(i))}-05-06`, born(i), false, true, 0])],
+    ["guardian_links", ["id", "created_at", "guardian_id", "person_id", "guardian_name", "person_name", "state", "guardian_proved_at", "office_confirmed_at"], each(CHILDREN, (i) => [FIRST + i, at, parent(i), FIRST + grown + i, `Person ${String(parent(i) - FIRST)}`, `Person ${String(grown + i)}`, "active", at, at])],
+    ["members", ["id", "created_at", "number_seq", "person_id", "kind_id", "state", "joined_on", "photo_website", "photo_press", "photo_social", "person_name", "birth_year"], each(grown + CHILDREN, (i) => [FIRST + i, at, FIRST + i, FIRST + i, kind, "active", "2020-01-01", false, false, false, `Person ${String(i)}`, born(i)])],
+  ];
+}
+export const seedCrowd = (engine: Engine, port: number, database: string, kind: number, swimming: number): Promise<void> => seed(engine, port, database, crowd(kind, swimming), LINK);
+export const seedInvited = (engine: Engine, port: number, database: string, kind: number): Promise<void> => seed(engine, port, database, invited(kind));
+async function seed(engine: Engine, port: number, database: string, sets: readonly Rows[], after?: string): Promise<void> {
   const load = createRequire(join(ADMINIUM_REPO, "apps", "e2e", "package.json"));
-  const sets = crowd(kind, swimming);
   if (engine === "sqlite") {
     const Database = load("better-sqlite3") as new (file: string) => { pragma: (s: string) => void; exec: (s: string) => void; prepare: (s: string) => { run: (...v: Value[]) => void }; close: () => void };
     const db = new Database(join(tmpdir(), `adminium-e2e-source-sqlite-${String(port)}.db`));
@@ -43,7 +58,7 @@ export async function seedCrowd(engine: Engine, port: number, database: string, 
       const put = db.prepare(`INSERT INTO clubs_${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
       for (const row of rows) put.run(...row.map((v) => (typeof v === "boolean" ? Number(v) : v)));
     }
-    db.exec(LINK);
+    if (after !== undefined) db.exec(after);
     db.exec("COMMIT");
     return db.close();
   }
@@ -58,12 +73,12 @@ export async function seedCrowd(engine: Engine, port: number, database: string, 
         const part = rows.slice(i, i + 500);
         await client.query(`INSERT INTO clubs_${table} (${columns.join(",")}) VALUES ${part.map((_, r) => `(${columns.map((_c, c) => `$${String(r * columns.length + c + 1)}`).join(",")})`).join(",")}`, part.flat());
       }
-    await client.query(LINK);
+    if (after !== undefined) await client.query(after);
     return client.end();
   }
   const mysql = load("mysql2/promise") as { createConnection: (o: { uri: string }) => Promise<{ query: (s: string, v?: unknown[]) => Promise<unknown>; end: () => Promise<void> }> };
   const connection = await mysql.createConnection({ uri: url.toString() });
   for (const [table, columns, rows] of sets) await connection.query(`INSERT INTO clubs_${table} (${columns.join(",")}) VALUES ?`, [rows]);
-  await connection.query(LINK);
+  if (after !== undefined) await connection.query(after);
   await connection.end();
 }

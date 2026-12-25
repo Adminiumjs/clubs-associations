@@ -11,7 +11,7 @@ import { num, str, yes } from "../data/rows.ts";
 import { formatFor } from "../i18n/format.ts";
 import { deskOf, type Desk } from "../screens/meetings/desk.ts";
 import { comes, freeProxy, gives, leaves, parentComes, votesHere, type Seat } from "../screens/meetings/logic/door.ts";
-import { toText, withNote } from "../screens/meetings/logic/sheet.ts";
+import { toText, withNote, wordingText } from "../screens/meetings/logic/sheet.ts";
 import { write, writeNext, type Written } from "../screens/meetings/logic/write.ts";
 import type { StaffPort } from "../staff/port.ts";
 import {
@@ -26,6 +26,11 @@ const said = (work: Promise<unknown>): Promise<string> => work.then(() => "taken
 const is = (column: string, value: unknown) => ({ where: [{ column, op: "eq" as const, value }] });
 /** The words of the pages are their own business: here a key and its values say enough. */
 const words = { t: ((key: string, v: Row = {}) => [key, ...Object.values(v)].join(" ")) as never, list: (x: readonly string[]) => x.join(", ") };
+
+/** As long as a whole part of the statutes: nothing of it is cut on its way. */
+const [OLD, NEW] = ["four", "five"].map((n) => Array.from({ length: 60 }, (_, i) => `(${String(i + 1)}) The board has ${n} people, elected by the meeting for two years; "until" & <after> that they stay.`).join("\n")) as [string, string];
+/** What a mail says, without the marks and breaks of its lines. */
+const wordsOf = (text: string): string => text.replace(/^\s*>\s?/gm, "").replace(/\s+/g, " ");
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
@@ -94,7 +99,10 @@ for (const [engine, there] of ENGINES)
       await petra!.update("settings", String(club["id"]), { vote_from_age: 16, guardian_votes: true });
       expect(await said(invite(lena!, meeting))).toBe("missing");
       const [open] = missingIn(await items());
-      await saveItem(lena!, meeting, open!, { text: "§ 8 The board has five people." });
+      // The new wording alone is not enough: whoever is asked reads what stands there today as well.
+      await saveItem(lena!, meeting, open!, { text: `New:\n> ${NEW}` });
+      expect(await said(invite(lena!, meeting))).toBe("missing");
+      await saveItem(lena!, meeting, open!, { text: wordingText({ old: OLD, new: NEW }, { today: "Today:", proposed: "New:" }) });
       const rules = await rulesOf(lena!);
       const plan = planOf(await everybody(lena!, rules), rules, "2027-02-19", "2027-01-11");
       // Whole days, and a letter three days on its way: 19 Feb less 14 clear days is 4 Feb; a letter goes out on 1 Feb.
@@ -121,6 +129,11 @@ for (const [engine, there] of ENGINES)
       expect([...mailed.keys()].sort()).toEqual(["petra", "lena", "nils", "karim", "selin", "hermann", "sara", "jonas"].map((k) => String(m[k]!.person["id"])).sort());
       // What the list says is so: whoever reads "sent" there finds the mail in the post box.
       expect([(await told("selin")).length, (await told("greta")).length]).toEqual([1, 0]);
+      // Every word that is decided on stands in the mail itself, whoever it goes to; a parent's says for whom it is.
+      const invitations = Object.fromEntries(await Promise.all(["petra", "selin", "sara"].map(async (who) => [who, (await told(who))[0]!] as const)));
+      for (const [who, mail] of Object.entries(invitations)) for (const part of [OLD, NEW, "Shall the board be discharged?"]) expect(wordsOf(mail.text).includes(wordsOf(part)), `${who}: ${part.slice(0, 40)}`).toBe(true);
+      expect(invitations["selin"]!.html ?? "").toContain("&lt;after&gt;");
+      expect(["petra", "selin"].map((who) => [...invitations[who]!.text.matchAll(/For (Mila|Emil) Brandt/g)].map((x) => x[1]))).toEqual([[], ["Mila", "Emil"]]);
       // Two letters; the day they are posted stands in the list.
       const people = new Map((await lena!.rows("people")).map((p) => [String(p["id"]), p]));
       const letters = lettersOf(await list(), people);
@@ -137,6 +150,7 @@ for (const [engine, there] of ENGINES)
     it("tells them again when the place moves, and prints the letters once more", async () => {
       await move(lena!, await rulesOf(lena!), (await lena!.row("meetings", meeting))!, { place: "School hall" });
       await co.until(async () => (await told("selin")).length === 2 || null, "the mother is told of the new place", 120_000, 1_000);
+      expect(wordsOf((await told("selin"))[1]!.text)).toContain(wordsOf(NEW));
       const dirk = await rowOf("dirk");
       expect([str(dirk["posted_on"]), String(dirk["invited_on"]).slice(0, 10)]).toEqual([null, "2027-01-12"]);
     });

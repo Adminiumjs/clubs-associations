@@ -32,7 +32,7 @@ export function MeetingLetter({ club, meeting, items, letter, people, on, by, vo
             {str(meeting["how_to_join"]) === null ? null : <p style={{ whiteSpace: "pre-line" }}>{str(meeting["how_to_join"])}</p>}
             <h3>{t("gm.l.agenda")}</h3>
             <ol className="gm-l-items">
-              {items.map((i) => <li key={String(i["id"])}><b>{String(i["position"])}</b><div><b>{str(i["title"])}</b>{str(i["text"]) === null ? null : fromText(str(i["text"])!).map((b, k) => ("text" in b ? <p key={k} className={b.kind === "quote" ? "gm-quote" : undefined}>{b.text}</p> : null))}</div></li>)}
+              {items.map((i) => <li key={String(i["id"])}><b>{String(i["position"])}</b><div><b>{str(i["title"])}</b>{str(i["text"]) === null ? null : fromText(str(i["text"])!).map((b, k) => ("text" in b ? <p key={k} className={b.kind === "quote" ? "gm-quote" : undefined}>{b.text}</p> : null))}{str(i["question"]) === null ? null : <p>{str(i["question"])}</p>}</div></li>)}
             </ol>
             {letter.rows.map((r) => <p key={String(r["id"])}>{t(`gm.l.vote.${votes(r)}`, { name: str(people.get(String(r["person_id"]))?.["name"]) ?? "" })}</p>)}
           </>

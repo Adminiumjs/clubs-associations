@@ -1,1 +1,21 @@
-{}
+{
+  "demo.note": "Vymyšlený sportovní klub. Nic se neposílá ani neukládá.",
+  "demo.persona.member": "Členka",
+  "demo.persona.member.who": "Máma dvou dětí platí příspěvky za rodinu",
+  "demo.persona.treasurer": "Pokladník",
+  "demo.persona.treasurer.who": "Murat Aydin vybírá příspěvky a vede peněžní deník",
+  "demo.persona.secretary": "Kancelář",
+  "demo.persona.secretary.who": "Lena Hoffmann se stará o členy a schůze",
+  "demo.persona.trainer": "Trenér",
+  "demo.persona.trainer.who": "Tobias Renk vidí svou skupinu a žádné adresy",
+  "demo.screen.home": "Stránka rodiny",
+  "demo.screen.today": "Dnes",
+  "demo.screen.runs": "Předpis příspěvků",
+  "demo.screen.members": "Členové",
+  "demo.screen.training": "Trénink",
+  "demo.owe.title": "Zjistit, co má rodina zaplatit",
+  "demo.run.title": "Oznámit příspěvky na tento rok",
+  "demo.join.title": "Přijmout nového člena",
+  "demo.marks.title": "Odškrtnout, kdo přišel",
+  "demo.again": "Začít znovu"
+}

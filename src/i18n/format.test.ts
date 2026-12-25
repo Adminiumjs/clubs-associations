@@ -26,11 +26,19 @@ describe("a moment", () => {
     expect(en.dayYear("2027-10-11")).toBe("Mon 11 Oct 2027");
     expect(en.money(1467)).toBe("€1,467.00");
     const de = formatFor("de-DE", ZONE, "EUR");
-    expect(de.day("2026-10-29")).toBe("Do., 29. Okt.");
+    expect(de.day("2026-10-29")).toBe("Do., 29.\u00a0Okt.");
+    expect(de.dayMonth("2027-03-19")).toBe("19.\u00a0März");
     expect(de.money(119).replace(/\s/g, " ")).toBe("119,00 €");
     const ar = formatFor("ar-EG", ZONE, "EUR");
     expect(ar.when(six)).toBe("الخميس 15 أكتوبر، 18:00");
     expect(ar.day("2026-10-17")).toBe("السبت 17 أكتوبر");
+    // A sum and a span read the same in a sentence, in a table and as the big number.
+    expect(ar.money(643.5)).toBe("\u2066643.50\u00a0€\u2069");
+    expect(ar.span(six, instantIn("2026-10-15", "18:50", ZONE))).toBe("18:00 إلى 18:50");
+    const fr = formatFor("fr-FR", ZONE, "EUR");
+    expect([fr.date("2027-03-01"), fr.date("2027-03-21"), fr.day("2026-10-01")]).toEqual(["1er\u00a0mars 2027", "21\u00a0mars 2027", "jeu. 1er\u00a0oct."]);
+    const zh = formatFor("zh-CN", ZONE, "EUR");
+    expect([zh.dayMonth("2027-03-19"), zh.when(six)]).toEqual(["3月19日", "10月15日周四 18:00"]);
   });
 });
 describe("a day", () => {

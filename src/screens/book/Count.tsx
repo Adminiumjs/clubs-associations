@@ -65,7 +65,7 @@ export function Count({ port, book }: { port: StaffPort; book: Book }) {
       <Sect>
         <table className="tbl bk-sums"><tbody>
           <tr><td>{t("bk.count.counted")}</td><td className="end"><Amt of={counted ?? 0} /></td></tr>
-          {at.fees.length === 0 ? null : <tr><td>{t("bk.count.fees")}<br /><span className="mut">{paid.length === 0 ? null : t("bk.count.paid", { who: paid.join(", "), n: paid.length })}</span></td><td className="end"><Amt of={-at.paid} /></td></tr>}
+          {at.fees.length === 0 ? null : <tr><td>{t("bk.count.fees")}<br /><span className="mut">{paid.length === 0 ? null : t("bk.count.paid", { who: paid.join(comma), n: paid.length })}</span></td><td className="end"><Amt of={-at.paid} /></td></tr>}
           <tr><td><b>{what.trim() === "" ? t("bk.count.new") : t("bk.count.newOf", { what: what.trim() })}</b></td><td className="end"><b className={less ? "bad" : undefined}><Amt of={at.fresh} /></b></td></tr>
         </tbody></table>
       </Sect>

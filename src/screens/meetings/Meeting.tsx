@@ -65,13 +65,13 @@ function MeetingFacts({ port, meeting }: { port: StaffPort; meeting: Row }) {
 }
 /** How the last day was worked out, in one sentence. */
 export function HowCounted({ rules, letters }: { rules: CallRules; letters: boolean }) {
-  const { t } = useI18n();
-  return <Rule>{t(rules.clear ? "gm.how.whole" : "gm.how.plain", { days: rules.days })}{letters ? ` ${t(rules.arrives ? "gm.how.arrives" : "gm.how.sent", { days: rules.postDays })}` : ""} {t("gm.how.statutes")}</Rule>;
+  const { t, gap } = useI18n();
+  return <Rule>{t(rules.clear ? "gm.how.whole" : "gm.how.plain", { days: rules.days })}{letters ? `${gap}${t(rules.arrives ? "gm.how.arrives" : "gm.how.sent", { days: rules.postDays })}` : ""}{gap}{t("gm.how.statutes")}</Rule>;
 }
 
 // ── before anybody was told ──
 function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, gap } = useI18n();
   const f = useFormat();
   const { meeting, rules, items, people } = read;
   const id = String(meeting["id"]);
@@ -106,7 +106,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
     : open > 0 ? <Next icon="arrow-down" line={t("gm.act.questions")} onPress={() => scrollTo("gm-questions")}>{t("gm.act.left", { n: open })}</Next>
     : items.length === 0 ? <Next icon="plus" line={t("gm.act.noItems")} onPress={() => setEdit("new")}>{t("gm.addItem")}</Next>
     : missing.length > 0 ? <Next icon="arrow-down" line={t("gm.act.wording")} onPress={() => scrollTo("gm-items")}>{t("gm.act.texts", { n: missing.length })}</Next>
-    : plan.move !== null ? <Next busy={saving.busy} line={t("gm.act.newDay", { days: rules.call.days })} onPress={shift}>{t("gm.act.moveTo", { day: f.date(plan.move).replace(/[,\s]*\b20\d\d\b/, "") })}</Next>
+    : plan.move !== null ? <Next busy={saving.busy} line={t("gm.act.newDay", { days: rules.call.days })} onPress={shift}>{t("gm.act.moveTo", { day: f.dayMonth(plan.move) })}</Next>
     : !read.mails && plan.mails > 0 ? (settings ? <NextTo href={hrefOf("settings", "mails")} onGo={() => goStaff("settings", "mails")} line={t("gm.act.noMail")}>{t("gm.act.toMails")}</NextTo> : undefined)
     : <Next busy={saving.busy} line={rich("gm.act.by", { day, days: rules.call.days })} onPress={go}>{t("gm.act.invite", { n: all })}</Next>;
   const under = open > 0 || (!read.mails && plan.mails > 0) || items.length === 0 || missing.length > 0 || plan.move !== null || !may ? null : (
@@ -127,7 +127,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
       {open > 0 ? <Questions port={port} rules={rules} may={settings} /> : plan.move !== null ? (
         <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(plan.day) })}>{left < 0 ? t("gm.inThePast") : plan.midnight ? rich("gm.tooLateTonight", { last: day }) : rich("gm.tooLateToday", { today: <Day>{f.day(plan.today)}</Day>, n: left, days: rules.call.days, last: day })}</Say>
       ) : !read.mails && plan.mails > 0 ? <Say tone="warn" icon="mail-x" title={t("gm.mailsOff")}>{t(settings ? "gm.mailsOffSay" : "gm.mailsOffBoard")}</Say> : null}
-      {open === 0 && plan.unknown.length > 0 ? <Say tone="info" icon="circle-help" title={t("gm.unknown", { n: plan.unknown.length })}>{t("gm.unknownSay", { names: list(plan.unknown.slice(0, 4).map((l) => str(people.get(String(l.member["person_id"]))?.["name"]) ?? "–")) })}{plan.unknown.length > 4 ? ` ${t("gm.andMore", { n: plan.unknown.length - 4 })}` : ""}</Say> : null}
+      {open === 0 && plan.unknown.length > 0 ? <Say tone="info" icon="circle-help" title={t("gm.unknown", { n: plan.unknown.length })}>{t("gm.unknownSay", { names: list(plan.unknown.slice(0, 4).map((l) => str(people.get(String(l.member["person_id"]))?.["name"]) ?? "–")) })}{plan.unknown.length > 4 ? `${gap}${t("gm.andMore", { n: plan.unknown.length - 4 })}` : ""}</Say> : null}
       <Agenda port={port} items={items} edit={may && !saving.busy} onEdit={setEdit} />
       <Motions port={port} meeting={meeting} motions={read.motions} items={items} offices={read.offices} people={people} last={plan.motions} />
       <HowCounted rules={rules.call} letters={plan.letters > 0} />
@@ -140,7 +140,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
 // ── everybody was told ──
 type Paper = { letters: Letter[] } | "list";
 function Called({ port, read }: { port: StaffPort; read: Read }) {
-  const { t, rich, list: join } = useI18n();
+  const { t, rich, list: join, gap } = useI18n();
   const f = useFormat();
   const { meeting, rules, items, people, proofs } = read;
   const saving = useSaving();
@@ -200,7 +200,7 @@ function Called({ port, read }: { port: StaffPort; read: Read }) {
       </Head>
       <Trouble saving={saving} />
       {off ? <Say tone="danger" icon="ban" title={t("gm.offTitle")}>{str(meeting["why"])}</Say> : null}
-      {failed.length === 0 ? null : <Say tone="danger" icon="mail-x" title={t("gm.failed", { n: failed.length })} act={may ? <Btn busy={saving.busy} icon="mail" onClick={instead}>{t("gm.letterInstead")}</Btn> : undefined}>{join([...new Set(failed.map((r) => nameOf(r["person_id"])))].slice(0, 6))}{failed.length > 6 ? ` ${t("gm.andMore", { n: failed.length - 6 })}` : ""}</Say>}
+      {failed.length === 0 ? null : <Say tone="danger" icon="mail-x" title={t("gm.failed", { n: failed.length })} act={may ? <Btn busy={saving.busy} icon="mail" onClick={instead}>{t("gm.letterInstead")}</Btn> : undefined}>{join([...new Set(failed.map((r) => nameOf(r["person_id"])))].slice(0, 6))}{failed.length > 6 ? `${gap}${t("gm.andMore", { n: failed.length - 6 })}` : ""}</Say>}
       {invited && letters.length > 0 && on > lastPost && day > on && letters.some((l) => l.rows.some((r) => str(r["invited_on"]) === null)) ? <Say tone="danger" icon="clock-alert" title={t("gm.postLate", { day: f.day(lastPost) })}>{t("gm.postLateSay")}</Say> : null}
       <Agenda port={port} items={items} edit={false} locked={!off} />
       <Motions port={port} meeting={meeting} motions={read.motions} items={items} offices={read.offices} people={people} last={lastForMotions(day, rules.call)} />

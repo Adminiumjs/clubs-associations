@@ -233,7 +233,7 @@ for (const [engine, there] of ENGINES)
       await closeMeeting(lena!, (await lena!.row("meetings", meeting))!);
       const who = { leader: grown[0]!.person, writer: grown[1]!.person };
       const sheet = await startMinutes(lena!, meeting, who);
-      const words = { t: ((key: string, v: Row = {}) => [key, ...Object.values(v)].join(" ")) as never, list: (x: readonly string[]) => x.join(", "), f: formatFor("en-US", ZONE, "EUR") };
+      const words = { t: ((key: string, v: Row = {}) => [key, ...Object.values(v)].join(" ")) as never, list: (x: readonly string[]) => x.join(", "), gap: " ", f: formatFor("en-US", ZONE, "EUR") };
       const text = write(words, (await evening(lena!, meeting))!, null, who, inForce, traceOf);
       await lock(lena!, sheet, toText([...text.head, ...text.parts.flatMap((p) => p.blocks), ...text.signs]), "2027-03-19");
       const held = (await lena!.row("meetings", meeting))!;

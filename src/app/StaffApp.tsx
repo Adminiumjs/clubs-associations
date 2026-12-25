@@ -17,7 +17,7 @@ import { STAFF_SCREENS } from "./staffScreens.ts";
 const ONE_FORM: readonly StaffView[] = ["settings"];
 
 export function StaffApp() {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const { port, view, rest, toast } = useStaff((s) => s);
   const me = port?.me() ?? null;
   const allowed = me !== null && mayOpen(me, port!, view);
@@ -47,7 +47,7 @@ export function StaffApp() {
         ) : me.roles.length === 0 ? (
           <Page title={t("app.name")}>
             <Empty>
-              <b>{t("staff.noRole")}</b> {t("staff.noRoleSub")}
+              <b>{t("staff.noRole")}</b>{gap}{t("staff.noRoleSub")}
             </Empty>
           </Page>
         ) : null}

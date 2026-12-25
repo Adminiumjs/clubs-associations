@@ -29,7 +29,7 @@ function usePayout(book: Book) {
 }
 
 export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const saving = useSaving();
@@ -157,7 +157,7 @@ export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
           {unsorted.length === 0 && wrong.length === 0 ? null : <div style={{ paddingTop: 12 }}><Btn busy={saving.busy} onClick={() => write(async () => { for (const one of book.missing) await writeMissing(port, book, one, late); })}>{t("bk.missing.go")}</Btn></div>}
         </Sect>
       )}
-      {book.unlike.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("bk.unlike.title", { n: book.unlike.length })}>{book.unlike.map(({ entry, cents }) => t("bk.unlike.one", { what: titleOf(t, book, entry), a: m(entry.cents), b: m(cents) })).join(" ")}</Say>}
+      {book.unlike.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("bk.unlike.title", { n: book.unlike.length })}>{book.unlike.map(({ entry, cents }) => t("bk.unlike.one", { what: titleOf(t, book, entry), a: m(entry.cents), b: m(cents) })).join(gap)}</Say>}
       {list === null || list.agrees ? null : <BankBeside port={port} book={book} write={write} busy={saving.busy} />}
       {unsorted.length > 0 && !sorted ? <div><Btn kind="quiet" icon="chevron-down" onClick={() => setSorted(true)}>{t("bk.list.show")}</Btn></div> : <InTheBook port={port} book={book} />}
     </MoneyPage>
@@ -249,7 +249,7 @@ function Halves({ port, book, list, write, busy }: { port: StaffPort; book: Book
 }
 /** The bank says one thing and the book another: what stands on one side only, each with a way to settle it. */
 export function BankBeside({ port, book, write, busy, until }: { port: StaffPort; book: Book; write: Write; busy: boolean; until?: string }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const list = beside(book, until);
@@ -260,7 +260,7 @@ export function BankBeside({ port, book, write, busy, until }: { port: StaffPort
       <p style={{ marginBottom: 12 }}>{t("bk.bank.offSub", { from: f.date(list.from!), to: f.date(list.to!) })}</p>
       <ul className="rule bk-plain">
         {list.charges.map((c) => <li key={`c${c.line.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(c.line.day)}</Day></span><span className="grow"><b><bdi>{c.line.name ?? c.line.text}</bdi></b><br /><span className="bad">{t("bk.bank.charge")}</span></span><Amt of={c.cents} /><Btn busy={busy} onClick={() => write(() => writeCharge(port, book, c, chargesIn(book.categories), t("bk.bank.chargeText"), late))}>{t("bk.bank.write")}</Btn></li>)}
-        {list.onlyBank.map((l) => <li key={`l${l.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(l.day)}</Day></span><span className="grow"><b><bdi>{[l.name, l.text].filter((x) => x !== null).join(", ")}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBank")}</span></span><Amt of={l.cents} /><Btn busy={busy} onClick={() => write(() => writeBankLine(port, book, l, late))}>{t("bk.bank.write")}</Btn></li>)}
+        {list.onlyBank.map((l) => <li key={`l${l.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(l.day)}</Day></span><span className="grow"><b><bdi>{[l.name, l.text].filter((x) => x !== null).join(comma)}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBank")}</span></span><Amt of={l.cents} /><Btn busy={busy} onClick={() => write(() => writeBankLine(port, book, l, late))}>{t("bk.bank.write")}</Btn></li>)}
         {list.onlyBook.map((e) => <li key={`e${e.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(e.day)}</Day></span><span className="grow"><b><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBook")}</span></span><Amt of={e.cents} /><To view="book" rest={`fix-${e.id}`}>{t("bk.fix")}</To></li>)}
       </ul>
     </Sect>

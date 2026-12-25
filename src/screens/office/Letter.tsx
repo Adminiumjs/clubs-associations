@@ -6,7 +6,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { nameOf } from "../../staff/ports/office.ts";
 
 export function StruckLetter({ club, member, person, to, on }: { club: Row; member: Row; person: Row; to: Row; on: string }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const day = String(member["leaves_on"]).slice(0, 10);
   const same = to["id"] === person["id"];
@@ -26,7 +26,7 @@ export function StruckLetter({ club, member, person, to, on }: { club: Row; memb
         <p style={{ whiteSpace: "pre-line" }}>{str(member["left_reason"])}</p>
         <p>{t("office.letter.object", { mail: str(club["board_email"]) ?? str(club["email"]) ?? t("office.letter.board") })}</p>
         <p>{t("office.letter.end")}</p>
-        <p style={{ paddingTop: 40 }}>{str(club["club_name"])}, {t("office.letter.board")}</p>
+        <p style={{ paddingTop: 40 }}>{str(club["club_name"])}{comma}{t("office.letter.board")}</p>
       </div>
     </Paper>
   );

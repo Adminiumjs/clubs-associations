@@ -9,7 +9,7 @@ import type { Evening } from "../../../staff/ports/meetings.ts";
 import { castOf, isPassed, neededOf, quorumOf, type Count, type Needs } from "./count.ts";
 import { notesOf, wordingOf, type Block } from "./sheet.ts";
 
-export interface Writing { t: T; f: Format; list: (rows: readonly string[]) => string }
+export interface Writing { t: T; f: Format; list: (rows: readonly string[]) => string; /** Between two sentences. */ gap: string }
 export interface Part { item: Row; no: string; blocks: Block[]; note: string | null; /** A question without a result, and nobody has said why. */ missing: boolean }
 export interface Written { head: Block[]; parts: Part[]; signs: Block[] }
 
@@ -38,11 +38,11 @@ export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<st
   // Every correction stands in the minutes, with what was read out first.
   for (const was of before) { const b = countIn(was); parts.push(several ? t("gm.p.beforeFor", { yes: b.yes }) : t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
   if (before.length > 0 && str(r["correct_why"]) !== null) parts.push(t("gm.p.why", { why: str(r["correct_why"])! }));
-  return parts.join(" ");
+  return parts.join(w.gap);
 }
 
 export function write(w: Writing, e: Evening, draft: string | null, who: { leader: string | null; writer: string | null }, inForce: (rows: readonly Row[]) => Row[], traceOf: (rows: readonly Row[], r: Row) => Row[]): Written {
-  const { t, f, list } = w;
+  const { t, f, list, gap } = w;
   const { meeting, rules, items, people } = e;
   const at = String(meeting["starts_at"]);
   const nameOf = (id: string | null) => str(people.get(id ?? "")?.["name"]) ?? "…";
@@ -64,12 +64,12 @@ export function write(w: Writing, e: Evening, draft: string | null, who: { leade
   const head: Block[] = [
     { kind: "club", text: str(rules.club["club_name"]) ?? "" },
     { kind: "title", text: t("gm.p.title", { title: str(meeting["title"]) ?? "" }) },
-    { kind: "text", text: [t(ended === null ? "gm.p.whenOpen" : "gm.p.when", { day: f.dayYear(at), from: f.time(began), to: ended === null ? "" : f.time(ended), place }), t("gm.p.chair", { name: nameOf(who.leader) }), t("gm.p.writer", { name: nameOf(who.writer) })].join(" ") },
+    { kind: "text", text: [t(ended === null ? "gm.p.whenOpen" : "gm.p.when", { day: f.dayYear(at), from: f.time(began), to: ended === null ? "" : f.time(ended), place }), t("gm.p.chair", { name: nameOf(who.leader) }), t("gm.p.writer", { name: nameOf(who.writer) })].join(gap) },
     { kind: "text", text: [
       ...(last === undefined ? [] : [t(days[0] === last ? "gm.p.invited" : "gm.p.invitedTo", { first: f.day(days[0]!), day: f.day(last), ways: list(ways), before: f.count(before!, "day"), items: own.length })]),
       t("gm.p.came", { votes, n: came.length }), ...(meeting["way"] === "both" && far > 0 ? [t("gm.p.far", { n: far })] : []), ...(written > 0 ? [t("gm.p.proxies", { n: written })] : []),
       ...(need === null ? [] : [t(came.length >= need ? "gm.p.quorum" : "gm.p.noQuorum", { need })]), t("gm.p.names"),
-    ].join(" ") },
+    ].join(gap) },
   ];
   const notes = notesOf(draft);
   const valid = inForce(e.results);

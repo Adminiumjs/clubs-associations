@@ -98,12 +98,12 @@ export function useRegister(port: StaffPort) {
 // ── a save that did not go through ──
 /** Two people at one row: said as it is, and the page shows what the other one wrote. */
 export function Trouble({ saving, taken, onRetry }: { saving: ReturnType<typeof useSaving>; taken?: ReactNode; onRetry?: () => void }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const r = refusalOf(saving.error);
   if (r?.code === "ROW_CHANGED")
     return (
       <Failed saving={saving}>
-        {t("office.changed")} <Btn kind="quiet" onClick={() => { saving.clear(); changed(); }}>{t("office.changedShow")}</Btn>
+        {t("office.changed")}{gap}<Btn kind="quiet" onClick={() => { saving.clear(); changed(); }}>{t("office.changedShow")}</Btn>
       </Failed>
     );
   return <Failed saving={saving} onRetry={onRetry}>{(r?.reason === "taken" || r?.code === "UNIQUE_VIOLATION") && taken !== undefined ? taken : undefined}</Failed>;
@@ -117,7 +117,7 @@ export const mailto = (addresses: readonly string[]): string => (addresses.lengt
 export const WriteTo = ({ to, wide = false, children }: { to: Row; wide?: boolean; children: ReactNode }) => <a className={classes("btn", wide && "w")} href={mailto([str(to["email"])!])}><Icon name="mail" /><span>{children}</span></a>;
 /** Several at once: each in the blind copy, so that nobody reads another one's address; who has no address is named. */
 export function WriteSheet({ all, members, on, onClose }: { all: Register; members: readonly Row[]; on: string; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, comma, gap } = useI18n();
   const [copied, setCopied] = useState(false);
   const found = members.map((m) => [m, mailOf(all, m, on)] as const);
   const addresses = [...new Set(found.flatMap(([, p]) => (p === null ? [] : [str(p["email"])!.toLowerCase()])))];
@@ -138,7 +138,7 @@ export function WriteSheet({ all, members, on, onClose }: { all: Register; membe
       {addresses.length > MOST ? <p>{t("office.write.many")}</p> : null}
       {addresses.length > 0 ? <textarea readOnly rows={4} aria-label={t("office.write.list")} value={addresses.join(", ")} onFocus={(e) => e.currentTarget.select()} /> : null}
       {copied ? <Line icon="check">{t("office.write.copied")}</Line> : null}
-      {without.length > 0 ? <Line icon="mail-x">{t("office.write.without", { n: without.length })} <bdi>{without.slice(0, 12).join(", ")}{without.length > 12 ? " …" : ""}</bdi></Line> : null}
+      {without.length > 0 ? <Line icon="mail-x">{t("office.write.without", { n: without.length })}{gap}<bdi>{without.slice(0, 12).join(comma)}{without.length > 12 ? " …" : ""}</bdi></Line> : null}
     </Sheet>
   );
 }
@@ -159,7 +159,7 @@ export function Ask({ title, go, saving, onGo, onClose, off = false, taken, chil
 }
 /** What is known of somebody, from whom letters go out to: the same form for a member and for a payer who is none. */
 export function PersonSheet({ port, all, person, onClose }: { port: StaffPort; all: Register; person: Row; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const saving = useSaving();
   const begin = Object.fromEntries(["first_name", "last_name", "born_on", "gender", "street", "zip", "town", "email", "phone", "note"].map((c) => [c, c === "born_on" ? (str(person[c])?.slice(0, 10) ?? "") : (str(person[c]) ?? "")]));
   const [form, setForm] = useState(begin);
@@ -187,7 +187,7 @@ export function PersonSheet({ port, all, person, onClose }: { port: StaffPort; a
         <div className="wide"><TextField label={t("office.f.street")} maxLength={120} {...field("street")} /></div>
         <TextField label={t("office.f.zip")} maxLength={12} {...field("zip")} />
         <TextField label={t("office.f.town")} maxLength={80} {...field("town")} />
-        {moved && mates.length > 0 ? <div className="wide"><Tick on={together} onChange={setTogether} label={t("office.person.together", { n: mates.length })} sub={<bdi>{mates.map(nameOf).join(", ")}</bdi>} /></div> : null}
+        {moved && mates.length > 0 ? <div className="wide"><Tick on={together} onChange={setTogether} label={t("office.person.together", { n: mates.length })} sub={<bdi>{mates.map(nameOf).join(comma)}</bdi>} /></div> : null}
         <TextField label={t("office.f.mail")} type="email" maxLength={254} hint={other === undefined ? undefined : t("office.f.mailShared", { name: nameOf(other) })} {...field("email")} />
         <TextField label={t("office.f.phone")} type="tel" maxLength={32} {...field("phone")} />
         <div className="wide"><TextArea label={t("office.f.note")} maxLength={500} rows={2} {...field("note")} /></div>
@@ -212,7 +212,7 @@ export const activeOf = (rows: Iterable<Row>): Row[] => [...rows].filter((r) => 
 export const idSet = (rows: readonly Row[], column: string): Set<string> => new Set(rows.flatMap((r) => idOf(r[column]) ?? []));
 /** Labels for letters: three across, eight down, as the sheets in the shops have them. */
 export function Labels({ people, onClose }: { people: readonly Row[]; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, comma, gap } = useI18n();
   const homes = new Map<string, Row[]>();
   for (const p of people) {
     if (str(p["street"]) === null) continue;
@@ -224,7 +224,7 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
   return (
     <div className="o-labels">
       <div className="row wrap no-print o-labels-bar">
-        <p className="grow">{t("office.labels.say", { n: homes.size })}{without.length > 0 ? <span className="bad"> {t("office.labels.without", { n: without.length })} <bdi>{without.map(nameOf).join(", ")}</bdi></span> : null}</p>
+        <p className="grow">{t("office.labels.say", { n: homes.size })}{without.length > 0 ? <span className="bad">{gap}{t("office.labels.without", { n: without.length })}{gap}<bdi>{without.map(nameOf).join(comma)}</bdi></span> : null}</p>
         <Btn icon="printer" kind="main" onClick={() => window.print()}>{t("office.labels.print")}</Btn>
         <Btn onClick={onClose}>{t("common.back")}</Btn>
       </div>
@@ -232,7 +232,7 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
         <article key={i} className="paper o-label-sheet" aria-label={t("office.labels.sheet", { n: i + 1 })}>
           {sheet.map((home) => (
             <address key={String(home[0]!["id"])}>
-              <b><bdi>{home.map((p) => str(p["first_name"])).filter((x) => x !== null).join(", ")} {str(home[0]!["last_name"])}</bdi></b>
+              <b><bdi>{home.map((p) => str(p["first_name"])).filter((x) => x !== null).join(comma)} {str(home[0]!["last_name"])}</bdi></b>
               <bdi>{str(home[0]!["street"])}</bdi>
               <bdi>{[str(home[0]!["zip"]), str(home[0]!["town"])].filter((x) => x !== null).join(" ")}</bdi>
             </address>
@@ -244,7 +244,7 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
 }
 /** Somebody the club knows already, member or not, found by a few letters. */
 export function FindPerson({ all, label, hint, not = [], onPick }: { all: Register; label: ReactNode; hint?: ReactNode; not?: readonly string[]; onPick: (person: Row) => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const [typed, setTyped] = useState("");
   const found = !enough(typed) ? null : [...all.people.values()].filter((p) => !not.includes(String(p["id"])) && finds(typed, nameOf(p)));
   return (
@@ -254,7 +254,7 @@ export function FindPerson({ all, label, hint, not = [], onPick }: { all: Regist
         <ul className="rows" aria-label={t("office.find.list")}>
           {found.slice(0, 6).map((p) => (
             <li key={String(p["id"])} className="row" style={{ paddingBlock: 4 }}>
-              <span className="grow"><b><bdi>{nameOf(p)}</bdi></b> <span className="mut">{[str(p["birth_year"]), str(p["street"])].filter((x) => x !== null).join(", ")}</span></span>
+              <span className="grow"><b><bdi>{nameOf(p)}</bdi></b> <span className="mut">{[str(p["birth_year"]), str(p["street"])].filter((x) => x !== null).join(comma)}</span></span>
               <Btn aria-label={t("office.find.takeWho", { name: nameOf(p) })} onClick={() => { setTyped(""); onPick(p); }}>{t("office.find.take")}</Btn>
             </li>
           ))}

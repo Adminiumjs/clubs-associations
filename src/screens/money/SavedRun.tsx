@@ -89,7 +89,7 @@ export function SavedRun({ port, id }: { port: StaffPort; id: string }) {
 }
 type Doing = "going" | "asking" | "telling" | "taking" | "dropping";
 function Stage({ port, read }: { port: StaffPort; read: Read }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap, comma } = useI18n();
   const f = useFormat();
   const club = useStaff((s) => s.club);
   const { run, bills, names, who } = read;
@@ -168,7 +168,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   if (state === "writing" && (!whole || unfit)) {
     if (unfit) return page({ head: <Head name={title} no={wanted} hollow note={t("mo.run.nothingMailed")}>{t("mo.run.unfit")}</Head>, act: treasurer ? <Next icon="refresh-cw" line={t("mo.run.unfitLine")} busy={saving.busy} onPress={() => drop(() => goStaff("run", `new-${String(run["term"])}`))}>{t("mo.run.unfitDo")}</Next> : undefined, children: <p>{t("mo.run.unfitSub")}</p> });
     return page({
-      head: <Head name={title} no={wanted} fill={0} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.savedOf", { a: payers, b: wanted })} {t("mo.run.stopped")}</Head>,
+      head: <Head name={title} no={wanted} fill={0} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.savedOf", { a: payers, b: wanted })}{gap}{t("mo.run.stopped")}</Head>,
       act: treasurer ? <><Next line={t("mo.run.missing", { n: Math.max(0, wanted - payers) })} busy={saving.busy} onPress={goOn}>{t("mo.run.goOn")}</Next>{dropBtn}</> : undefined,
       children: <Say tone="info" icon="info">{t("mo.run.stoppedSub")}</Say>,
     });
@@ -180,7 +180,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   // ── all bills are there: the second look ──
   if (state === "writing")
     return page({
-      head: <Head name={title} no={payers} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.saved", { n: payers, m: f.money(total / 100) })} {t(alone ? "mo.run.alone" : "mo.run.askSecond")}</Head>,
+      head: <Head name={title} no={payers} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.saved", { n: payers, m: f.money(total / 100) })}{gap}{t(alone ? "mo.run.alone" : "mo.run.askSecond")}</Head>,
       side,
       act: !treasurer ? undefined : alone ? <><Next line={t("mo.tell.line", { a: mails, b: post.length })} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next>{dropBtn}</> : <><Next line={t("mo.run.askLine")} busy={saving.busy} onPress={() => go("asking", async () => { await readyForLook(port, id, whom === "" ? null : whom); })}>{whom === "" ? t("mo.run.ask") : t("mo.run.askWho", { who: who.get(whom) ?? "" })}</Next>{dropBtn}</>,
       children: <>{wrong}{alone ? <p>{t("mo.run.aloneSub")}</p> : <p>{t("mo.run.askSub")}</p>}{alone || !treasurer || others.length === 0 ? null : <SelectField label={t("mo.run.who")} hint={t(mailed ? "mo.run.whoHint" : "mo.run.whoHintNoMail")} value={whom} options={[{ value: "", label: t("mo.run.whoAny") }, ...others.map(([value, label]) => ({ value, label }))]} onChange={(e) => setWhom(e.target.value)} />}{decided}{alone ? ten : null}{all}</>,
@@ -211,7 +211,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   // ── told ──
   if (unsent > 0)
     return page({
-      head: <Head name={title} no={payers} fill={payers === 0 ? 0 : (payers - unsent) / payers} note={t("mo.tell.stopSub")} icon="info">{rich("mo.tell.of", { a: payers - unsent, b: payers })} {t("mo.tell.stopped")}</Head>,
+      head: <Head name={title} no={payers} fill={payers === 0 ? 0 : (payers - unsent) / payers} note={t("mo.tell.stopSub")} icon="info">{rich("mo.tell.of", { a: payers - unsent, b: payers })}{gap}{t("mo.tell.stopped")}</Head>,
       side, act: <Next line={t("mo.tell.missing", { n: unsent })} busy={saving.busy} onPress={tellAll}>{t("mo.run.goOn")}</Next>, children: all,
     });
   if (letters) return <MoneyPage title={title} onBack={() => setLetters(false)}><BillLetters bills={post} names={names} last4={read.last4} on={today(port)} onClose={() => setLetters(false)} /></MoneyPage>;
@@ -223,7 +223,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const open = live.filter((b) => (num(b.row?.["balance"]) ?? 0) > 0);
   const told = str(run["announced_at"]);
   const act = fileReady ? <NextTo href={hrefOf("bankfile", toFile)} onGo={() => goStaff("bankfile", toFile)} line={file === undefined ? t("mo.after.fileUntil", { d: f.day(day(run["file_until"])!) }) : t("mo.after.fileThere")}>{t(file === undefined ? "mo.after.makeFile" : "mo.after.openFile")}</NextTo>
-    : post.length > 0 && treasurer && due >= today(port) ? <><Next icon="printer" line={t("mo.after.inTime")} onPress={() => setLetters(true)}>{t("mo.after.print", { n: post.length })}</Next><p className="sm">{t("mo.after.for", { who: post.slice(0, 6).map((b) => nameOf(names.people, b.payer)).join(", ") + (post.length > 6 ? " …" : "") })}</p></>
+    : post.length > 0 && treasurer && due >= today(port) ? <><Next icon="printer" line={t("mo.after.inTime")} onPress={() => setLetters(true)}>{t("mo.after.print", { n: post.length })}</Next><p className="sm">{t("mo.after.for", { who: post.slice(0, 6).map((b) => nameOf(names.people, b.payer)).join(comma) + (post.length > 6 ? " …" : "") })}</p></>
       : treasurer && open.length > 0 && due < today(port) ? <NextTo href={hrefOf("behind")} onGo={() => goStaff("behind")} line={t("mo.after.openLine", { n: open.length })}>{t("mo.after.behind")}</NextTo> : undefined;
   return page({
     head: <Head name={title} no={payers} icon="mail-check" note={t("mo.after.how", { a: mails, b: post.length })}>{told === null ? t("mo.after.told", { n: payers }) : t(announcer === undefined ? "mo.after.toldOn" : "mo.after.toldBy", { n: payers, who: announcer ?? "", d: f.day(told) })}</Head>,

@@ -27,7 +27,7 @@ interface Props { port: StaffPort; desk: Desk; evening: Evening; item: Row; offi
 const EMPTY = { yes: "", no: "", abstained: "" };
 export function Ballot(props: Props) {
   const { port, desk, evening, item, offices, here, round, before, head, side, more, top, extra, onBack, onDone } = props;
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, gap, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const form = useRef<HTMLDivElement>(null);
@@ -55,13 +55,13 @@ export function Ballot(props: Props) {
   const office = offices.find((o) => String(o["id"]) === String(item["office_id"]));
   const until = str(item["until_on"])?.slice(0, 10);
   const asks = (id: string): string => {
-    const more = round > 1 ? ` ${t("gm.v.ballot", { n: round })}` : "";
+    const more = round > 1 ? `${gap}${t("gm.v.ballot", { n: round })}` : "";
     const post = office === undefined ? null : wordsIn(office["name"], locale);
     return (post === null ? t("gm.v.askItem", { name: nameOf(id), title: str(item["title"]) ?? "" }) : until === undefined ? t("gm.v.askOffice", { name: nameOf(id), office: post }) : t("gm.v.askUntil", { name: nameOf(id), office: post, year: until.slice(0, 4) })) + more;
   };
   const asked = str(item["question"]) ?? t(item["kind"] === "statutes" ? "gm.v.askStatutes" : "gm.v.askTitle", { title: str(item["title"]) ?? "" });
   const several = election && who.length > 1;
-  const question = several ? t("gm.v.askWho", { title: str(item["title"]) ?? "" }) + (round > 1 ? ` ${t("gm.v.ballot", { n: round })}` : "") : election && who.length === 1 ? asks(who[0]!) : (wording ?? asked);
+  const question = several ? t("gm.v.askWho", { title: str(item["title"]) ?? "" }) + (round > 1 ? `${gap}${t("gm.v.ballot", { n: round })}` : "") : election && who.length === 1 ? asks(who[0]!) : (wording ?? asked);
 
   // ── what was typed, and what it makes ──
   const typed = countOf(v);
@@ -117,7 +117,7 @@ export function Ballot(props: Props) {
               {per.map((p) => <li key={p.id}><b className="grow"><bdi>{nameOf(p.id)}</bdi></b><DigitField label={<span className="gm-vh">{t("gm.v.votesFor", { name: nameOf(p.id) })}</span>} value={votes[p.id] ?? ""} onChange={(x) => setVotes((old) => ({ ...old, [p.id]: x }))} /><IconBtn quiet icon="x" label={t("gm.v.standsNot", { name: nameOf(p.id) })} onClick={() => set(who.filter((x) => x !== p.id))} /></li>)}
               {(["no", "abstained"] as const).map((k) => <li key={k}><span className="grow">{t(k === "no" ? "gm.v.forNobody" : "gm.v.abstained")}</span><DigitField label={<span className="gm-vh">{t(k === "no" ? "gm.v.forNobody" : "gm.v.abstained")}</span>} value={v[k]} onChange={(x) => setV((old) => ({ ...old, [k]: x }))} /><span style={{ width: 44 }} /></li>)}
             </ul>
-            {fault === "over" ? <p className="bad gm-line" role="status">{t("gm.v.over", { all, n: here })}</p> : out === null ? null : <p className="gm-line" role="status">{out.elected === null ? rich("gm.v.needRunoff", { n: out.needed, cast: out.cast, names: out.again.map(nameOf).join(", ") }) : rich("gm.v.hasMore", { name: nameOf(out.elected), n: out.needed, cast: out.cast })}{all < here && fault === null ? <> {t("gm.v.less", { n: here - all })}</> : null}</p>}
+            {fault === "over" ? <p className="bad gm-line" role="status">{t("gm.v.over", { all, n: here })}</p> : out === null ? null : <p className="gm-line" role="status">{out.elected === null ? rich("gm.v.needRunoff", { n: out.needed, cast: out.cast, names: out.again.map(nameOf).join(comma) }) : rich("gm.v.hasMore", { name: nameOf(out.elected), n: out.needed, cast: out.cast })}{all < here && fault === null ? <>{gap}{t("gm.v.less", { n: here - all })}</> : null}</p>}
           </>
         ) : null}
         {election && who.length === 1 && passed && fault === null ? <Tick on={accepts} onChange={setAccepts} label={t("gm.v.nameAccepts", { name: nameOf(who[0]!) })} /> : null}
@@ -138,12 +138,12 @@ export function Ballot(props: Props) {
   );
 }
 function Made({ count, fault, here, all, cast, needed, abstentions }: { count: Count | null; fault: ReturnType<typeof faultOf>; here: number; all: number; cast: number; needed: number; abstentions: boolean }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap } = useI18n();
   if (fault === "over") return <p className="bad gm-line" role="status">{t("gm.v.over", { all, n: here })}</p>;
   if (count === null) return null;
   return (
     <p className="gm-line" role="status">
-      {rich("gm.v.makes", { yes: count.yes, cast, needed })} {count.abstained > 0 ? t(abstentions ? "gm.v.absIn" : "gm.v.absOut", { cast, all }) : null}{all < here ? <> {t("gm.v.less", { n: here - all })}</> : null}
+      {rich("gm.v.makes", { yes: count.yes, cast, needed })}{gap}{count.abstained > 0 ? t(abstentions ? "gm.v.absIn" : "gm.v.absOut", { cast, all }) : null}{all < here ? <>{gap}{t("gm.v.less", { n: here - all })}</> : null}
     </p>
   );
 }

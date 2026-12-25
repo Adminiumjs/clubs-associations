@@ -98,8 +98,8 @@ export function Signed({ port, title, back, children }: { port: PublicPort; titl
 }
 /** Signed in, and Adminium knows nobody by it any more. */
 function Lost({ port }: { port: PublicPort }) {
-  const { t } = useI18n();
-  return <p>{t("mb.nobody")} <WriteTo port={port} /></p>;
+  const { t, gap } = useI18n();
+  return <p>{t("mb.nobody")}{gap}<WriteTo port={port} /></p>;
 }
 /** What was read under a signed-in page; a session that ended while reading is asked for again. */
 export function Read<V>({ of, children }: { of: ReturnType<typeof useAsync<V>>; children: (value: V) => ReactNode }) {

@@ -84,7 +84,7 @@ export interface Waits {
 const ASK_DAYS = 60;
 const SOON = 30;
 
-export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n, "t" | "list">, f: Format): Waits[] {
+export function waiting(port: StaffPort, rows: TodayRows, { t, list, gap }: Pick<I18n, "t" | "list" | "gap">, f: Format): Waits[] {
   const { all } = rows;
   const on = today(port);
   const me = port.me();
@@ -114,7 +114,7 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
     out.push({
       key: `application-${String(a["id"])}`, at: String(a["created_at"]), since: since(String(a["created_at"])),
       title: others.length === 0 ? t("office.today.joins", { name: who }) : t(children.length === others.length ? "office.today.joinsChildren" : "office.today.joinsOthers", { name: who, n: others.length }),
-      ...(wants.length === 0 ? {} : { sub: wants.join(" ") }), act: look("application", String(a["id"])),
+      ...(wants.length === 0 ? {} : { sub: wants.join(gap) }), act: look("application", String(a["id"])),
     });
   }
   for (const n of rows.notices) {

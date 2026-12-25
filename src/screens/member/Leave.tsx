@@ -54,7 +54,7 @@ function Which({ port, family, asked }: { port: PublicPort; family: Family; aske
 }
 
 function One({ port, one, others, notice, onDone }: { port: PublicPort; one: Someone; others: readonly Someone[]; notice: Row | null; onDone: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap } = useI18n();
   const f = useFormat();
   const names = useNames();
   const saving = useSigned();
@@ -93,7 +93,7 @@ function One({ port, one, others, notice, onDone }: { port: PublicPort; one: Som
           {row === null ? (
             <>
               {missed === null ? null : <p>{t(self ? "mb.leave.lateYou" : "mb.leave.late", { d: f.date(day), a: f.date(missed.end), b: f.date(missed.by), name: one.first })}</p>}
-              <p>{rule.onlyAtYearEnd ? t("mb.leave.ruleYear", { n: rule.months }) : rule.months === 0 ? t("mb.leave.ruleNow") : t("mb.leave.ruleMonths", { n: rule.months })} {t("mb.leave.nothing")}</p>
+              <p>{rule.onlyAtYearEnd ? t("mb.leave.ruleYear", { n: rule.months }) : rule.months === 0 ? t("mb.leave.ruleNow") : t("mb.leave.ruleMonths", { n: rule.months })}{gap}{t("mb.leave.nothing")}</p>
               <Failed saving={saving} onRetry={give} />
               <Btn kind="main" size="big" wide busy={saving.busy} onClick={give}>{self ? t("mb.leave.giveYou") : rich("mb.leave.give", { name: first })}</Btn>
               <p className="sm mut">{t("mb.leave.noReason")}</p>

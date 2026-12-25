@@ -15,7 +15,7 @@ import { Ask, FindSomebody, Rule } from "./parts.tsx";
 
 const LOOK = { new: ["warn", "inbox"], on_agenda: ["pos", "check"], urgent: ["info", "gavel"], not_taken: ["n", "x"] } as const;
 export function Motions({ port, meeting, motions, items, offices, people, last }: { port: StaffPort; meeting: Row; motions: readonly Row[]; items: readonly Row[]; offices: readonly Row[]; people: ReadonlyMap<string, Row>; last: string | null }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [open, setOpen] = useState<{ add: true } | { take: Row } | { refuse: Row } | null>(null);
@@ -39,7 +39,7 @@ export function Motions({ port, meeting, motions, items, offices, people, last }
                   <b className="grow" style={{ fontSize: 18 }}><bdi>{str(m["title"])}</bdi></b>
                   <Chip tone={look[0]} icon={look[1]}>{t(`gm.m.${String(m["state"]) as keyof typeof LOOK}`)}</Chip>
                 </div>
-                <p>{from === null ? null : <><bdi>{from}</bdi>, </>}<Day>{f.day(String(m["received_on"]))}</Day>{late ? <>, <span className="bad">{t("gm.m.late")}</span></> : null}{item === undefined ? null : <>, {t("gm.itemNo", { n: String(item["position"]) })}</>}</p>
+                <p>{from === null ? null : <><bdi>{from}</bdi>{comma}</>}<Day>{f.day(String(m["received_on"]))}</Day>{late ? <>{comma}<span className="bad">{t("gm.m.late")}</span></> : null}{item === undefined ? null : <>{comma}{t("gm.itemNo", { n: String(item["position"]) })}</>}</p>
                 {str(m["text"]) === null ? null : <p className="mut" style={{ whiteSpace: "pre-line" }}>{str(m["text"])}</p>}
                 {str(m["why"]) === null ? null : <p>{str(m["why"])}</p>}
                 {m["state"] === "new" && !done ? (

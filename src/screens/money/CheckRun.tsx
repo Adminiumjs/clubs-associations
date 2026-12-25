@@ -60,7 +60,7 @@ const Reading = () => {
 };
 
 function Look({ port, title, run, read, said, say, reload, where }: { port: StaffPort; title: string; run: Run; read: Read; said: Said & { due?: string }; say: (s: Said & { due?: string }) => void; reload: () => void; where: string }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap } = useI18n();
   const f = useFormat();
   const { input, names, others } = read;
   const result = useMemo(() => workOut({ ...input, run, answers: said }), [input, run.dueOn, said]);
@@ -136,7 +136,7 @@ function Look({ port, title, run, read, said, say, reload, where }: { port: Staf
 
   const side = (
     <>
-      <BigDay label={t("mo.check.paidOn")} at={run.dueOn}>{isBankDay(run.dueOn) ? t("mo.check.bankWorks") : t("mo.check.bankRests")} <Btn kind="quiet" onClick={() => setDay(true)}>{t("mo.check.otherDay")}</Btn></BigDay>
+      <BigDay label={t("mo.check.paidOn")} at={run.dueOn}>{isBankDay(run.dueOn) ? t("mo.check.bankWorks") : t("mo.check.bankRests")}{gap}<Btn kind="quiet" onClick={() => setDay(true)}>{t("mo.check.otherDay")}</Btn></BigDay>
       <Totals result={result} />
     </>
   );
@@ -190,11 +190,11 @@ export function Totals({ result: { totals } }: { result: Pick<FeeResult, "totals
   );
 }
 function Known({ notes, names }: { notes: readonly Finding[]; names: Names }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const count = new Map<string, Finding[]>();
   for (const x of notes) count.set(x.kind, [...(count.get(x.kind) ?? []), x]);
   const lines = [...count].flatMap(([kind, all]) => {
-    const who = all.slice(0, 3).map((x) => nameOf(names.people, x.payerId ?? names.members.get(x.memberId ?? "")?.["person_id"])).join(", ");
+    const who = all.slice(0, 3).map((x) => nameOf(names.people, x.payerId ?? names.members.get(x.memberId ?? "")?.["person_id"])).join(comma);
     const key = ({ nothing_to_pay: "mo.know.free", payer_no_mail: "mo.know.post", joined: "mo.know.joined", left: "mo.know.left", turns_18: "mo.know.turns18", nothing_to_compare: "mo.know.new" } as const)[kind as "joined"];
     return key === undefined ? [] : [t(key, { n: all.length, who: all.length > 3 ? t("mo.know.more", { who, n: all.length - 3 }) : who })];
   });
@@ -203,7 +203,7 @@ function Known({ notes, names }: { notes: readonly Finding[]; names: Names }) {
 }
 
 function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Question; due: string; names: Names; result: FeeResult; said: Said; say: (s: Said) => void; onPrice: (payer: string, member?: string) => void }) {
-  const { t } = useI18n();
+  const { t, aside, colon } = useI18n();
   const f = useFormat();
   const [shown, setShown] = useState(false);
   const x = q.one;
@@ -223,7 +223,7 @@ function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Questio
     return <Ask who={many ? t("mo.odd.several", { n: q.all.length }) : who} why={why} icon={isLater ? "clock" : "check"} answered={isLater ? t("mo.odd.laterSaid", { n: q.all.length }) : isRest ? t("mo.odd.restSaid") : bill === undefined || many ? t("mo.odd.fine") : t("mo.odd.fineSum", { m: m(bill.total) })} onChange={() => set(again(q, said))} />;
   }
   return (
-    <Ask who={many ? t("mo.odd.several", { n: q.all.length }) : who} why={<>{why}{shown ? <span style={{ display: "block", paddingTop: 8 }}>{q.all.map((one) => { const id = names.members.get(one.memberId ?? "")?.["person_id"] ?? one.payerId; return <span key={one.id} style={{ display: "block" }}><b><bdi>{nameOf(names.people, id)}</bdi></b>{one.amount === undefined || one.other === undefined ? null : `: ${m(one.amount)} (${m(one.other)})`}</span>; })}</span> : null}</>}>
+    <Ask who={many ? t("mo.odd.several", { n: q.all.length }) : who} why={<>{why}{shown ? <span style={{ display: "block", paddingTop: 8 }}>{q.all.map((one) => { const id = names.members.get(one.memberId ?? "")?.["person_id"] ?? one.payerId; return <span key={one.id} style={{ display: "block" }}><b><bdi>{nameOf(names.people, id)}</bdi></b>{one.amount === undefined || one.other === undefined ? null : `${colon}${m(one.amount)}${aside(m(one.other))}`}</span>; })}</span> : null}</>}>
       {x.key !== undefined && x.level === "held" && (x.other ?? 0) > 0 ? <Btn onClick={() => set(rest(q, said))}>{many ? t("mo.odd.restAll") : t("mo.odd.rest", { m: m(x.other) })}</Btn> : null}
       <Btn onClick={() => set(seen(q, said))}>{t(x.kind === "no_payer" ? "mo.odd.without" : x.level === "held" ? "mo.odd.nothingMore" : many ? "mo.odd.allFine" : x.kind === "payer_unreachable" ? "mo.odd.letter" : "mo.odd.right")}</Btn>
       {many ? <Btn onClick={() => setShown(!shown)} aria-expanded={shown}>{t(shown ? "mo.odd.hide" : "mo.odd.show")}</Btn> : null}

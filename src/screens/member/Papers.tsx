@@ -28,7 +28,7 @@ export default function Papers({ port }: MemberProps) {
   return <Signed port={port} title={t("mb.home.papers")} back={back}>{(family) => <Mine port={port} family={family} />}</Signed>;
 }
 function Mine({ port, family }: { port: PublicPort; family: Family }) {
-  const { t, rich } = useI18n();
+  const { t, rich, colon } = useI18n();
   const f = useFormat();
   const read = useAsync(() => readPapers(port, family), [port, family]);
   const day = today(port);
@@ -55,7 +55,7 @@ function Mine({ port, family }: { port: PublicPort; family: Family }) {
                   {receipts.map((r) => (
                     <li key={String(r["id"])} className="col" style={{ gap: 4 }}>
                       <div className="row wrap" style={{ gap: "4px 12px" }}><span className="grow"><b>{t("mb.papers.receipt", { n: str(r["number_seq"]) ?? "" })}</b><br /><span className="mut">{dayOf(r["issued_on"]) === null ? null : f.date(dayOf(r["issued_on"])!)}</span></span><Sum of={r["total"]} /><StateChip of="receipts" state={r["state"]} /></div>
-                      {(lines.get(String(r["id"])) ?? []).length < 2 ? null : <p className="sm mut">{(lines.get(String(r["id"])) ?? []).map((l) => `${f.day(dayOf(l["day"])!)}: ${f.money(Number(l["amount"]))}`).join(" · ")}</p>}
+                      {(lines.get(String(r["id"])) ?? []).length < 2 ? null : <p className="sm mut">{(lines.get(String(r["id"])) ?? []).map((l) => `${f.day(dayOf(l["day"])!)}${colon}${f.money(Number(l["amount"]))}`).join(" · ")}</p>}
                     </li>
                   ))}
                 </ul>

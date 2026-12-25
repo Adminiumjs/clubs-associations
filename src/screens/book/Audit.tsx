@@ -89,7 +89,7 @@ function Reading({ port, rest, book, before, years, until, mail }: { port: Staff
   );
 }
 function MonthLines({ book, month, months }: { book: Book; month: string; months: readonly string[] }) {
-  const { t } = useI18n();
+  const { t, comma, locale } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const after = afterEach(book.entries, book.openings);
@@ -101,7 +101,7 @@ function MonthLines({ book, month, months }: { book: Book; month: string; months
   const go = (to: string | undefined) => (to === undefined ? undefined : goStaff("audit", `m-${to}`));
   return (
     <>
-      {without.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("au.missing", { n: without.length, of: needed.length })}>{t("au.missingSub", { list: without.slice(0, 4).map((e) => `${plainTitle(t, e)}, ${f.day(e.day)}, ${m(Math.abs(e.cents))}`).join("; ") })}</Say>}
+      {without.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("au.missing", { n: without.length, of: needed.length })}>{t("au.missingSub", { list: without.slice(0, 4).map((e) => [plainTitle(t, e), f.day(e.day), m(Math.abs(e.cents))].join(comma)).join(locale.startsWith("zh") ? "；" : locale.startsWith("ar") ? "؛ " : "; ") })}</Say>}
       <section>
         <div className="row bk-pager"><IconBtn icon="arrow-left" label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])} /><h2 className="grow" style={{ textAlign: "center" }}>{f.month(`${month}-01`)}</h2><IconBtn icon="arrow-right" label={t("bk.month.next")} disabled={at >= months.length - 1} onClick={() => go(months[at + 1])} /></div>
         {list.length === 0 ? <Empty>{t("au.noLines")}</Empty> : (

@@ -173,7 +173,7 @@ const Lines = ({ lines, people }: { lines: readonly Row[]; people: ReadonlyMap<s
 );
 /** The bank credited less: the sum it shows is typed in, and whoever is missing is found by it, or ticked. */
 function Missing({ lines, total, people, busy, onDone, onBack }: { lines: readonly Row[]; total: number; people: ReadonlyMap<string, Row>; busy: boolean; onDone: (missing: string[]) => void; onBack: () => void }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const [sum, setSum] = useState("");
   const [find, setFind] = useState("");
@@ -191,7 +191,7 @@ function Missing({ lines, total, people, busy, onDone, onBack }: { lines: readon
     <Sect title={t("mo.short.title")}>
       <div className="col" style={{ gap: 16, maxWidth: 640 }}>
         <TextField label={t("mo.short.shows")} inputMode="decimal" mono value={sum} onChange={(e) => { setSum(e.target.value); setOut([]); }} error={says?.state === "over" ? t("mo.short.over", { m: f.money(total / 100) }) : asked && shows === null ? t("mo.price.noSum") : null} />
-        {says?.state === "short" ? <p role="status">{t("mo.short.gap", { m: f.money(says.missingCents / 100) })} {likely.length > 0 ? t("mo.short.likely", { n: likely.length }) : t("mo.short.search")}</p> : says?.state === "whole" ? <p role="status">{t("mo.short.whole")}</p> : null}
+        {says?.state === "short" ? <p role="status">{t("mo.short.gap", { m: f.money(says.missingCents / 100) })}{gap}{likely.length > 0 ? t("mo.short.likely", { n: likely.length }) : t("mo.short.search")}</p> : says?.state === "whole" ? <p role="status">{t("mo.short.whole")}</p> : null}
         <TextField label={t("mo.bills.find")} type="search" value={find} onChange={(e) => setFind(e.target.value)} />
         {list.length === 0 ? null : <ul className="mo-rows">{list.map((l) => { const id = String(l["id"]); return <li key={id}><span className="grow"><Tick label={<bdi>{name(l)}</bdi>} on={out.includes(id)} onChange={(on) => setOut(on ? [...out, id] : out.filter((x) => x !== id))} /></span><Sum of={l["amount"]} /></li>; })}</ul>}
         <p>{t("mo.short.noReason")}</p>

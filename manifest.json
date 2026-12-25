@@ -35959,7 +35959,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您的申请已收到",
@@ -36264,7 +36264,7 @@
                 "lines": [
                   {
                     "label": "رقمك",
-                    "amount": "{{application.member_numbers|-}}"
+                    "amount": "⁨{{application.member_numbers|-}}⁩"
                   }
                 ]
               }
@@ -36278,7 +36278,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "欢迎加入{{appName}}",
@@ -36577,7 +36577,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "关于您向{{appName}}提交的申请",
@@ -36844,7 +36844,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "请确认：您是家长吗？",
@@ -37125,13 +37125,13 @@
                 "lines": [
                   {
                     "label": "آخر يوم",
-                    "amount": "{{leaving.last_day}}"
+                    "amount": "⁨{{leaving.last_day}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "退会声明已收到",
@@ -37354,7 +37354,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "{{appName}}向您道别",
@@ -37659,7 +37659,7 @@
                 "lines": [
                   {
                     "label": "آخر يوم",
-                    "amount": "{{member.leaves_on}}"
+                    "amount": "⁨{{member.leaves_on}}⁩"
                   }
                 ]
               }
@@ -37673,7 +37673,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "会籍已结束",
@@ -37978,13 +37978,13 @@
                 "lines": [
                   {
                     "label": "آخر يوم",
-                    "amount": "{{member.leaves_on}}"
+                    "amount": "⁨{{member.leaves_on}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "一项会籍已结束",
@@ -38207,7 +38207,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "会籍继续有效",
@@ -38492,17 +38492,17 @@
                 "lines": [
                   {
                     "label": "الإثبات",
-                    "amount": "{{proof.what.label}}"
+                    "amount": "⁨{{proof.what.label}}⁩"
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{proof.valid_until}}"
+                    "amount": "⁨{{proof.valid_until}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "一份证明将于 {{proof.valid_until}} 到期",
@@ -38781,7 +38781,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您在{{appName}}的专属页面",
@@ -39307,19 +39307,19 @@
                 "lines": [
                   {
                     "label": "المبلغ",
-                    "amount": "{{bill.balance.money}}"
+                    "amount": "⁨{{bill.balance.money}}⁩"
                   },
                   {
                     "label": "يوم الخصم",
-                    "amount": "{{bill.due_on}}"
+                    "amount": "⁨{{bill.due_on}}⁩"
                   },
                   {
                     "label": "رقم الدائن",
-                    "amount": "{{practice.creditor_id|}}"
+                    "amount": "⁨{{practice.creditor_id|}}⁩"
                   },
                   {
                     "label": "التفويض",
-                    "amount": "{{bill.mandate.reference|}}"
+                    "amount": "⁨{{bill.mandate.reference|}}⁩"
                   }
                 ]
               }
@@ -39362,7 +39362,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "我们将于 {{bill.due_on}} 扣款 {{bill.balance.money}}",
@@ -40094,15 +40094,15 @@
                 "lines": [
                   {
                     "label": "الفاتورة",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "⁨{{bill.number_seq}}⁩"
                   },
                   {
                     "label": "موعد الدفع",
-                    "amount": "{{bill.due_on}}"
+                    "amount": "⁨{{bill.due_on}}⁩"
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{bill.balance.money}}"
+                    "amount": "⁨{{bill.balance.money}}⁩"
                   }
                 ]
               }
@@ -40143,15 +40143,15 @@
                 "lines": [
                   {
                     "label": "صاحب الحساب",
-                    "amount": "{{practice.creditor_name|}}"
+                    "amount": "⁨{{practice.creditor_name|}}⁩"
                   },
                   {
                     "label": "رقم الحساب (IBAN)",
-                    "amount": "{{practice.creditor_iban|}}"
+                    "amount": "⁨{{practice.creditor_iban|}}⁩"
                   },
                   {
                     "label": "البنك",
-                    "amount": "{{practice.bank_name|}}"
+                    "amount": "⁨{{practice.bank_name|}}⁩"
                   },
                   {
                     "label": "المرجع",
@@ -40169,7 +40169,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "账单 {{bill.number_seq}}：{{bill.balance.money}}，请在 {{bill.due_on}} 前付款",
@@ -40656,11 +40656,11 @@
                 "lines": [
                   {
                     "label": "المبلغ",
-                    "amount": "{{debit.amount.money}}"
+                    "amount": "⁨{{debit.amount.money}}⁩"
                   },
                   {
                     "label": "يوم الارتداد",
-                    "amount": "{{debit.returned_on}}"
+                    "amount": "⁨{{debit.returned_on}}⁩"
                   }
                 ]
               }
@@ -40674,7 +40674,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您的扣款被退回了",
@@ -41067,15 +41067,15 @@
                 "lines": [
                   {
                     "label": "الفاتورة",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "⁨{{bill.number_seq}}⁩"
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{bill.balance.money}}"
+                    "amount": "⁨{{bill.balance.money}}⁩"
                   },
                   {
                     "label": "يوم الخصم",
-                    "amount": "{{bill.due_on}}"
+                    "amount": "⁨{{bill.due_on}}⁩"
                   }
                 ]
               }
@@ -41089,7 +41089,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "我们将于 {{bill.due_on}} 再次扣款",
@@ -41490,15 +41490,15 @@
                 "lines": [
                   {
                     "label": "الفاتورة",
-                    "amount": "{{reminder.bill.number_seq}}"
+                    "amount": "⁨{{reminder.bill.number_seq}}⁩"
                   },
                   {
                     "label": "موعد الدفع",
-                    "amount": "{{reminder.bill.due_on}}"
+                    "amount": "⁨{{reminder.bill.due_on}}⁩"
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{reminder.open_then.money}}"
+                    "amount": "⁨{{reminder.open_then.money}}⁩"
                   }
                 ]
               }
@@ -41512,7 +41512,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "缴费提醒：账单 {{reminder.bill.number_seq}}",
@@ -41913,15 +41913,15 @@
                 "lines": [
                   {
                     "label": "الفاتورة",
-                    "amount": "{{reminder.bill.number_seq}}"
+                    "amount": "⁨{{reminder.bill.number_seq}}⁩"
                   },
                   {
                     "label": "موعد الدفع",
-                    "amount": "{{reminder.bill.due_on}}"
+                    "amount": "⁨{{reminder.bill.due_on}}⁩"
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{reminder.open_then.money}}"
+                    "amount": "⁨{{reminder.open_then.money}}⁩"
                   }
                 ]
               }
@@ -41935,7 +41935,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "最后提醒：账单 {{reminder.bill.number_seq}}",
@@ -42276,17 +42276,17 @@
                 "lines": [
                   {
                     "label": "الفاتورة",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "⁨{{bill.number_seq}}⁩"
                   },
                   {
                     "label": "الإجمالي",
-                    "amount": "{{bill.total.money}}"
+                    "amount": "⁨{{bill.total.money}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "账单 {{bill.number_seq}} 已取消",
@@ -42663,15 +42663,15 @@
                 "lines": [
                   {
                     "label": "التفويض",
-                    "amount": "{{mandate.reference}}"
+                    "amount": "⁨{{mandate.reference}}⁩"
                   },
                   {
                     "label": "آخر أربعة رموز من الحساب",
-                    "amount": "{{mandate.last4}}"
+                    "amount": "⁨{{mandate.last4}}⁩"
                   },
                   {
                     "label": "تاريخ التوقيع",
-                    "amount": "{{mandate.signed_on}}"
+                    "amount": "⁨{{mandate.signed_on}}⁩"
                   }
                 ]
               }
@@ -42685,7 +42685,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您的会费换了新账户",
@@ -42988,7 +42988,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "请签署扣款授权",
@@ -43576,7 +43576,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "دعوة: ⁨{{meeting.title}}⁩، {{meeting.starts_at.date}}, {{meeting.starts_at.time}}",
+          "subject": "دعوة: ⁨{{meeting.title}}⁩، {{meeting.starts_at.date}}، {{meeting.starts_at.time}}",
           "preheader": "جدول الأعمال في هذه الرسالة.",
           "blocks": [
             {
@@ -43591,7 +43591,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "يدعوك {{appName}} إلى {{meeting.title}} يوم {{meeting.starts_at.date}}, {{meeting.starts_at.time}}. تجد أدناه جدول الأعمال كاملًا مع كل نص سيُتخذ قرار بشأنه."
+                  "يدعوك {{appName}} إلى {{meeting.title}} يوم {{meeting.starts_at.date}}، {{meeting.starts_at.time}}. تجد أدناه جدول الأعمال كاملًا مع كل نص سيُتخذ قرار بشأنه."
                 ]
               }
             },
@@ -43602,15 +43602,15 @@
                 "lines": [
                   {
                     "label": "الاجتماع",
-                    "amount": "{{meeting.title}}"
+                    "amount": "⁨{{meeting.title}}⁩"
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "⁨{{meeting.starts_at.date}}، {{meeting.starts_at.time}}⁩"
                   },
                   {
                     "label": "المكان",
-                    "amount": "{{meeting.place|-}}"
+                    "amount": "⁨{{meeting.place|-}}⁩"
                   }
                 ]
               }
@@ -43674,10 +43674,10 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
-          "subject": "会议通知：{{meeting.title}}，{{meeting.starts_at.date}}, {{meeting.starts_at.time}}",
+          "subject": "会议通知：{{meeting.title}}，{{meeting.starts_at.date}} {{meeting.starts_at.time}}",
           "preheader": "里面有议程。",
           "blocks": [
             {
@@ -43692,7 +43692,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{appName}}诚邀您参加 {{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的{{meeting.title}}。完整议程在下面，包括所有待决定的文字。"
+                  "{{appName}}诚邀您参加 {{meeting.starts_at.date}} {{meeting.starts_at.time}} 的{{meeting.title}}。完整议程在下面，包括所有待决定的文字。"
                 ]
               }
             },
@@ -43707,7 +43707,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   },
                   {
                     "label": "地点",
@@ -43778,7 +43778,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "開會通知：{{meeting.title}}，{{meeting.starts_at.date}}, {{meeting.starts_at.time}}",
+          "subject": "開會通知：{{meeting.title}}，{{meeting.starts_at.date}} {{meeting.starts_at.time}}",
           "preheader": "裡面有議程。",
           "blocks": [
             {
@@ -43793,7 +43793,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{appName}}誠摯邀請您參加 {{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的{{meeting.title}}。完整議程在下面，包括所有待決定的文字。"
+                  "{{appName}}誠摯邀請您參加 {{meeting.starts_at.date}} {{meeting.starts_at.time}} 的{{meeting.title}}。完整議程在下面，包括所有待決定的文字。"
                 ]
               }
             },
@@ -43808,7 +43808,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   },
                   {
                     "label": "地點",
@@ -44428,15 +44428,15 @@
                 "lines": [
                   {
                     "label": "الاجتماع",
-                    "amount": "{{meeting.title}}"
+                    "amount": "⁨{{meeting.title}}⁩"
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "⁨{{meeting.starts_at.date}}، {{meeting.starts_at.time}}⁩"
                   },
                   {
                     "label": "المكان",
-                    "amount": "{{meeting.place|-}}"
+                    "amount": "⁨{{meeting.place|-}}⁩"
                   }
                 ]
               }
@@ -44500,7 +44500,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "有变动：{{meeting.title}}",
@@ -44533,7 +44533,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   },
                   {
                     "label": "地点",
@@ -44634,7 +44634,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   },
                   {
                     "label": "地點",
@@ -45076,7 +45076,7 @@
         },
         "ar-EG": {
           "subject": "أُلغي: {{meeting.title}}",
-          "preheader": "لن يُعقد الاجتماع يوم {{meeting.starts_at.date}}, {{meeting.starts_at.time}}.",
+          "preheader": "لن يُعقد الاجتماع يوم {{meeting.starts_at.date}}، {{meeting.starts_at.time}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -45090,7 +45090,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "لن يُعقد {{meeting.title}} يوم {{meeting.starts_at.date}}, {{meeting.starts_at.time}}. لا حاجة إلى الحضور."
+                  "لن يُعقد {{meeting.title}} يوم {{meeting.starts_at.date}}، {{meeting.starts_at.time}}. لا حاجة إلى الحضور."
                 ]
               }
             },
@@ -45101,11 +45101,11 @@
                 "lines": [
                   {
                     "label": "الاجتماع",
-                    "amount": "{{meeting.title}}"
+                    "amount": "⁨{{meeting.title}}⁩"
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "⁨{{meeting.starts_at.date}}، {{meeting.starts_at.time}}⁩"
                   }
                 ]
               }
@@ -45143,11 +45143,11 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "已取消：{{meeting.title}}",
-          "preheader": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的会议取消。",
+          "preheader": "{{meeting.starts_at.date}} {{meeting.starts_at.time}} 的会议取消。",
           "blocks": [
             {
               "block": "email.heading",
@@ -45161,7 +45161,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的{{meeting.title}}取消，请不必前来。"
+                  "{{meeting.starts_at.date}} {{meeting.starts_at.time}} 的{{meeting.title}}取消，请不必前来。"
                 ]
               }
             },
@@ -45176,7 +45176,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   }
                 ]
               }
@@ -45218,7 +45218,7 @@
         },
         "zh-TW": {
           "subject": "已取消：{{meeting.title}}",
-          "preheader": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的會議取消。",
+          "preheader": "{{meeting.starts_at.date}} {{meeting.starts_at.time}} 的會議取消。",
           "blocks": [
             {
               "block": "email.heading",
@@ -45232,7 +45232,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{meeting.starts_at.date}}, {{meeting.starts_at.time}} 的{{meeting.title}}取消，請不必前來。"
+                  "{{meeting.starts_at.date}} {{meeting.starts_at.time}} 的{{meeting.title}}取消，請不必前來。"
                 ]
               }
             },
@@ -45247,7 +45247,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                    "amount": "{{meeting.starts_at.date}} {{meeting.starts_at.time}}"
                   }
                 ]
               }
@@ -45518,7 +45518,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "لا تدريب: ⁨{{training.group.name}}⁩، {{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "لا تدريب: ⁨{{training.group.name}}⁩، {{training.starts_at.date}}، {{training.starts_at.time}}",
           "preheader": "أُلغي التدريب.",
           "blocks": [
             {
@@ -45533,7 +45533,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أُلغي تدريب {{training.group.name}} يوم {{training.starts_at.date}}, {{training.starts_at.time}}."
+                  "أُلغي تدريب {{training.group.name}} يوم {{training.starts_at.date}}، {{training.starts_at.time}}."
                 ]
               }
             },
@@ -45544,24 +45544,24 @@
                 "lines": [
                   {
                     "label": "المجموعة",
-                    "amount": "{{training.group.name}}"
+                    "amount": "⁨{{training.group.name}}⁩"
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{training.starts_at.date}}, {{training.starts_at.time}}"
+                    "amount": "⁨{{training.starts_at.date}}، {{training.starts_at.time}}⁩"
                   },
                   {
                     "label": "السبب",
-                    "amount": "{{training.why|}}"
+                    "amount": "⁨{{training.why|}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
-          "subject": "训练取消：{{training.group.name}}，{{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "训练取消：{{training.group.name}}，{{training.starts_at.date}} {{training.starts_at.time}}",
           "preheader": "训练已取消。",
           "blocks": [
             {
@@ -45576,7 +45576,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{training.group.name}} {{training.starts_at.date}}, {{training.starts_at.time}} 的训练已取消。"
+                  "{{training.group.name}} {{training.starts_at.date}} {{training.starts_at.time}} 的训练已取消。"
                 ]
               }
             },
@@ -45591,7 +45591,7 @@
                   },
                   {
                     "label": "时间",
-                    "amount": "{{training.starts_at.date}}, {{training.starts_at.time}}"
+                    "amount": "{{training.starts_at.date}} {{training.starts_at.time}}"
                   },
                   {
                     "label": "原因",
@@ -45604,7 +45604,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "訓練取消：{{training.group.name}}，{{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "訓練取消：{{training.group.name}}，{{training.starts_at.date}} {{training.starts_at.time}}",
           "preheader": "訓練已取消。",
           "blocks": [
             {
@@ -45619,7 +45619,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{training.group.name}} {{training.starts_at.date}}, {{training.starts_at.time}} 的訓練已取消。"
+                  "{{training.group.name}} {{training.starts_at.date}} {{training.starts_at.time}} 的訓練已取消。"
                 ]
               }
             },
@@ -45634,7 +45634,7 @@
                   },
                   {
                     "label": "時間",
-                    "amount": "{{training.starts_at.date}}, {{training.starts_at.time}}"
+                    "amount": "{{training.starts_at.date}} {{training.starts_at.time}}"
                   },
                   {
                     "label": "原因",
@@ -45877,7 +45877,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "جديد لـ ⁨{{training.group.name}}⁩: {{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "جديد لـ ⁨{{training.group.name}}⁩: {{training.starts_at.date}}، {{training.starts_at.time}}",
           "preheader": "للتدريب موعد أو مكان جديد.",
           "blocks": [
             {
@@ -45892,7 +45892,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "سيُقام تدريب {{training.group.name}} يوم {{training.starts_at.date}}, {{training.starts_at.time}}. تغيّر فيه شيء: يُرجى النظر في الوقت والمكان أدناه."
+                  "سيُقام تدريب {{training.group.name}} يوم {{training.starts_at.date}}، {{training.starts_at.time}}. تغيّر فيه شيء: يُرجى النظر في الوقت والمكان أدناه."
                 ]
               }
             },
@@ -45903,24 +45903,24 @@
                 "lines": [
                   {
                     "label": "المجموعة",
-                    "amount": "{{training.group.name}}"
+                    "amount": "⁨{{training.group.name}}⁩"
                   },
                   {
                     "label": "الموعد",
-                    "amount": "{{training.starts_at}}"
+                    "amount": "⁨{{training.starts_at}}⁩"
                   },
                   {
                     "label": "المكان",
-                    "amount": "{{training.place|-}}"
+                    "amount": "⁨{{training.place|-}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
-          "subject": "{{training.group.name}}有变动：{{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "{{training.group.name}}有变动：{{training.starts_at.date}} {{training.starts_at.time}}",
           "preheader": "训练的时间或地点变了。",
           "blocks": [
             {
@@ -45935,7 +45935,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{training.group.name}}的训练在 {{training.starts_at.date}}, {{training.starts_at.time}} 进行。有内容变了：请查看下面的时间和地点。"
+                  "{{training.group.name}}的训练在 {{training.starts_at.date}} {{training.starts_at.time}} 进行。有内容变了：请查看下面的时间和地点。"
                 ]
               }
             },
@@ -45963,7 +45963,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "{{training.group.name}}有異動：{{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "{{training.group.name}}有異動：{{training.starts_at.date}} {{training.starts_at.time}}",
           "preheader": "訓練的時間或地點變了。",
           "blocks": [
             {
@@ -45978,7 +45978,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{training.group.name}}的訓練在 {{training.starts_at.date}}, {{training.starts_at.time}} 進行。有內容變了：請查看下面的時間和地點。"
+                  "{{training.group.name}}的訓練在 {{training.starts_at.date}} {{training.starts_at.time}} 進行。有內容變了：請查看下面的時間和地點。"
                 ]
               }
             },
@@ -46302,15 +46302,15 @@
                 "lines": [
                   {
                     "label": "مساعدة مطلوبة",
-                    "amount": "{{duty.title}}"
+                    "amount": "⁨{{duty.title}}⁩"
                   },
                   {
                     "label": "اليوم",
-                    "amount": "{{duty.day}}"
+                    "amount": "⁨{{duty.day}}⁩"
                   },
                   {
                     "label": "المكان",
-                    "amount": "{{duty.place|-}}"
+                    "amount": "⁨{{duty.place|-}}⁩"
                   }
                 ]
               }
@@ -46324,7 +46324,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您能帮忙吗？{{duty.title}}",
@@ -46685,7 +46685,7 @@
                 "lines": [
                   {
                     "label": "الدقائق المتبقية",
-                    "amount": "{{member.hours_open|0}}"
+                    "amount": "⁨{{member.hours_open|0}}⁩"
                   }
                 ]
               }
@@ -46699,7 +46699,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您在{{appName}}的服务时长",
@@ -47044,21 +47044,21 @@
                 "lines": [
                   {
                     "label": "المبلغ",
-                    "amount": "{{gift.amount.money}}"
+                    "amount": "⁨{{gift.amount.money}}⁩"
                   },
                   {
                     "label": "اليوم",
-                    "amount": "{{gift.day}}"
+                    "amount": "⁨{{gift.day}}⁩"
                   },
                   {
                     "label": "الغرض",
-                    "amount": "{{gift.purpose|-}}"
+                    "amount": "⁨{{gift.purpose|-}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "感谢您的捐赠",
@@ -47423,11 +47423,11 @@
                 "lines": [
                   {
                     "label": "الإيصال",
-                    "amount": "{{receipt.number_seq}}"
+                    "amount": "⁨{{receipt.number_seq}}⁩"
                   },
                   {
                     "label": "اليوم",
-                    "amount": "{{receipt.issued_on}}"
+                    "amount": "⁨{{receipt.issued_on}}⁩"
                   }
                 ]
               }
@@ -47441,7 +47441,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "您的捐赠收据",
@@ -47754,13 +47754,13 @@
                 "lines": [
                   {
                     "label": "طلب الانضمام",
-                    "amount": "{{application.number_seq}}"
+                    "amount": "⁨{{application.number_seq}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "新申请：编号 {{application.number_seq}}",
@@ -48049,13 +48049,13 @@
                 "lines": [
                   {
                     "label": "آخر يوم",
-                    "amount": "{{leaving.last_day}}"
+                    "amount": "⁨{{leaving.last_day}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "收到退会声明",
@@ -48344,13 +48344,13 @@
                 "lines": [
                   {
                     "label": "ملف البنك",
-                    "amount": "{{file.bank_ref}}"
+                    "amount": "⁨{{file.bank_ref}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "有扣款被退回",
@@ -48659,17 +48659,17 @@
                 "lines": [
                   {
                     "label": "المنصب",
-                    "amount": "{{term.office.name}}"
+                    "amount": "⁨{{term.office.name}}⁩"
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{term.to_on}}"
+                    "amount": "⁨{{term.to_on}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "任期即将结束：{{term.office.name}}",
@@ -49026,25 +49026,25 @@
                 "lines": [
                   {
                     "label": "الدورة",
-                    "amount": "{{run.title}}"
+                    "amount": "⁨{{run.title}}⁩"
                   },
                   {
                     "label": "الفواتير",
-                    "amount": "{{run.payers}}"
+                    "amount": "⁨{{run.payers}}⁩"
                   },
                   {
                     "label": "المبلغ",
-                    "amount": "{{run.total.money}}"
+                    "amount": "⁨{{run.total.money}}⁩"
                   },
                   {
                     "label": "يوم الخصم",
-                    "amount": "{{run.due_on}}"
+                    "amount": "⁨{{run.due_on}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "请复核“{{run.title}}”",
@@ -49357,13 +49357,13 @@
                 "lines": [
                   {
                     "label": "الدورة",
-                    "amount": "{{run.title}}"
+                    "amount": "⁨{{run.title}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "{{run.title}}：有地方不对",
@@ -49712,25 +49712,25 @@
                 "lines": [
                   {
                     "label": "الدورة",
-                    "amount": "{{run.title}}"
+                    "amount": "⁨{{run.title}}⁩"
                   },
                   {
                     "label": "من",
-                    "amount": "{{run.file_from}}"
+                    "amount": "⁨{{run.file_from}}⁩"
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{run.file_until}}"
+                    "amount": "⁨{{run.file_until}}⁩"
                   },
                   {
                     "label": "يوم الخصم",
-                    "amount": "{{run.due_on}}"
+                    "amount": "⁨{{run.due_on}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "可以上传扣款文件了：{{run.title}}",
@@ -50103,25 +50103,25 @@
                 "lines": [
                   {
                     "label": "الدورة",
-                    "amount": "{{run.title}}"
+                    "amount": "⁨{{run.title}}⁩"
                   },
                   {
                     "label": "من",
-                    "amount": "{{run.file_from}}"
+                    "amount": "⁨{{run.file_from}}⁩"
                   },
                   {
                     "label": "حتى",
-                    "amount": "{{run.file_until}}"
+                    "amount": "⁨{{run.file_until}}⁩"
                   },
                   {
                     "label": "يوم الخصم",
-                    "amount": "{{run.due_on}}"
+                    "amount": "⁨{{run.due_on}}⁩"
                   }
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "subject": "扣款文件即将截止：{{run.title}}",
@@ -50250,13 +50250,13 @@
           "body": "{{appName}}: trénink nebude, {{training.group.name}}, {{training.starts_at.date}}, {{training.starts_at.time}}. {{training.why|}}"
         },
         "ar-EG": {
-          "body": "⁨{{appName}}⁩: لا تدريب لـ {{training.group.name}} يوم {{training.starts_at.date}}, {{training.starts_at.time}}. {{training.why|}}"
+          "body": "⁨{{appName}}⁩: لا تدريب لـ {{training.group.name}} يوم {{training.starts_at.date}}، {{training.starts_at.time}}. {{training.why|}}"
         },
         "zh-CN": {
-          "body": "{{appName}}：{{training.group.name}} {{training.starts_at.date}}, {{training.starts_at.time}} 的训练取消。{{training.why|}}"
+          "body": "{{appName}}：{{training.group.name}} {{training.starts_at.date}} {{training.starts_at.time}} 的训练取消。{{training.why|}}"
         },
         "zh-TW": {
-          "body": "{{appName}}：{{training.group.name}} {{training.starts_at.date}}, {{training.starts_at.time}} 的訓練取消。{{training.why|}}"
+          "body": "{{appName}}：{{training.group.name}} {{training.starts_at.date}} {{training.starts_at.time}} 的訓練取消。{{training.why|}}"
         }
       }
     }

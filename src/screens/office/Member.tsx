@@ -54,7 +54,7 @@ export default function Member({ port, rest }: ScreenProps) {
 }
 
 function One({ port, all, member, more, back }: { port: StaffPort; all: Register; member: Row; more: More; back: () => void }) {
-  const { t, locale, list } = useI18n();
+  const { t, locale, comma, gap, rich, quote } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [act, setAct] = useState<Act | null>(null);
@@ -85,10 +85,10 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const relation = (p: string): string => {
     const tie = ties.get(p)?.[0];
     const theirs = ageOf(all.people.get(p), on);
-    return list([
+    return [
       ...(tie === undefined ? [t(theirs !== null && theirs < 18 ? "office.member.child" : "office.member.same")] : [t(String(tie["person_id"]) === id ? (tie["state"] === "active" ? "office.member.parent" : "office.member.parentWaits") : tie["state"] === "active" ? "office.member.theirChild" : "office.member.child", { name: first })]),
       ...(p === payer ? [here && paidBy(p) > 1 ? t("office.member.paysAll", { n: paidBy(p) }) : t("office.member.pays", { name: first })] : []),
-    ]);
+    ].join(comma);
   };
   const toCheck = more.ties.filter((g) => String(g["person_id"]) === id && g["state"] === "waiting" && g["office_confirmed_at"] == null);
 
@@ -96,10 +96,10 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const places = (all.inDepartments.get(String(member["id"])) ?? []).filter((p) => !here || holds(p, on));
   const inGroups = all.inGroups.get(String(member["id"])) ?? [];
   const accounts = new Map([...all.people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), nameOf(p)] as const])));
-  const when = (group: string) => list([
+  const when = (group: string) => [
     ...more.slots.filter((s) => String(s["group_id"]) === group && yes(s["active"]) && (day(s["to_on"]) ?? "9999") >= on).map((s) => `${weekdayText(locale, addDays("2027-03-01", Math.max(0, WEEK.indexOf(String(s["weekday"])))), "long")} ${String(s["starts"]).slice(0, 5)}`),
     ...more.staff.filter((s) => String(s["group_id"]) === group && holds(s, on)).flatMap((s) => accounts.get(String(s["user_id"])) ?? []),
-  ]);
+  ].join(comma);
 
   // ── what it says beside the number ──
   const open = more.notices.find((n) => n["state"] === "new");
@@ -107,9 +107,9 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
   const last = day(member["leaves_on"]) ?? day(open?.["last_day"]);
   const bornWords = born !== null ? t("office.member.born", { day: f.date(born) }) : str(person["birth_year"]) !== null ? t("office.member.bornIn", { year: String(person["birth_year"]) }) : null;
   const since = years(on) < 1 ? t("office.member.since", { day: f.date(joined) }) : t("office.member.for", { years: f.count(years(on), "year") });
-  const say: ReactNode = state === "died" ? <>{t("office.member.died", { day: f.date(last ?? on) })} {t("office.member.was", { years: f.count(years(last ?? on), "year") })}</>
-    : state === "struck" ? t("office.member.struck", { day: f.day(last ?? on) }) : state === "excluded" ? t("office.member.excluded", { day: f.day(last ?? on) }) : state === "left" ? <>{t("office.member.left", { day: f.date(last ?? on) })} {t("office.member.was", { years: f.count(years(last ?? on), "year") })}</>
-      : last !== null ? <>{bornWords} {t("office.member.lastDay")} <b className="d">{f.dayYear(last)}</b>.</> : <>{bornWords} {since}</>;
+  const say: ReactNode = state === "died" ? <>{t("office.member.died", { day: f.date(last ?? on) })}{gap}{t("office.member.was", { years: f.count(years(last ?? on), "year") })}</>
+    : state === "struck" ? t("office.member.struck", { day: f.day(last ?? on) }) : state === "excluded" ? t("office.member.excluded", { day: f.day(last ?? on) }) : state === "left" ? <>{t("office.member.left", { day: f.date(last ?? on) })}{gap}{t("office.member.was", { years: f.count(years(last ?? on), "year") })}</>
+      : last !== null ? <>{bornWords}{gap}{rich("office.member.lastDay", { day: <b className="d">{f.dayYear(last)}</b> })}</> : <>{bornWords}{gap}{since}</>;
   const chip = state === "leaving" && last !== null ? <Chip tone="warn" icon="calendar-x">{t("office.member.leaving", { day: f.date(last) })}</Chip> : <StateChip of="members" state={state} />;
 
   // ── money, in a word ──
@@ -134,7 +134,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     ...others.map((m) => ({ key: `old-${String(m["id"])}`, at: day(m["leaves_on"]) ?? day(m["joined_on"])!, what: <To view="member" rest={String(m["id"])}>{isHere(m) ? t("office.past.again", { no: String(m["number_seq"]) }) : t("office.past.before", { no: String(m["number_seq"]), from: day(m["joined_on"])!.slice(0, 4), to: day(m["leaves_on"])?.slice(0, 4) ?? "–" })}</To> })),
     ...(all.inDepartments.get(String(member["id"])) ?? []).flatMap((p) => { const d = str(all.departments.get(String(p["department_id"]))?.["name"]) ?? ""; const end = day(p["to_on"]); return [...(day(p["from_on"]) === joined ? [] : [{ key: `in-${String(p["id"])}`, at: day(p["from_on"])!, what: t("office.past.in", { what: d }) }]), ...(end === null || end > on || end === last ? [] : [{ key: `out-${String(p["id"])}`, at: end, what: t("office.past.out", { what: d }) }])]; }),
     ...more.consents.flatMap((c) => { const what = t(`photos.${String(c["purpose"]).slice(6)}` as "photos.website"); const by = str(c["given_by_id"]) === null ? nameOf(person) : who(c["given_by_id"]); return [{ key: `yes-${String(c["id"])}`, at: String(c["given_at"]), what: t("office.past.yes", { name: by, what }) }, ...(c["state"] === "withdrawn" && c["withdrawn_at"] != null ? [{ key: `no-${String(c["id"])}`, at: String(c["withdrawn_at"]), what: t("office.past.no", { what }) }] : [])]; }),
-    ...more.notices.map((n) => ({ key: `n-${String(n["id"])}`, at: day(n["received_on"]) ?? String(n["created_at"]), what: <>{idOf(n["guardian_id"]) === null ? t("office.past.notice") : t("office.past.noticeBy", { name: who(n["guardian_id"]) })}{str(n["reason"]) === null ? null : <> “{str(n["reason"])}”</>} <StateChip of="notices" state={n["state"]} /></> })),
+    ...more.notices.map((n) => ({ key: `n-${String(n["id"])}`, at: day(n["received_on"]) ?? String(n["created_at"]), what: <>{idOf(n["guardian_id"]) === null ? t("office.past.notice") : t("office.past.noticeBy", { name: who(n["guardian_id"]) })}{str(n["reason"]) === null ? null : <> <bdi>{quote(str(n["reason"])!)}</bdi></>} <StateChip of="notices" state={n["state"]} /></> })),
     ...more.proofs.map((p) => ({ key: `p-${String(p["id"])}`, at: String(p["created_at"]), what: t(`office.past.${String(p["what"]) as "student"}`, { day: f.date(day(p["valid_until"])!) }) })),
     ...more.terms.map((x) => ({ key: `t-${String(x["id"])}`, at: day(x["from_on"])!, what: t("office.past.office", { until: day(x["to_on"]) === null ? "…" : f.date(day(x["to_on"])!) }) })),
     ...(state === "struck" || state === "excluded" ? [{ key: "end", at: last ?? on, what: t(state === "struck" ? "office.past.struck" : "office.past.excluded") }] : state === "left" && last !== null ? [{ key: "end", at: last, what: t("office.past.left") }] : state === "died" && last !== null ? [{ key: "end", at: last, what: t("office.past.died") }] : []),
@@ -199,7 +199,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
       ))}
       {ended ? (
         <>
-          <Part title={t("office.member.decided")}><blockquote className="o-quote" style={{ margin: "14px 0 10px", whiteSpace: "pre-line" }}>“{str(member["left_reason"])}”</blockquote><p>{t("office.member.decidedOn", { day: f.dayYear(last ?? on) })}</p></Part>
+          <Part title={t("office.member.decided")}><blockquote dir="auto" className="o-quote" style={{ margin: "14px 0 10px", whiteSpace: "pre-line" }}>{quote(str(member["left_reason"])!)}</blockquote><p>{t("office.member.decidedOn", { day: f.dayYear(last ?? on) })}</p></Part>
           <Part title={t("office.member.letter")}>
             <div className="row wrap" style={{ paddingTop: 12 }}>
               <p className="grow">{member["told_on"] == null ? t("office.member.letterSay") : t("office.member.letterSent", { day: f.dayYear(day(member["told_on"])!) })}</p>

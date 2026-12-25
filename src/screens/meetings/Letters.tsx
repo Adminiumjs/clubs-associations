@@ -8,7 +8,7 @@ import { fromText } from "./logic/sheet.ts";
 
 const placeOf = (r: Row | undefined): string => [str(r?.["zip"]), str(r?.["town"])].filter((x) => x !== null).join(" ");
 export function MeetingLetter({ club, meeting, items, letter, people, on, by, votes, again = false }: { club: Row; meeting: Row; items: readonly Row[]; letter: Letter; people: ReadonlyMap<string, Row>; on: string; /** Who sends it, for the board. */ by: string; /** Whether a member votes, or a parent for them. */ votes: (row: Row) => "own" | "parent" | "none"; again?: boolean }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const to = letter.person;
   const names = letter.rows.map((r) => people.get(String(r["person_id"])));
@@ -27,8 +27,8 @@ export function MeetingLetter({ club, meeting, items, letter, people, on, by, vo
         <p>{t("gm.l.hello", { name: str(to?.["name"]) ?? "" })}</p>
         {off ? <><p>{t("gm.l.offSay", { title: str(meeting["title"]) ?? "", day: f.dayYear(at) })}</p><p style={{ whiteSpace: "pre-line" }}>{str(meeting["why"])}</p></> : (
           <>
-            <p>{child.length === 0 ? t("gm.l.say") : t("gm.l.sayChild", { names: child.map((r) => str(people.get(String(r["person_id"]))?.["name"]) ?? "").join(", ") })}</p>
-            <p className="gm-l-when"><b>{f.dayYear(at)}, {f.time(at)}</b><br />{[str(meeting["place"]), meeting["way"] === "hall" ? null : t("gm.l.online")].filter((x) => x !== null).join(", ")}</p>
+            <p>{child.length === 0 ? t("gm.l.say") : t("gm.l.sayChild", { names: child.map((r) => str(people.get(String(r["person_id"]))?.["name"]) ?? "").join(comma) })}</p>
+            <p className="gm-l-when"><b>{f.dayYear(at)}{comma}{f.time(at)}</b><br />{[str(meeting["place"]), meeting["way"] === "hall" ? null : t("gm.l.online")].filter((x) => x !== null).join(comma)}</p>
             {str(meeting["how_to_join"]) === null ? null : <p style={{ whiteSpace: "pre-line" }}>{str(meeting["how_to_join"])}</p>}
             <h3>{t("gm.l.agenda")}</h3>
             <ol className="gm-l-items">

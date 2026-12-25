@@ -82,7 +82,7 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
 
 /** What is owed, on a shirt; in the club's colour as soon as somebody has to do something. */
 function Head({ family, bills, grown, onGrown }: { family: Family; bills: readonly BillOf[]; grown: string | null; onGrown: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, gap } = useI18n();
   const f = useFormat();
   const bill = first(bills);
   const name = str(family.me["last_name"]) ?? "";
@@ -116,7 +116,7 @@ function Head({ family, bills, grown, onGrown }: { family: Family; bills: readon
       )}
       {head}
       {bill?.back != null && bill.standing === "back" ? (
-        <p className="bad mb-why"><Icon name="undo-2" size={22} /><span>{t("mb.home.backWhy", { a: f.money(num(bill.back["amount"]) ?? 0), d: f.day(dayOf(bill.back["returned_on"]) ?? bill.due) })} {charge === undefined ? null : t("mb.home.backCharge", { c: f.money(num(charge["amount"]) ?? 0) })}</span></p>
+        <p className="bad mb-why"><Icon name="undo-2" size={22} /><span>{t("mb.home.backWhy", { a: f.money(num(bill.back["amount"]) ?? 0), d: f.day(dayOf(bill.back["returned_on"]) ?? bill.due) })}{gap}{charge === undefined ? null : t("mb.home.backCharge", { c: f.money(num(charge["amount"]) ?? 0) })}</span></p>
       ) : null}
       {others}
     </>

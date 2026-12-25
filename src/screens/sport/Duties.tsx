@@ -44,7 +44,7 @@ const titleOf = (o: Occasion, several: string): string => o.name || (o.duties.le
 const toCount = (all: Helping, o: Occasion): boolean => o.duties.some((d) => on(all, d).some((h) => h["state"] === "coming"));
 
 function All({ port, all, rest }: { port: StaffPort; all: Helping; rest: string | null }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const [adding, setAdding] = useState(false);
   const noted = all.hours.filter((h) => h["state"] === "noted").length;
@@ -69,7 +69,7 @@ function All({ port, all, rest }: { port: StaffPort; all: Helping; rest: string 
     );
   const others = all.occasions.length < 2 ? null : (
     <div className="row wrap" style={{ gap: 8 }} role="group" aria-label={t("sp.duty.which")}>
-      {[...next, ...past.reverse()].slice(0, 8).map((o) => <To key={o.key} view="duties" rest={o.key} className={o === shown ? "btn on" : "btn"}>{o === shown ? <Icon name="check" /> : null}<span><bdi>{titleOf(o, t("nav.duties"))}</bdi>, {f.day(o.day)}</span></To>)}
+      {[...next, ...past.reverse()].slice(0, 8).map((o) => <To key={o.key} view="duties" rest={o.key} className={o === shown ? "btn on" : "btn"}>{o === shown ? <Icon name="check" /> : null}<span><bdi>{titleOf(o, t("nav.duties"))}</bdi>{comma}{f.day(o.day)}</span></To>)}
     </div>
   );
   return <Shown key={shown.key} port={port} all={all} occasion={shown} links={links} others={others}>{sheet}</Shown>;
@@ -77,7 +77,7 @@ function All({ port, all, rest }: { port: StaffPort; all: Helping; rest: string 
 
 type Open = { what: "helper"; helper: Row; duty: Row } | { what: "duty"; duty: Row } | { what: "find" } | { what: "print" };
 function Shown({ port, all, occasion, links, others, children }: { port: StaffPort; all: Helping; occasion: Occasion; links: React.ReactNode; others: React.ReactNode; children: React.ReactNode }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, gap, aside, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [open, setOpen] = useState<Open | null>(null);
@@ -151,7 +151,7 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
     <Office
       title={<bdi>{title}</bdi>}
       no={String(still)}
-      say={still === 0 ? rich("sp.duty.enough", { day: <b>{f.day(occasion.day)}</b>, n: taken }) : taken === 0 ? rich("sp.duty.wantedOn", { day: <b>{f.day(occasion.day)}</b>, n: still }) : <>{rich("sp.duty.stillWanted", { day: <b>{f.day(occasion.day)}</b>, n: still })} {t("sp.duty.taken", { n: places - still, of: places })}</>}
+      say={still === 0 ? rich("sp.duty.enough", { day: <b>{f.day(occasion.day)}</b>, n: taken }) : taken === 0 ? rich("sp.duty.wantedOn", { day: <b>{f.day(occasion.day)}</b>, n: still }) : <>{rich("sp.duty.stillWanted", { day: <b>{f.day(occasion.day)}</b>, n: still })}{gap}{t("sp.duty.taken", { n: places - still, of: places })}</>}
       act={
         <>
           {may && shut.length > 0 && still > 0 ? <Next icon="hand-helping" busy={saving.busy} line={t("sp.duty.openLine")} onPress={() => void saving.run(async () => { await openFor(port, shut); saved(t("sp.duty.opened")); })}>{t("sp.duty.open")}</Next> : null}
@@ -184,7 +184,7 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
                   <td className="n"><span className="sp-lab">{t("sp.duty.wanted")} </span>{wanted(d)}</td>
                   <td className="who">
                     {here.length + asked.length === 0 ? <span className="mut">{t("sp.duty.nobody")}</span> : [...here, ...asked].map((h, i, x) => (
-                      <span key={String(h["id"])} className="sp-one">{may ? <button type="button" className="sp-name-btn" onClick={() => setOpen({ what: "helper", helper: h, duty: d })}><bdi>{name(h)}</bdi></button> : <bdi>{name(h)}</bdi>}{h["state"] === "asked" ? <span className="mut"> ({t("sp.duty.asked")})</span> : null}{i < x.length - 1 ? "," : null}</span>
+                      <span key={String(h["id"])} className="sp-one">{may ? <button type="button" className="sp-name-btn" onClick={() => setOpen({ what: "helper", helper: h, duty: d })}><bdi>{name(h)}</bdi></button> : <bdi>{name(h)}</bdi>}{h["state"] === "asked" ? <span className="mut">{aside(t("sp.duty.asked"))}</span> : null}{i < x.length - 1 ? comma.trim() : null}</span>
                     ))}
                   </td>
                   <td className="end">{many > 0 ? <Chip tone="warn" icon="users">{t("sp.duty.over", { n: many })}</Chip> : many === 0 ? <Chip tone="pos" icon="check">{t("sp.duty.full")}</Chip> : <b>{t("sp.duty.more", { n: -many })}</b>}</td>

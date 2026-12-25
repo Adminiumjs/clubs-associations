@@ -36,7 +36,7 @@ async function readPage(port: StaffPort, club: Row) {
   return { know, banks, recent, files, waits: waits.days, unanswered: waits.back, waiting: await waiting(port, know), payments: groupBy(payments.filter((p) => !yes(p["voided"])), "bank_line_id") };
 }
 export default function Bank({ port }: ScreenProps) {
-  const { t, rich, list: listed, comma } = useI18n();
+  const { t, rich, list: listed, comma, gap } = useI18n();
   const f = useFormat();
   const club = useStaff((s) => s.club);
   const read = useRows(() => readPage(port, club), [port, club]);
@@ -105,7 +105,7 @@ export default function Bank({ port }: ScreenProps) {
   const progress = part === null ? null : <Going done={part.done} of={part.of} />;
 
   const names = joined([...mails].slice(0, 3).map((id) => <bdi key={id}>{str(know.people.get(id)?.["first_name"]) ?? str(know.people.get(id)?.["name"])}</bdi>), comma);
-  const saveLine = mails.size === 0 ? t("mo.bank.noMail") : mails.size <= 3 ? <>{names} {t("mo.bank.getMail", { n: mails.size })}</> : t("mo.bank.mails", { n: mails.size });
+  const saveLine = mails.size === 0 ? t("mo.bank.noMail") : mails.size <= 3 ? <>{names}{gap}{t("mo.bank.getMail", { n: mails.size })}</> : t("mo.bank.mails", { n: mails.size });
 
   // ── a list was read ──
   if (list !== null) {
@@ -116,11 +116,11 @@ export default function Bank({ port }: ScreenProps) {
         side={<Facts rows={[[t("mo.bank.new"), <b key="n">{fresh.length}</b>], [t("mo.bank.fits"), <b key="f">{fits.length}</b>], ...(back.length === 0 ? [] : [[t("nav.returned"), <b key="b">{back.length}</b>] as [string, ReactNode]]), [t("mo.bank.look"), <b key="l">{look.length}</b>], [t("mo.bank.other"), <b key="o">{other.length}</b>]]} />}
         act={left.length > 0 ? <Next icon="arrow-down" line={back.length > 0 ? t("mo.bank.backAndLook", { a: back.length, b: look.length }) : t("mo.bank.toLook")} onPress={() => { const li = asks.current?.querySelector<HTMLElement>("li:not(.done)"); li?.scrollIntoView({ block: "center", behavior: "smooth" }); li?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true }); }}>{t("mo.bank.left", { n: left.length })}</Next>
           : <><Next line={saveLine} busy={saving.busy} onPress={save}>{t("mo.bank.save", { n: fresh.length + placed.length })}</Next><p className="sm">{t("mo.bank.takeBackLater")}</p></>}>
-        <Head name={t(back.length > 0 ? "nav.returned" : "mo.bank.new")} no={back.length > 0 ? back.length : fresh.length} icon="lock" note={t("mo.bank.nothingSaved")}>{back.length > 0 ? rich("mo.bank.back", { n: back.length, m: <b>{f.money(total / 100)}</b> }) : t("mo.bank.fresh", { n: fresh.length })} {back.length > 0 && fresh.length > back.length ? t("mo.bank.andOther", { n: fresh.length - back.length }) : null}</Head>
+        <Head name={t(back.length > 0 ? "nav.returned" : "mo.bank.new")} no={back.length > 0 ? back.length : fresh.length} icon="lock" note={t("mo.bank.nothingSaved")}>{back.length > 0 ? rich("mo.bank.back", { n: back.length, m: <b>{f.money(total / 100)}</b> }) : t("mo.bank.fresh", { n: fresh.length })}{gap}{back.length > 0 && fresh.length > back.length ? t("mo.bank.andOther", { n: fresh.length - back.length }) : null}</Head>
         {progress}
         <Failed saving={saving} onRetry={save} />
         {got.account.adds === false || got.account.unread.length > 0 ? <Say tone="warn" icon="circle-alert" title={t(got.account.unread.length > 0 ? "mo.bank.unread" : "mo.bank.addsNot", { n: got.account.unread.length })}>{t("mo.bank.unreadSub")}</Say> : null}
-        {got.account.pending + got.account.foreign > 0 ? <Note icon="info">{[got.account.pending > 0 ? t("mo.bank.pending", { n: got.account.pending }) : "", got.account.foreign > 0 ? t("mo.bank.foreign", { n: got.account.foreign }) : ""].filter((x) => x !== "").join(" ")}</Note> : null}
+        {got.account.pending + got.account.foreign > 0 ? <Note icon="info">{[got.account.pending > 0 ? t("mo.bank.pending", { n: got.account.pending }) : "", got.account.foreign > 0 ? t("mo.bank.foreign", { n: got.account.foreign }) : ""].filter((x) => x !== "").join(gap)}</Note> : null}
         <div ref={asks} className="mo-main">
           {back.length === 0 ? null : <Sect title={t("mo.bank.backTitle", { n: back.length })}><ul className="mo-lines">{back.map(ask)}</ul></Sect>}
           {look.length === 0 ? null : <Sect title={t("mo.bank.lookTitle", { n: look.length })}><ul className="mo-lines">{look.map(ask)}</ul></Sect>}

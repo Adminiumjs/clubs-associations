@@ -56,7 +56,7 @@ function useWhen() {
 // ── the whole department ──
 type Open = { what: "trainer"; group: Row } | { what: "write" };
 function Whole({ port, all, department }: { port: StaffPort; all: Read; department: Row }) {
-  const { t, list } = useI18n();
+  const { t, list, comma } = useI18n();
   const f = useFormat();
   const on = today(port);
   const [born, when] = [useBorn(), useWhen()];
@@ -154,7 +154,7 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
       <Guests port={port} all={all} />
       <Part title={t("sp.dep.moves")}>
         <ul className="rows">
-          {joined.map((p) => person(p, [t(day(p["from_on"])! > on ? "sp.dep.joins" : "sp.dep.joined", { day: f.date(day(p["from_on"])!) }), list(inGroups(p)) || t("sp.dep.inNoGroup")].join(", ")))}
+          {joined.map((p) => person(p, [t(day(p["from_on"])! > on ? "sp.dep.joins" : "sp.dep.joined", { day: f.date(day(p["from_on"])!) }), list(inGroups(p)) || t("sp.dep.inNoGroup")].join(comma)))}
           {joined.length === 0 ? <li>{t("sp.dep.nobodyNew")}</li> : null}
           {leaving.map((p) => person({ ...p, id: `l${String(p["id"])}` }, t("sp.dep.leaves", { day: f.dayYear(day(p["to_on"])!) })))}
           {leaving.length === 0 ? <li>{t("sp.dep.nobodyLeaves")}</li> : null}
@@ -167,13 +167,13 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
 
 /** Whoever trains children and has shown no certificate that still counts: said before the training, with its day. */
 function Certificates({ all, may, onChoose }: { all: Read; may: boolean; onChoose: (group: Row) => void }) {
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const f = useFormat();
   return all.uncertain.map((u) => {
     const name = all.names.get(u.user) ?? t("sp.dep.somebody");
     return (
       <Say key={u.user} tone="danger" icon="shield-alert" title={t(u.until === null ? "sp.cert.none" : "sp.cert.over", { name, day: u.until === null ? "" : f.dayYear(u.until) })} act={may ? <Btn onClick={() => onChoose(u.groups[0]!)}>{t("sp.cert.other")}</Btn> : undefined}>
-        {u.next === null ? t("sp.cert.trains", { groups: list(u.groups.map((g) => str(g["name"]) ?? "")) }) : t("sp.cert.next", { group: str(u.groups.find((g) => g["id"] === u.next!["group_id"])?.["name"]) ?? "", when: f.when(String(u.next["starts_at"])) })} {t("sp.cert.say")}
+        {u.next === null ? t("sp.cert.trains", { groups: list(u.groups.map((g) => str(g["name"]) ?? "")) }) : t("sp.cert.next", { group: str(u.groups.find((g) => g["id"] === u.next!["group_id"])?.["name"]) ?? "", when: f.when(String(u.next["starts_at"])) })}{gap}{t("sp.cert.say")}
       </Say>
     );
   });
@@ -282,7 +282,7 @@ function TrainerSheet({ port, all, group, onClose }: { port: StaffPort; all: Rea
 
 // ── one group ──
 function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const on = today(port);
   const [born, when] = [useBorn(), useWhen()];
@@ -298,7 +298,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
       className={str(all.department?.["strip"]) === null ? undefined : "sp-striped"}
       title={<bdi>{name}</bdi>}
       no={String(rows.length)}
-      say={<>{born(group)}. {when(all.slots, group).join(", ")}</>}
+      say={<>{[born(group), ...when(all.slots, group)].join(comma)}</>}
       onBack={() => goStaff("department", String(group["department_id"]))}
       act={
         <>
@@ -333,7 +333,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
           <ul className="rows">
             {rows.map((m) => (
               <li key={String(m["id"])} className="sp-member">
-                <span className="sp-who">{str(m["member_no"]) === null ? null : <Patch no={m["member_no"]} />}<span><b><bdi>{str(m["name"])}</bdi></b><br /><span className="mut">{str(m["birth_year"]) === null ? null : t("sp.dep.bornIn", { year: String(m["birth_year"]) })}{day(m["ends_on"]) === null ? null : <>, {t("sp.dep.leaves", { day: f.dayYear(day(m["ends_on"])!) })}</>}</span></span></span>
+                <span className="sp-who">{str(m["member_no"]) === null ? null : <Patch no={m["member_no"]} />}<span><b><bdi>{str(m["name"])}</bdi></b><br /><span className="mut">{str(m["birth_year"]) === null ? null : t("sp.dep.bornIn", { year: String(m["birth_year"]) })}{day(m["ends_on"]) === null ? null : <>{comma}{t("sp.dep.leaves", { day: f.dayYear(day(m["ends_on"])!) })}</>}</span></span></span>
                 <span className="row wrap">
                   <PhotoMark of={m} onOpen={() => setOpen({ what: "photos", of: m })} />
                   {!readsPickups(port) ? null : yes(m["has_pickup"]) ? <PickupBtn of={m} onOpen={() => setOpen({ what: "pickup", of: m })} /> : port.me().can("pickups", "create") ? <Btn kind="quiet" aria-label={t("sp.pick.writeWho", { name: str(m["name"]) ?? "" })} onClick={() => setOpen({ what: "write", of: m })}>{t("sp.pick.add")}</Btn> : null}

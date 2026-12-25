@@ -25,7 +25,7 @@ import { ENGINES } from "../testing/contract-harness.ts";
 const said = (work: Promise<unknown>): Promise<string> => work.then(() => "taken", (e: { code?: string; why?: string }) => e.why ?? e.code ?? String(e));
 const is = (column: string, value: unknown) => ({ where: [{ column, op: "eq" as const, value }] });
 /** The words of the pages are their own business: here a key and its values say enough. */
-const words = { t: ((key: string, v: Row = {}) => [key, ...Object.values(v)].join(" ")) as never, list: (x: readonly string[]) => x.join(", ") };
+const words = { t: ((key: string, v: Row = {}) => [key, ...Object.values(v)].join(" ")) as never, list: (x: readonly string[]) => x.join(", "), gap: " " };
 
 /** As long as a whole part of the statutes: nothing of it is cut on its way. */
 const [OLD, NEW] = ["four", "five"].map((n) => Array.from({ length: 60 }, (_, i) => `(${String(i + 1)}) The board has ${n} people, elected by the meeting for two years; "until" & <after> that they stay.`).join("\n")) as [string, string];

@@ -6,7 +6,7 @@ import "./book.css";
 import { hrefOf } from "../../app/address.ts";
 import { Btn, classes, Empty, Go, Icon, Pick, TextField, type IconName } from "../../components/ui.tsx";
 import { idOf, yes, str, type Row } from "../../data/rows.ts";
-import { useI18n, type T } from "../../i18n/index.tsx";
+import { useI18n, type I18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { accountsOf, type Book, type Entry } from "../../staff/ports/book.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -195,9 +195,9 @@ export function MonthTicks({ checks, book }: { checks: MonthChecks; book: Book }
   );
 }
 /** Why the tax office's form can't be used, in the words of whoever has to mend it. */
-export function hurdleText(t: T, date: (day: string) => string, detail: (column: string) => string, h: Hurdle): string {
+export function hurdleText({ t, comma }: Pick<I18n, "t" | "comma">, date: (day: string) => string, detail: (column: string) => string, h: Hurdle): string {
   switch (h.why) {
-    case "notice": return t("gf.no.notice", { n: h.missing.length, what: h.missing.map(detail).join(", ") });
+    case "notice": return t("gf.no.notice", { n: h.missing.length, what: h.missing.map(detail).join(comma) });
     case "ended": return t("gf.no.ended", { d: date(h.until) });
     case "old": return t("gf.no.old", { d: date(h.since) });
     case "early": return t("gf.no.early", { year: h.year });

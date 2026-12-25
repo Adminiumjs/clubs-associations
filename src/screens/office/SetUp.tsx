@@ -98,7 +98,7 @@ function Fees({ port, club }: PaneProps) {
 }
 /** What Adminium itself has to say yes to before a member can open the page. Its own settings are reached from here. */
 function Page({ port, club }: PaneProps) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const on = club.page?.state === "on";
   const rows: { ok: boolean | null; what: MessageKey; why: MessageKey; href: string }[] = [
     { ok: club.page === null || club.page.state === "unknown" ? null : on, what: "office.start.page", why: "office.start.pageSub", href: "/studio/public-api" },
@@ -115,7 +115,7 @@ function Page({ port, club }: PaneProps) {
     <div className="col">
       <ul className="rows">
         {rows.map((r) => line(r.what, r.ok, t(r.what), t(r.why), r.href))}
-        <li className="row" style={{ alignItems: "flex-start", paddingBlock: 10 }}><Icon name="sliders-horizontal" size={24} /><span className="grow"><b>{t("office.start.parts")}</b><br /><span className="mut">{PART_IDS.map((p) => t(`office.start.part.${p}`)).join(", ")}. {off.length === 0 ? t("office.start.partsAll") : t("office.start.partsOff", { list: off.map((p) => t(`office.start.part.${p}`)).join(", ") })}</span></span><a className="btn" href="/studio/apps" target="_top">{t("office.start.toAdminium")}</a></li>
+        <li className="row" style={{ alignItems: "flex-start", paddingBlock: 10 }}><Icon name="sliders-horizontal" size={24} /><span className="grow"><b>{t("office.start.parts")}</b><br /><span className="mut">{PART_IDS.map((p) => t(`office.start.part.${p}`)).join(comma)}<br />{off.length === 0 ? t("office.start.partsAll") : t("office.start.partsOff", { list: off.map((p) => t(`office.start.part.${p}`)).join(comma) })}</span></span><a className="btn" href="/studio/apps" target="_top">{t("office.start.toAdminium")}</a></li>
       </ul>
       {on && club.page?.url != null ? <p><a href={club.page.url} target="_blank" rel="noreferrer">{t("office.start.look")}</a></p> : null}
       <p className="mut">{t("office.start.adminSay")}</p>

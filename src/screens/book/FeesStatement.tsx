@@ -16,7 +16,7 @@ import { Amt, useSums } from "./parts.tsx";
 
 /** `<year>-<person>`, or nothing yet. */
 export function FeesStatement({ port, rest, all }: { port: StaffPort; rest: string; all: Gifts }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const club = useStaff((s) => s.club);
@@ -34,7 +34,7 @@ export function FeesStatement({ port, rest, all }: { port: StaffPort; rest: stri
   const deductible = yes(all.settings["fees_deductible"]);
   const table = (
     <table className="tbl bk-tight"><thead><tr><th scope="col">{t("bk.h.day")}</th><th scope="col">{t("gf.fees.for")}</th><th scope="col">{t("gf.fees.by")}</th><th scope="col" className="end">{t("bk.h.sum")}</th></tr></thead>
-      <tbody>{paid.map((p, i) => <tr key={i}><td><Day>{f.date(p.day)}</Day></td><td>{t("gf.fees.bill", { n: p.bill })}{p.lines.map((l, k) => <span key={k}><br /><span className="mut"><bdi>{[l.text, l.who].filter((x) => x !== null && x !== "").join(", ")}</bdi></span></span>)}</td><td>{t(`gf.fees.way.${p.way}`)}</td><td className="end"><Amt of={p.cents} /></td></tr>)}</tbody>
+      <tbody>{paid.map((p, i) => <tr key={i}><td><Day>{f.date(p.day)}</Day></td><td>{t("gf.fees.bill", { n: p.bill })}{p.lines.map((l, k) => <span key={k}><br /><span className="mut"><bdi>{[l.text, l.who].filter((x) => x !== null && x !== "").join(comma)}</bdi></span></span>)}</td><td>{t(`gf.fees.way.${p.way}`)}</td><td className="end"><Amt of={p.cents} /></td></tr>)}</tbody>
       <tfoot><tr><td colSpan={3}><b>{t("yr.together")}</b></td><td className="end"><b><Amt of={sum} /></b></td></tr></tfoot>
     </table>
   );

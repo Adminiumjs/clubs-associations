@@ -36,7 +36,7 @@ function useSendWaiting(port: StaffPort): void {
 
 // ── which training ──
 function Today({ port }: { port: StaffPort }) {
-  const { t, rich, list } = useI18n();
+  const { t, rich, list, comma, gap } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(() => daysOf(port), [port, version]));
@@ -60,7 +60,7 @@ function Today({ port }: { port: StaffPort }) {
   });
   const row = (x: Row) => (
     <li key={String(x["id"])} className="sp-day">
-      <span><b><bdi>{name(x)}</bdi></b><br /><span className="mut">{f.when(String(x["starts_at"]))}{str(x["place"]) === null ? null : <>, <bdi>{str(x["place"])}</bdi></>}</span></span>
+      <span><b><bdi>{name(x)}</bdi></b><br /><span className="mut">{f.when(String(x["starts_at"]))}{str(x["place"]) === null ? null : <>{comma}<bdi>{str(x["place"])}</bdi></>}</span></span>
       {x["state"] === "cancelled" ? <span className="bad">{t("trainings.cancelled")}</span> : x["state"] === "held" ? <span>{t("sp.day.came", { n: num(x["came"]) ?? 0 })}</span> : null}
       <ToBtn view="training" rest={String(x["id"])}>{t("sp.day.open")}</ToBtn>
     </li>
@@ -70,11 +70,11 @@ function Today({ port }: { port: StaffPort }) {
     <Office
       title={planned.length === 0 ? t("sp.day.none") : t("nav.training")}
       say={groups.length === 0 ? t("sp.day.noGroup") : (
-        <>{t("sp.day.today", { day: f.day(today(port)) })} {nexts.length === 0 ? t("sp.day.noNext") : nexts.length <= 3 ? nexts.map((x) => <span key={String(x["id"])}>{rich("sp.day.next", { group: <bdi>{name(x)}</bdi>, when: f.when(String(x["starts_at"])) })} </span>) : null}</>
+        <>{t("sp.day.today", { day: f.day(today(port)) })}{gap}{nexts.length === 0 ? t("sp.day.noNext") : nexts.length <= 3 ? nexts.map((x) => <span key={String(x["id"])}>{rich("sp.day.next", { group: <bdi>{name(x)}</bdi>, when: f.when(String(x["starts_at"])) })}{gap}</span>) : null}</>
       )}
       act={
         <>
-          {open === undefined ? null : <NextTo line={<>{t("sp.day.still")}{groups.length > 1 ? <>, <bdi>{name(open)}</bdi></> : null}</>} href={hrefOf("training", String(open["id"]))} onGo={() => goStaff("training", String(open["id"]))}>{t("sp.day.fill", { day: f.day(String(open["starts_at"])) })}</NextTo>}
+          {open === undefined ? null : <NextTo line={<>{t("sp.day.still")}{groups.length > 1 ? <>{comma}<bdi>{name(open)}</bdi></> : null}</>} href={hrefOf("training", String(open["id"]))} onGo={() => goStaff("training", String(open["id"]))}>{t("sp.day.fill", { day: f.day(String(open["starts_at"])) })}</NextTo>}
           {groups.length === 0 || !mayMoveTime(port) ? null : <Btn wide busy={saving.busy} onClick={() => (groups.length === 1 ? start(groups[0]!) : setAsking(true))}>{t("sp.day.allTheSame")}</Btn>}
           <Trouble saving={saving} />
         </>
@@ -108,7 +108,7 @@ const Ended = ({ days }: { days: NonNullable<Days["ended"]> }) => {
 // ── one training ──
 type Open = { what: "photos" | "pickup" | "write"; of: Row } | { what: "off" | "move" | "whom" };
 function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: Days; onBack?: () => void }) {
-  const { t } = useI18n();
+  const { t, gap, comma } = useI18n();
   const f = useFormat();
   const desk = hallDesk(port, id);
   const s = useStore(desk.store, (x) => x);
@@ -146,7 +146,7 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
     ? <Next slim icon="check" onPress={finish}>{cut ? t("sp.hall.keep") : t("sp.hall.done", { n: here })}</Next>
     : off || before ? undefined : <Btn wide size="big" onClick={() => setChanging(true)}>{t("sp.hall.change")}</Btn>;
   const says = done === null || off ? null : s.draft.done !== null
-    ? <Line icon={cut ? "wifi-off" : "hourglass"}><b>{t(cut ? "sp.hall.kept" : "sp.hall.sending", { time: f.time(done) })}</b> {cut ? t("sp.hall.keptSay") : null}</Line>
+    ? <Line icon={cut ? "wifi-off" : "hourglass"}><b>{t(cut ? "sp.hall.kept" : "sp.hall.sending", { time: f.time(done) })}</b>{gap}{cut ? t("sp.hall.keptSay") : null}</Line>
     : <Line icon="check"><b>{done === "" ? t("sp.hall.isDone") : f.dayOf(done) === today(port) ? t("sp.hall.doneAt", { time: f.time(done) }) : t("sp.hall.doneOn", { day: f.date(done) })}</b></Line>;
   const tools = (
     <div className="sp-tools">
@@ -179,10 +179,10 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
       side={tools}
       note={
         <>
-          <p>{f.when(starts)}{place === null ? null : <>, <bdi>{place}</bdi></>}</p>
+          <p>{f.when(starts)}{place === null ? null : <>{comma}<bdi>{place}</bdi></>}</p>
           {off ? <Say tone="danger" icon="calendar-x" title={t("sp.off.title")}>{str(training["why"])}</Say> : null}
           {cut && s.draft.done === null ? <Say tone="warn" icon="wifi-off" title={t("sp.hall.noSignal")}>{t("sp.hall.noSignalSay")}</Say> : null}
-          {s.lost.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={s.lost.includes("list") ? t("sp.hall.notTaken") : t("sp.hall.lost", { n: s.lost.length })} act={<Btn onClick={desk.seen}>{t("sp.hall.seen")}</Btn>}>{s.lost.includes("list") ? null : s.lost.map((x) => names.get(x) ?? x).join(", ")}</Say>}
+          {s.lost.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={s.lost.includes("list") ? t("sp.hall.notTaken") : t("sp.hall.lost", { n: s.lost.length })} act={<Btn onClick={desk.seen}>{t("sp.hall.seen")}</Btn>}>{s.lost.includes("list") ? null : s.lost.map((x) => names.get(x) ?? x).join(comma)}</Say>}
           {says === null ? null : <div role="status">{says}</div>}
         </>
       }

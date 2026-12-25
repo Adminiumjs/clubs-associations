@@ -69,11 +69,11 @@ function Now({ owing, old }: { owing: Owing; old: Row | null }) {
   );
 }
 function InFile({ owing, changed }: { owing: Owing; changed: boolean }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const there = owing.bills.filter((b) => b.standing === "in_file");
   if (there.length === 0) return null;
-  return <Say tone="warn" icon="lock" title={t(changed ? "mb.me.inFile" : "mb.me.inFileNow")}>{there.map((b) => t("mb.me.inFileSub", { m: f.money(b.open), d: f.day(b.due) })).join(" ")}</Say>;
+  return <Say tone="warn" icon="lock" title={t(changed ? "mb.me.inFile" : "mb.me.inFileNow")}>{there.map((b) => t("mb.me.inFileSub", { m: f.money(b.open), d: f.day(b.due) })).join(gap)}</Say>;
 }
 /** After the press: when the next money is taken, since a bank wants notice of a new account. */
 function Noted({ changed }: { changed: Changed }) {

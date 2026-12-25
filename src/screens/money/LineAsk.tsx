@@ -38,7 +38,7 @@ interface One {
 }
 export function LineAsk(props: One) {
   const { one, know, club, again, said, say, onNew, bookOpen } = props;
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const f = useFormat();
   const [search, setSearch] = useState(false);
   const { booking: b, proposal: p } = one;
@@ -63,12 +63,12 @@ export function LineAsk(props: One) {
   let sum: ReactNode = <Sum of={b.cents / 100} />;
   let acts: ReactNode[];
   if (one.maybe) {
-    why = <>{why} {t("mo.line.maybe")}</>;
+    why = <>{why}{gap}{t("mo.line.maybe")}</>;
     acts = [btn("same", t("mo.line.same"), { do: "ignore" }), <Btn key="new" onClick={onNew}>{t("mo.line.another")}</Btn>];
   } else if (p.kind === "returned" && line !== undefined) {
     const charge = chargeOn(club, p.chargeCents);
     who = <bdi>{name(line["payer_id"])}</bdi>;
-    why = <>{t(reasonKey(p.reason))} {p.chargeCents === 0 ? null : t(charge === 0 ? "mo.back.clubPays" : "mo.back.charged", { a: m(p.chargeCents), b: m(charge) })}{p.state === "contradiction" ? <> {t("mo.back.contradiction")}</> : null}</>;
+    why = <>{t(reasonKey(p.reason))}{gap}{p.chargeCents === 0 ? null : t(charge === 0 ? "mo.back.clubPays" : "mo.back.charged", { a: m(p.chargeCents), b: m(charge) })}{p.state === "contradiction" ? <>{gap}{t("mo.back.contradiction")}</> : null}</>;
     sum = <><Sum of={(p.cents + charge) / 100} />{charge === 0 ? null : <><br /><span className="mut" style={{ fontSize: 16 }}>{m(p.cents)} + {m(charge)}</span></>}</>;
     acts = p.state === "contradiction" ? [<Go key="see" className="btn" href={hrefOf("returned", p.lineId)} onGo={() => goStaff("returned", p.lineId)}>{t("mo.back.see")}</Go>, open]
       : nextsFor(p.reason).map((next) => btn(next, t(`mo.next.${next}`, { d: f.day(again) }), { do: "returned", lineId: p.lineId, fileId: p.fileId, reason: codeOf(p.reason), charge: p.chargeCents, next }));
@@ -81,24 +81,24 @@ export function LineAsk(props: One) {
     const first = p.parts[0]!;
     if (p.leftCents > 0) {
       const owed = p.parts.reduce((n, x) => n + x.cents, 0);
-      why = <>{why} {t("mo.line.tooMuch", { who: list(names), a: m(owed), b: m(p.leftCents) })}</>;
+      why = <>{why}{gap}{t("mo.line.tooMuch", { who: list(names), a: m(owed), b: m(p.leftCents) })}</>;
       // What is too much goes on the first of the bills, and waits there as a credit.
       const parts = p.parts.map((x, i) => (i === 0 ? { ...x, cents: x.cents + p.leftCents } : x));
       acts = [btn("keep", t("mo.line.keep", { m: m(p.leftCents) }), { do: "pay", parts }), btn("back", t("mo.line.payBack", { m: m(p.leftCents) }), { do: "pay", parts, back: { billId: first.billId, cents: p.leftCents } }), other];
     } else if (p.parts.length > 1) {
-      why = <>{why} {t("mo.line.fits", { n: p.parts.length, who: list(p.parts.map((x) => payerOf(x.billId))) })}</>;
+      why = <>{why}{gap}{t("mo.line.fits", { n: p.parts.length, who: list(p.parts.map((x) => payerOf(x.billId))) })}</>;
       acts = [btn("split", t("mo.line.split", { parts: list(p.parts.map((x) => m(x.cents))) }), { do: "pay", parts: p.parts }), other, open];
     } else {
       const owes = cents(bill(first.billId)["balance"]);
-      why = <>{why} {t(first.cents < owes ? "mo.line.part" : "mo.line.one", { who: payerOf(first.billId), m: m(owes) })}{p.alsoInFile ? <> {t("mo.line.inFile")}</> : null}</>;
+      why = <>{why}{gap}{t(first.cents < owes ? "mo.line.part" : "mo.line.one", { who: payerOf(first.billId), m: m(owes) })}{p.alsoInFile ? <>{gap}{t("mo.line.inFile")}</> : null}</>;
       acts = [btn("yes", t("mo.line.isFor", { who: payerOf(first.billId) }), { do: "pay", parts: p.parts }), other, open];
     }
   } else if (p.kind === "choose") {
-    why = <>{why} {t("mo.line.either", { n: p.billIds.length })}</>;
+    why = <>{why}{gap}{t("mo.line.either", { n: p.billIds.length })}</>;
     acts = [...p.billIds.slice(0, 5).map((id) => btn(id, <bdi>{payerOf(id)}</bdi>, pay(id))), other, open];
   } else if (p.kind === "paid-already") {
     const id = p.billIds[0]!;
-    why = <>{why} {t("mo.line.paidAlready", { who: payerOf(id), n: String(bill(id)["number_seq"]) })}</>;
+    why = <>{why}{gap}{t("mo.line.paidAlready", { who: payerOf(id), n: String(bill(id)["number_seq"]) })}</>;
     acts = [btn("keep", t("mo.line.keep", { m: m(b.cents) }), pay(id)), btn("back", t("mo.line.payBack", { m: m(b.cents) }), pay(id, { back: true })), other];
   } else if (p.kind === "file") {
     const file = know.files.find((x) => x.id === p.fileId)!;

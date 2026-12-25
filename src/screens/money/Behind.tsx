@@ -145,7 +145,7 @@ function Table({ rows, what }: { rows: readonly Late[]; what: (l: Late) => React
 }
 /** Two reminders are the end of what the app does by itself; what the board decided stands here, with its day. */
 function BoardOne({ late, now, by, titles, onWait }: { late: Late; now: string; by: ReadonlyMap<string, string>; titles: ReadonlyMap<string, string>; onWait?: () => void }) {
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const f = useFormat();
   const done = late.bills.filter((b) => b.level >= 2);
   const also = late.bills.filter((b) => b.level < 2);
@@ -157,8 +157,8 @@ function BoardOne({ late, now, by, titles, onWait }: { late: Late; now: string; 
     <li>
       <div>
         <h3><bdi>{str(late.payer["name"])}</bdi></h3>
-        {counts ? null : <p style={{ marginTop: 3 }}>{done.length === 0 ? null : t("mo.late.two", { a: list(done.map(name)) })} {also.length === 0 ? null : t("mo.late.also", { b: list(also.map(name)) })} {t("mo.late.third")}</p>}
-        {word === null ? null : <p style={{ marginTop: 3 }}><b>{t(`mo.late.is_${String(word["what"]) as Decided}`, { d: f.day(day(word["until_on"])!) })}</b>{note === null ? null : <> {note}</>}<br /><span className="mut">{t(counts ? "mo.late.decidedOn" : "mo.late.decidedOver", { who: by.get(String(word["decided_by"])) ?? t("mo.run.somebody"), d: f.day(String(word["created_at"])) })}</span></p>}
+        {counts ? null : <p style={{ marginTop: 3 }}>{done.length === 0 ? null : t("mo.late.two", { a: list(done.map(name)) })}{gap}{also.length === 0 ? null : t("mo.late.also", { b: list(also.map(name)) })}{gap}{t("mo.late.third")}</p>}
+        {word === null ? null : <p style={{ marginTop: 3 }}><b>{t(`mo.late.is_${String(word["what"]) as Decided}`, { d: f.day(day(word["until_on"])!) })}</b>{note === null ? null : <>{gap}<bdi>{note}</bdi></>}<br /><span className="mut">{t(counts ? "mo.late.decidedOn" : "mo.late.decidedOver", { who: by.get(String(word["decided_by"])) ?? t("mo.run.somebody"), d: f.day(String(word["created_at"])) })}</span></p>}
       </div>
       <div className="sum"><Sum of={late.open / 100} />{late.bills.length < 2 ? null : <><br /><span className="mut" style={{ fontSize: 16 }}>{late.bills.map((b) => f.money(b.open / 100)).join(" + ")}</span></>}</div>
       <div className="answers">{onWait === undefined ? counts ? null : <span className="mut" style={{ alignSelf: "center" }}>{t("mo.late.boardSees")}</span> : <Btn onClick={onWait}>{t(counts ? "mo.late.decideAnew" : "mo.late.decide")}</Btn>}</div>

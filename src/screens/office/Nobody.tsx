@@ -23,7 +23,7 @@ import { Line, Office, Part, registerOf, saved, Trouble } from "./parts.tsx";
 const waits = (p: Row): boolean => p["done_on"] != null && ["street", "born_on", "email", "phone"].some((c) => str(p[c]) !== null);
 
 export default function Nobody({ port }: ScreenProps) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(async () => {
@@ -57,12 +57,12 @@ export default function Nobody({ port }: ScreenProps) {
       onBack={back}
       act={board && going.length > 0 ? <Next line={t("office.nobody.line")} onPress={() => setSure(true)}>{t("office.nobody.go", { n: going.length })}</Next> : undefined}
     >
-      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b> {t("office.nobody.noneSub", { years: ADDRESS_YEARS })}</Line></div> : (
+      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b>{gap}{t("office.nobody.noneSub", { years: ADDRESS_YEARS })}</Line></div> : (
         <Part title={t("office.nobody.look")}>
           <ul className="rows">
             {list.map((n) => {
               const id = String(n.person["id"]);
-              return <li key={id} style={{ paddingBlock: 0 }}><Tick disabled={!board} on={!keep.has(id)} onChange={(on) => setKeep((s) => { const next = new Set(s); if (on) next.delete(id); else next.add(id); return next; })} label={<b><bdi>{nameOf(n.person)}</bdi></b>} sub={<>{was(n)} {t("office.nobody.since", { day: f.date(n.since) })}</>} /></li>;
+              return <li key={id} style={{ paddingBlock: 0 }}><Tick disabled={!board} on={!keep.has(id)} onChange={(on) => setKeep((s) => { const next = new Set(s); if (on) next.delete(id); else next.add(id); return next; })} label={<b><bdi>{nameOf(n.person)}</bdi></b>} sub={<>{was(n)}{gap}{t("office.nobody.since", { day: f.date(n.since) })}</>} /></li>;
             })}
           </ul>
         </Part>

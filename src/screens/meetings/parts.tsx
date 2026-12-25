@@ -30,8 +30,8 @@ export const wordFor = (t: T, n: number): string => (n >= 1 && n <= 12 ? t(`gm.n
 
 /** Where the app says what a rule means: from the club's settings, and never a lawyer's word. */
 export const Rule = ({ children }: { children?: ReactNode }) => {
-  const { t } = useI18n();
-  return <p className="sm mut">{children}{children === undefined ? null : " "}{t("gm.noAdvice")}</p>;
+  const { t, gap } = useI18n();
+  return <p className="sm mut">{children}{children === undefined ? null : gap}{t("gm.noAdvice")}</p>;
 };
 
 /** A sheet with one thing to do, and why it did not go through. */
@@ -48,8 +48,8 @@ export function Ask({ title, go, saving, off = false, onGo, onClose, children, m
 }
 /** Two people at one meeting: said as it is, and the page shows what the other one did. */
 export function Trouble({ saving, children }: { saving: ReturnType<typeof useSaving>; children?: ReactNode }) {
-  const { t } = useI18n();
-  if (refusalOf(saving.error)?.code === "ROW_CHANGED") return <Failed saving={saving}>{t("gm.changed")} <Btn kind="quiet" onClick={() => { saving.clear(); changed(); }}>{t("gm.changedShow")}</Btn></Failed>;
+  const { t, gap } = useI18n();
+  if (refusalOf(saving.error)?.code === "ROW_CHANGED") return <Failed saving={saving}>{t("gm.changed")}{gap}<Btn kind="quiet" onClick={() => { saving.clear(); changed(); }}>{t("gm.changedShow")}</Btn></Failed>;
   return <Failed saving={saving}>{children}</Failed>;
 }
 

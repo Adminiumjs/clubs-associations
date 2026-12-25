@@ -229,7 +229,7 @@ function KindSheet({ port, row, all, onClose }: SheetOf) {
 
 // ── offices and terms ──
 export function OfficesPane({ port, club, go, onSaved }: PaneProps) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const read = useRegister(port);
   const [open, setOpen] = useState<{ what: "office"; row: Row | null } | { what: "term"; office: Row; now: Row | null } | { what: "until"; term: Row } | null>(null);
@@ -261,7 +261,7 @@ export function OfficesPane({ port, club, go, onSaved }: PaneProps) {
         </ul>
       )}
       <div style={{ paddingTop: 16 }}><Btn icon="plus" onClick={() => setOpen({ what: "office", row: null })}>{t(offices.length === 0 ? "office.set.firstOffice" : "office.set.addOffice")}</Btn></div>
-      <p className="mut" style={{ paddingTop: 14 }}>{t("office.set.rolesSay")} <a href="/settings/team" target="_top">{t("office.set.rolesGo")}</a></p>
+      <p className="mut" style={{ paddingTop: 14 }}>{t("office.set.rolesSay")}{gap}<a href="/settings/team" target="_top">{t("office.set.rolesGo")}</a></p>
       <On go={go} onSaved={onSaved} />
       {open?.what === "office" ? <OfficeSheet port={port} row={open.row} all={offices} onClose={() => setOpen(null)} /> : null}
       {open?.what === "term" && all !== null ? <TermSheet port={port} all={all} office={open.office} now={open.now} onClose={() => setOpen(null)} /> : null}

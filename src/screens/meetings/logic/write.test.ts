@@ -12,6 +12,7 @@ const w = {
   t: ((key: string, v: Record<string, unknown> = {}) => [key.replace(/^gm\./, ""), ...Object.values(v)].join(" ").trim()) as unknown as Writing["t"],
   f: { dayOf: (at: string) => at.slice(0, 10), day: (d: string) => d.slice(0, 10), dayYear: (d: string) => d.slice(0, 10), date: (d: string) => d.slice(0, 10), time: (at: string) => at.slice(11, 16), count: (n: number, u: string) => `${String(n)} ${u}` } as unknown as Writing["f"],
   list: (rows: readonly string[]) => rows.join("+"),
+  gap: " ",
 };
 const people = new Map<string, Row>([["7", { id: 7, name: "Nils Roth" }], ["1", { id: 1, name: "Petra Winkler" }], ["2", { id: 2, name: "Lena Hoffmann" }]]);
 const count = (y: number, n: number, a: number, more: Row = {}): Row => ({ id: 1, yes: y, no: n, abstained: a, needs: "simple", abstentions: false, by_ballot: false, elected_id: null, accepted: null, corrects_id: null, round: 1, agenda_item_id: 5, ...more });

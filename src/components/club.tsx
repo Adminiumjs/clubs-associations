@@ -5,7 +5,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import type { MessageKey } from "../i18n/en.ts";
-import { useI18n } from "../i18n/index.tsx";
+import { inTheirs, useI18n } from "../i18n/index.tsx";
 import { useFormat } from "../i18n/useFormat.tsx";
 import { num, str, yes, type Row } from "../data/rows.ts";
 import { Btn, Chip, classes, Go, Icon, type IconName, type Tone } from "./ui.tsx";
@@ -20,7 +20,7 @@ export function Sum({ of, className }: { of: unknown; className?: string }) {
 
 // ── A · the number, as on the back of a shirt ──
 /** How wide a number is in this face, in its own size: a figure four fifths, a dot or a gap a third. */
-const wide = (no: string): number => [...no].reduce((all, c) => all + (/[.,\s']/.test(c) ? 0.32 : 0.82), 0);
+const wide = (no: string): number => [...no].reduce((all, c) => all + (/[\u2066-\u2069]/.test(c) ? 0 : /[.,\s']/.test(c) ? 0.32 : 0.82), 0);
 /**
  * `hollow`: it is still with us, nobody was told, and it can be thrown away. `fill` (0 to 1): so much of it has gone out.
  * Neither: it has gone out, and nothing on it is changed any more. A long sum is drawn smaller, so that a phone shows it whole.
@@ -178,13 +178,13 @@ export function PersonRow({ no, name, year, departments = [], right, href, onGo 
 
 // ── I · a save in parts ──
 export function Saving({ done, parts, size, saved, of }: { done: number; parts: number; size: (part: number) => number; saved: number; of: number }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   return (
     <div className="col">
       <div className="saving" role="progressbar" aria-valuemin={0} aria-valuemax={parts} aria-valuenow={done} aria-label={t("saving.of", { n: saved, of })}>
         {Array.from({ length: parts }, (_, i) => <span key={i} className={i < done ? "in" : undefined}>{size(i)}</span>)}
       </div>
-      <p><b>{t("saving.of", { n: saved, of })}</b> {t(done === parts ? "saving.done" : "saving.stays")}</p>
+      <p><b>{t("saving.of", { n: saved, of })}</b>{gap}{t(done === parts ? "saving.done" : "saving.stays")}</p>
     </div>
   );
 }
@@ -224,7 +224,7 @@ export function PhotoAnswers({ member }: { member: Row }) {
 // ── M · what has happened ──
 export interface Happened { key: string; at: string; what: ReactNode; who?: string | null }
 export function Past({ events }: { events: readonly Happened[] }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   if (events.length === 0) return <p className="mut">{t("past.none")}</p>;
   return (
@@ -232,7 +232,7 @@ export function Past({ events }: { events: readonly Happened[] }) {
       {events.map((e) => (
         <li key={e.key} className="row wrap" style={{ gap: "2px 14px" }}>
           <span className="mut" style={{ minWidth: 130 }}><Day>{f.dayYear(e.at)}</Day></span>
-          <span className="grow">{e.what}{e.who == null ? null : <span className="mut">, <bdi>{e.who}</bdi></span>}</span>
+          <span className="grow">{e.what}{e.who == null ? null : <span className="mut">{comma}<bdi>{e.who}</bdi></span>}</span>
         </li>
       ))}
     </ol>
@@ -241,17 +241,17 @@ export function Past({ events }: { events: readonly Happened[] }) {
 
 // ── O · nobody can write a mail here: a letter ──
 export function ByPost() {
-  const { t } = useI18n();
-  return <p className="row" style={{ gap: 9 }}><Icon name="mail-x" size={21} /><span>{t("person.noMail")}: {t("person.byPost")}</span></p>;
+  const { t, colon } = useI18n();
+  return <p className="row" style={{ gap: 9 }}><Icon name="mail-x" size={21} /><span>{t("person.noMail")}{colon}{t("person.byPost")}</span></p>;
 }
 /** What is known of one thing: a word and its answer. */
 export const Facts = ({ rows }: { rows: readonly (readonly [ReactNode, ReactNode])[] }) => (
   <dl className="facts rule">{rows.map(([word, answer], i) => <div key={i}><dt className="mut">{word}</dt><dd>{answer}</dd></div>)}</dl>
 );
-/** A letter, on white paper whatever the page wears. `mark`: a word across a draft. */
+/** A letter, on white paper whatever the page wears, and laid out the way its own language runs. `mark`: a word across a draft. */
 export function Paper({ label, mark, lang, children }: { label: string; mark?: string; lang?: string; children: ReactNode }) {
   return (
-    <article className="paper" aria-label={label} {...(lang === undefined ? {} : { lang })}>
+    <article className="paper" aria-label={label} {...(lang === undefined ? {} : inTheirs(lang))}>
       {mark === undefined ? null : <span className="mark" aria-hidden="true">{mark}</span>}
       {children}
     </article>

@@ -33,7 +33,7 @@ export default function Hours({ port }: { port: StaffPort }) {
   return <Shown port={port} {...read.value} onBack={back} />;
 }
 function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now: Season | null; onBack: () => void }) {
-  const { t } = useI18n();
+  const { t, gap, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [open, setOpen] = useState<{ what: "no"; note: Row } | { what: "give" } | null>(null);
@@ -52,7 +52,7 @@ function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now:
     <Office
       title={t("sp.hours.season", { season: name })}
       no={String(inHours(sum))}
-      say={<>{t("sp.hours.done", { n: inHours(sum) })} {now === null ? null : now.owes.size === 0 ? t("sp.hours.asksNone") : t("sp.hours.owe", { n: owes.length })}</>}
+      say={<>{t("sp.hours.done", { n: inHours(sum) })}{gap}{now === null ? null : now.owes.size === 0 ? t("sp.hours.asksNone") : t("sp.hours.owe", { n: owes.length })}</>}
       onBack={onBack}
       act={
         <>
@@ -71,7 +71,7 @@ function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now:
               const who = all.names(h) ?? t("sp.duty.somebody");
               return (
                 <li key={String(h["id"])} className="sp-day">
-                  <span><b><bdi>{who}</bdi></b>, {hours(num(h["minutes"]) ?? 0)}<br /><span className="mut">{f.day(dayOf(h["day"])!)}, <bdi>{str(h["what"])}</bdi></span>{same.length === 0 ? null : <><br /><b className="bad">{t("sp.hours.twice", { hours: hours(same.reduce((n, x) => n + x.minutes, 0)) })}</b></>}</span>
+                  <span><b><bdi>{who}</bdi></b>{comma}{hours(num(h["minutes"]) ?? 0)}<br /><span className="mut">{f.day(dayOf(h["day"])!)}{comma}<bdi>{str(h["what"])}</bdi></span>{same.length === 0 ? null : <><br /><b className="bad">{t("sp.hours.twice", { hours: hours(same.reduce((n, x) => n + x.minutes, 0)) })}</b></>}</span>
                   <span className="row"><Btn busy={saving.busy} aria-label={t("sp.hours.noWho", { name: who })} onClick={() => setOpen({ what: "no", note: h })}>{t("sp.hours.no")}</Btn>
                   <Btn icon="check" busy={saving.busy} aria-label={t("sp.hours.yesWho", { name: who })} onClick={() => void saving.run(async () => { await confirmHours(port, h); saved(); })}>{t("sp.hours.yes")}</Btn></span>
                 </li>

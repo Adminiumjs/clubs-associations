@@ -35,7 +35,7 @@ export function passing(terms: readonly Row[], offices: readonly Row[], all: Reg
 }
 
 export function Handover({ port, of: { term, office, from, to } }: { port: StaffPort; of: Passing }) {
-  const { t } = useI18n();
+  const { t, gap, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const version = useStaff((s) => s.version);
@@ -76,7 +76,7 @@ export function Handover({ port, of: { term, office, from, to } }: { port: Staff
   return (
     <section>
       {title}
-      <p style={{ paddingBottom: 14, fontSize: 18 }}>{t("office.hand.since", { day: f.day(day(term["from_on"])!) })} {count === 0 ? t("office.hand.begin") : t("office.hand.count", { n: count, of: steps.length })}</p>
+      <p style={{ paddingBottom: 14, fontSize: 18 }}>{t("office.hand.since", { day: f.day(day(term["from_on"])!) })}{gap}{count === 0 ? t("office.hand.begin") : t("office.hand.count", { n: count, of: steps.length })}</p>
       <ol className="rule rows o-hand">
         {steps.map((step) => {
           const [is, now] = [done(step), step === current];
@@ -90,7 +90,7 @@ export function Handover({ port, of: { term, office, from, to } }: { port: Staff
               </div>
               <div className="end">
                 {is !== null ? (
-                  <><span className="good">{t("office.hand.done")}</span>{is === "itself" ? null : <><br />{is.by}, {f.day(is.at)}</>}</>
+                  <><span className="good">{t("office.hand.done")}</span>{is === "itself" ? null : <><br />{is.by}{comma}{f.day(is.at)}</>}</>
                 ) : step === "files" ? (
                   <span className="mut">{t("office.hand.itself")}</span>
                 ) : now ? (

@@ -31,13 +31,13 @@ export const partsFor = (port: StaffPort): PartOf[] => {
 
 /** How each part stands, in a line. */
 export function useStanding(port: StaffPort, club: Club) {
-  const { t, list, locale } = useI18n();
+  const { t, list, locale, comma } = useI18n();
   const row = club.row;
   const names = (rows: Club["tables"]["departments"]) => list(activeOf(rows ?? []).slice(0, 5).map((r) => str(r["name"]) ?? ""));
   const none = t("office.set.nothing");
   return (part: PartOf): string => {
     switch (part) {
-      case "club": return list([str(row?.["club_name"]) ?? "", str(row?.["town"]) ?? ""].filter((x) => x !== "")) || none;
+      case "club": return [str(row?.["club_name"]) ?? "", str(row?.["town"]) ?? ""].filter((x) => x !== "").join(comma) || none;
       case "departments": return names(club.tables.departments) || none;
       case "kinds": return names(club.tables.member_kinds) || none;
       case "offices": return names(club.tables.offices) || none;
@@ -48,7 +48,7 @@ export function useStanding(port: StaffPort, club: Club) {
       case "gifts": return t(yes(row?.["receipts_ok"]) ? "office.set.receiptsOk" : "office.set.receiptsNot");
       case "book": return str((club.tables.book_years ?? []).find((y) => y["id"] === row?.["open_year_id"])?.["name"]) ?? none;
       case "mails": { if (row !== null && !yes(row["mails_on"] ?? true)) return t("office.set.mailsOff"); const off = ALL_KINDS.filter((k) => k.always !== true && !yes(row?.[switchOf(k.kind)] ?? k.starts)).length; return off === 0 ? t("office.set.mailsAll") : t("office.set.mailsSome", { n: off }); }
-      case "look": return list([t(`office.look.${(str(row?.["page_look"]) ?? "jersey") as "jersey"}`), str(row?.["color"]) ?? ""].filter((x) => x !== ""));
+      case "look": return [t(`office.look.${(str(row?.["page_look"]) ?? "jersey") as "jersey"}`), str(row?.["color"]) ?? ""].filter((x) => x !== "").join(comma);
     }
   };
 }

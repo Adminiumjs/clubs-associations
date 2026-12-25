@@ -83,7 +83,7 @@ function SheetPaper({ label, blocks, edit, foot }: { label: string; blocks: read
 const NAMES = 62;
 /** The list that belongs to the first sheet: everybody whose vote was in the room, by their last name. */
 function NamesPaper({ evening: e }: { evening: Evening }) {
-  const { t, comma } = useI18n();
+  const { t, comma, gap, aside } = useI18n();
   const f = useFormat();
   const day = String(e.meeting["starts_at"]);
   const came = cameIn(e.list).map((r) => {
@@ -96,8 +96,8 @@ function NamesPaper({ evening: e }: { evening: Evening }) {
     <Paper key={i} label={t("gm.p.list", { day: f.date(day) })}>
       <p><b>{str(e.rules.club["club_name"])}</b></p>
       <h2 className="gm-list-h">{t("gm.p.list", { day: f.date(day) })}</h2>
-      {i > 0 ? null : <p>{t("gm.p.listSay", { n: came.length })}{came.some((c) => c.online) ? ` ${t("gm.p.listOnline")}` : ""}</p>}
-      <ul className="gm-names">{part.map((c) => <li key={c.key}><span>{c.no}</span><span className="grow"><bdi>{c.name}</bdi>{c.by === null ? null : <small> ({t("gm.p.through", { name: c.by })})</small>}</span>{c.online ? <span>o</span> : null}</li>)}</ul>
+      {i > 0 ? null : <p>{t("gm.p.listSay", { n: came.length })}{came.some((c) => c.online) ? `${gap}${t("gm.p.listOnline")}` : ""}</p>}
+      <ul className="gm-names">{part.map((c) => <li key={c.key}><span>{c.no}</span><span className="grow"><bdi>{c.name}</bdi>{c.by === null ? null : <small>{aside(t("gm.p.through", { name: c.by }))}</small>}</span>{c.online ? <span>o</span> : null}</li>)}</ul>
       <PageOf page={i + 1} of={sheets.length} />
     </Paper>
   ));
@@ -105,7 +105,7 @@ function NamesPaper({ evening: e }: { evening: Evening }) {
 
 // ── a sheet that is being written ──
 function Draft({ port, id, read, no, sheet }: { port: StaffPort; id: string; read: Read; no: number; sheet: Row | undefined }) {
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const f = useFormat();
   const { evening: e, sheets } = read;
   const saving = useSaving();
@@ -116,7 +116,7 @@ function Draft({ port, id, read, no, sheet }: { port: StaffPort; id: string; rea
   const who = { leader: idOf(sheet?.["leader_id"]) ?? (sheet === undefined ? read.leader : null), writer: idOf(sheet?.["writer_id"]) ?? (sheet === undefined ? read.writer : null) };
   const draft = str(sheet?.["text"]);
   const on = today(port);
-  const words = { t, f, list };
+  const words = { t, f, list, gap };
   const w: Written = no === 0 ? write(words, e, draft, who, inForce, traceOf) : writeNext(words, e, draft, no, who, on);
   const blocks = [...w.head, ...w.parts.flatMap((p) => p.blocks), ...w.signs];
   const missing = w.parts.filter((p) => p.missing);
@@ -218,7 +218,7 @@ function Sheets({ id, sheets, at }: { id: string; sheets: readonly Row[]; at: nu
   );
 }
 function Signed({ port, id, read, no, sheet }: { port: StaffPort; id: string; read: Read; no: number; sheet: Row }) {
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const f = useFormat();
   const { evening: e, sheets, offices } = read;
   const saving = useSaving();
@@ -241,7 +241,7 @@ function Signed({ port, id, read, no, sheet }: { port: StaffPort; id: string; re
       next={half && may ? <Next busy={saving.busy} line={t("gm.p.halfSay")} onPress={() => void saving.run(async () => { await finish(port, id); changed(); })}>{t("gm.p.half")}</Next> : undefined} more={<>{print}{may && !open ? <Btn wide icon="plus" busy={saving.busy} onClick={more}>{t(sheets.length > 1 ? "gm.p.another" : "gm.p.second")}</Btn> : null}</>}>
       <Trouble saving={saving} />
       {wide ? null : <p><Chip icon="lock">{t("gm.p.signedLocked")}</Chip></p>}
-      {no === 0 && (board.length > 0 || statutes) ? <Say tone="info" icon="landmark" title={t("gm.p.register")}>{[board.length > 0 ? t("gm.p.registerBoard", { names: list(board.map((r) => str(e.people.get(String(r["elected_id"]))?.["name"]) ?? "–")) }) : null, statutes ? t("gm.p.registerStatutes") : null, t("gm.noAdvice")].filter((x) => x !== null).join(" ")}</Say> : null}
+      {no === 0 && (board.length > 0 || statutes) ? <Say tone="info" icon="landmark" title={t("gm.p.register")}>{[board.length > 0 ? t("gm.p.registerBoard", { names: list(board.map((r) => str(e.people.get(String(r["elected_id"]))?.["name"]) ?? "–")) }) : null, statutes ? t("gm.p.registerStatutes") : null, t("gm.noAdvice")].filter((x) => x !== null).join(gap)}</Say> : null}
       <SheetPaper label={title} blocks={fromText(str(sheet["text"]) ?? "")} />
       {no === 0 && e.list.length === 0 ? <p className="mut">{t("gm.p.listGone")}</p> : null}
       {no === 0 && e.list.length > 0 ? <Sect small title={t("gm.p.list", { day: f.date(String(e.meeting["starts_at"])) })}><p className="rule" style={{ paddingTop: 12 }}>{t("gm.p.listKept", { n: cameIn(e.list).length })}</p></Sect> : null}

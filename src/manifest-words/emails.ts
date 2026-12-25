@@ -16,6 +16,8 @@ type Fact = [label: string, value: string];
 interface Words {
   label: (key: string) => string;
   say: (part: string) => string;
+  /** A value that stands alone, running its own way. */
+  own: (value: string) => string;
 }
 interface Layout {
   marks: Marks;
@@ -34,7 +36,9 @@ interface Layout {
 const text = (id: string, para: string, when?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...(when === undefined ? {} : { onlyWith: when }) } });
 const facts = (id: string, lines: readonly Fact[], when?: string): Block => ({ block: "email.tax-breakdown", id, data: { lines: lines.map(([label, amount]) => ({ label, amount })), ...(when === undefined ? {} : { onlyWith: when }) } });
 
+/** A day and its time; `fill` sets the mark each language wants between them. */
 const day = (at: string) => `{{${at}.date}}, {{${at}.time}}`;
+const BETWEEN: Partial<Record<Tag, string>> = { "ar-EG": "، ", "zh-CN": " ", "zh-TW": " " };
 /** A screen of the members' page: the address of the page itself, and the rest of the way. */
 const page = (path: string, label: string) => ({ url: `{{booking_url}}${path}`, label });
 
@@ -45,8 +49,8 @@ const BILL_PAGE = { url: "{{booking_url}}bill#{{bill.link_token}}", label: "pay"
 const LINES: Block = { block: "email.rows", id: "lines", data: { from: { link: "bill", table: "dues", via: "bill_id", orderBy: "id", limit: 40 }, row: { title: "{{row.text}}", amount: "{{row.amount.money}}" } } };
 const total = ({ label }: Words): Block => facts("total", [[label("total"), "{{bill.total.money}}"]]);
 /** Where a transfer goes. Only what the club has filled in is printed. */
-const account = ({ label }: Words): Block[] => [
-  facts("account", [[label("holder"), "{{practice.creditor_name|}}"], [label("iban"), "{{practice.creditor_iban|}}"], [label("bank"), "{{practice.bank_name|}}"], [label("reference"), "{{bill.number_seq}}"]]),
+const account = ({ label, own }: Words): Block[] => [
+  facts("account", [[label("holder"), own("{{practice.creditor_name|}}")], [label("iban"), own("{{practice.creditor_iban|}}")], [label("bank"), own("{{practice.bank_name|}}")], [label("reference"), "{{bill.number_seq}}"]]),
 ];
 const OF_MEETING: Marks = { "{MEETING}": "{{meeting.title}}", "{WHEN}": day("meeting.starts_at"), "{PLACE}": "{{meeting.place|-}}" };
 const MEETING_FACTS: Fact[] = [["meeting", "{MEETING}"], ["when", "{WHEN}"], ["where", "{PLACE}"]];
@@ -117,8 +121,13 @@ export const LAYOUTS: Record<string, Layout> = {
 };
 
 /** In a sentence that runs from right to left a phone number keeps its own direction, or its groups are read backwards. */
-const RIGHT_TO_LEFT: Marks = { "{PHONE}": `\u2066${COMMON["{PHONE}"]!}\u2069` };
-export const fill = (words: string, marks: Marks, tag: Tag): string => words.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? (tag.startsWith("ar") ? RIGHT_TO_LEFT[mark] : undefined) ?? COMMON[mark] ?? mark);
+const PHONE = `\u2066${COMMON["{PHONE}"]!}\u2069`;
+const RIGHT_TO_LEFT: Marks = { "{PHONE}": PHONE };
+export const fill = (words: string, marks: Marks, tag: Tag): string =>
+  words.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? (tag.startsWith("ar") ? RIGHT_TO_LEFT[mark] : undefined) ?? COMMON[mark] ?? mark).replace(/(?<=\.date\}\}), (?=\{\{)/g, BETWEEN[tag] ?? ", ");
+/** A value that stands alone runs its own way: "TSV Ahornfeld 1921 e.V." keeps its full stop at the end on an Arabic line too. */
+const alone = (value: string, tag: Tag): string => (tag.startsWith("ar") ? `\u2068${value}\u2069` : value);
+const FOOTER = ["{{appName}}", "{{practice.street|}}", "{{practice.town|}}"];
 
 function letter(kind: string, tag: Tag) {
   const w = MAIL_WORDS[tag];
@@ -131,10 +140,10 @@ function letter(kind: string, tag: Tag) {
     { block: "email.text", id: "body", data: { paras: [say("body")] } },
   ];
   if (layout.body !== undefined) blocks.push({ block: "email.text", id: "words", data: { paras: [layout.body] } });
-  if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), fill(value, layout.marks, tag)])));
-  if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
+  if (layout.facts !== undefined) blocks.push(facts("facts", layout.facts.map(([key, value]) => [label(key), alone(fill(value, layout.marks, tag), tag)])));
+  if (layout.more !== undefined) blocks.push(...layout.more({ label, say, own: (value) => alone(value, tag) }));
   if (layout.link !== undefined) blocks.push({ block: "email.button", id: "page", data: { label: label(layout.link.label), url: layout.link.url } });
-  return { subject: say("subject"), preheader: say("preheader"), blocks, footer: "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}" };
+  return { subject: say("subject"), preheader: say("preheader"), blocks, footer: [...FOOTER.map((x) => alone(x, tag)), tag.startsWith("ar") ? PHONE : COMMON["{PHONE}"]!].join(" · ") };
 }
 /** The languages a mail is written in: a language with a kind's words missing is left out, and Adminium sends the English one. */
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));

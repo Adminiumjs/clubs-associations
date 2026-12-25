@@ -22,7 +22,7 @@ import { lookAtFirstFault, Radios, Sample, Sect, Steps, useNames, Why, WriteTo, 
 import { useOffline } from "./useOffline.ts";
 
 export function JoinPay({ port, prices }: { port: PublicPort; prices: Prices }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, colon } = useI18n();
   const f = useFormat();
   const names = useNames();
   const offline = useOffline();
@@ -66,7 +66,7 @@ export function JoinPay({ port, prices }: { port: PublicPort; prices: Prices }) 
         <div key={purpose} className="mb-photo">
           <span aria-hidden="true">{t(`mb.photo.${purpose}`)}</span>
           <Choose
-            label={<span className="vh">{`${p.first}: ${t(PHOTO_ANSWERS[purpose])}`}</span>} cols={2} value={p.photos[purpose] === null ? null : p.photos[purpose] ? "yes" : "no"}
+            label={<span className="vh">{`${p.first}${colon}${t(PHOTO_ANSWERS[purpose])}`}</span>} cols={2} value={p.photos[purpose] === null ? null : p.photos[purpose] ? "yes" : "no"}
             onPick={(v) => changePerson(p.key, { photos: { ...p.photos, [purpose]: v === "yes" } })} list={[{ value: "yes", label: t("common.yes") }, { value: "no", label: t("common.no") }]}
           />
         </div>

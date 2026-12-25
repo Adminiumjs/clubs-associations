@@ -11,6 +11,7 @@ import { Btn, Choose, classes, Icon, SelectField, Tick } from "../../components/
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { lastFirst } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { ageOf, birthdayAt, finds, holds, intoGroup, isHere, join, mailOf, nameOf, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
@@ -35,7 +36,7 @@ export default function Members(props: ScreenProps) {
 }
 
 function List({ port, gone }: ScreenProps & { gone: boolean }) {
-  const { t, locale } = useI18n();
+  const { t, locale, gap, comma } = useI18n();
   const f = useFormat();
   const read = useKept(useRegister(port));
   const [look, setLook] = useState(kept);
@@ -72,7 +73,7 @@ function List({ port, gone }: ScreenProps & { gone: boolean }) {
   const homes = new Set(order.map((m) => { const home = all.householdOf.get(String(m["person_id"])); return home === undefined ? `p${String(m["person_id"])}` : String(home["id"]); }));
   const from = num(all.club["vote_from_age"]);
   const votes = from === null ? null : order.filter((m) => yes(all.kinds.get(String(m["kind_id"]))?.["votes"]) && (ageOf(person(m), on) ?? 99) >= from).length;
-  const say = gone ? t("office.list.gone") : inDepartment !== undefined ? t("office.list.in", { name: str(inDepartment["name"]) ?? "" }) : votes === null ? t("office.list.homes", { n: homes.size }) : `${t("office.list.homes", { n: homes.size })} ${t("office.list.votes", { n: votes })}`;
+  const say = gone ? t("office.list.gone") : inDepartment !== undefined ? t("office.list.in", { name: str(inDepartment["name"]) ?? "" }) : votes === null ? t("office.list.homes", { n: homes.size }) : `${t("office.list.homes", { n: homes.size })}${gap}${t("office.list.votes", { n: votes })}`;
 
   if (sheet === "labels") return <Office title={t("office.labels.title")} onBack={() => setSheet(null)}><Labels people={chosen.map(person).filter((p) => p !== undefined)} onClose={() => setSheet(null)} /></Office>;
   if (order.length === 0 && !gone)
@@ -132,7 +133,7 @@ function List({ port, gone }: ScreenProps & { gone: boolean }) {
             <tbody>
               {visible.map((m) => {
                 const [id, p] = [String(m["id"]), person(m)];
-                const name = str(p?.["first_name"]) === null ? (str(p?.["last_name"]) ?? str(m["person_name"]) ?? "") : `${str(p?.["last_name"]) ?? ""}, ${str(p?.["first_name"]) ?? ""}`;
+                const name = str(p?.["first_name"]) === null ? (str(p?.["last_name"]) ?? str(m["person_name"]) ?? "") : lastFirst(str(p?.["last_name"]), str(p?.["first_name"]), comma);
                 return (
                   <tr key={id}>
                     <td><Tick on={picked.has(id)} onChange={(to) => pick([id], to)} label={<span className="vh">{t("office.list.pick", { name: nameOf(p) })}</span>} /></td>

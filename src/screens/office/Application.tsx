@@ -40,7 +40,7 @@ export default function Application({ port, rest }: ScreenProps) {
 }
 
 function One({ port, asked: { all, application, list, slots, started }, back }: { port: StaffPort; asked: Asked; back: () => void }) {
-  const { t, list: say, locale } = useI18n();
+  const { t, list: say, locale, gap, comma, quote } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [known, setKnown] = useState<Record<string, Known>>({});
@@ -105,7 +105,7 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
       <Office title={t("office.app.refuseTitle")} onBack={() => setRefusing(false)}>
         <form className="o-form" onSubmit={(e) => { e.preventDefault(); void saving.run(async () => { await refuse(port, id, line); setRefusing(false); changed(); }); }}>
           <TextArea label={t("office.app.line", { name: first })} maxLength={400} rows={4} value={line} onChange={(e) => setLine(e.target.value)} />
-          <p>{mail === null ? t("office.app.refuseNoMail") : t("office.app.refuseSay", { name: first })} {t("office.app.refuseKept", { day: f.date(addMonths(on, 6)) })}</p>
+          <p>{mail === null ? t("office.app.refuseNoMail") : t("office.app.refuseSay", { name: first })}{gap}{t("office.app.refuseKept", { day: f.date(addMonths(on, 6)) })}</p>
           <Trouble saving={saving} />
           <div className="row wrap"><Btn kind="main" type="submit" busy={saving.busy}>{t(line.trim() === "" ? "office.app.refuseGo" : "office.app.refuseLine")}</Btn><Btn onClick={() => setRefusing(false)}>{t("office.notNow")}</Btn></div>
         </form>
@@ -123,7 +123,7 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
   return (
     <Office
       title={title}
-      say={<>{t("office.app.sent", { day: f.dayYear(f.dayOf(String(application["typed_at"] ?? application["created_at"]))), time: f.time(String(application["typed_at"] ?? application["created_at"])) })} {day(application["wanted_from"]) === null ? null : t("office.app.wanted", { day: f.dayYear(day(application["wanted_from"])!) })}</>}
+      say={<>{t("office.app.sent", { day: f.dayYear(f.dayOf(String(application["typed_at"] ?? application["created_at"]))), time: f.time(String(application["typed_at"] ?? application["created_at"])) })}{gap}{day(application["wanted_from"]) === null ? null : t("office.app.wanted", { day: f.dayYear(day(application["wanted_from"])!) })}</>}
       note={isNew ? undefined : <><StateChip of="applications" state={application["state"]} />{str(application["member_numbers"]) === null ? null : <span>{t("office.app.numbers", { list: str(application["member_numbers"])! })}</span>}</>}
       onBack={back}
       side={isNew ? <Part title={t("office.app.makes")} small><ul className="rows">{makes.map((m) => <li key={m}>{m}</li>)}</ul></Part> : undefined}
@@ -155,16 +155,16 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
       {name === "" ? null : (
         <Part title={others.length > 0 && others.every(child) ? t("office.app.parentOf", { name: first }) : first}>
           <Facts rows={[
-            [t("office.home.address"), <bdi key="a">{[str(application["street"]), [str(application["zip"]), str(application["town"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ") || "–"}</bdi>],
+            [t("office.home.address"), <bdi key="a">{[str(application["street"]), [str(application["zip"]), str(application["town"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(comma) || "–"}</bdi>],
             [t("office.f.mail"), mail === null ? "–" : <a key="m" href={`mailto:${mail}`}><b><bdi>{mail}</bdi></b></a>],
             [t("office.f.phone"), <bdi key="p">{str(application["phone"]) ?? "–"}</bdi>],
-            [t("office.app.pays"), application["payer_is"] === "other" ? <bdi key="o">{[str(application["payer_name"]), str(application["payer_email"])].filter((x) => x !== null).join(", ")}</bdi> : t("office.app.paysSelf")],
+            [t("office.app.pays"), application["payer_is"] === "other" ? <bdi key="o">{[str(application["payer_name"]), str(application["payer_email"])].filter((x) => x !== null).join(comma)}</bdi> : t("office.app.paysSelf")],
             [t("office.app.account"), yes(application["mandate_wanted"]) ? t("office.app.debit") : t("office.app.transfer")],
             ...(str(application["statutes_version"]) === null ? [] : [[t("office.app.statutes"), t("common.yes")] as [string, string]]),
           ]} />
         </Part>
       )}
-      {str(application["answer_text"]) === null ? null : <Part title={t("office.app.answer")} small><blockquote className="o-quote" style={{ margin: "14px 0" }}>“{str(application["answer_text"])}”</blockquote></Part>}
+      {str(application["answer_text"]) === null ? null : <Part title={t("office.app.answer")} small><blockquote dir="auto" className="o-quote" style={{ margin: "14px 0" }}>{quote(str(application["answer_text"])!)}</blockquote></Part>}
     </Office>
   );
 }

@@ -11,7 +11,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { Sect, SubPage, useSigned } from "./parts.tsx";
 
 export function PhotoQuestions({ port, one, onSaved }: { port: PublicPort; one: Someone; onSaved: () => void }) {
-  const { t } = useI18n();
+  const { t, colon } = useI18n();
   const saving = useSigned();
   const [said, setSaid] = useState<Partial<Record<PhotoPurpose, boolean>>>({});
   const [last, setLast] = useState<{ purpose: PhotoPurpose; on: boolean } | null>(null);
@@ -29,7 +29,7 @@ export function PhotoQuestions({ port, one, onSaved }: { port: PublicPort; one: 
       {PHOTO_PURPOSES.map((purpose) => (
         <div key={purpose} className="mb-photo">
           <span aria-hidden="true">{t(`mb.photo.${purpose}`)}</span>
-          <Choose label={<span className="vh">{`${one.first}: ${t(PHOTO_ANSWERS[purpose])}`}</span>} cols={2} value={now[purpose] ? "yes" : "no"} onPick={(v) => ((v === "yes") === now[purpose] ? undefined : answer(purpose, v === "yes"))} list={[{ value: "yes", label: t("common.yes") }, { value: "no", label: t("common.no") }]} />
+          <Choose label={<span className="vh">{`${one.first}${colon}${t(PHOTO_ANSWERS[purpose])}`}</span>} cols={2} value={now[purpose] ? "yes" : "no"} onPick={(v) => ((v === "yes") === now[purpose] ? undefined : answer(purpose, v === "yes"))} list={[{ value: "yes", label: t("common.yes") }, { value: "no", label: t("common.no") }]} />
         </div>
       ))}
       <div role="status" className="sm mut">{saving.busy ? t("mb.saving") : last !== null && now[last.purpose] === last.on ? <span className="mb-why"><Icon name="check" />{t("mb.saved")}</span> : null}</div>

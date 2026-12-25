@@ -43,7 +43,7 @@ export function shortOf(t: T, item: Row, results: readonly Row[], heard: boolean
 }
 
 export function Hall({ port, desk, state, evening, id, item, top }: DayProps & { item: Row; top: ReactNode }) {
-  const { t } = useI18n();
+  const { t, comma, colon, gap } = useI18n();
   const f = useFormat();
   const { items, results, rules, meeting, people } = evening;
   const here = votesHere(desk.seats(state));
@@ -91,7 +91,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
       </ol>
     </nav>
   );
-  const head = <p className={classes("gm-item", !isVote(item) && "alone")}><b className="n">{t("gm.itemNo", { n: String(at) })}</b>{isVote(item) ? <><span className="n">, </span><bdi>{str(item["title"])}</bdi></> : null}</p>;
+  const head = <p className={classes("gm-item", !isVote(item) && "alone")}><b className="n">{t("gm.itemNo", { n: String(at) })}</b>{isVote(item) ? <><span className="n">{comma}</span><bdi>{str(item["title"])}</bdi></> : null}</p>;
   const accept = (r: Row, accepted: boolean) => void saving.run(async () => { await takesOffice(port, String(r["id"]), accepted); changed(); });
   const open = motions.status === "ready" && !closed ? motions.value : [];
   const until = lastForMotions(dayOf(port, meeting), rules.call);
@@ -142,7 +142,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
           <Shirt name={t(won !== undefined ? (election ? "gm.v.elected" : "gm.v.passed") : election ? "gm.v.notElected" : "gm.v.notPassed")} no={String(c.yes)} size={270} hollow={won === undefined} />
           <span className="of">{t(several ? "gm.v.ofVotes" : "gm.v.ofYes", { n: cast })}</span>
         </div>
-        <p className="gm-line">{election ? <b><bdi>{nameOf(main)}</bdi>. </b> : null}{t(`gm.v.share.${needsIn(main)}`, { n: neededOf(needsIn(main), cast) })} {t(several ? "gm.v.onlyAbs" : "gm.v.others", { no: c.no, abstained: c.abstained })} {t(yes(main["abstentions"]) ? "gm.v.absCount" : "gm.v.absNot")}</p>
+        <p className="gm-line">{election ? <b><bdi>{nameOf(main)}</bdi>{colon}</b> : null}{t(`gm.v.share.${needsIn(main)}`, { n: neededOf(needsIn(main), cast) })}{gap}{t(several ? "gm.v.onlyAbs" : "gm.v.others", { no: c.no, abstained: c.abstained })}{gap}{t(yes(main["abstentions"]) ? "gm.v.absCount" : "gm.v.absNot")}</p>
       </div>
       <div className="rule" style={{ paddingTop: 16 }}>
         {several ? (
@@ -150,7 +150,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
         ) : <p className="gm-asked"><bdi>{str(main["question"])}</bdi></p>}
         {item["kind"] === "statutes" ? <><Quotes item={item} />{won === undefined ? null : <p className="mut">{t("gm.v.register")}</p>}</> : null}
         {yes(main["by_ballot"]) ? <p className="mut">{t("gm.v.wasSecret")}</p> : null}
-        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), yes: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : ` ${str(r["correct_why"])!}`}</li>; })}</ul>}
+        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), yes: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : `${gap}${str(r["correct_why"])!}`}</li>; })}</ul>}
       </div>
       {election && won !== undefined ? <Accepts row={won} name={nameOf(won)} busy={saving.busy} onSay={(v) => accept(won, v)} /> : null}
       {own.some((r) => roundOf(r) < last) ? <Sect small title={t("gm.v.earlier")}><ul className="rows rule">{own.filter((r) => roundOf(r) < last).map((r) => <li key={String(r["id"])} className="row wrap"><span className="grow"><bdi>{str(r["question"])}</bdi></span><b>{rivals(r, own) ? t("gm.v.votes", { n: countIn(r).yes }) : lineOf(t, countIn(r))}</b></li>)}</ul></Sect> : null}

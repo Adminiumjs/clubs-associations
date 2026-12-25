@@ -45,7 +45,7 @@ export const receiptsOf = (all: Read, gift: string): Row[] => {
 export const nameOfGiver = (all: Read, id: unknown): string => str(all.people.get(String(id))?.["name"]) ?? "–";
 
 function List({ port, all, year }: { port: StaffPort; all: Read; year: string }) {
-  const { t, locale } = useI18n();
+  const { t, locale, comma } = useI18n();
   const f = useFormat();
   const { m, currency } = useSums();
   const club = str(useStaff((s) => s.club)["club_name"]) ?? "";
@@ -90,7 +90,7 @@ function List({ port, all, year }: { port: StaffPort; all: Read; year: string })
       {unnamed.length === 0 ? null : (
         <Sect title={t("gf.unnamed")}>
           <p style={{ marginBottom: 12 }}>{t("gf.unnamed.sub")}</p>
-          <ul className="rule bk-plain">{unnamed.map((e) => { const line = all.bank.get(e.bankLineId!); return <li key={e.id} className="row wrap bk-line"><span className="when"><Day>{f.day(e.day)}</Day></span><b className="grow"><bdi>{[line?.name, line?.text].filter((x) => x != null).join(", ") || t("bk.is.in")}</bdi></b><Amt of={e.cents} />{may ? <To view="gifts" rest={`bank-${e.id}`} icon="user-plus">{t("gf.unnamed.go")}</To> : null}</li>; })}</ul>
+          <ul className="rule bk-plain">{unnamed.map((e) => { const line = all.bank.get(e.bankLineId!); return <li key={e.id} className="row wrap bk-line"><span className="when"><Day>{f.day(e.day)}</Day></span><b className="grow"><bdi>{[line?.name, line?.text].filter((x) => x != null).join(comma) || t("bk.is.in")}</bdi></b><Amt of={e.cents} />{may ? <To view="gifts" rest={`bank-${e.id}`} icon="user-plus">{t("gf.unnamed.go")}</To> : null}</li>; })}</ul>
         </Sect>
       )}
       <Sect title={t("gf.entries", { n: rows.length })}>

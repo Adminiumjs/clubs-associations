@@ -45,7 +45,7 @@ export default function YearPage({ port, rest }: ScreenProps) {
 }
 
 function OneYear({ port, all }: { port: StaffPort; all: Read }) {
-  const { t, locale } = useI18n();
+  const { t, locale, comma } = useI18n();
   const f = useFormat();
   const { m, currency } = useSums();
   const { book, before } = all;
@@ -139,14 +139,14 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
         <Check ok={checks.wrongYear.length === 0} title={t("yr.inYear")}>{checks.wrongYear.length === 0 ? null : t("bk.wrong.say", { n: checks.wrongYear.length })}</Check>
         {checks.halves.length === 0 ? null : <Check ok={false} title={t("bk.month.halves")}>{t("bk.month.halvesSub", { n: checks.halves.length })}</Check>}
         {checks.below.length === 0 ? null : <Check ok={false} title={t("bk.month.below")}>{t("bk.month.belowSub", { m: m(checks.below[0]!.cents), d: f.day(checks.below[0]!.day) })}</Check>}
-        <Check ok={checks.notCounted.length === 0 && checks.unexplained.length === 0} title={t("yr.counted")}>{checks.notCounted.length > 0 ? t("yr.notCounted", { list: checks.notCounted.map((l) => str(l.account["name"]) ?? "").join(", ") }) : checks.unexplained.length > 0 ? t("yr.unexplained", { n: checks.unexplained.length }) : null}</Check>
+        <Check ok={checks.notCounted.length === 0 && checks.unexplained.length === 0} title={t("yr.counted")}>{checks.notCounted.length > 0 ? t("yr.notCounted", { list: checks.notCounted.map((l) => str(l.account["name"]) ?? "").join(comma) }) : checks.unexplained.length > 0 ? t("yr.unexplained", { n: checks.unexplained.length }) : null}</Check>
       </ul>
     </section>
   );
   const than = sheet.resultBefore === 0 && before.length === 0 ? null : t(sheet.result > sheet.resultBefore ? "yr.more" : sheet.result < sheet.resultBefore ? "yr.less" : "yr.same");
   return (
     <MoneyPage title={t("yr.of", { year: name })} actions={<StateChip of="years" state={state} />} side={<>{ticks}{readers}</>} {...(act === undefined ? {} : { act })} {...(pager === null ? {} : { top: pager })}>
-      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : sheet.result === 0 ? "yr.even" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
+      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : sheet.result === 0 ? "yr.even" : "yr.plus")}{than === null ? null : <>{comma}{than}</>}</Head>
       <Failed saving={saving} />
       {hasOpenings && !starting ? null : <Openings port={port} book={book} busy={saving.busy} write={write} {...(starting ? { onClose: () => setStarting(false) } : {})} />}
       <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /><p className="sm mut" style={{ paddingTop: 10 }}>{t("yr.noAdvice")}</p></Sect>

@@ -92,6 +92,11 @@ export interface I18n {
   /** What stands between two things said in one breath, "Card, 9 Mar", and before what a word tells, "Yes: chain". */
   comma: string;
   colon: string;
+  /** What stands between two sentences: a space, and in Chinese nothing. */
+  gap: string;
+  /** What somebody wrote or said, in the marks of the language; and a word said aside, with what stands before its bracket. */
+  quote: (text: string) => string;
+  aside: (text: string) => string;
 }
 const lists = new Map<string, Intl.ListFormat>();
 /** A list of short things as the language writes one. */
@@ -107,8 +112,15 @@ export const commaIn = (locale: string): string => COMMA[locale.split("-")[0]!] 
 /** What is written in somebody's own language says which, and runs its way. */
 export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
 const COLON: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
+const QUOTES: Record<string, readonly [string, string]> = { de: ["„", "“"], cs: ["„", "“"], fr: ["«\u00a0", "\u00a0»"], ar: ["«", "»"], "zh-TW": ["「", "」"] };
+const quoteIn = (locale: string) => {
+  const [open, close] = QUOTES[locale] ?? QUOTES[locale.split("-")[0]!] ?? ["“", "”"];
+  return (text: string) => `${open}${text}${close}`;
+};
+/** What stands between two sentences of a language that is not the page's own. */
+export const gapIn = (locale: string): string => (locale.startsWith("zh") ? "" : " ");
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: COLON[locale.split("-")[0]!] ?? ": " });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: COLON[locale.split("-")[0]!] ?? ": ", gap: gapIn(locale), quote: quoteIn(locale), aside: (text) => (locale.startsWith("zh") ? `（${text}）` : ` (${text})`) });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 

@@ -61,7 +61,7 @@ function All({ port }: { port: StaffPort }) {
   );
 }
 function One({ port, id }: { port: StaffPort; id: string }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const club = useStaff((s) => s.club);
   const saving = useSaving();
@@ -92,7 +92,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
       [t("mo.back.account"), <Ends key="a" last={str(line["iban"])?.slice(-4)} />],
       ...(mandate === null ? [] : [[t("mo.back.mandate"), <StateChip key="m" of="mandates" state={mandate["state"]} />] as const]),
     ]} />}>
-      <Head name={name} no={f.money(num(line["amount"]) ?? 0).replace(/[.,]00(?=\D*$)/, "")} size={130} icon="info" note={back ? t("mo.back.untilWhen", { d: f.dayYear(canComeBackUntil(day(line["due_on"])!).withoutReason) }) : t("mo.back.notBack")}>{back ? <>{t(line["state"] === "refused" ? "mo.back.refusedSay" : "mo.back.say", { who: name, m: f.money(num(line["amount"]) ?? 0) })} {line["state"] === "refused" ? null : t(reasonKey(reason))}</> : t("mo.back.isFine", { who: name })}</Head>
+      <Head name={name} no={f.money(num(line["amount"]) ?? 0).replace(/[.,]00(?=\D*$)/, "")} size={130} icon="info" note={back ? t("mo.back.untilWhen", { d: f.dayYear(canComeBackUntil(day(line["due_on"])!).withoutReason) }) : t("mo.back.notBack")}>{back ? <>{t(line["state"] === "refused" ? "mo.back.refusedSay" : "mo.back.say", { who: name, m: f.money(num(line["amount"]) ?? 0) })}{gap}{line["state"] === "refused" ? null : t(reasonKey(reason))}</> : t("mo.back.isFine", { who: name })}</Head>
       <Failed saving={saving} onRetry={changed} />
       {!back || bill === null ? null : how !== "open" ? (
         <Sect title={t("mo.after.next")}><p>{how === "again" ? t("mo.said.again", { d: f.day(day(bill["due_on"])!) }) : t(`mo.back.${how}`)}</p></Sect>

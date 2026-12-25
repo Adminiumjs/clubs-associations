@@ -22,7 +22,7 @@ import { restOf, type DayProps } from "./MeetingDay.tsx";
 import { Ask, inParts, ListPaper, MeetingPage, Printing, Trouble } from "./parts.tsx";
 
 export function Door({ port, desk, state, evening, id, top, early }: DayProps & { top: ReactNode; early: boolean }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const { rules, meeting, people } = evening;
   const seats = desk.seats(state);
@@ -123,7 +123,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
       <div className="gm-count">
         <Shirt name={t("gm.d.votesHere")} no={String(here)} size={230} hollow={here === 0} />
         <span className="of">{t("gm.d.of", { n: votesOf(seats) })}</span>
-        <p>{both ? t("gm.d.split", { hall: here - online, online }) : t("gm.d.inHall", { n: here })}{mute > 0 ? `, ${t("gm.d.mute", { n: mute })}` : ""}</p>
+        <p>{both ? t("gm.d.split", { hall: here - online, online }) : t("gm.d.inHall", { n: here })}{mute > 0 ? `${comma}${t("gm.d.mute", { n: mute })}` : ""}</p>
         {need === null ? null : <p className="row" style={{ gap: 8 }}><Icon name={here >= need ? "check" : "circle-alert"} size={20} /><span className={here >= need ? undefined : "bad"}>{t(here >= need ? "gm.d.enough" : "gm.d.tooFew", { n: need })}</span></p>}
       </div>
       {early ? null : <Fresh port={port} evening={evening} />}
@@ -142,7 +142,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
       )}
       {sheet === null ? null : "give" in sheet ? <Give seat={sheet.give} seats={seats} most={rules.vote.proxies} onClose={() => setSheet(null)} onPick={(holder, no) => { desk.press([gives(sheet.give, holder, no, now())]); setSheet(null); done(); }} />
         : <ByHand seat={sheet.hand} onClose={() => setSheet(null)} onSave={async (note) => { if (!(await desk.settled())) throw new TypeError("offline"); await voteByHand(port, sheet.hand.id, true, note); changed(); }} />}
-      {paper ? <Printing onDone={() => setPaper(false)}><ListPaper sign size={25} label={t("gm.d.print")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.d.paper", { title: str(meeting["title"]) ?? "" })} say={`${f.when(String(meeting["starts_at"]))}${str(meeting["place"]) === null ? "" : `, ${str(meeting["place"])!}`}`} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.vote"), t("gm.h.sign")]} rows={[...seats].sort((a, b) => byName(lastWord(a.name), lastWord(b.name)) || byName(a.name, b.name)).map((s) => ({ key: s.id, cells: [s.no, <b key="n">{s.name}</b>, !s.vote ? t("gm.h.none") : s.young ? t("gm.h.parent", { names: s.parents.map(nameOf).join(", ") || "–" }) : t("gm.h.own"), ""] }))} /></Printing> : null}
+      {paper ? <Printing onDone={() => setPaper(false)}><ListPaper sign size={25} label={t("gm.d.print")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.d.paper", { title: str(meeting["title"]) ?? "" })} say={`${f.when(String(meeting["starts_at"]))}${str(meeting["place"]) === null ? "" : `${comma}${str(meeting["place"])!}`}`} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.vote"), t("gm.h.sign")]} rows={[...seats].sort((a, b) => byName(lastWord(a.name), lastWord(b.name)) || byName(a.name, b.name)).map((s) => ({ key: s.id, cells: [s.no, <b key="n">{s.name}</b>, !s.vote ? t("gm.h.none") : s.young ? t("gm.h.parent", { names: s.parents.map(nameOf).join(", ") || "–" }) : t("gm.h.own"), ""] }))} /></Printing> : null}
     </MeetingPage>
   );
 }
@@ -155,7 +155,7 @@ export function nextOpen(e: DayProps["evening"]): number {
 
 /** Who joined, left or came of age since the invitation: put right before the first vote, seen by whoever presses it. */
 function Fresh({ port, evening }: Pick<DayProps, "port" | "evening">) {
-  const { t, list } = useI18n();
+  const { t, list, gap } = useI18n();
   const saving = useSaving();
   const version = useStaff((s) => s.version);
   const { rules, meeting, people } = evening;
@@ -169,7 +169,7 @@ function Fresh({ port, evening }: Pick<DayProps, "port" | "evening">) {
     <>
       <Trouble saving={saving} />
       <Say tone="warn" icon="users-round" title={t("gm.d.fresh", { n: news.length })} act={<Btn busy={saving.busy} icon="check" onClick={apply}>{t("gm.d.freshGo")}</Btn>}>
-        {(["joined", "left", "gained", "lost"] as const).map((what) => { const all = names(what); return all.length === 0 ? null : <span key={what} style={{ display: "block" }}>{t(`gm.d.fresh.${what}`, { names: list(all.slice(0, 4)) })}{all.length > 4 ? ` ${t("gm.andMore", { n: all.length - 4 })}` : ""}</span>; })}
+        {(["joined", "left", "gained", "lost"] as const).map((what) => { const all = names(what); return all.length === 0 ? null : <span key={what} style={{ display: "block" }}>{t(`gm.d.fresh.${what}`, { names: list(all.slice(0, 4)) })}{all.length > 4 ? `${gap}${t("gm.andMore", { n: all.length - 4 })}` : ""}</span>; })}
       </Say>
     </>
   );

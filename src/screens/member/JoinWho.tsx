@@ -21,7 +21,7 @@ import { useOffline } from "./useOffline.ts";
 const GENDERS = ["female", "male", "diverse", "no_answer"] as const;
 
 export function JoinWho({ port }: { port: PublicPort }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const names = useNames();
   const offline = useOffline();
@@ -102,7 +102,7 @@ export function JoinWho({ port }: { port: PublicPort }) {
           {faults["promise"] === undefined ? null : <Wrong>{t(children.length > 0 ? "mb.fault.promise" : "mb.fault.promiseOthers")}</Wrong>}
         </div>
       )}
-      <Fold icon="scroll-text" title={t("mb.statutes")}><p>{t("mb.statutesSub")} <WriteTo port={port} /></p></Fold>
+      <Fold icon="scroll-text" title={t("mb.statutes")}><p>{t("mb.statutesSub")}{gap}<WriteTo port={port} /></p></Fold>
     </>
   );
   return (
@@ -144,13 +144,13 @@ export function JoinWho({ port }: { port: PublicPort }) {
 }
 /** A parent's yes, and the promise to pay: one tick for the very names on the form, never set beforehand. */
 export function Promise({ children, others, called, on, port }: { children: readonly JoiningPerson[]; others: readonly JoiningPerson[]; called: (list: readonly JoiningPerson[]) => ReactNode; on: boolean; port: PublicPort }) {
-  const { rich } = useI18n();
+  const { rich, gap } = useI18n();
   return (
     <>
       <Tick
         on={on}
         onChange={(yes) => change({ promisedAt: yes ? new Date(port.now()).toISOString() : null })}
-        label={<>{children.length === 0 ? null : rich("mb.promise", { k: called(children) })}{children.length > 0 && others.length > 0 ? " " : null}{others.length === 0 ? null : rich("mb.promiseOthers", { k: called(others) })}</>}
+        label={<>{children.length === 0 ? null : rich("mb.promise", { k: called(children) })}{children.length > 0 && others.length > 0 ? gap : null}{others.length === 0 ? null : rich("mb.promiseOthers", { k: called(others) })}</>}
       />
       <Sample />
     </>

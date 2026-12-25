@@ -15,7 +15,7 @@ import { ENGINES } from "../testing/contract-harness.ts";
 const code = (work: Promise<unknown>): Promise<string> => work.then(() => "taken", (e: { code?: string }) => e.code ?? String(e));
 const day = (v: unknown) => (v === null || v === undefined ? null : String(v).slice(0, 10));
 /** The day's list by its keys: "application-3", "notice-1". Words are the screens' own business. */
-const keysOf = async (port: StaffPort): Promise<string[]> => waiting(port, await readToday(port), { t: ((k: string) => k) as never, list: (x) => [...x].join(", ") }, formatFor("en-US", ZONE, "EUR")).map((w) => w.key);
+const keysOf = async (port: StaffPort): Promise<string[]> => waiting(port, await readToday(port), { t: ((k: string) => k) as never, list: (x) => [...x].join(", "), gap: " " }, formatFor("en-US", ZONE, "EUR")).map((w) => w.key);
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {

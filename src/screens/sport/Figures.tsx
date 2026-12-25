@@ -22,7 +22,7 @@ import { Line, Office, Part } from "../office/parts.tsx";
 const COLUMNS = [...ANSWERS, "all"] as const;
 const WHOLE = "";
 export default function Figures({ port }: ScreenProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, colon, comma } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(() => figureInput(port), [port, version]));
@@ -79,7 +79,7 @@ export default function Figures({ port }: ScreenProps) {
         </>
       }
     >
-      <p className="sp-paper-head"><b>{str(read.value.club?.["club_name"])}</b><br />{chosen === undefined ? t("sp.fig.members") : str(chosen["name"])}: {number(all.total.all)}, {f.date(day)}</p>
+      <p className="sp-paper-head"><b>{str(read.value.club?.["club_name"])}</b><br />{chosen === undefined ? t("sp.fig.members") : str(chosen["name"])}{colon}{number(all.total.all)}{comma}{f.date(day)}</p>
       {text === null ? null : <label className="col"><span className="lbl">{t("sp.fig.byHand")}</span><textarea readOnly rows={6} value={text} onFocus={(e) => e.currentTarget.select()} /></label>}
       <div className="sp-choose">
         {list.length > 6 ? <SelectField label={t("sp.fig.which")} value={department} onChange={(e) => setDepartment(e.target.value)} options={list} /> : list.length > 1 ? <Choose label={t("sp.fig.which")} list={list} value={department} onPick={setDepartment} /> : null}
@@ -88,7 +88,7 @@ export default function Figures({ port }: ScreenProps) {
       <dl className="rule sp-facts">{COLUMNS.map((k) => <div key={k}><dt>{t(k === "all" ? "sp.fig.together" : k === "no_answer" ? "sp.fig.noAnswer" : k === "diverse" ? "sp.fig.diverseLong" : `sp.fig.${k}`)}</dt><dd>{number(all.total[k])}</dd></div>)}</dl>
       {all.total.no_answer === 0 ? null : <Line icon="info">{t("sp.fig.noAnswers", { n: all.total.no_answer })}</Line>}
       {all.notReported === 0 ? null : <Line icon="info">{t("sp.fig.notReported", { n: all.notReported })}</Line>}
-      {all.noLastDay.length === 0 ? null : <Line icon="circle-alert">{t("sp.fig.noLastDay", { n: all.noLastDay.length, names: all.noLastDay.slice(0, 8).join(", ") })}</Line>}
+      {all.noLastDay.length === 0 ? null : <Line icon="circle-alert">{t("sp.fig.noLastDay", { n: all.noLastDay.length, names: all.noLastDay.slice(0, 8).join(comma) })}</Line>}
       <section>
         <h2 style={{ marginBottom: 12 }}>{t("sp.fig.byYear")}</h2>
         {all.years.length === 0 ? <p>{t("sp.fig.nobody")}</p> : (

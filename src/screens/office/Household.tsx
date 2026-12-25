@@ -51,7 +51,7 @@ export default function Household({ port, rest }: ScreenProps) {
 }
 
 function One({ port, home, back }: { port: StaffPort; home: Home; back: () => void }) {
-  const { t, list } = useI18n();
+  const { t, list, gap, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const { all, household, people, members, priced, rules, bills, term } = home;
@@ -72,7 +72,7 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
   const name = household === null ? nameOf(people[0]) : (str(household["name"]) ?? "");
   const byHand = household !== null && idOf(household["price_rule_id"]) !== null && (day(household["price_until"]) ?? "9999") >= on;
   const single = members.length === 1 && payers.length === 1 && payers[0] === String(members[0]!["person_id"]);
-  const say = members.length === 0 ? t("office.home.noMember") : single ? t("office.home.single") : `${t(priced === null ? "office.home.memberWord" : "office.home.members", { n: members.length })} ${without.length > 0 ? t("office.home.without", { n: without.length }) : t("office.home.payers", { n: payers.length })}`;
+  const say = members.length === 0 ? t("office.home.noMember") : single ? t("office.home.single") : `${t(priced === null ? "office.home.memberWord" : "office.home.members", { n: members.length })}${gap}${without.length > 0 ? t("office.home.without", { n: without.length }) : t("office.home.payers", { n: payers.length })}`;
   const bill = (p: string) => bills.filter((b) => idOf(b["payer_id"]) === p).sort((a, b) => String(b["due_on"]).localeCompare(String(a["due_on"])))[0];
   const hands = household !== null && me.can("households", "update") && priced !== null;
   const does = (work: () => Promise<unknown>, words?: ReactNode) => void saving.run(async () => { await work(); saved(words); });
@@ -85,7 +85,7 @@ function One({ port, home, back }: { port: StaffPort; home: Home; back: () => vo
       note={priced === null || members.length === 0 ? undefined : <span className="mut">{t("office.home.for", { term })}</span>}
       onBack={back}
       side={<Facts rows={[
-        [t("office.home.address"), addresses.length === 0 ? "–" : <bdi key="a">{addresses.join(", ")}</bdi>],
+        [t("office.home.address"), addresses.length === 0 ? "–" : <bdi key="a">{addresses.join(comma)}</bdi>],
         ...payers.map((p): [ReactNode, ReactNode] => { const b = bill(p); return [payers.length === 1 ? t("office.home.bill") : t("office.home.billOf", { name: first(p) }), b === undefined ? <span key="n" className="mut">{t("office.member.noBill")}</span> : <StateChip key="b" of="bills" state={billState(b, on)} />]; }),
       ]} />}
       act={<>
@@ -205,7 +205,7 @@ function WhoPays({ port, home, member, onClose }: { port: StaffPort; home: Home;
 
 /** Line by line, a column for each payer: the single prices, the price of the household, the departments, and the sum. */
 function Price({ home: { all, members, priced, rules }, payers, first, by }: { home: Home; payers: readonly string[]; first: (p: unknown) => string; by: Row | null }) {
-  const { t, list } = useI18n();
+  const { t, list, gap, quote } = useI18n();
   const f = useFormat();
   const signIns = new Map([...all.people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), nameOf(p)] as const])));
   const lines = priced!.lines.filter((l) => l.kind === "fee");
@@ -230,7 +230,7 @@ function Price({ home: { all, members, priced, rules }, payers, first, by }: { h
             <>
               <tr><td>{t("office.home.singles", { sum: f.money(euros(shared.reduce((n, l) => n + (l.single ?? l.amount), 0))) })}<br /><span className="mut">{list(shared.map((l) => `${person(l.memberId)} ${f.money(euros((l.single ?? l.amount)))}`))}</span></td>{cells(shared, (l) => (l.single ?? l.amount))}</tr>
               <tr>
-                <td><b>{by !== null ? t("office.home.handPrice", { sum: f.money(euros(pays)) }) : t("office.home.wins", { name, sum: f.money(euros(pays)) })}</b><br /><span className="mut">{by === null ? t("office.home.sharedWay") : <>{signIns.has(String(by["price_by"])) ? t("office.home.setBy", { name: signIns.get(String(by["price_by"]))! }) : null} {day(by["price_until"]) === null ? null : t("office.home.until", { day: f.date(day(by["price_until"])!) })} “{str(by["price_reason"])}”</>}</span></td>
+                <td><b>{by !== null ? t("office.home.handPrice", { sum: f.money(euros(pays)) }) : t("office.home.wins", { name, sum: f.money(euros(pays)) })}</b><br /><span className="mut">{by === null ? t("office.home.sharedWay") : <>{signIns.has(String(by["price_by"])) ? t("office.home.setBy", { name: signIns.get(String(by["price_by"]))! }) : null}{gap}{day(by["price_until"]) === null ? null : t("office.home.until", { day: f.date(day(by["price_until"])!) })}{gap}<bdi>{quote(str(by["price_reason"]) ?? "")}</bdi></>}</span></td>
                 {cells(shared, (l) => l.amount)}
               </tr>
             </>

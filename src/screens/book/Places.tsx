@@ -22,7 +22,7 @@ export const USUAL = [
 ] as const;
 type Open = { is: "account" | "category"; row: Row | null } | null;
 export function Places({ port, book }: { port: StaffPort; book: Book }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const saving = useSaving();
   const [open, setOpen] = useState<Open>(null);
   const may = port.me().can("categories", "create");
@@ -41,7 +41,7 @@ export function Places({ port, book }: { port: StaffPort; book: Book }) {
       <Failed saving={saving} />
       <Sect title={t("bk.accounts.all")} {...(may ? { right: <Btn icon="plus" onClick={() => setOpen({ is: "account", row: null })}>{t("bk.acc.add")}</Btn> } : {})}>
         <ul className="rule bk-plain">
-          {book.accounts.map((a) => <li key={String(a["id"])} className="row wrap"><span className="grow"><b><bdi>{str(a["name"])}</bdi></b><br /><span className="mut">{kindOf(a)}{str(a["iban_last4"]) === null ? null : <>, <bdi className="m">…{str(a["iban_last4"])}</bdi></>}</span></span>{yes(a["active"] ?? true) ? null : <Chip icon="minus">{t("bk.unused")}</Chip>}{may ? <Btn icon="pencil" onClick={() => setOpen({ is: "account", row: a })}>{t("bk.change")}</Btn> : null}</li>)}
+          {book.accounts.map((a) => <li key={String(a["id"])} className="row wrap"><span className="grow"><b><bdi>{str(a["name"])}</bdi></b><br /><span className="mut">{kindOf(a)}{str(a["iban_last4"]) === null ? null : <>{comma}<bdi className="m">…{str(a["iban_last4"])}</bdi></>}</span></span>{yes(a["active"] ?? true) ? null : <Chip icon="minus">{t("bk.unused")}</Chip>}{may ? <Btn icon="pencil" onClick={() => setOpen({ is: "account", row: a })}>{t("bk.change")}</Btn> : null}</li>)}
         </ul>
         {port.me().can("settings", "update") ? <div style={{ paddingTop: 14 }}><Tick on={cash} onChange={(on) => write(() => keepCash(port, book, on, t("bk.acc.box")), t("bk.places.saved"))} label={t("bk.cash")} sub={t("bk.cash.sub")} /></div> : null}
       </Sect>

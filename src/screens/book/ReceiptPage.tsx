@@ -45,7 +45,7 @@ const Gone = () => { const { t } = useI18n(); return <MoneyPage title={t("gf.rec
 
 interface Form { port: StaffPort; all: Gifts; gifts: readonly Row[]; yearly: boolean; signer: Row | null }
 function Write({ port, all, gifts, yearly, signer }: Form) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [checking, setChecking] = useState(false);
@@ -82,7 +82,7 @@ function Write({ port, all, gifts, yearly, signer }: Form) {
     <MoneyPage title={title} shown onBack={toGifts} {...(act === undefined ? {} : { act })}
       side={<Facts rows={yearly ? [[t("gf.inYear", { year }), String(gifts.length)], [t("yr.together"), <b key="s"><Amt of={total} /></b>], [t("gf.h.number"), <b key="n">{number ?? t("gf.noNumber")}</b>]] : [[t("gf.h.gift"), <b key="s"><Amt of={total} /></b>], [t("bk.h.day"), f.day(dateOf(gifts[0]!))], [t("gf.h.number"), <b key="n">{number ?? t("gf.noNumber")}</b>]]} />}>
       <Failed saving={saving} onRetry={save} />
-      {hurdle === undefined ? null : <Say tone="danger" icon="circle-alert" title={t("gf.no")}>{hurdleText(t, f.date, (c) => t(`gf.d.${c as Detail}`), hurdle)}</Say>}
+      {hurdle === undefined ? null : <Say tone="danger" icon="circle-alert" title={t("gf.no")}>{hurdleText({ t, comma }, f.date, (c) => t(`gf.d.${c as Detail}`), hurdle)}</Say>}
       {address !== "" ? null : <Address port={port} person={person} />}
       {others < 2 || stops.length > 0 ? null : <Say tone="info" icon="circle-help" title={t("gf.together", { n: others, year })} act={<Btn onClick={() => goStaff("gifts", `y-${year}-${String(gifts[0]!["person_id"])}`)}>{t("gf.together.go")}</Btn>} />}
       <div className="bk-print"><GermanPaper printed={printed} name={name} address={address} rows={gifts.map((g) => ({ day: dateOf(g), cents: sumOf(g) }))} yearly={yearly} number={number} on={all.today} {...(stops.length > 0 ? { mark: GERMAN.draft } : {})} sample={stops.some((h) => h.why === "wording")} /></div>
@@ -256,7 +256,7 @@ function Withdraw({ port, receipt, number, onClose }: { port: StaffPort; receipt
 }
 /** Its number is taken and it was never issued: the line broke in between. It is finished, or withdrawn; a number never disappears. */
 function Begun({ port, all, receipt, signer }: { port: StaffPort; all: Gifts; receipt: Row; signer: Row | null }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const saving = useSaving();
   const [asking, setAsking] = useState(false);
   const number = numberOf(receipt, all.today);
@@ -277,7 +277,7 @@ function Begun({ port, all, receipt, signer }: { port: StaffPort; all: Gifts; re
       {...(stops.length > 0 || gifts.length === 0 ? {} : { act: <Next icon="file-check" busy={saving.busy} line={t("gf.begun.line")} onPress={save}>{t("gf.issue")}</Next> })}>
       <Failed saving={saving} onRetry={save} />
       <Say tone="warn" icon="hourglass" title={t("gf.begun")}>{t("gf.begun.sub")}</Say>
-      {stops[0] === undefined ? null : <Say tone="danger" icon="circle-alert" title={t("gf.no")}>{hurdleText(t, f.date, (c) => t(`gf.d.${c as Detail}`), stops[0])}</Say>}
+      {stops[0] === undefined ? null : <Say tone="danger" icon="circle-alert" title={t("gf.no")}>{hurdleText({ t, comma }, f.date, (c) => t(`gf.d.${c as Detail}`), stops[0])}</Say>}
       <PaperOf all={all} receipt={{ ...receipt, printed }} mark={GERMAN.draft} />
       {asking ? <Withdraw port={port} receipt={receipt} number={number} onClose={() => setAsking(false)} /> : null}
     </MoneyPage>

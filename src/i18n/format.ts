@@ -34,26 +34,40 @@ export function timeIn(moment: string, zone: string): string {
   return formatter("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(moment));
 }
 
+/** A day keeps its month beside it ("20. 3. 2026" never breaks behind the 20), and French counts "1er mars". */
+const together = (locale: string, text: string): string => {
+  if (locale.toLowerCase().startsWith("zh")) return text;
+  const french = locale.toLowerCase().startsWith("fr") ? text.replace(/(^|\s)1(?=\s)/, "$11er") : text;
+  return french.replace(/(\d(?:\.|er)?) (?=\S)/, "$1\u00a0");
+};
+
 /** "Thu 15 Oct" · "Do., 15. Okt." · "الخميس 15 أكتوبر". */
 export function dayText(locale: string, day: string): string {
   const d = atNoon(day);
   if (english(locale)) return `${DOW[d.getUTCDay()]!} ${String(d.getUTCDate())} ${MON[d.getUTCMonth()]!}`;
   if (arabic(locale)) return `${formatter(latin(locale), { weekday: "long", timeZone: "UTC" }).format(d)} ${formatter(latin(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(d)}`;
-  return formatter(latin(locale), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(d);
+  return together(locale, formatter(latin(locale), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(d));
 }
 
 /** "14 Oct 2027". */
 export function dateText(locale: string, day: string): string {
   const d = atNoon(day);
   if (english(locale)) return `${String(d.getUTCDate())} ${MON[d.getUTCMonth()]!} ${String(d.getUTCFullYear())}`;
-  return formatter(latin(locale), { day: "numeric", month: arabic(locale) ? "long" : "short", year: "numeric", timeZone: "UTC" }).format(d);
+  return together(locale, formatter(latin(locale), { day: "numeric", month: arabic(locale) ? "long" : "short", year: "numeric", timeZone: "UTC" }).format(d));
+}
+
+/** "14 Oct": the same without its year. */
+export function dayMonthText(locale: string, day: string): string {
+  const d = atNoon(day);
+  if (english(locale)) return `${String(d.getUTCDate())} ${MON[d.getUTCMonth()]!}`;
+  return together(locale, formatter(latin(locale), { day: "numeric", month: arabic(locale) ? "long" : "short", timeZone: "UTC" }).format(d));
 }
 
 /** "Mon 11 Oct 2027": a day far enough away to need its year. */
 export function dayYearText(locale: string, day: string): string {
   const d = atNoon(day);
   if (english(locale)) return `${dayText(locale, day)} ${String(d.getUTCFullYear())}`;
-  return formatter(latin(locale), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
+  return together(locale, formatter(latin(locale), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d));
 }
 
 /** "Thu": a day's short weekday, for the phone's day picker. */
@@ -67,11 +81,15 @@ export function weekdayText(locale: string, day: string, width: "short" | "long"
 export const monthText = (locale: string, day: string): string => formatter(latin(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(atNoon(day));
 
 const NO_CENTS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-/** "€119.00" · "119,00 €". */
+/**
+ * "€119.00" · "119,00 €". In Arabic a sum is one piece that runs from the left, "643.50 €", wherever it stands: in a sentence,
+ * in a table or as the big number. The marks that turn it round for a line of its own go, an isolate takes their place.
+ */
 export function moneyText(locale: string, currency: string, amount: number): string {
   const tag = english(locale) ? "en-GB" : latin(locale);
   try {
-    return new Intl.NumberFormat(tag, { style: "currency", currency, ...NO_CENTS }).format(amount).replace("-", "−");
+    const text = new Intl.NumberFormat(tag, { style: "currency", currency, ...NO_CENTS }).format(amount).replace("-", "−");
+    return arabic(locale) ? `\u2066${text.replace(/[\u200e\u200f\u061c]/g, "")}\u2069` : text;
   } catch {
     return `${amount.toFixed(2)} ${currency}`;
   }
@@ -107,6 +125,8 @@ export interface Format {
   /** "Thu 15 Oct", of a moment or a day. */
   day: (at: string) => string;
   date: (at: string) => string;
+  /** "14 Oct": where the year is clear. */
+  dayMonth: (at: string) => string;
   dayYear: (at: string) => string;
   /** "October 2026". */
   month: (at: string) => string;
@@ -125,18 +145,21 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
   const dayOf = (at: string) => dayIn(at, zone);
   const time = (at: string) => timeIn(at, zone);
   const day = (at: string) => dayText(locale, dayOf(at));
-  const comma = arabic(locale) ? "،" : ",";
+  // Between the day and its time Chinese sets no mark. An Arabic span is said with a word: a dash would turn its two ends round.
+  const comma = arabic(locale) ? "، " : locale.toLowerCase().startsWith("zh") ? " " : ", ";
+  const span = (from: string, to: string) => (arabic(locale) ? `${time(from)} إلى ${time(to)}` : `${time(from)}–${time(to)}`);
   return {
     zone,
     dayOf,
     time,
     day,
     date: (at) => dateText(locale, dayOf(at)),
+    dayMonth: (at) => dayMonthText(locale, dayOf(at)),
     dayYear: (at) => dayYearText(locale, dayOf(at)),
     month: (at) => monthText(locale, dayOf(at)),
-    when: (at) => `${day(at)}${comma} ${time(at)}`,
-    slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
-    span: (from, to) => `${time(from)}–${time(to)}`,
+    when: (at) => `${day(at)}${comma}${time(at)}`,
+    slot: (from, to) => `${day(from)}${comma}${span(from, to)}`,
+    span,
     money: (amount) => moneyText(locale, currency, amount),
     count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };

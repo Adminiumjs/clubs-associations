@@ -248,7 +248,7 @@ for (const [engine, there] of ENGINES)
       expect((await missing("board")).map((u) => u.user).sort()).toEqual([co.staff.trainer.id, co.staff.trainer2.id].sort());
       expect(await standing(await as("trainer"))).toBeNull();
       // On the board's Today it stands from the first day; the office, which may not see it, is told nothing.
-      const due = async (who: "board" | "secretary") => waiting(await as(who), await readToday(await as(who)), { t: ((k: string) => k) as never, list: (x) => [...x].join(", ") }, formatFor("en-US", ZONE, "EUR")).filter((w) => w.key.startsWith("cert")).map((w) => w.key);
+      const due = async (who: "board" | "secretary") => waiting(await as(who), await readToday(await as(who)), { t: ((k: string) => k) as never, list: (x) => [...x].join(", "), gap: " " }, formatFor("en-US", ZONE, "EUR")).filter((w) => w.key.startsWith("cert")).map((w) => w.key);
       expect([await due("board"), await due("secretary")]).toEqual([["cert-none"], []]);
       // Child protection looks at it: it counts until the day before the training after next.
       await seenCertificate(await as("child"), id(person), "2022-01-20", "2022-01-26", "2027-01-26");

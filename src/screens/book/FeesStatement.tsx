@@ -45,7 +45,7 @@ export function FeesStatement({ port, rest, all }: { port: StaffPort; rest: stri
       <Say tone="info" icon="circle-help" title={t("gf.fees.no")}>{t(deductible ? "gf.fees.deductible" : "gf.fees.noSub", { who: name, m: m(sum), year })}</Say>
       <Sect title={t("gf.fees.can")}><div className="rule col" style={{ paddingTop: 14 }}><p style={{ fontSize: 19 }}>{t("gf.fees.what")}</p></div></Sect>
       {paid.length === 0 ? <Empty>{t("gf.fees.none", { year })}</Empty> : <><div><Btn kind="quiet" icon="eye" onClick={() => setPaper(!paper)}>{t(paper ? "gf.fees.hide" : "gf.fees.show")}</Btn></div>
-        <div className={paper ? "mo-print" : "mo-print bk-hidden"}><LetterPage to={who} on={all.today} label={t("gf.fees.title")} title={t("gf.fees.head", { year })}><p>{t("gf.fees.text", { who: name, m: m(sum), year, club: str(club["club_name"]) ?? "" })}</p>{table}<p>{t("gf.fees.foot")}</p></LetterPage></div></>}
+        <div className={paper ? "bk-print" : "bk-print bk-hidden"}><LetterPage to={who} on={all.today} label={t("gf.fees.title")} title={t("gf.fees.head", { year })}><p>{t("gf.fees.text", { who: name, m: m(sum), year, club: str(club["club_name"]) ?? "" })}</p>{table}<p>{t("gf.fees.foot")}</p></LetterPage></div></>}
     </MoneyPage>
   );
 }

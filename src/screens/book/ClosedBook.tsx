@@ -27,7 +27,7 @@ export function ClosedBook({ book }: { book: Book }) {
       {...(open === null ? {} : { act: <NextTo href={hrefOf("book", "write")} onGo={() => goStaff("book", "write")} icon="pencil" line={t("bk.closed.inOpen")}>{t("bk.closed.write", { year: open })}</NextTo> })}>
       <Say tone="info" icon="lock" title={on === null ? t("bk.closed.noDay", { year }) : t("bk.closed.on", { year, d: f.date(on) })}>{t("bk.closed.sub")}</Say>
       <Sect title={t("bk.closed.found", { year })}><div className="rule" style={{ paddingTop: 14 }}><p style={{ maxWidth: 640 }}>{open === null ? t("bk.closed.noOpen") : t("bk.closed.how", { year: open })}</p></div></Sect>
-      <div className="mo-print"><EntriesPaper book={book} /></div>
+      <div className="bk-print"><EntriesPaper book={book} /></div>
     </MoneyPage>
   );
 }

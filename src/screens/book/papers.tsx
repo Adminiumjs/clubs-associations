@@ -90,6 +90,7 @@ export function ReceiptsPaper({ year, receipts, number }: { year: string; receip
       <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("gf.h.number")}</th><th scope="col">{t("gf.h.issued")}</th><th scope="col">{t("bk.h.from")}</th><th scope="col">{t("bk.h.state")}</th><th scope="col" className="end">{t("bk.h.sum")}</th></tr></thead>
         <tbody>{receipts.map((r) => <tr key={String(r["id"])}><td>{number(r)}</td><td><Day>{dayOf(r["issued_on"]) === null ? "–" : f.date(dayOf(r["issued_on"])!)}</Day></td><td><bdi>{str(r["name"])}</bdi></td><td>{t(r["state"] === "withdrawn" ? "receipts.withdrawn" : "receipts.issued")}{str(r["reason"]) === null ? null : `: ${str(r["reason"])!}`}</td><td className="end">{m(cents(r["total"]))}</td></tr>)}</tbody>
       </table></div>
+      {receipts.length === 0 ? <p className="mut" style={{ paddingTop: 10 }}>{t("gf.listNone", { year })}</p> : null}
     </Paper>
   );
 }

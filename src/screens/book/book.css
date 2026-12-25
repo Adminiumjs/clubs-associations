@@ -35,7 +35,7 @@
 .jy .bk-hidden { display: none; }
 /* The year sheet: an area in bold, its categories under it. */
 .jy .bk-year th[scope="row"] { font: inherit; text-align: start; }
-.jy .bk-back .paper > .mark { font-size: 82px; }
+.jy .bk-back .paper > .mark { font-size: 76px; }
 .jy .bk-year :is(.area, .acc) > th[scope="row"] { border-top: 1px solid var(--border-strong); color: var(--fg); }
 .jy .bk-year .area > th { font-family: var(--font-heading); font-size: 18px; font-weight: 800; font-stretch: 120%; }
 .jy .bk-year .area > :is(th, td) { padding-top: 13px; }
@@ -71,7 +71,7 @@
 @media (max-width: 1199px) {
   .jy .bk-rows > li { grid-template-columns: 132px minmax(0, 1fr) 104px 176px 128px; }
 }
-@media (max-width: 899px) {
+@media screen and (max-width: 899px) {
   .jy .bk-rows > li { grid-template-columns: minmax(0, 1fr) auto; }
   .jy .bk-rows .when, .jy .bk-rows .what { grid-column: 1; }
   .jy .bk-rows .sum { grid-column: 2; grid-row: 1; }
@@ -99,15 +99,29 @@
   .jy .bk-wide { overflow-x: auto; }
   .jy .bk-wide > table { min-width: 640px; }
 }
-@media (max-width: 480px) {
+@media screen and (max-width: 480px) {
   .jy .bk-two { grid-template-columns: minmax(0, 1fr); }
   .jy .bk-cats { --cols: 2 !important; }
   .jy .paper .bk-receipt h2 { font-size: 21px; hyphens: auto; }
   .jy .bk-letterhead, .jy .bk-sumboxes { grid-template-columns: minmax(0, 1fr); }
 }
+/* Only the paper prints, wherever on the page it stands. */
 @media print {
-  .jy .mo-print.bk-hidden { display: block; }
-  .jy .bk-receipt { font-size: 10.5pt; }
-  .jy .paper { overflow: visible; }
+  .jy .bk-print.bk-hidden { display: block; }
+  .jy:has(.bk-print) .p-body :not(.bk-print, .bk-print *, :has(.bk-print)) { display: none; }
+  .jy:has(.bk-print) :is(.p-body, .p-body :has(.bk-print)) { display: block; padding: 0; margin: 0; gap: 0; }
+  .jy .bk-receipt { gap: 11px; font-size: 10.5pt; }
+  .jy .bk-receipt .bk-notes { font-size: 8pt; line-height: 1.25; }
+  .jy .bk-by > div { margin-top: 38px; }
+  /* A sheet that runs over keeps its margins on the next one; the word across a receipt never makes it wider. */
+  .jy .bk-print > .paper { padding: 16mm 20mm 12mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .jy .bk-print > .paper:not(:has(.bk-receipt)) { overflow: visible; }
+  .jy .bk-signs, .jy .bk-by, .jy .paper .bk-year tr { break-inside: avoid; }
+  .jy .bk-print > .paper:last-child { break-after: auto; }
+  .jy .bk-print .bk-year :is(td, th) { padding-block: 2.5px; }
+  .jy .bk-print .bk-year .area > :is(td, th) { padding-top: 7px; }
+  .jy .bk-signs { padding-top: 48px; }
+  .jy .bk-wide { overflow: visible; }
+  .jy .bk-tight thead { display: table-header-group; }
   .jy .bk-tight tr { break-inside: avoid; }
 }

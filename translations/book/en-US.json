@@ -514,6 +514,7 @@
   "gf.back": "Sent back",
   "gf.file": "Gifts as a file",
   "gf.listOf": "Receipts issued in {year}",
+  "gf.listNone": "No receipt was issued in {year}.",
   "gf.next.none": "{who} has none yet",
   "gf.next.letter": "{who} has no thanks yet",
   "gf.making": "One was begun and never issued",

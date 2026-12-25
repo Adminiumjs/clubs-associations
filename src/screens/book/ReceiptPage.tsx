@@ -85,7 +85,7 @@ function Write({ port, all, gifts, yearly, signer }: Form) {
       {hurdle === undefined ? null : <Say tone="danger" icon="circle-alert" title={t("gf.no")}>{hurdleText(t, f.date, (c) => t(`gf.d.${c as Detail}`), hurdle)}</Say>}
       {address !== "" ? null : <Address port={port} person={person} />}
       {others < 2 || stops.length > 0 ? null : <Say tone="info" icon="circle-help" title={t("gf.together", { n: others, year })} act={<Btn onClick={() => goStaff("gifts", `y-${year}-${String(gifts[0]!["person_id"])}`)}>{t("gf.together.go")}</Btn>} />}
-      <div className="mo-print"><GermanPaper settings={all.settings} name={name} address={address} rows={gifts.map((g) => ({ day: dateOf(g), cents: sumOf(g) }))} yearly={yearly} number={number} on={all.today} by={str(signer?.["name"]) ?? port.me().name} role={roleOf(port)} {...(stops.length > 0 ? { mark: GERMAN.draft } : {})} sample={stops.some((h) => h.why === "wording")} /></div>
+      <div className="bk-print"><GermanPaper settings={all.settings} name={name} address={address} rows={gifts.map((g) => ({ day: dateOf(g), cents: sumOf(g) }))} yearly={yearly} number={number} on={all.today} by={str(signer?.["name"]) ?? port.me().name} role={roleOf(port)} {...(stops.length > 0 ? { mark: GERMAN.draft } : {})} sample={stops.some((h) => h.why === "wording")} /></div>
       {checking ? <Checked port={port} settings={all.settings} onClose={() => setChecking(false)} /> : null}
     </MoneyPage>
   );
@@ -214,7 +214,7 @@ function linesOf(all: Gifts, receipt: Row): { day: string; cents: number; gift: 
 function PaperOf({ all, receipt, mark }: { all: Gifts; receipt: Row; mark?: string }) {
   const rows = linesOf(all, receipt);
   const signer = all.people.get(String(receipt["signer_id"]));
-  return rows.length === 0 || rows.some((r) => r.day === "") ? null : <div className={receipt["state"] === "withdrawn" ? "mo-print bk-back" : "mo-print"}><GermanPaper settings={all.settings} name={str(receipt["name"]) ?? ""} address={str(receipt["address"]) ?? ""} rows={rows} yearly={receipt["form"] === "de_yearly"} number={receipt["state"] === "making" ? null : numberOf(receipt, all.today)} on={dayOf(receipt["issued_on"]) ?? all.today} by={str(signer?.["name"]) ?? ""} role={GERMAN.office} {...(mark === undefined ? {} : { mark })} /></div>;
+  return rows.length === 0 || rows.some((r) => r.day === "") ? null : <div className={receipt["state"] === "withdrawn" ? "bk-print bk-back" : "bk-print"}><GermanPaper settings={all.settings} name={str(receipt["name"]) ?? ""} address={str(receipt["address"]) ?? ""} rows={rows} yearly={receipt["form"] === "de_yearly"} number={receipt["state"] === "making" ? null : numberOf(receipt, all.today)} on={dayOf(receipt["issued_on"]) ?? all.today} by={str(signer?.["name"]) ?? ""} role={GERMAN.office} {...(mark === undefined ? {} : { mark })} /></div>;
 }
 function Issued({ port, all, receipt }: { port: StaffPort; all: Gifts; receipt: Row }) {
   const { t } = useI18n();
@@ -301,7 +301,7 @@ function Thanks({ port, all, gift }: { port: StaffPort; all: Gifts; gift: Row })
   return (
     <MoneyPage title={t("gf.letter.for", { who: name })} shown onBack={toGifts} side={<Facts rows={[[t(thing === null ? "gf.h.gift" : "gf.value"), <b key="s"><Amt of={sumOf(gift)} /></b>], ...(german ? [] : [[t("gf.country"), t("gf.country.other")] as const])]} />}
       act={<><Next icon="printer" onPress={() => window.print()}>{t("gf.letter.print")}</Next><p className="sm">{t(german ? "gf.letter.subDe" : "gf.letter.sub")}</p></>}>
-      <div className="mo-print"><LetterPage to={person} on={all.today} label={t("gf.letter.for", { who: name })} title={t("gf.letter.title")}>
+      <div className="bk-print"><LetterPage to={person} on={all.today} label={t("gf.letter.for", { who: name })} title={t("gf.letter.title")}>
         <p>{t("mo.letter.dear", { who: name })}</p>
         <p>{thing !== null ? t("gf.letter.thing", { ...what, what: thing.what, source: thing.source }) : gift["way"] === "waived_expense" ? t("gf.letter.waived", { ...what, what: str(gift["purpose"]) ?? "" }) : t("gf.letter.money", what)}</p>
         <p>{t("gf.letter.regards")}</p>

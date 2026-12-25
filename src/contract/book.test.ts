@@ -20,7 +20,7 @@ import { losing } from "../screens/money/testing/slow.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import {
-  accountsOf, beside, checksOf, closeMonth, closeYear, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, type Book, type Entry,
+  accountsOf, addPhoto, beside, checksOf, closeMonth, closeYear, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, type Book, type Entry,
 } from "../staff/ports/book.ts";
 import { announce, cents, makeFiles, preview, readyForLook, saveRun, textOf, uploaded } from "../staff/ports/money.ts";
 import { clubOn, IBANS, until, why } from "../testing/club.ts";
@@ -131,7 +131,7 @@ for (const [engine, there] of ENGINES)
       shirt = await co.make("bills", { part_id: part["id"], payer_id: ada["id"], way: "transfer", due_on: "2027-02-15" }, { dues: [{ member_id: (await co.find("members", (m) => String(m["person_id"]) === String(ada["id"])))["id"], text: "Club shirt", amount: "24.00" }] });
       await co.set("fee_runs", extra["id"], { state: "checked" });
       await announce(petra, String(extra["id"]));
-const till = await co.checkout("bill", refOf("bill"), String(shirt["id"]), String((await co.row("bills", shirt["id"]))["link_token"]));
+      const till = await co.checkout("bill", refOf("bill"), String(shirt["id"]), String((await co.row("bills", shirt["id"]))["link_token"]));
       ok(await till.finish("succeeds"));
 
       await usualCategories(murat, [{ name: "Halls and pool", area: "purpose", way: "out" }, { name: "Office, post, bank", area: "purpose", way: "out" }, { name: "Spring party", area: "taxable_business", way: "both" }, { name: "Fees", area: "purpose", way: "in" }]);

@@ -72,7 +72,7 @@ function Reading({ port, rest, book, before, years }: { port: StaffPort; rest: s
           <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /></Sect>
           <Sect title={t("yr.accounts", { d: f.date(to) })}><AccountTable book={book} /></Sect>
           <div className="row wrap no-print"><Btn icon="printer" onClick={() => window.print()}>{t("yr.print")}</Btn><Btn icon="download" onClick={() => handOver(fileName(club, "book", name), csv(entriesRows(t, book, locale, currency, false), locale))}>{t("yr.file")}</Btn></div>
-          <div className="mo-print bk-hidden"><YearPaper book={book} before={before} signers={[{ name: port.me().name, role: t("au.auditor") }, { name: "", role: t("au.auditor2") }]} /></div>
+          <div className="bk-print bk-hidden"><YearPaper book={book} before={before} signers={[{ name: port.me().name, role: t("au.auditor") }, { name: "", role: t("au.auditor2") }]} /></div>
         </>
       ) : (
         <>

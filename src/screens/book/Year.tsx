@@ -95,7 +95,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
       <p className="hint">{t("yr.fileHint")}</p>
     </div>
   );
-  const papers = <div className="mo-print bk-hidden">{paper === "year" ? <YearPaper book={book} before={before} signers={all.signers.map((s) => ({ name: s.name, role: t(s.role === "chair" ? "yr.chair" : "yr.treasurer") }))} /> : paper === "entries" ? <EntriesPaper book={book} /> : <ReceiptsPaper year={name} receipts={all.receipts} number={(r) => numberOf(r, book.today)} />}</div>;
+  const papers = <div className="bk-print bk-hidden">{paper === "year" ? <YearPaper book={book} before={before} signers={all.signers.map((s) => ({ name: s.name, role: t(s.role === "chair" ? "yr.chair" : "yr.treasurer") }))} /> : paper === "entries" ? <EntriesPaper book={book} /> : <ReceiptsPaper year={name} receipts={all.receipts} number={(r) => numberOf(r, book.today)} />}</div>;
   const others = [...book.years].sort((a, b) => String(b["from_on"]).localeCompare(String(a["from_on"])));
   const pager = others.length < 2 ? null : (
     <nav className="row wrap bk-years" aria-label={t("yr.years")}>{others.map((y) => String(y["id"]) === id ? <span key={String(y["id"])} aria-current="page" className="btn q on"><b>{str(y["name"])}</b></span> : <Go key={String(y["id"])} className="btn q" href={hrefOf("year", String(y["id"]))} onGo={() => goStaff("year", String(y["id"]))}>{str(y["name"])}</Go>)}</nav>

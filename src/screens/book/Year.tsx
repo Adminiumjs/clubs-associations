@@ -158,7 +158,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
       {checks.missing.length === 0 ? null : (
         <Sect title={t("bk.missing.title")}>
           <ul className="rule bk-plain">{checks.missing.map((x) => <li key={`${x.link}/${x.id}`} className="row"><span className="when">{f.day(x.day)}</span><b className="grow"><bdi>{missingTitle(t, book, x)}</bdi></b>{m(x.cents)}</li>)}</ul>
-          {books ? <div style={{ paddingTop: 12 }}><Btn busy={saving.busy} onClick={() => write(async () => { for (const one of checks.missing) await writeMissing(port, book, one); })}>{t("bk.missing.go")}</Btn></div> : null}
+          {books ? <div style={{ paddingTop: 12 }}><Btn busy={saving.busy} onClick={() => write(async () => { for (const one of checks.missing) await writeMissing(port, book, one, (d) => t("bk.lateText", { d: f.day(d) })); })}>{t("bk.missing.go")}</Btn></div> : null}
         </Sect>
       )}
       {state === "checking" ? <Say tone="info" icon="eye" title={t("yr.withAuditors")} act={<Btn busy={saving.busy} onClick={() => write(() => fromAuditors(port, id))}>{t("yr.back")}</Btn>}>{board ? null : t("yr.boardCloses")}</Say> : null}

@@ -5,8 +5,8 @@
  */
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents } from "../../fees/index.ts";
-import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type MonthChecks } from "../../screens/book/logic/closing.ts";
-import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
+import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type Closing, type MonthChecks } from "../../screens/book/logic/closing.ts";
+import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, monthRows, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
 import { bankLineOf, besideTheBank, expected, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { cents, day, keyOf } from "./money.ts";
@@ -16,6 +16,11 @@ const id = (v: unknown): string => String(v);
 // ── the lines of a year, as the treasurer's evening needs them ──
 export const lines = (port: StaffPort, year: string): Promise<Row[]> => port.rows("entries", { where: [{ column: "year_id", op: "eq", value: year }], order: "day.asc" });
 export const entriesOf = async (port: StaffPort, year: string): Promise<Entry[]> => (await lines(port, year)).map(entryOf);
+/** Each line with its slip, the ones that were found after their month was closed too. */
+const withSlips = (entries: Entry[], slips: readonly Row[]): Entry[] => {
+  const found = new Map(slips.map((s) => [id(s["entry_id"]), str(s["photo"])]));
+  return found.size === 0 ? entries : entries.map((e) => (e.photo === null && found.has(e.id) ? { ...e, photo: found.get(e.id)! } : e));
+};
 export const toSort = async (port: StaffPort, year: string): Promise<Row[]> => (await lines(port, year)).filter((e) => !yes(e["sorted"]));
 
 export interface Book {
@@ -40,7 +45,8 @@ export interface Book {
   unlike: { entry: Entry; cents: number }[];
   /** Lists this person may not read: what comes from them is not checked here. */
   unseen: boolean;
-  closed: Map<string, Entry>;
+  months: Row[];
+  closed: Map<string, Closing>;
   /** The last day of the last closed month. */
   shut: string | null;
   main: Row | null;
@@ -57,24 +63,8 @@ export const openYear = (settings: Row, years: readonly Row[]): Row | null => ye
 /** The oldest year that is not closed: what somebody who opens the year sheet is at. */
 export const yearAtWork = (years: readonly Row[]): Row | null => [...years].sort((a, b) => id(a["from_on"]).localeCompare(id(b["from_on"]))).find((y) => y["state"] !== "closed") ?? null;
 
-/** Adminium answers only so many questions a minute, and a book asks a good dozen at once: the reading waits as long as it is told to, twice. */
-const patient = (port: StaffPort): StaffPort => ({
-  ...port,
-  rows: async (table, query) => {
-    for (let tries = 0; ; tries += 1) {
-      try {
-        return await port.rows(table, query);
-      } catch (error) {
-        const e = error as { status?: unknown; retryAfterMs?: unknown } | null;
-        if (e?.status !== 429 || tries === 2) throw error;
-        await new Promise((resolve) => setTimeout(resolve, Math.min(typeof e.retryAfterMs === "number" ? e.retryAfterMs : 5_000, 30_000)));
-      }
-    }
-  },
-});
 /** A year of the book with everything its money is known by; null where the club has no book yet. */
-export async function readBook(at: StaffPort, which: string | null = null): Promise<Book | null> {
-  const port = patient(at);
+export async function readBook(port: StaffPort, which: string | null = null): Promise<Book | null> {
   const me = port.me();
   const may = (table: string) => me.can(table, "read");
   const [[settings = {}], years, accounts, categories, kept] = await Promise.all([may("settings") ? port.rows("settings") : [], port.rows("book_years", { order: "from_on.asc" }), port.rows("accounts"), port.rows("categories"), port.rows("year_balances")]);
@@ -85,7 +75,9 @@ export async function readBook(at: StaffPort, which: string | null = null): Prom
   const within = (column: string): Condition[] => [{ column, op: "gte", value: from }, { column, op: "lte", value: to }];
   const list = (table: string, where: Condition[], part = true) => (part && may(table) ? port.rows(table, { where }) : Promise.resolve(null));
   const gifts = port.has("gifts");
-  const [rows, bankRows, payments, files, returned, refunds, events, given, sentBack] = await Promise.all([
+  const [slips, months, rows, bankRows, payments, files, returned, refunds, events, given, sentBack] = await Promise.all([
+    port.rows("entry_slips", { where: [{ column: "year_id", op: "eq", value: year["id"] }] }),
+    port.rows("book_months", { where: [{ column: "year_id", op: "eq", value: year["id"] }], order: "n.asc" }),
     port.rows("entries", { where: [{ column: "year_id", op: "eq", value: year["id"] }] }), list("bank_lines", within("day")), list("payments", within("paid_on")), list("debit_files", [{ column: "state", op: "eq", value: "booked" }, ...within("due_on")]),
     list("debit_lines", [{ column: "state", op: "eq", value: "returned" }, ...within("returned_on")]), list("refunds", [{ column: "state", op: "eq", value: "paid" }, ...within("paid_on")]), list("money_events", within("day")),
     list("donations", within("day"), gifts), list("donations", within("returned_on"), gifts),
@@ -94,15 +86,15 @@ export async function readBook(at: StaffPort, which: string | null = null): Prom
   const want = expected(sources, from, to);
   const { missing, found } = await notElsewhere(port, without(want, rows.map(entryOf)));
   // Adminium may have written a line between the two reads: it belongs to the picture that names nothing missing.
-  const entries = [...rows, ...found.filter((r) => idOf(r["year_id"]) === id(year["id"]) && !rows.some((x) => x["id"] === r["id"]))].map(entryOf);
+  const entries = withSlips([...rows, ...found.filter((r) => idOf(r["year_id"]) === id(year["id"]) && !rows.some((x) => x["id"] === r["id"]))].map(entryOf), slips);
   const balances = await livingOpenings(port, year, years, accounts, kept);
   const openings = openingsOf(balances, id(year["id"]));
   const main = accounts.find((a) => id(a["id"]) === idOf(settings["main_account_id"])) ?? accounts.find((a) => a["kind"] === "bank") ?? null;
-  const closed = closings(entries, idOf(main?.["id"]));
+  const closed = closings(months);
   const people = may("people") ? byId(await byIds(port, "people", "id", [...(payments ?? []), ...(returned ?? [])].map((r) => r["payer_id"]).concat((sources.gifts ?? []).map((g) => g["person_id"])))) : new Map<string, Row>();
   return {
     settings, years, year, open, accounts, categories, balances, entries, openings, now: holds(entries, openings), between: betweenIn(categories), bank: bankRows === null ? null : new Map(bankRows.map((l) => [id(l["id"]), bankLineOf(l)])), sources, missing,
-    unlike: unlike(want, entries), unseen: [payments, files, returned, refunds, events].includes(null), closed, shut: shutUntil(closed), main, people, today: today(port),
+    unlike: unlike(want, entries), unseen: [payments, files, returned, refunds, events].includes(null), months, closed, shut: shutUntil(closed), main, people, today: today(port),
   };
 }
 /**
@@ -170,20 +162,15 @@ function written(book: Book, on: string, more: Row): Row {
   return { year_id: yearFor(book, on)["id"], day: on, sorted: true, ...more };
 }
 
-/** Lines above a number that say just this: what a press whose answer got lost has left. */
-async function writtenSince(port: StaffPort, above: number, values: Row): Promise<Row | null> {
-  const found = await port.rows("entries", { where: [{ column: "number_seq", op: "gt", value: above }, { column: "day", op: "eq", value: values["day"] }] });
-  return found.find((r) => cents(r["amount"]) === cents(values["amount"]) && idOf(r["account_id"]) === idOf(values["account_id"]) && idOf(r["corrects_id"]) === null && str(r["text"]) === str(values["text"]) && str(r["between_key"]) === str(values["between_key"])) ?? null;
-}
 /** The last number of the book: held from the first press on, so that a second one can tell what the first has written. */
 export async function lastNumber(port: StaffPort): Promise<number> {
   return num((await port.rows("entries", { where: [{ column: "number_seq", op: "gt", value: 0 }], order: "number_seq.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
 }
 export interface Typed { day: string; cents: number; accountId: string; categoryId: string; text: string; photo?: string | null; countDay?: string }
-/** One line by hand. `above` is `lastNumber` as it was before the first press. */
+/** One line by hand. `above` is `lastNumber` as it was before the first press: pressed again, it is the same press, and Adminium answers with the line the first one wrote. */
 export async function writeDown(port: StaffPort, book: Book, one: Typed, above: number): Promise<Row> {
   const values = written(book, one.day, { account_id: one.accountId, category_id: one.categoryId, amount: fromCents(one.cents), text: one.text.slice(0, 200), ...(one.photo == null ? {} : { photo: one.photo }), ...(one.countDay === undefined ? {} : { count_day: one.countDay }) });
-  return (await writtenSince(port, above, values)) ?? port.save("entries", values);
+  return port.save("entries", values, { clientKey: keyOf("entry", port.me().id, above, values) });
 }
 
 /** Money the club moves from one of its accounts to another. The half the bank's list will bring is not written here: it is waited for. */
@@ -224,28 +211,38 @@ export async function sortPayout(port: StaffPort, book: Book, entry: Entry, one:
   if (one.fee !== 0 && !there.some((e) => e.betweenKey === null && e.text === names.fee && e.cents === -one.fee)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: one.feeCategory, amount: fromCents(-one.fee), text: names.fee.slice(0, 200) }));
   await port.update("entries", entry.id, { category_id: category, between_key: key, sorted: true });
 }
-/** The line Adminium should have written and did not: the same line, with the same tie to its row, so there can never be two. */
-export async function writeMissing(port: StaffPort, book: Book, one: Missing): Promise<void> {
+/** What a line says that belongs to a day of a closed month, and so stands on the first open one. */
+export type Late = (day: string) => string;
+const textOn = (book: Book, on: string, text: string | null, late: Late): string | null => (openDay(book, on) === on ? text : [text, late(on)].filter((x) => x !== null).join(", ").slice(0, 200));
+/**
+ * The line Adminium should have written and did not: the same line, with the same tie to its row, so there can never be two. If
+ * its month is closed it stands on the first open day and says which day it is of.
+ */
+export async function writeMissing(port: StaffPort, book: Book, one: Missing, late: Late): Promise<void> {
   if ((await port.rows("entries", { where: [{ column: one.link, op: "eq", value: one.id }] })).length > 0) return;
   try {
-    await port.save("entries", { year_id: yearFor(book, one.day)["id"], day: one.day, amount: fromCents(one.cents), text: one.text, sorted: false, [one.link]: one.id, ...(one.accountId === null ? {} : { account_id: one.accountId }) });
+    await port.save("entries", { year_id: yearFor(book, openDay(book, one.day))["id"], day: openDay(book, one.day), amount: fromCents(one.cents), text: textOn(book, one.day, one.text, late), sorted: false, [one.link]: one.id, ...(one.accountId === null ? {} : { account_id: one.accountId }) });
   } catch (error) {
     // Adminium was quicker after all.
     if (refusalOf(error)?.reason !== "taken" && (await port.rows("entries", { where: [{ column: one.link, op: "eq", value: one.id }] })).length === 0) throw error;
   }
 }
 /** A line of the bank that has no line in the book. */
-export async function writeBankLine(port: StaffPort, book: Book, line: BankLine): Promise<void> {
+export async function writeBankLine(port: StaffPort, book: Book, line: BankLine, late: Late): Promise<void> {
   if (book.main === null || (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: line.id }] })).length > 0) return;
-  await port.save("entries", { year_id: yearFor(book, line.day)["id"], account_id: book.main["id"], day: line.day, amount: fromCents(line.cents), text: [line.name, line.text].filter((x) => x !== null).join(", ").slice(0, 200) || null, bank_line_id: line.id, sorted: false });
+  await port.save("entries", { year_id: yearFor(book, openDay(book, line.day))["id"], account_id: book.main["id"], day: openDay(book, line.day), amount: fromCents(line.cents), text: textOn(book, line.day, [line.name, line.text].filter((x) => x !== null).join(", ").slice(0, 200) || null, late), bank_line_id: line.id, sorted: false });
 }
 /** What the bank took for a debit that came back, in the same line: the debit itself stands in the book by itself, and this beside it. */
-export async function writeCharge(port: StaffPort, book: Book, { line, cents: sum }: Beside["charges"][number], category: string | null, text: string): Promise<void> {
+export async function writeCharge(port: StaffPort, book: Book, { line, cents: sum }: Beside["charges"][number], category: string | null, text: string, late: Late): Promise<void> {
   if (book.main === null || (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: line.id }] })).length > 0) return;
-  await port.save("entries", { year_id: yearFor(book, line.day)["id"], account_id: book.main["id"], day: line.day, amount: fromCents(sum), text: text.slice(0, 200), bank_line_id: line.id, ...(category === null ? { sorted: false } : { category_id: category, sorted: true }) });
+  await port.save("entries", { year_id: yearFor(book, openDay(book, line.day))["id"], account_id: book.main["id"], day: openDay(book, line.day), amount: fromCents(sum), text: textOn(book, line.day, text.slice(0, 200), late), bank_line_id: line.id, ...(category === null ? { sorted: false } : { category_id: category, sorted: true }) });
 }
 export const moveToYear = (port: StaffPort, entry: string, year: string): Promise<Row> => port.update("entries", entry, { year_id: year });
-export const addPhoto = async (port: StaffPort, entry: string, file: Blob, name: string): Promise<Row> => port.update("entries", entry, { photo: await port.upload("entries", "photo", file, name, entry) });
+/** The slip of a line. Once its month is closed the line itself takes nothing any more: a slip found then lies beside it, once and for good. */
+export async function addPhoto(port: StaffPort, entry: string, file: Blob, name: string, shut = false): Promise<void> {
+  if (shut) await port.save("entry_slips", { entry_id: entry, photo: await port.upload("entry_slips", "photo", file, name) });
+  else await port.update("entries", entry, { photo: await port.upload("entries", "photo", file, name, entry) });
+}
 
 // ── putting right ──
 /** The day a line that puts another one right is written on: today, as long as the wrong one's year is open for it; never in a month that is shut. */
@@ -273,18 +270,28 @@ export async function putRight(port: StaffPort, book: Book, wrong: Entry, right:
 export const changeInPlace = (port: StaffPort, entry: string, patch: { category?: string; text?: string }): Promise<Row> => port.update("entries", entry, { ...(patch.category === undefined ? {} : { category_id: patch.category }), ...(patch.text === undefined ? {} : { text: patch.text.slice(0, 200) }) });
 
 // ── a month ──
-/** Shut with a line of its own: nought on the bank's account, on the month's last day, with what each account held then. */
-export async function closeMonth(port: StaffPort, book: Book, month: string, text: string): Promise<void> {
-  const checks = checksOf(book, month);
-  if (!checks.ok || book.main === null) throw new Error("this month is not ready");
+/** The months of a year that was made without them, and its lines each put into its own. */
+async function makeMonths(port: StaffPort, book: Book): Promise<void> {
+  const year = id(book.year["id"]);
+  const there = await port.rows("book_months", { where: [{ column: "year_id", op: "eq", value: year }] });
+  for (const m of monthRows(day(book.year["from_on"])!, day(book.year["to_on"])!)) if (!there.some((x) => x["name"] === m["name"])) await port.save("book_months", { year_id: year, ...m });
+  // Adminium looks for a line's month when its year is written.
+  for (const e of await port.rows("entries", { where: [{ column: "year_id", op: "eq", value: year }] })) if (idOf(e["month_id"]) === null && (num(e["day_fits"]) ?? 1) !== 0) await port.update("entries", id(e["id"]), { year_id: year });
+}
+/** Closed for good: what the accounts held is written down, then Adminium takes no line into the month any more, changes none and lets none out. */
+export async function closeMonth(port: StaffPort, book: Book, month: string, held: string): Promise<void> {
+  if (!checksOf(book, month).ok) throw new Error("this month is not ready");
   if (book.closed.has(month)) return;
-  const last = lastOf(month);
-  const [between] = book.between;
+  const find = async () => (await port.rows("book_months", { where: [{ column: "name", op: "eq", value: month }] }))[0];
+  if (book.months.length < monthRows(day(book.year["from_on"])!, day(book.year["to_on"])!).length) await makeMonths(port, book);
+  const row = await find();
+  if (row === undefined || row["state"] === "closed") return;
   try {
-    await port.save("entries", { year_id: book.year["id"], account_id: book.main["id"], ...(between === undefined ? {} : { category_id: between }), day: last, amount: fromCents(0), text: text.slice(0, 200), sorted: true, count_day: last });
+    await port.update("book_months", id(row["id"]), { held: held.slice(0, 400) });
+    await port.update("book_months", id(row["id"]), { state: "closed" });
   } catch (error) {
     // Somebody else has closed it in the same moment.
-    if ((await port.rows("entries", { where: [{ column: "account_id", op: "eq", value: book.main["id"] }, { column: "count_day", op: "eq", value: last }] })).length === 0) throw error;
+    if ((await find())?.["state"] !== "closed") throw error;
   }
 }
 export const heldOn = (book: Book, on: string): Map<string, number> => holds(book.entries, book.openings, on);
@@ -301,7 +308,7 @@ export const setCounted = (port: StaffPort, year: string, account: string, sum: 
 /** The year after this one, open from now on: what comes in next goes there, and it begins with what the accounts hold. */
 export async function openNext(port: StaffPort, book: Book): Promise<Row> {
   const next = yearAfter(book.year);
-  const there = (await port.rows("book_years")).find((y) => day(y["from_on"]) === next.from) ?? (await port.save("book_years", { name: next.name, from_on: next.from, to_on: next.to }));
+  const there = (await port.rows("book_years")).find((y) => day(y["from_on"]) === next.from) ?? (await port.save("book_years", { name: next.name, from_on: next.from, to_on: next.to }, { children: { book_months: monthRows(next.from, next.to) } }));
   await carry(port, book, id(there["id"]));
   if (idOf(book.settings["open_year_id"]) !== id(there["id"])) await port.update("settings", id(book.settings["id"]), { open_year_id: there["id"] });
   return there;
@@ -347,36 +354,22 @@ export const saveGiver = (port: StaffPort, one: { name: string; street: string; 
   // A shop has one name: it stands whole in the last one, and a dash would stand on its receipt.
   return port.save("people", { first_name: parts.length > 1 ? parts.slice(0, -1).join(" ").slice(0, 80) : null, last_name: (parts.at(-1) ?? "").slice(0, 80), street: clean(one.street), zip: clean(one.zip), town: clean(one.town), email: clean(one.email), country: one.country, language: one.language });
 };
-export interface Gift { person: string; day: string; cents: number; way: "bank" | "online" | "cash_counted" | "waived_expense"; purpose: string | null; bankLine?: string }
-/** A gift written down. Adminium writes its line into the book by itself, if money came. */
+export interface Gift { person: string; day: string; cents: number; way: "bank" | "online" | "cash_counted" | "thing" | "waived_expense"; purpose: string | null; source?: string; bankLine?: string }
+/** A gift written down. Adminium writes its line into the book by itself, if money came and no line of the bank stands for it. */
 export async function noteGift(port: StaffPort, one: Gift, above: number): Promise<Row> {
-  const values = { person_id: one.person, day: one.day, amount: fromCents(one.cents), way: one.way, purpose: one.purpose, ...(one.bankLine === undefined ? {} : { bank_line_id: one.bankLine }) };
-  const same = (r: Row) => cents(r["amount"]) === one.cents && r["way"] === one.way && str(r["purpose"]) === str(one.purpose) && Number(r["id"]) > above;
-  const there = one.bankLine === undefined ? (await port.rows("donations", { where: [{ column: "person_id", op: "eq", value: one.person }, { column: "day", op: "eq", value: one.day }] })).find(same) : (await port.rows("donations", { where: [{ column: "bank_line_id", op: "eq", value: one.bankLine }] }))[0];
-  return there ?? port.save("donations", values);
+  const values = { person_id: one.person, day: one.day, amount: fromCents(one.cents), way: one.way, purpose: one.purpose, ...(one.source === undefined ? {} : { value_source: one.source }), ...(one.bankLine === undefined ? {} : { bank_line_id: one.bankLine }) };
+  // A line of the bank is one gift, whoever notes it.
+  const [there] = one.bankLine === undefined ? [] : await port.rows("donations", { where: [{ column: "bank_line_id", op: "eq", value: one.bankLine }] });
+  return there ?? port.save("donations", values, { clientKey: keyOf("gift", port.me().id, above, values) });
 }
 export async function lastGift(port: StaffPort): Promise<number> {
   return num((await port.rows("donations", { order: "id.desc", limit: 1 }))[0]?.["id"]) ?? 0;
 }
-/**
- * Adminium writes a gift's line on the gift's own day, even into a month that is shut. The line it stands for is taken back on that
- * same day: the two are nought together, and the month still holds what its closing says and what the bank had.
- */
-const sameDay = (book: Book, entry: Entry): { day: string; year: Row } | null =>
-  book.year["state"] !== "closed" && entry.day >= day(book.year["from_on"])! && entry.day <= day(book.year["to_on"])! ? { day: entry.day, year: book.year } : dayOfRight(book);
-/**
- * A gift that came by the bank's list has a line in the book already, and Adminium writes one for every gift. The first is taken
- * back, so that the money stands there once.
- */
-export async function nameGiver(port: StaffPort, book: Book, entry: Entry, one: Gift, why: string): Promise<Row> {
-  const gift = await noteGift(port, { ...one, bankLine: entry.bankLineId! }, 0);
-  await putRight(port, book, entry, null, why, sameDay(book, entry));
-  return gift;
-}
-/** Sent back: refused while it stands on a receipt. `entry` is the bank's own line of it, if the book has one: it would stand there twice. */
-export async function returnGift(port: StaffPort, book: Book | null, gift: string, on: string, entry: Entry | null, why: string): Promise<void> {
-  if ((await port.row("donations", gift))?.["state"] !== "returned") await port.update("donations", gift, { state: "returned", returned_on: on });
-  if (entry !== null && book !== null) await putRight(port, book, entry, null, why, sameDay(book, entry));
+/** A gift that came by the bank's list has its line in the book from there: the gift names that line, and the book stays as it is, a closed month too. */
+export const nameGiver = (port: StaffPort, entry: Entry, one: Gift): Promise<Row> => noteGift(port, { ...one, bankLine: entry.bankLineId! }, 0);
+/** Sent back: refused while it stands on a receipt. `entry` is the bank's own line of it, if the book has one: then Adminium writes no second. */
+export async function returnGift(port: StaffPort, gift: string, on: string, entry: Entry | null): Promise<void> {
+  if ((await port.row("donations", gift))?.["state"] !== "returned") await port.update("donations", gift, { state: "returned", returned_on: on, ...(entry === null ? {} : { back_line_id: entry.bankLineId }) });
 }
 
 // ── receipts ──
@@ -394,7 +387,9 @@ export async function issue(port: StaffPort, receipt: Row, gifts: readonly strin
   const made = there ?? (await port.save("receipts", receipt, { children: { receipt_lines: mine.map((g) => ({ donation_id: g })) }, clientKey: await receiptKey(port, receipt, mine) }));
   if (made["state"] === "issued") return made;
   try {
-    return await port.update("receipts", id(made["id"]), { state: "issued" });
+    // One that was begun before says what is true today, not what was true then.
+    const now = there === null || receipt["printed"] === undefined ? {} : { printed: receipt["printed"], signer_id: receipt["signer_id"] ?? null };
+    return await port.update("receipts", id(made["id"]), { ...now, state: "issued" });
   } catch (error) {
     const now = await port.row("receipts", id(made["id"])).catch(() => null);
     if (now?.["state"] === "issued") return now;

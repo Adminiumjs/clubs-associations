@@ -1,6 +1,6 @@
 /**
  * Money the club knows of and the book does not. Adminium writes these lines by itself, once and some seconds later; one it could
- * not write (no open year on that day) it never tries again. So this list is worked out from the rows themselves, and a month or
+ * not write (its month is closed, or no year was open) it never tries again. So this list is worked out from the rows themselves, and a month or
  * a year is only closed while it is empty.
  */
 import { idOf, num, str, yes, type Row } from "../../../data/rows.ts";
@@ -39,8 +39,9 @@ export function expected(sources: Sources, from: string, to: string): Missing[] 
   for (const e of sources.events ?? []) if (BACK.includes(String(e["kind"]))) want("event_id", e, e["day"], e["into_book"], e["online_account_id"], e["ref"]);
   for (const g of sources.gifts ?? []) {
     if (!MOVED.includes(String(g["way"]))) continue;
-    want("donation_id", g, g["day"], g["amount"], null, g["purpose"]);
-    if (g["state"] === "returned") want("donation_back_id", g, g["returned_on"], g["amount"], null, g["purpose"], -1);
+    // What the bank's list brought has its line from there.
+    if (idOf(g["bank_line_id"]) === null) want("donation_id", g, g["day"], g["amount"], null, g["purpose"]);
+    if (g["state"] === "returned" && idOf(g["back_line_id"]) === null) want("donation_back_id", g, g["returned_on"], g["amount"], null, g["purpose"], -1);
   }
   return out.sort((a, b) => a.day.localeCompare(b.day));
 }

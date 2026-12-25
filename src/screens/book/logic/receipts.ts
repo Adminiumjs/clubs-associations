@@ -8,18 +8,9 @@ import { MOVED } from "./missing.ts";
 
 export type Form = "de_single" | "de_yearly" | "letter";
 /** A thing somebody gave, or an expense they did not claim, moved no money: noted, thanked for, and never certified as a gift of money. */
-export const MARK = " ◇ ";
-export const isThing = (gift: Row): boolean => gift["way"] === "waived_expense" && (str(gift["purpose"]) ?? "").includes(MARK);
+export const isThing = (gift: Row): boolean => gift["way"] === "thing";
 /** What was given, and where its value comes from. */
-export function thingOf(gift: Row): { what: string; source: string } {
-  const [what = "", source = ""] = (str(gift["purpose"]) ?? "").split(MARK);
-  return { what, source };
-}
-export const thingText = (what: string, source: string): string => {
-  const clean = (s: string) => s.replaceAll("◇", " ").replace(/\s+/g, " ").trim();
-  const from = clean(source).slice(0, 80);
-  return `${clean(what).slice(0, 160 - MARK.length - from.length)}${MARK}${from}`;
-};
+export const thingOf = (gift: Row): { what: string; source: string } => ({ what: str(gift["purpose"]) ?? "", source: str(gift["value_source"]) ?? "" });
 
 export const NOTICE = ["tax_office", "tax_number", "tax_notice_on", "tax_notice_kind", "purposes_text"] as const;
 export type Detail = (typeof NOTICE)[number];
@@ -81,7 +72,7 @@ export const paperNumber = (no: number, issued: string): string => `Z-${issued.s
 export const numberOf = (receipt: Row, today: string): string => num(receipt["number_seq"]) === null ? "–" : paperNumber(num(receipt["number_seq"])!, day(receipt["issued_on"]) ?? day(receipt["created_at"]) ?? today);
 export const nextNumber = (receipts: readonly Row[], today: string): string => paperNumber(Math.max(0, ...receipts.map((r) => num(r["number_seq"]) ?? 0)) + 1, today);
 /** The finding that the statutes are in order is another notice than the one that frees from tax, and is quoted in other words. */
-export const isStatutes = (kind: unknown): boolean => /60\s*a|satzung|statut|feststellung/i.test(str(kind) ?? "");
+export const isStatutes = (kind: unknown): boolean => kind === "statutes";
 export const addressOf = (person: Row): string => [str(person["street"]), [str(person["zip"]), str(person["town"])].filter((x) => x !== null).join(" ")].filter((x): x is string => x !== null && x !== "").join(", ");
 /** How long a notice counts, from its day: five years, three for the finding of the statutes. The law says so in Germany; no other country's club gets this far. */
 export function noticeAge(settings: Row, today: string): { old: boolean; until: string } | null {

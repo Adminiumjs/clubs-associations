@@ -13,6 +13,7 @@ import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { livePublic } from "../data/public/live.ts";
 import type { PublicPort } from "../data/public/port.ts";
 import { KEY } from "../manifest/build.ts";
+import { monthRows } from "../screens/book/logic/entries.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { addOnBundle, appBundle, boot, Caller, missing, missingAddOns, ok, solve, until, type Bundle, type Engine, type Reply, type Server } from "./contract-harness.ts";
@@ -315,7 +316,7 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     at.online = await make("accounts", { name: "Paid online", kind: "provider" });
     at.fees = await make("categories", { name: "Fees", area: "purpose", way: "in" });
     at.gifts = await make("categories", { name: "Gifts", area: "purpose", way: "in" });
-    at.year = await make("book_years", { name: "2027", from_on: "2027-01-01", to_on: "2027-12-31" });
+    at.year = await make("book_years", { name: "2027", from_on: "2027-01-01", to_on: "2027-12-31" }, { book_months: monthRows("2027-01-01", "2027-12-31") });
     const club = {
       club_name: "TSV Ahornfeld 1921", street: "Am Sportplatz 1", zip: "12345", town: "Ahornfeld", country: "DE", email: mailbox("club"), phone: "030 0000 42", office_email: mailbox("office"), treasurer_email: mailbox("money"), board_email: mailbox("board"),
       creditor_name: "TSV Ahornfeld", creditor_id: "DE98ZZZ09999999999", creditor_iban: IBANS[0], bank_name: "Musterbank",

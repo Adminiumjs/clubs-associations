@@ -25,6 +25,8 @@ export interface Known {
   gifts: string | null;
   /** Lines sorted before, with who they were paid to or by: the same name goes where it went. */
   before: ReadonlyMap<string, string>;
+  /** Lines of the bank that stand for a gift somebody noted, come or sent back. */
+  given?: ReadonlySet<string>;
 }
 /** Where lines of each name went the last time. */
 export function habits(entries: readonly Entry[], lines: ReadonlyMap<string, BankLine>): Map<string, string> {
@@ -40,6 +42,7 @@ export function guess(e: Entry, line: BankLine | null, known: Known): Guess {
   const category = (id: string | null): Guess => (id !== null && active.some((c) => String(c["id"]) === id) ? { is: "category", id } : null);
   if (e.betweenKey !== null) return { is: "between" };
   if (e.from !== null) return category(e.from.link === "donation_id" || e.from.link === "donation_back_id" ? known.gifts : known.dues);
+  if (e.bankLineId !== null && known.given?.has(e.bankLineId) === true) return category(known.gifts);
   const said = simple([line?.name, line?.text, line === null ? e.text : null].filter((x) => x != null).join(" "));
   if (e.cents > 0 && PAYOUT.test(said)) return { is: "payout" };
   const name = str(line?.name ?? null);

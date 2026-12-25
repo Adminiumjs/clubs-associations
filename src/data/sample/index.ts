@@ -32,7 +32,7 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.k
 
 /** Tables in the order their rows can point at each other: whoever is named comes first. */
 const ORDER = [
-  "book_years", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
+  "book_years", "book_months", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
   "people", "households", "household_people", "guardian_links", "consents", "certificate_notes", "applications", "application_people", "mandates", "members", "department_members", "group_members", "pickups", "notices", "proofs", "fee_exceptions",
   "trainings", "attendance", "training_guests", "duties", "duty_people", "hours", "meetings", "agenda_items", "meeting_people", "results", "minutes", "motions", "office_terms", "fee_runs", "fee_run_parts", "bills", "dues", "debit_files", "debit_lines", "bank_lines",
   "payments", "refunds", "reminder_rounds", "reminders", "donations", "receipts", "receipt_lines", "entries",

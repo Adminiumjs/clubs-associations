@@ -188,3 +188,5 @@ export function monthsOf(from: string, to: string): string[] {
   for (let m = monthOf(from); m <= monthOf(to) && out.length < 36; m = monthOf(new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 1)).toISOString())) out.push(m);
   return out;
 }
+/** The months a year is made with, each with its days. */
+export const monthRows = (from: string, to: string): Row[] => monthsOf(from, to).map((name, i) => ({ n: i + 1, name, from_on: i === 0 ? from : `${name}-01`, to_on: name === monthOf(to) ? to : lastOf(name) }));

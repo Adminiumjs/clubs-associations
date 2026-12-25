@@ -1,5 +1,5 @@
 /** Gifts with their receipts, and the cash book: one line a movement, in a year that is closed for good. */
-import { asked, askedWhen, at, bool, choice, count, createdAt, date, fk, fromSettings, id, int, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, decided, fk, flag, fromSettings, id, int, json, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
 import { BOOK, GIFTS } from "../parts.ts";
 
 export const DONATIONS: Table = table(
@@ -13,11 +13,18 @@ export const DONATIONS: Table = table(
     date("day", "Day"),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     turned("Out of the book"),
-    choice("way", "Came by", { bank: "Transfer", online: "Online", cash_counted: "Cash, counted", waived_expense: "Expense not claimed" }, { default: "bank" }),
+    choice("way", "Came by", { bank: "Transfer", online: "Online", cash_counted: "Cash, counted", thing: "A thing", waived_expense: "Expense not claimed" }, { default: "bank" }),
     text("purpose", 160, "For", opt),
+    // Without it nobody can check what a thing was worth.
+    text("value_source", 80, "Where the value comes from", { ...opt, rules: askedWhen("way", "thing") }),
     choice("state", "State", { received: "Received", returned: "Sent back" }, { default: "received", tones: { received: "pos", returned: "neutral" } }),
     date("returned_on", "Sent back on", { ...opt, rules: askedWhen("state", "returned") }),
     fk("bank_line_id", "bank_lines", "Line of the bank", true, { unique: true }),
+    fk("back_line_id", "bank_lines", "Line of the bank, sent back", true, { unique: true }),
+    decided("listed", "The bank's list has it", { if: [{ isNull: "bank_line_id" }, 0, 1] }),
+    decided("back_listed", "The bank's list has it, sent back", { if: [{ isNull: "back_line_id" }, 0, 1] }),
+    staffUser("written_by", "Written by", { ...opt, maxLength: 36, rules: who("create") }),
+    pressKey,
     count("receipted", "On a receipt", "receipt_lines", "donation_id"),
   ],
   { module: GIFTS },
@@ -41,6 +48,8 @@ export const RECEIPTS: Table = table(
     choice("form", "Form", RECEIPT_FORMS),
     date("issued_on", "Issued on", { ...opt, rules: stampDay("state", "issued") }),
     fk("signer_id", "people", "Signed by", true),
+    // Everything that stood on the paper beside the gifts and the giver: its words, the notice, who signed and as what. A copy is drawn from this.
+    json("printed", "As it was printed", { rules: askedWhen("form", "de_single", "de_yearly") }),
     choice("state", "State", { making: "Being made", issued: "Issued", withdrawn: "Withdrawn" }, { default: "making", tones: { making: "info", issued: "pos", withdrawn: "neutral" } }),
     fk("settings_id", "settings", "Tax notice", true, { rules: { linkable: { where: [{ column: "receipts_ok", eq: 1 }] }, ...askedWhen("form", "de_single", "de_yearly") } }),
     text("reason", 300, "Why withdrawn", { ...opt, rules: askedWhen("state", "withdrawn") }),
@@ -68,6 +77,7 @@ export const RECEIPT_LINES: Table = table(
 export const ACCOUNTS: Table = table("accounts", "Account", "Accounts", [id, createdAt, text("name", 80, "Name"), choice("kind", "Kind", { bank: "Bank", cash_box: "Cash box", provider: "Payment service" }), text("iban_last4", 4, "Last four of the IBAN", opt), date("list_until", "The bank's list was read until", opt), bool("active", "In use", true)], { keyField: "name", module: BOOK });
 export const AREAS = { purpose: "The club's purpose", assets: "Assets", purpose_business: "Events for the purpose", taxable_business: "Other business", between_own: "Between own accounts" };
 export const CATEGORIES: Table = table("categories", "Category", "Categories", [id, createdAt, text("name", 80, "Name"), choice("area", "Area", AREAS), text("code", 20, "Code of the accountant", opt), choice("way", "Money", { in: "Comes in", out: "Goes out", both: "Both" }, { default: "both" }), int("position", "Order", { default: 0 }), bool("active", "In use", true)], { keyField: "name", module: BOOK });
+const NO_MONTHS = { while: { column: "months", in: [0] } };
 export const BOOK_YEARS: Table = table(
   "book_years",
   "Book year",
@@ -76,15 +86,59 @@ export const BOOK_YEARS: Table = table(
     id,
     createdAt,
     text("name", 20, "Year", { unique: true }),
-    date("from_on", "From"),
-    date("to_on", "Until"),
+    // The months are counted from the first day: once they are there, it stays.
+    date("from_on", "From", { rules: { changes: [NO_MONTHS] } }),
+    date("to_on", "Until", { rules: { changes: [NO_MONTHS] } }),
     choice("state", "State", { open: "Open", checking: "With the auditors", closed: "Closed" }, { default: "open", tones: { open: "info", checking: "warn", closed: "neutral" } }),
+    count("months", "Months", "book_months", "year_id"),
     count("unsorted", "Still to sort", "entries", "year_id", { where: { column: "sorted", eq: false } }),
     count("wrong_year", "In the wrong year", "entries", "year_id", { where: { column: "day_fits", eq: 0 } }),
     staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
     at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
   ],
   { keyField: "name", module: BOOK, belongs: [listed("auditors", "year_id")] },
+);
+/** The days from the start of the year to another day: a month takes the lines whose number lies between its first and its last. */
+const since = (day: string) => ({ daysBetween: ["year_from", day] });
+/** A month begins where its number says, is as long as a month is, and ends with the year at the latest: so none lies over another. */
+const IN_PLACE = {
+  and: [
+    { gte: ["first_no", { mul: [28, { sub: ["n", 1] }] }] },
+    { lte: ["first_no", { mul: [31, { sub: ["n", 1] }] }] },
+    { gte: [{ sub: ["last_no", "first_no"] }, 27] },
+    { lte: [{ sub: ["last_no", "first_no"] }, 30] },
+    { lte: ["last_no", since("year_to")] },
+  ],
+};
+/**
+ * The months of a year, made with it. A line belongs to the month its day lies in: Adminium finds it, nobody types it. Once a
+ * month is closed Adminium takes no line into it, changes none and lets none out, whoever asks; and it is never opened again.
+ */
+export const BOOK_MONTHS: Table = table(
+  "book_months",
+  "Month of the book",
+  "Months of the book",
+  [
+    id,
+    createdAt,
+    fk("year_id", "book_years", "Book year"),
+    date("year_from", "The year starts", { ...opt, rules: taken("year_id", "from_on") }),
+    date("year_to", "The year ends", { ...opt, rules: taken("year_id", "to_on") }),
+    int("n", "Which of the year", { rules: { validation: { min: 1, max: 24 } } }),
+    text("name", 7, "Month", { unique: true }),
+    date("from_on", "From"),
+    date("to_on", "Until"),
+    decided("first_no", "First day, counted", since("from_on")),
+    decided("last_no", "Last day, counted", since("to_on")),
+    flag("in_place", "Lies where it should", IN_PLACE),
+    choice("state", "State", { open: "Open", closed: "Closed" }, { default: "open", tones: { open: "info", closed: "neutral" } }),
+    count("unsorted", "Still to sort", "entries", "month_id", { where: { column: "sorted", eq: false } }),
+    // What each account held at its end, written down before it is closed and never after.
+    text("held", 400, "In the accounts at its end", { ...opt, rules: { changes: [{ while: { column: "state", in: ["open"] } }] } }),
+    staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
+    at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
+  ],
+  { keyField: "name", module: BOOK, unique: [["year_id", "n"]], belongs: [{ via: "year_id" }] },
 );
 export const YEAR_BALANCES: Table = table(
   "year_balances",
@@ -93,8 +147,10 @@ export const YEAR_BALANCES: Table = table(
   [id, createdAt, fk("year_id", "book_years", "Book year"), fk("account_id", "accounts", "Account"), money("opening", "On the first day", { default: 0 }), money("counted", "On the statement", opt), text("difference_note", 300, "Why they differ", opt)],
   { module: BOOK, unique: [["year_id", "account_id"]], belongs: [{ via: "year_id" }] },
 );
-export const AUDITORS: Table = table("auditors", "Auditor", "Auditors", [id, createdAt, fk("year_id", "book_years", "Book year"), staffUser("user_id", "Person", { maxLength: 36 }), ...SPAN], { module: BOOK });
+export const AUDITORS: Table = table("auditors", "Auditor", "Auditors", [id, createdAt, fk("year_id", "book_years", "Book year"), staffUser("user_id", "Person", { maxLength: 36 }), ...SPAN], { module: BOOK, belongs: [{ column: "user_id" }] });
 
+/** A photo or a scan of a bill. */
+const SLIP = { accept: ["jpeg", "png", "pdf"], maxBytes: 5_000_000 };
 /** The row a line of the book comes from, each once: money noted twice cannot stand in the book twice. */
 const FROM: Column[] = ([
   ["payment_id", "payments", "Payment"],
@@ -122,10 +178,12 @@ export const ENTRIES: Table = table(
     fk("category_id", "categories", "Category", true, { rules: fromSettings("dues_category_id") }),
     date("day", "Day"),
     int("day_fits", "The day is in the year", { default: 1, rules: { formula: { if: [{ or: [{ isNull: "year_id" }, { and: [days("year_from", "day"), days("day", "year_to")] }] }, 1, 0] } } }),
+    int("day_no", "Day, counted", { ...opt, rules: { formula: since("day") } }),
+    fk("month_id", "book_months", "Month", true, { rules: { band: { table: "book_months", min: "first_no", max: "last_no", value: "day_no", scope: [{ column: "year_id", equals: "year_id" }], over: "empty" } } }),
     // Plus comes in, minus goes out.
     money("amount", "Amount"),
     text("text", 200, "Text", opt),
-    text("photo", 64, "Voucher", { ...opt, rules: { file: { accept: ["jpeg", "png", "pdf"], maxBytes: 5_000_000 } } }),
+    text("photo", 64, "Voucher", { ...opt, rules: { file: SLIP } }),
     bool("sorted", "Sorted", false),
     // A cash box is counted once a day, as one sum.
     date("count_day", "Counted on", opt),
@@ -133,6 +191,23 @@ export const ENTRIES: Table = table(
     text("between_key", 40, "Moved between accounts", opt),
     fk("bank_line_id", "bank_lines", "Line of the bank", true, { unique: true }),
     ...FROM,
+    staffUser("written_by", "Written by", { ...opt, maxLength: 36, rules: who("create") }),
+    pressKey,
   ],
   { keyField: "number_seq", module: BOOK, unique: [["account_id", "count_day"]], belongs: [{ via: "year_id" }] },
+);
+/** A slip that was found after its line's month was closed: the line stays as it is, and its slip lies beside it, once and for good. */
+export const ENTRY_SLIPS: Table = table(
+  "entry_slips",
+  "Slip found later",
+  "Slips found later",
+  [
+    id,
+    createdAt,
+    fk("entry_id", "entries", "Entry", false, { unique: true }),
+    fk("year_id", "book_years", "Book year", true, { rules: taken("entry_id", "year_id") }),
+    text("photo", 64, "Voucher", { rules: { file: SLIP } }),
+    staffUser("written_by", "Written by", { ...opt, maxLength: 36, rules: who("create") }),
+  ],
+  { module: BOOK, belongs: [{ via: "year_id" }] },
 );

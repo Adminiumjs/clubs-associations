@@ -9,10 +9,10 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { cents as centsOf, day as dayOf } from "../../staff/ports/money.ts";
-import { lastGift, nameGiver, noteGift, readBook, saveGiver, type Gift, type Gifts } from "../../staff/ports/book.ts";
+import { lastGift, nameGiver, noteGift, saveGiver, type Gift, type Gifts } from "../../staff/ports/book.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { MoneyPage, NotYet, useRows } from "../money/parts.tsx";
-import { addressOf, thingText } from "./logic/receipts.ts";
+import { addressOf } from "./logic/receipts.ts";
 import { Amt, SumField, useSums } from "./parts.tsx";
 import { nameOfGiver } from "./Gifts.tsx";
 
@@ -68,15 +68,11 @@ export function GiftNew({ port, all, person, entry }: { port: StaffPort; all: Gi
     setTried(true);
     if (picked === null || cents === null || !dayOk || (thing && (purpose.trim() === "" || source.trim() === "")) || (kind === "waived_expense" && purpose.trim() === "")) return;
     void saving.run(async () => {
-      const one: Gift = { person: String(picked["id"]), day: line?.day ?? on, cents, way: line !== undefined ? "bank" : thing ? "waived_expense" : kind, purpose: thing ? thingText(purpose, source) : purpose.trim().replaceAll("◇", " ") || null };
+      const one: Gift = { person: String(picked["id"]), day: line?.day ?? on, cents, way: line !== undefined ? "bank" : kind, purpose: purpose.trim() || null, ...(thing ? { source: source.trim() } : {}) };
       if (line === undefined) {
         above.current ??= await lastGift(port);
         await noteGift(port, one, above.current);
-      } else {
-        const book = await readBook(port, line.yearId);
-        if (book === null) throw new Error("no book");
-        await nameGiver(port, book, line, one, t("gf.unnamed.why"));
-      }
+      } else await nameGiver(port, line, one);
       tell(t("gf.saved"));
       changed();
       toGifts();
@@ -103,7 +99,7 @@ export function GiftNew({ port, all, person, entry }: { port: StaffPort; all: Gi
             <div className="bk-two"><SumField label={t(thing ? "gf.value" : "bk.h.sum")} value={sum} onValue={setSum} tried={tried} /><TextField label={t("bk.h.day")} type="date" max={all.today} value={on} onChange={(e) => setOn(e.target.value)} error={dayOk ? undefined : t("bk.day.ahead")} /></div>
           </>
         )}
-        <TextField label={t(thing ? "gf.thing.what" : kind === "waived_expense" && line === undefined ? "gf.waived.what" : "gf.purpose")} value={purpose} maxLength={thing ? 75 : 160} onChange={(e) => setPurpose(e.target.value)} error={tried && (thing || kind === "waived_expense") && line === undefined && purpose.trim() === "" ? t("bk.write.whatNone") : undefined} />
+        <TextField label={t(thing ? "gf.thing.what" : kind === "waived_expense" && line === undefined ? "gf.waived.what" : "gf.purpose")} value={purpose} maxLength={160} onChange={(e) => setPurpose(e.target.value)} error={tried && (thing || kind === "waived_expense") && line === undefined && purpose.trim() === "" ? t("bk.write.whatNone") : undefined} />
         {!thing ? null : <TextField label={t("gf.thing.source")} hint={t("gf.thing.sourceHint")} value={source} maxLength={80} onChange={(e) => setSource(e.target.value)} error={tried && source.trim() === "" ? t("gf.thing.sourceNone") : undefined} />}
         {thing || (kind === "waived_expense" && line === undefined) ? <Say tone="info" icon="circle-help" title={t(thing ? "gf.thing.noReceipt" : "gf.waived.noReceipt")}>{t("gf.thing.noReceiptSub")}</Say> : null}
         {kind === "bank" && line === undefined ? <Say tone="info" icon="landmark" title={t("gf.bankTwice")}>{t("gf.bankTwiceSub")}</Say> : null}

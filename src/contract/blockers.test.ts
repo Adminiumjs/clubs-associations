@@ -224,11 +224,11 @@ for (const [engine, there] of ENGINES)
       const gift = await co.make("donations", { person_id: dora["id"], day: "2027-01-10", amount: "50.00" }, undefined, tr);
       const issue = (more: Row) => co.save(tr, "receipts", { person_id: dora["id"], name: "Dora Lang", address: "Ahornfeld", ...more }, { receipt_lines: [{ donation_id: gift["id"] }] });
       refused(await issue({ form: "de_single" }), 422);
-      refused(await issue({ form: "de_single", settings_id: co.at.settings["id"] }), 422);
-      await co.set("settings", co.at.settings["id"], { tax_office: "Musterstadt", tax_number: "00/000/00000", tax_notice_kind: "Notice", tax_notice_on: "2026-05-04", purposes_text: "Sport" }, tr);
-      refused(await issue({ form: "de_single", settings_id: co.at.settings["id"] }), 422);
+      refused(await issue({ form: "de_single", settings_id: co.at.settings["id"], printed: { said: ["As it was"] } }), 422);
+      await co.set("settings", co.at.settings["id"], { tax_office: "Musterstadt", tax_number: "00/000/00000", tax_notice_kind: "exempt", tax_notice_on: "2026-05-04", purposes_text: "Sport" }, tr);
+      refused(await issue({ form: "de_single", settings_id: co.at.settings["id"], printed: { said: ["As it was"] } }), 422);
       await co.set("settings", co.at.settings["id"], { receipt_wording_checked_on: "2027-01-05", receipt_wording_checked_by: "The tax adviser" }, tr);
-      const paper = ok(await issue({ form: "de_single", settings_id: co.at.settings["id"] }), 201).data;
+      const paper = ok(await issue({ form: "de_single", settings_id: co.at.settings["id"], printed: { said: ["As it was"] } }), 201).data;
       const out = await co.set("receipts", paper["id"], { state: "issued" }, tr);
       expect([money(out["total"]), out["issued_on"]]).toEqual(["50.00", co.iso(co.now()).slice(0, 10)]);
       refused(await co.change(tr, "receipts", paper["id"], { name: "Somebody else" }), 409);

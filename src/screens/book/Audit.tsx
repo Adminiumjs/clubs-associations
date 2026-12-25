@@ -20,7 +20,7 @@ import { entriesRows, YearPaper } from "./papers.tsx";
 import { Amt, fileName, handOver, nameOfRow, plainTitle, sized, useSums } from "./parts.tsx";
 import { AccountTable, AreaTable, yearBefore } from "./YearTables.tsx";
 
-interface Read { book: Book; before: Entry[]; years: Row[] }
+interface Read { book: Book; before: Entry[]; years: Row[]; until: string | null; mail: string | null }
 async function read(port: StaffPort, rest: string | null): Promise<Read | null> {
   const years = await port.rows("book_years", { order: "from_on.asc" });
   const [, on = null] = /^m-(\d{4}-\d{2})$/.exec(rest ?? "") ?? [];
@@ -32,7 +32,8 @@ async function read(port: StaffPort, rest: string | null): Promise<Read | null> 
   const book = await readBook(port, String(year["id"]));
   if (book === null) return null;
   const last = yearBefore(book);
-  return { book, before: last === null ? [] : await entriesOf(port, String(last["id"])), years };
+  const [mine, [club]] = await Promise.all([port.rows("auditors", { where: [{ column: "year_id", op: "eq", value: year["id"] }] }), port.rows("settings")]);
+  return { book, before: last === null ? [] : await entriesOf(port, String(last["id"])), years, until: dayOf(mine.find((a) => String(a["user_id"]) === port.me().id)?.["to_on"]), mail: str(club?.["board_email"]) };
 }
 export default function Audit({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -43,7 +44,7 @@ export default function Audit({ port, rest }: ScreenProps) {
     return <MoneyPage title={t("au.over")} shown><div className="col" style={{ maxWidth: 640 }}><p style={{ fontSize: 20 }}>{t("au.overSub")}</p><p>{t("au.overAsk")}</p></div></MoneyPage>;
   return <Reading port={port} rest={rest} {...rows.value} />;
 }
-function Reading({ port, rest, book, before, years }: { port: StaffPort; rest: string | null } & Read) {
+function Reading({ port, rest, book, before, years, until, mail }: { port: StaffPort; rest: string | null } & Read) {
   const { t, locale } = useI18n();
   const f = useFormat();
   const { m, currency } = useSums();
@@ -66,7 +67,7 @@ function Reading({ port, rest, book, before, years }: { port: StaffPort; rest: s
   return (
     <MoneyPage title={t("bk.closed.title", { year: name })} top={<div className="row wrap no-print" style={{ marginBottom: 26 }}>{tabs}{years.length < 2 ? null : <Segments label={t("yr.years")} value={id} onPick={(v) => goStaff("audit", `y-${v}`)} list={years.map((y) => ({ value: String(y["id"]), label: str(y["name"]) ?? "" }))} />}</div>}>
       <Head name={t("bk.closed.title", { year: name })} no={m(at)} size={sized(m(at), 104)}>{t(over ? "au.lastDay" : "au.soFar")}</Head>
-      <Say tone="info" icon="eye" title={t("au.may")}>{t("au.mayNot")}</Say>
+      <Say tone="info" icon="eye" title={until === null ? t("au.may") : t("au.mayUntil", { d: f.date(until) })} {...(mail === null ? {} : { act: <a className="btn" href={`mailto:${mail}?subject=${encodeURIComponent(t("bk.closed.title", { year: name }))}`}><Icon name="mail" /><span>{t("au.write")}</span></a> })}>{t("au.mayNot")}</Say>
       {isSheet ? (
         <>
           <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /></Sect>

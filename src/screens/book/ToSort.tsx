@@ -13,7 +13,7 @@ import { addPhoto, beside, checksOf, moveToYear, place, providerAccount, putRigh
 import type { StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { Head, MoneyPage, Sect } from "../money/parts.tsx";
-import { cameLater } from "./logic/closing.ts";
+import { isShut } from "./logic/closing.ts";
 import { firstBelow, halves, inOrder, monthOf, rootOf, takenBackBy, type Half } from "./logic/entries.ts";
 import { chargesIn, guess, habits, offered, simple, type Guess } from "./logic/guess.ts";
 import { payoutOf } from "./logic/missing.ts";
@@ -43,9 +43,10 @@ export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
   const unsorted = lines.filter((e) => !e.sorted && e.fits);
   const wrong = lines.filter((e) => !e.fits);
   const half = halves(book.entries, book.between);
-  const known = { categories: book.categories, dues: idOf(book.settings["dues_category_id"]), gifts: idOf(book.settings["gifts_category_id"]), before: habits(book.entries, book.bank ?? new Map()) };
+  const known = { categories: book.categories, dues: idOf(book.settings["dues_category_id"]), gifts: idOf(book.settings["gifts_category_id"]), before: habits(book.entries, book.bank ?? new Map()), given: new Set((book.sources.gifts ?? []).flatMap((g) => [idOf(g["bank_line_id"]), idOf(g["back_line_id"])]).filter((x) => x !== null)) };
   const payout = usePayout(book);
   const names = { between: t("bk.cat.between"), payout: t("bk.payout.text"), fee: "" };
+  const late = (d: string) => t("bk.lateText", { d: f.day(d) });
   const write = (work: () => Promise<void>) => void saving.run(async () => {
     await work();
     setOpen(null);
@@ -118,7 +119,7 @@ export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
       return to === null ? <NextTo href={hrefOf("year", String(book.year["id"]))} onGo={() => goStaff("year", String(book.year["id"]))} line={t("bk.wrong.holds", { n: wrong.length, year: str(book.year["name"]) ?? "" })}>{t("bk.wrong.openNext")}</NextTo>
         : <Next busy={saving.busy} line={t("bk.wrong.holds", { n: wrong.length, year: str(book.year["name"]) ?? "" })} onPress={() => write(async () => void (await moveToYear(port, e.id, String(to["id"]))))}>{t("bk.wrong.move", { year: str(to["name"]) ?? "" })}</Next>;
     }
-    if (book.missing.length > 0) return <Next busy={saving.busy} icon="check" line={t("bk.missing.line", { n: book.missing.length })} onPress={() => write(async () => { for (const one of book.missing) await writeMissing(port, book, one); })}>{t("bk.missing.go")}</Next>;
+    if (book.missing.length > 0) return <Next busy={saving.busy} icon="check" line={t("bk.missing.line", { n: book.missing.length })} onPress={() => write(async () => { for (const one of book.missing) await writeMissing(port, book, one, late); })}>{t("bk.missing.go")}</Next>;
     if (half.length > 0) return <NextTo href={hrefOf("bank")} onGo={() => goStaff("bank")} icon="file-up" {...(until === null ? {} : { line: t("bk.half.read", { d: f.day(until) }) })}>{t("bk.half.go")}</NextTo>;
     if (ready !== null) return <NextTo href={hrefOf("book", `month-${ready}`)} onGo={() => goStaff("book", `month-${ready}`)} icon="lock" line={t("bk.month.ready")}>{t("bk.month.close", { m: f.month(`${ready}-01`) })}</NextTo>;
     return undefined;
@@ -153,7 +154,7 @@ export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
         <Sect title={t("bk.missing.title")}>
           <p style={{ marginBottom: 12 }}>{t("bk.missing.sub")}</p>
           <ul className="rule bk-plain">{book.missing.map((x) => <li key={`${x.link}/${x.id}`} className="row"><span className="when"><Day>{f.day(x.day)}</Day></span><b className="grow"><bdi>{missingTitle(t, book, x)}</bdi></b><Amt of={x.cents} /></li>)}</ul>
-          {unsorted.length === 0 && wrong.length === 0 ? null : <div style={{ paddingTop: 12 }}><Btn busy={saving.busy} onClick={() => write(async () => { for (const one of book.missing) await writeMissing(port, book, one); })}>{t("bk.missing.go")}</Btn></div>}
+          {unsorted.length === 0 && wrong.length === 0 ? null : <div style={{ paddingTop: 12 }}><Btn busy={saving.busy} onClick={() => write(async () => { for (const one of book.missing) await writeMissing(port, book, one, late); })}>{t("bk.missing.go")}</Btn></div>}
         </Sect>
       )}
       {book.unlike.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("bk.unlike.title", { n: book.unlike.length })}>{book.unlike.map(({ entry, cents }) => t("bk.unlike.one", { what: titleOf(t, book, entry), a: m(entry.cents), b: m(cents) })).join(" ")}</Say>}
@@ -252,13 +253,14 @@ export function BankBeside({ port, book, write, busy, until }: { port: StaffPort
   const f = useFormat();
   const { m } = useSums();
   const list = beside(book, until);
+  const late = (d: string) => t("bk.lateText", { d: f.day(d) });
   if (list === null || list.agrees) return null;
   return (
     <Sect title={list.difference === 0 ? t("bk.bank.offSame") : t("bk.bank.off", { m: m(Math.abs(list.difference)) })}>
       <p style={{ marginBottom: 12 }}>{t("bk.bank.offSub", { from: f.date(list.from!), to: f.date(list.to!) })}</p>
       <ul className="rule bk-plain">
-        {list.charges.map((c) => <li key={`c${c.line.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(c.line.day)}</Day></span><span className="grow"><b><bdi>{c.line.name ?? c.line.text}</bdi></b><br /><span className="bad">{t("bk.bank.charge")}</span></span><Amt of={c.cents} /><Btn busy={busy} onClick={() => write(() => writeCharge(port, book, c, chargesIn(book.categories), t("bk.bank.chargeText")))}>{t("bk.bank.write")}</Btn></li>)}
-        {list.onlyBank.map((l) => <li key={`l${l.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(l.day)}</Day></span><span className="grow"><b><bdi>{[l.name, l.text].filter((x) => x !== null).join(", ")}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBank")}</span></span><Amt of={l.cents} /><Btn busy={busy} onClick={() => write(() => writeBankLine(port, book, l))}>{t("bk.bank.write")}</Btn></li>)}
+        {list.charges.map((c) => <li key={`c${c.line.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(c.line.day)}</Day></span><span className="grow"><b><bdi>{c.line.name ?? c.line.text}</bdi></b><br /><span className="bad">{t("bk.bank.charge")}</span></span><Amt of={c.cents} /><Btn busy={busy} onClick={() => write(() => writeCharge(port, book, c, chargesIn(book.categories), t("bk.bank.chargeText"), late))}>{t("bk.bank.write")}</Btn></li>)}
+        {list.onlyBank.map((l) => <li key={`l${l.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(l.day)}</Day></span><span className="grow"><b><bdi>{[l.name, l.text].filter((x) => x !== null).join(", ")}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBank")}</span></span><Amt of={l.cents} /><Btn busy={busy} onClick={() => write(() => writeBankLine(port, book, l, late))}>{t("bk.bank.write")}</Btn></li>)}
         {list.onlyBook.map((e) => <li key={`e${e.id}`} className="row wrap bk-line"><span className="when"><Day>{f.day(e.day)}</Day></span><span className="grow"><b><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad">{t("bk.bank.onlyBook")}</span></span><Amt of={e.cents} /><To view="book" rest={`fix-${e.id}`}>{t("bk.fix")}</To></li>)}
       </ul>
     </Sect>
@@ -280,7 +282,6 @@ export function InTheBook({ port, book, month, fixed = true }: { port: StaffPort
     const text = simple([titleOf(t, book, e), nameOfRow(book.categories, e.categoryId), nameOfRow(book.accounts, e.accountId), f.dayYear(e.day), typed(Math.abs(e.cents)), m(e.cents), String(e.no)].join(" "));
     return words.every((w) => text.includes(w));
   });
-  const later = new Set([...book.closed].flatMap(([x, line]) => cameLater(book.entries, x, line).map((e) => e.id)));
   return (
     <Sect title={t("bk.list")} right={<span className="mo-find"><Icon name="search" size={20} /><input type="search" value={find} aria-label={t("bk.list.find")} placeholder={t("bk.list.find")} onChange={(e) => { setFind(e.target.value); setMost(PAGE); }} /></span>}>
       {hits.length === 0 ? <Empty>{t(all.length === 0 ? "bk.list.none" : "bk.list.noHit")}</Empty> : (
@@ -290,18 +291,16 @@ export function InTheBook({ port, book, month, fixed = true }: { port: StaffPort
             {hits.slice(0, most).map((e) => {
               const back = takenBackBy(book.entries, e.id);
               const root = rootOf(byId, e);
-              const closing = e.countDay !== null && e.cents === 0 && book.closed.get(monthOf(e.countDay))?.id === e.id;
               return (
                 <tr key={e.id} className={classes(back !== null && "gone")}>
                   <td><Day>{f.day(e.day)}</Day></td>
                   <td className="wide up2"><b><bdi>{titleOf(t, book, e)}</bdi></b>
                     {root === e ? null : <><br /><span className="mut">{t("bk.list.belongs", { d: f.day(root.day), no: root.no })}</span></>}
                     {back === null ? null : <><br /><span className="mut">{t("bk.list.back", { d: f.day(back.day), why: back.text ?? "" })}</span></>}
-                    {later.has(e.id) ? <><br /><span className="bad">{t("bk.list.later", { m: f.month(e.day) })}</span></> : null}
                   </td>
-                  <td>{closing ? <Icon name="lock" size={18} /> : <bdi>{nameOfRow(book.categories, e.categoryId)}</bdi>}</td>
+                  <td><bdi>{nameOfRow(book.categories, e.categoryId)}</bdi></td>
                   <td className="end up"><Amt of={e.cents} /></td>
-                  <td className="end wide">{closing ? null : <span className="row" style={{ justifyContent: "flex-end", gap: 2 }}><Slip port={port} entry={e} may={fixed} />{back !== null || !fixed ? null : <To view="book" rest={`fix-${e.id}`} quiet>{t("bk.fix")}</To>}</span>}</td>
+                  <td className="end wide"><span className="row" style={{ justifyContent: "flex-end", gap: 2 }}><Slip port={port} entry={e} may={fixed} shut={isShut(e.day, book.shut)} />{back !== null || !fixed ? null : <To view="book" rest={`fix-${e.id}`} quiet>{t("bk.fix")}</To>}</span></td>
                 </tr>
               );
             })}
@@ -313,7 +312,7 @@ export function InTheBook({ port, book, month, fixed = true }: { port: StaffPort
   );
 }
 /** The photo of its slip, or a place to put one. */
-function Slip({ port, entry, may }: { port: StaffPort; entry: Entry; may: boolean }) {
+function Slip({ port, entry, may, shut }: { port: StaffPort; entry: Entry; may: boolean; shut: boolean }) {
   const { t } = useI18n();
   const saving = useSaving();
   const url = port.fileUrl(entry.photo);
@@ -321,7 +320,7 @@ function Slip({ port, entry, may }: { port: StaffPort; entry: Entry; may: boolea
   if (!may || entry.cents >= 0 || entry.correctsId !== null || entry.from !== null || entry.betweenKey !== null) return null;
   const add = (file: File | undefined) => file === undefined ? undefined : void saving.run(async () => {
     if (file.size > 5_000_000 || !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) return tell(t("bk.photo.big"));
-    await addPhoto(port, entry.id, file, file.name);
+    await addPhoto(port, entry.id, file, file.name, shut);
     changed();
   });
   return (

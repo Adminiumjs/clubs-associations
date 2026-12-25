@@ -8,7 +8,7 @@ import { idOf } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { readBook, returnGift, withdraw, type Gifts } from "../../staff/ports/book.ts";
+import { returnGift, withdraw, type Gifts } from "../../staff/ports/book.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { MoneyPage } from "../money/parts.tsx";
 import { takenBackBy } from "./logic/entries.ts";
@@ -29,7 +29,7 @@ export function ReturnGift({ port, all, id }: { port: StaffPort; all: Gifts; id:
   if (gift === undefined || gift["state"] === "returned") return <MoneyPage title={t("gf.back")} shown onBack={toGifts}><Empty>{t("gf.back.done")}</Empty></MoneyPage>;
   const live = receiptsOf(all, id).find((r) => r["state"] !== "withdrawn");
   const more = live === undefined ? 0 : all.lines.filter((l) => idOf(l["receipt_id"]) === String(live["id"])).length;
-  // The bank's list may have brought the same money already: its line would stand beside the one Adminium writes for the gift.
+  // The bank's list may have brought the same money already: then that line stands for it, and Adminium writes no other.
   const listed = all.entries.find((e) => e.bankLineId !== null && e.from === null && e.correctsId === null && e.cents === -sumOf(gift) && e.day >= dateOf(gift) && takenBackBy(all.entries, e.id) === null);
   const bad = !/^\d{4}-\d{2}-\d{2}$/.test(on) || on > all.today || on < dateOf(gift);
   const at = listed?.day ?? on;
@@ -39,8 +39,7 @@ export function ReturnGift({ port, all, id }: { port: StaffPort; all: Gifts; id:
     if (why.trim() === "" || (listed === undefined && bad)) return;
     void saving.run(async () => {
       if (live !== undefined) await withdraw(port, String(live["id"]), why.trim());
-      const book = listed === undefined ? null : await readBook(port, listed.yearId);
-      await returnGift(port, book, id, at, listed ?? null, t("gf.back.why"));
+      await returnGift(port, id, at, listed ?? null);
       tell(t("gf.back.saved"));
       changed();
       toGifts();

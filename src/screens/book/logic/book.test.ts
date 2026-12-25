@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Row } from "../../../data/rows.ts";
-import { cameLater, carriedOver, closings, evenOut, isShut, monthChecks, shutUntil, yearAfter, yearChecks, type CheckInput } from "./closing.ts";
+import { carriedOver, closings, isShut, monthChecks, shutUntil, yearAfter, yearChecks, type CheckInput } from "./closing.ts";
 import { countOf } from "./count.ts";
-import { accountLines, afterEach, firstBelow, halves, holds, lastOf, monthsOf, rootOf, total, yearSheet, type Entry } from "./entries.ts";
+import { accountLines, afterEach, firstBelow, halves, holds, monthRows, monthsOf, rootOf, total, yearSheet } from "./entries.ts";
 import { guess, habits, offered } from "./guess.ts";
 import { line } from "./make.ts";
 import { besideTheBank, expected, payoutOf, unlike, without, type BankLine } from "./missing.ts";
@@ -136,6 +136,7 @@ describe("a guess", () => {
     ["the bank's charge", -7_00, bank(null, "Entgelt Januar"), { is: "category", id: "charges" }], ["a hall", -480_00, bank("Sporthalle Ahornfeld", "Januar"), { is: "category", id: "halls" }], ["a gift", 200_00, bank("Metzgerei", "Spende"), { is: "category", id: "gifts" }], ["a gift going back", -50_00, bank("Dora", "Spende zurück"), { is: "category", id: "gifts" }],
     ["a payout", 94_35, bank("Zahlungsdienst", "Auszahlung"), { is: "payout" }], ["where the same name went before", -9_00, bank("Müller GmbH", "Rechnung 7"), { is: "category", id: "rent" }], ["cash paid in", 150_00, bank(null, "Bareinzahlung"), { is: "between" }], ["nothing known", -12_00, bank("X", "Y"), null],
   ])("%s", (_, cents, from, found) => expect(guess(line("2027-01-01", cents, { bankLineId: "x", sorted: false }), from, known)).toEqual(found));
+  it("knows the bank's line of a noted gift, whatever it says", () => expect(guess(line("2027-01-01", 5_00, { bankLineId: "x" }), bank("Someone", "Danke"), { ...known, given: new Set(["x"]) })).toEqual({ is: "category", id: "gifts" }));
   it("goes by the row a line came from", () => expect([guess(line("2027-01-01", 1, { from: { link: "payment_id", id: "1" } }), null, known), guess(line("2027-01-01", 1, { from: { link: "donation_id", id: "1" } }), null, known)]).toEqual([{ is: "category", id: "fees" }, { is: "category", id: "gifts" }]));
   it("offers what fits first, and never a move between own accounts", () => expect([offered(CATEGORIES, -1).map((c) => c["id"]), offered(CATEGORIES, 1)[0]!["id"]]).toEqual([["halls", "charges", "party", "fees", "gifts", "rent", "games"], "fees"]));
 });
@@ -148,10 +149,10 @@ describe("a day's count of the cash box", () => {
 });
 
 describe("a month and its closing", () => {
-  const shut = (month: string, no?: number): Entry => ({ ...line(lastOf(month), 0, { countDay: lastOf(month), categoryId: null }), ...(no === undefined ? {} : { no }) });
   const at = (more: Partial<CheckInput> = {}): CheckInput => ({ entries: [line("2027-01-05", 10_00), line("2027-02-05", 10_00)], openings: new Map(), accounts: [{ id: "bank", kind: "bank" }, { id: "box", kind: "cash_box" }], between: BETWEEN, closed: new Map(), missing: [], today: "2027-03-01", from: "2027-01-01", to: "2027-12-31", listUntil: "2027-02-28", beside: () => null, ...more });
-  it("is a line of nought on its last day, on the bank's account", () => {
-    const closed = closings([shut("2027-01"), line("2027-02-28", 5, { countDay: "2027-02-28" }), { ...shut("2027-03"), accountId: "box" }, line("2027-04-17", 0, { countDay: "2027-04-17" })], "bank");
+  it("shuts its days once its row says so", () => {
+    const closed = closings([{ name: "2027-01", state: "closed", held: "Bank 1.00", closed_at: "2027-02-01T18:00:00Z" }, { name: "2027-02", state: "open", held: "Bank 2.00" }]);
+    expect(closed.get("2027-01")).toEqual({ on: "2027-02-01", held: "Bank 1.00" });
     expect([[...closed.keys()], shutUntil(closed), isShut("2027-01-31", shutUntil(closed)), isShut("2027-02-01", shutUntil(closed)), isShut("2020-01-01", null)]).toEqual([["2027-01"], "2027-01-31", true, false, false]);
   });
   it("can close with nothing open", () => expect(monthChecks("2027-01", at()).ok).toBe(true));
@@ -167,10 +168,12 @@ describe("a month and its closing", () => {
   });
   it("is not held up by the month after it, nor by a club without a bank list", () => {
     expect(monthChecks("2027-01", at({ entries: [line("2027-01-05", 1), line("2027-02-05", 1, { sorted: false })], listUntil: null })).ok).toBe(true);
-    expect(monthChecks("2027-02", at({ closed: new Map([["2027-01", shut("2027-01")]]) })).ok).toBe(true);
+    expect(monthChecks("2027-02", at({ closed: new Map([["2027-01", { on: null, held: null }]]) })).ok).toBe(true);
   });
-  it("holds what it closed with when later lines take each other back, account by account", () => expect([[line("2027-01-05", 5), line("2027-01-05", -5)], [line("2027-01-05", 5), line("2027-01-05", -5, { accountId: "box" })], []].map(evenOut)).toEqual([true, false, true]));
-  it("names what came after it was closed", () => { const [early, closing, late] = [line("2027-01-05", 1), shut("2027-01"), line("2027-01-20", 1)]; expect(cameLater([early, closing, late], "2027-01", closing).map((e) => e.id)).toEqual([late.id]); });
+  it("lie side by side, from the first day of the year to its last", () => {
+    expect([monthRows("2027-01-01", "2027-12-31").length, monthRows("2027-01-01", "2027-12-31")[1]]).toEqual([12, { n: 2, name: "2027-02", from_on: "2027-02-01", to_on: "2027-02-28" }]);
+    expect(monthRows("2026-07-01", "2027-06-30").map((m) => m["n"])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
 });
 
 describe("a year and its closing", () => {

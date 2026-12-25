@@ -31,6 +31,19 @@ const busyFor = (error: unknown): number | null => {
   return e?.status === 429 ? Math.min(typeof e.retryAfterMs === "number" ? e.retryAfterMs : 5_000, BUSY_WAIT) : null;
 };
 
+/** A reading that is asked too often waits as long as Adminium says, twice: a page may ask a good dozen questions at once. */
+export async function waiting<T>(ask: () => Promise<T>): Promise<T> {
+  for (let tries = 0; ; tries += 1) {
+    try {
+      return await ask();
+    } catch (error) {
+      const wait = tries >= BUSY_TRIES ? null : busyFor(error);
+      if (wait === null) throw error;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
 export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): StaffPort {
   // An add-on's tables are read as the app's own, by `<key>/<table>`, under this person's rights.
   const beside = Object.fromEntries(Object.entries(config.addOns ?? {}).flatMap(([key, addOn]) => Object.entries(addOn.tables).map(([short, real]) => [`${key}/${short}`, real] as const)));
@@ -76,7 +89,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     const out: Row[] = [];
     for (;;) {
       const limit = Math.min(PAGE, (query.limit ?? Number.POSITIVE_INFINITY) - out.length);
-      const { data } = await transport.port.list<Row>(table, { limit, offset: out.length, order: query.order ?? "id.asc", ...(query.where === undefined || query.where.length === 0 ? {} : { where: { and: query.where } }) });
+      const { data } = await waiting(() => transport.port.list<Row>(table, { limit, offset: out.length, order: query.order ?? "id.asc", ...(query.where === undefined || query.where.length === 0 ? {} : { where: { and: query.where } }) }));
       out.push(...data.map(keyed));
       if (data.length < limit || out.length >= (query.limit ?? Number.POSITIVE_INFINITY)) return out;
     }

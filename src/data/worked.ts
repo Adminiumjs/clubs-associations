@@ -70,8 +70,10 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
 interface Rollup { from: string; via: string; sum?: string; count?: true; where?: { column: string; eq: Cell }; balance?: { column: string; of: string; minus?: string[] } }
 
 /** The columns nobody types, in the order a table names them. */
-const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined);
+const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined || c.rules?.["band"] !== undefined);
 
+/** A link to the row whose span a number of this one falls in: the one that begins last before it, if it does not end before. */
+interface Band { table: string; min: string; max: string; value: string; scope: { column: string; equals: string }[]; over: "empty" }
 interface Copy { via: string; from: string; mode?: "always" | "default"; follow?: true }
 const copyOf = (c: Column): Copy | undefined => c.rules?.["copy"] as Copy | undefined;
 /** A copy that only fills what a save left out: once it holds something, or was emptied by hand, it stays. */
@@ -107,6 +109,12 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
             const rule = rules["rollup"] as Rollup;
             const mine = childrenOf(rule.from, rule.via, String(row["id"])).filter((child) => rule.where === undefined || same(child[rule.where.column], rule.where.eq));
             next = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
+          } else if (rules["band"] !== undefined) {
+            const band = rules["band"] as Band;
+            const at = row[band.value];
+            const beside = at == null ? [] : (rows.get(band.table) ?? []).filter((r) => band.scope.every((s) => row[s.equals] != null && String(r[s.column]) === String(row[s.equals])) && r[band.min] != null && Number(r[band.min]) <= Number(at));
+            const last = beside.reduce<Row | null>((best, r) => (best === null || Number(r[band.min]) > Number(best[band.min]) ? r : best), null);
+            next = last === null || Number(last[band.max]) < Number(at) ? null : last["id"];
           } else next = value(rules["formula"] as Expr, row);
           const left = (rules["rollup"] as Rollup | undefined)?.balance;
           if (left !== undefined) {

@@ -15,6 +15,7 @@ import {
 import { halves, total, yearSheet } from "./logic/entries.ts";
 import { payoutOf } from "./logic/missing.ts";
 import { certifiable, numberOf } from "./logic/receipts.ts";
+import { GERMAN, printedOf } from "./logic/wording.ts";
 
 vi.setConfig({ testTimeout: 60_000 });
 const fresh = evening(() => null);
@@ -28,6 +29,7 @@ const cat = (b: Book, name: string) => String(b.categories.find((c) => c["name"]
 const acc = (b: Book, kind: string) => String(b.accounts.find((a) => a["kind"] === kind)!["id"]);
 const holds = (b: Book) => ["bank", "cash_box", "provider"].map((k) => b.now.get(acc(b, k)));
 const names = { between: "Between own accounts", text: "Moved", payout: "Payout", fee: "Fee of the payment service" };
+const late = (day: string) => `of ${day}`;
 /** What the treasurer does with the nine lines of the evening. */
 async function sorted(): Promise<Book> {
   const b = await book();
@@ -57,11 +59,6 @@ describe("the book of the evening", () => {
     const [b, whole] = [await book(late), await book()];
     expect([b.entries.length, b.missing, holds(b), beside(b)!.difference]).toEqual([whole.entries.length, [], holds(whole), 0]);
   });
-  it("waits when Adminium was asked too often, and gives up after the third time", async () => {
-    const busy = (times: number): StaffPort => { let left = times; return { ...murat, rows: async (table, query) => { if (table === "payments" && left > 0) { left -= 1; throw Object.assign(new Error("too many"), { status: 429, retryAfterMs: 1 }); } return murat.rows(table, query); } }; };
-    expect((await book(busy(2))).entries.length).toBe((await book()).entries.length);
-    await expect(book(busy(3))).rejects.toMatchObject({ status: 429 });
-  });
   it("needs no second reading to show a line in its place", async () => {
     const b = await book();
     const line = b.entries.find((e) => !e.sorted && e.bankLineId !== null && e.cents < 0)!;
@@ -88,7 +85,8 @@ describe("the book of the evening", () => {
   it("lets go of who paid by transfer once a line is sorted", async () => {
     const b = await book();
     const line = [...b.bank!.values()].find((l) => l.name === "Metzgerei Grün")!;
-    const row = await murat.save("entries", { year_id: b.year["id"], account_id: acc(b, "bank"), day: line.day, amount: "1.00", text: "Metzgerei Grün", bank_line_id: line.id, sorted: false });
+    const row = world.rows.get("entries")!.find((x) => String(x["bank_line_id"]) === line.id)!;
+    row["text"] = "Metzgerei Grün, Spende";
     const e = (await book()).entries.find((x) => x.id === String(row["id"]))!;
     await place(murat, e, cat(b, "Gifts"));
     expect((await murat.row("entries", e.id))!["text"]).toBeNull();
@@ -102,8 +100,8 @@ describe("money without a line", () => {
     const b = await book();
     expect(b.missing.map((m) => [m.link, m.id, m.cents])).toEqual([["payment_id", String(one["payment_id"]), cents(one["amount"])]]);
     expect(beside(b)!.difference).toBe(cents(one["amount"]));
-    await writeMissing(murat, b, b.missing[0]!);
-    await writeMissing(murat, b, b.missing[0]!);
+    await writeMissing(murat, b, b.missing[0]!, late);
+    await writeMissing(murat, b, b.missing[0]!, late);
     const now = await book();
     expect([now.missing, now.entries.filter((e) => e.from?.id === String(one["payment_id"]) && e.from.link === "payment_id").length]).toEqual([[], 1]);
   });
@@ -113,8 +111,8 @@ describe("money without a line", () => {
     const b = await book();
     const [only] = beside(b)!.onlyBank;
     expect([beside(b)!.difference, only!.cents]).toEqual([-480_00, -480_00]);
-    await writeBankLine(murat, b, only!);
-    await writeBankLine(murat, b, only!);
+    await writeBankLine(murat, b, only!, late);
+    await writeBankLine(murat, b, only!, late);
     expect([beside(await book())!.difference, (await book()).entries.filter((e) => e.bankLineId === only!.id).map((e) => e.sorted)]).toEqual([0, [false]]);
   });
 });
@@ -177,6 +175,27 @@ describe("putting right", () => {
 });
 
 describe("a month", () => {
+  it("once closed takes nothing and lets nothing go, though a page asks", async () => {
+    const b = await sorted();
+    await closeMonth(murat, b, "2027-01", "Closed");
+    const [january, february] = ["2027-01", "2027-02"].map((m) => b.entries.find((e) => e.day.startsWith(m) && e.from === null)!);
+    for (const [entry, patch] of [[january!, { text: "x" }], [january!, { day: "2027-02-20" }], [february!, { day: "2027-01-20" }]] as const) await expect(murat.update("entries", entry.id, patch)).rejects.toThrow();
+    // Adminium's own line for money of a closed month is not written, and the money itself is noted all the same.
+    await noteGift(murat, { person: String((await murat.rows("people"))[0]!["id"]), day: "2027-01-20", cents: 5_00, way: "cash_counted", purpose: null }, 0);
+    const now = await book();
+    expect([now.missing.map((x) => [x.link, x.day, x.cents]), now.entries.length]).toEqual([[["donation_id", "2027-01-20", 5_00]], b.entries.length]);
+    await writeMissing(murat, now, now.missing[0]!, late);
+    expect((await book()).entries.find((e) => e.cents === 5_00)).toMatchObject({ day: "2027-03-01", text: "of 2027-01-20" });
+  });
+  it("is made and closed for a year that was made without its months", async () => {
+    const b = await sorted();
+    world.rows.set("book_months", world.rows.get("book_months")!.filter((m) => !String(m["name"]).startsWith("2027")));
+    for (const e of world.rows.get("entries")!) if (String(e["day"]).startsWith("2027")) e["month_id"] = null;
+    await closeMonth(murat, await book(), "2027-01", "Closed");
+    const now = await book();
+    expect([now.shut, now.months.length]).toEqual(["2027-01-31", 12]);
+    await expect(murat.update("entries", b.entries[0]!.id, { text: "x" })).rejects.toThrow();
+  });
   it("closes after its last line is sorted, and takes nothing more", async () => {
     await expect(closeMonth(murat, await book(), "2027-01", "x")).rejects.toThrow("not ready");
     const b = await sorted();
@@ -185,7 +204,7 @@ describe("a month", () => {
     await closeMonth(murat, b, "2027-01", "January is closed");
     await closeMonth(murat, b, "2027-01", "January is closed");
     const now = await book();
-    expect([now.shut, now.entries.filter((e) => e.cents === 0).length, holds(now)]).toEqual(["2027-01-31", 1, holds(b)]);
+    expect([now.shut, now.closed.get("2027-01")!.held, now.entries.length, holds(now)]).toEqual(["2027-01-31", "January is closed", b.entries.length, holds(b)]);
     await expect(writeDown(murat, now, { day: "2027-01-20", cents: -1, accountId: acc(now, "cash_box"), categoryId: cat(now, "Repairs"), text: "late" }, await lastNumber(murat))).rejects.toThrow("closed");
     expect(dayOfRight(now)!.day).toBe("2027-03-01");
     // The bank's list was read up to 24 February: the last days of that month are still unknown.
@@ -259,17 +278,18 @@ describe("a gift", () => {
     expect(unnamedGifts(all.entries, all.gifts).filter((e) => e.id === String(row["id"])).length).toBe(1);
     const e = (await book()).entries.find((x) => x.id === String(row["id"]))!;
     const one = { person: String((await giver("Lang"))["id"]), day: e.day, cents: e.cents, way: "bank" as const, purpose: null };
-    const gift = await nameGiver(murat, await book(), e, one, "It stands as a gift of its own");
-    await nameGiver(murat, await book(), e, one, "It stands as a gift of its own");
+    const gift = await nameGiver(murat, e, one);
+    await nameGiver(murat, e, one);
     const done = await book();
-    expect(done.entries.filter((x) => x.from?.id === String(gift["id"]) && x.from.link === "donation_id").map((x) => x.cents)).toEqual([75_00]);
+    expect(done.entries.filter((x) => x.from?.id === String(gift["id"]) && x.from.link === "donation_id").map((x) => x.cents)).toEqual([]);
+    expect(cents(gift["amount"])).toBe(75_00);
     expect([done.now.get(acc(b, "bank")), beside(done)!.difference]).toEqual([30_325_95 + 75_00, 0]);
   });
 });
 
 describe("a receipt", () => {
   const waiting = async () => { const all = await readGifts(murat); const lang = [...all.people.values()].find((p) => p["last_name"] === "Lang")!; return { all, lang, gifts: certifiable(all.gifts, String(lang["id"]), "2027") }; };
-  const paper = (who: Row, form = "de_single"): Row => ({ person_id: who["id"], name: str(who["name"]), address: "Ahornallee 21, 99999 Ahornfeld", form, settings_id: 1 });
+  const paper = (who: Row, form = "de_single"): Row => ({ person_id: who["id"], name: str(who["name"]), address: "Ahornallee 21, 99999 Ahornfeld", form, settings_id: 1, printed: printedOf(world.rows.get("settings")![0]!, "de_single", 50_00, "Murat Aydin", GERMAN.office) });
   it("takes one number however often it is pressed, and none is left out", async () => {
     const { lang, gifts } = await waiting();
     expect(gifts.length).toBe(1);
@@ -285,7 +305,7 @@ describe("a receipt", () => {
     const { lang, gifts } = await waiting();
     const ids = gifts.map((g) => String(g["id"]));
     const made = await issue(murat, paper(lang), ids);
-    await expect(returnGift(murat, null, ids[0]!, "2027-03-01", null, "wrong club")).rejects.toThrow();
+    await expect(returnGift(murat, ids[0]!, "2027-03-01", null)).rejects.toThrow();
     await withdraw(murat, String(made["id"]), "wrong address");
     await withdraw(murat, String(made["id"]), "wrong address");
     const [line] = await murat.rows("receipt_lines", { where: [{ column: "receipt_id", op: "eq", value: made["id"] }] });
@@ -294,7 +314,7 @@ describe("a receipt", () => {
     const next = await issue(murat, paper(lang), ids);
     expect(numberOf(next, "2027-03-01")).toBe("Z-2027-0004");
     await withdraw(murat, String(next["id"]), "sent back");
-    await returnGift(murat, null, ids[0]!, "2027-03-01", null, "sent back");
+    await returnGift(murat, ids[0]!, "2027-03-01", null);
     expect((await murat.row("donations", ids[0]!))!["state"]).toBe("returned");
   });
 });

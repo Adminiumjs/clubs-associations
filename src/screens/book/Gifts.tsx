@@ -60,7 +60,7 @@ function List({ port, all, year }: { port: StaffPort; all: Read; year: string })
   const money = rows.filter((r) => MOVED.includes(String(r.gift["way"])));
   const sum = money.reduce((n, r) => n + (r.back ? -1 : 1) * cents(r.gift["amount"]), 0);
   const givers = new Set(money.filter((r) => !r.back && r.gift["state"] === "received").map((r) => idOf(r.gift["person_id"]))).size;
-  const things = rows.filter((r) => !r.back && r.gift["way"] === "waived_expense").reduce((n, r) => n + cents(r.gift["amount"]), 0);
+  const things = rows.filter((r) => !r.back && ["thing", "waived_expense"].includes(String(r.gift["way"]))).reduce((n, r) => n + cents(r.gift["amount"]), 0);
   const unnamed = unnamedGifts(all.entries, all.gifts);
   const waiting = rows.filter((r) => !r.back && waitsForReceipt(r.gift)).sort((a, b) => a.day.localeCompare(b.day));
   const making = all.receipts.filter((r) => r["state"] === "making");
@@ -77,7 +77,7 @@ function List({ port, all, year }: { port: StaffPort; all: Read; year: string })
     if (unnamed.length > 0) { const e = unnamed[0]!; return <NextTo href={hrefOf("gifts", `bank-${e.id}`)} onGo={() => goStaff("gifts", `bank-${e.id}`)} icon="user-plus" line={t("gf.unnamed.line", { n: unnamed.length })}>{t("gf.unnamed.go")}</NextTo>; }
     return go === null || first === undefined ? undefined : <NextTo href={hrefOf("gifts", go)} onGo={() => goStaff("gifts", go)} line={t(german ? "gf.next.none" : "gf.next.letter", { who: nameOfGiver(all, first["person_id"]) })}>{t(german ? "gf.write" : "gf.write.letter")}</NextTo>;
   })();
-  const download = () => handOver(fileName(club, "gifts", year), csv([[t("bk.h.day"), t("bk.h.from"), t("gf.h.way"), t("gf.h.purpose"), t("bk.h.sum"), t("bk.h.state"), t("gf.h.number")], ...rows.map((r) => [r.day, nameOfGiver(all, r.gift["person_id"]), t(`gf.way.${isThing(r.gift) ? "thing" : (String(r.gift["way"]) as "bank")}`), isThing(r.gift) ? `${thingOf(r.gift).what} (${thingOf(r.gift).source})` : str(r.gift["purpose"]), inCell(locale, currency, cents(r.gift["amount"])), t(r.back ? "gifts.returned" : "gifts.received"), receiptsOf(all, String(r.gift["id"])).map((x) => numberOf(x, all.today)).join(", ")])], locale));
+  const download = () => handOver(fileName(club, "gifts", year), csv([[t("bk.h.day"), t("bk.h.from"), t("gf.h.way"), t("gf.h.purpose"), t("bk.h.sum"), t("bk.h.state"), t("gf.h.number")], ...rows.map((r) => [r.day, nameOfGiver(all, r.gift["person_id"]), t(`gf.way.${String(r.gift["way"]) as "bank"}`), isThing(r.gift) ? `${thingOf(r.gift).what} (${thingOf(r.gift).source})` : str(r.gift["purpose"]), inCell(locale, currency, cents(r.gift["amount"])), t(r.back ? "gifts.returned" : "gifts.received"), receiptsOf(all, String(r.gift["id"])).map((x) => numberOf(x, all.today)).join(", ")])], locale));
   return (
     <MoneyPage title={t("nav.gifts")}
       side={<>

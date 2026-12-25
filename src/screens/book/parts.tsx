@@ -5,7 +5,7 @@ import "./book.css";
 
 import { hrefOf } from "../../app/address.ts";
 import { Btn, classes, Empty, Go, Icon, Pick, TextField, type IconName } from "../../components/ui.tsx";
-import { yes, str, type Row } from "../../data/rows.ts";
+import { idOf, yes, str, type Row } from "../../data/rows.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { accountsOf, type Book, type Entry } from "../../staff/ports/book.ts";
@@ -71,6 +71,11 @@ export function titleOf(t: T, book: Book, e: Entry): string {
     case "donation_id": return who(find(s.gifts), "bk.of.gift", "bk.is.gift");
     case "donation_back_id": return who(find(s.gifts), "bk.of.giftBack", "bk.is.giftBack");
     default: break;
+  }
+  if (e.bankLineId !== null && e.correctsId === null) {
+    const [given, back] = [s.gifts?.find((g) => idOf(g["bank_line_id"]) === e.bankLineId), s.gifts?.find((g) => idOf(g["back_line_id"]) === e.bankLineId)];
+    if (given !== undefined) return who(given, "bk.of.gift", "bk.is.gift");
+    if (back !== undefined) return who(back, "bk.of.giftBack", "bk.is.giftBack");
   }
   if (e.text !== null) return e.text;
   const line = e.bankLineId === null ? undefined : book.bank?.get(e.bankLineId);

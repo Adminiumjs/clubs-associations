@@ -44,7 +44,7 @@
   "mb.gender.male": "男",
   "mb.gender.diverse": "多元性别",
   "mb.gender.no_answer": "不说明",
-  "mb.genderHint": "性别可以不填：只用于我们协会的年度统计。",
+  "mb.genderHint": "性别可以不填：只用于给上级协会的年度统计。",
   "mb.remove": "移除",
   "mb.removeWho": "移除{name}",
   "mb.addPerson": "再加一个人",

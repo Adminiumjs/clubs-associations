@@ -62,7 +62,9 @@ describe("training on a phone", () => {
     await type(field(dialog(), /^Why\?/), "The pool is closed");
     await press(control(dialog(), "Call it off"));
     expect(rows(world, "trainings").filter((t) => t["state"] === "cancelled").map((t) => t["why"])).toEqual(["The pool is closed"]);
-    expect(textOf(page)).toContain("Called offThe pool is closed");
+    expect(textOf(page.querySelector("h1"))).toBe("No training today");
+    await press(control(page.querySelector(".sp-day")!, "Open"));
+    expect(textOf(page)).toContain("Called off The pool is closed");
     expect(page.querySelector(".p-foot")).toBeNull();
   });
   it("moves the place by hand, so that the weekly plan leaves it", async () => {
@@ -169,7 +171,7 @@ describe("helping", () => {
       const jens = list.find((h) => h["duty_id"] === tents!["id"])!;
       jens["duty_id"] = grill!["id"];
       const simon = named(w, "people", "Simon Richter");
-      list.push({ ...jens, id: "9001", person_id: simon["id"], member_id: rows(w, "members").find((m) => m["person_id"] === simon["id"])!["id"] });
+      list.push({ ...jens, id: "9001", ...("name" in jens ? { name: "Simon Richter" } : {}), person_id: simon["id"], member_id: rows(w, "members").find((m) => m["person_id"] === simon["id"])!["id"] });
     } });
     expect(textOf(page)).toContain("Grill: 3 people want to do it, 2 are wanted. 4 more are wanted for: Taking tents down.");
     await press(control(page, "Move Simon Richter"));

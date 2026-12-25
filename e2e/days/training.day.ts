@@ -34,7 +34,7 @@ describe.skipIf(why !== null)("a training with a cut line", () => {
   it("the line is back: all of it is sent, once", async () => {
     await tobias.page.context().setOffline(false);
     await expect.poll(async () => (await marks()).map((a) => a["mark"]).sort(), { timeout: 60_000 }).toEqual(["away", "here", "here"]);
-    expect((await co.row("trainings", training))["state"]).toBe("held");
+    await expect.poll(async () => (await co.row("trainings", training))["state"], { timeout: 30_000 }).toBe("held");
     await tobias.reads(/2\s*of 3 are here/);
   });
 

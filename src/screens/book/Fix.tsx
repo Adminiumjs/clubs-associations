@@ -97,7 +97,7 @@ export function Fix({ port, book, id }: { port: StaffPort; book: Book; id: strin
       )}
       {inPlace ? null : <TextField label={t("bk.fix.why")} value={why} maxLength={200} onChange={(e) => setWhy(e.target.value)} error={tried && why.trim() === "" ? t("bk.fix.whyNone") : undefined} />}
       {tried && same && !gone ? <p className="err" role="alert">{t("bk.fix.same")}</p> : null}
-      <p className="sm mut">{t("bk.fix.sum", { m: m(wrong.cents), no: wrong.no })}</p>
+      {inPlace ? null : <p className="sm mut">{t("bk.fix.sum", { m: m(wrong.cents), no: wrong.no })}</p>}
       <div><Btn kind="quiet" onClick={back}>{t("common.cancel")}</Btn></div>
     </MoneyPage>
   );

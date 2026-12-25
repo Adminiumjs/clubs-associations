@@ -55,14 +55,14 @@ export function EntriesPaper({ book, names = true }: { book: Book; names?: boole
   const f = useFormat();
   const acc = new Map(book.accounts.map((a) => [String(a["id"]), a]));
   const cat = new Map(book.categories.map((c) => [String(c["id"]), c]));
-  const { typed } = useSums();
+  const { m } = useSums();
   const title = t("bk.closed.title", { year: str(book.year["name"]) ?? "" });
   return (
     <Paper label={title} lang={locale}>
       <Letterhead title={title}><p>{f.date(dayOf(book.year["from_on"])!)} – {f.date(dayOf(book.year["to_on"])!)}</p></Letterhead>
-      <table className="tbl bk-tight"><thead><tr><th scope="col">{t("bk.h.no")}</th><th scope="col">{t("bk.h.day")}</th><th scope="col">{t("bk.h.what")}</th><th scope="col">{t("bk.h.account")}</th><th scope="col">{t("bk.h.category")}</th><th scope="col" className="end">{t("bk.h.in")}</th><th scope="col" className="end">{t("bk.h.out")}</th></tr></thead>
-        <tbody>{inOrder(book.entries).map((e) => <tr key={e.id}><td>{e.no}</td><td><Day>{f.date(e.day)}</Day></td><td><bdi>{names ? titleOf(t, book, e) : plainTitle(t, e)}</bdi></td><td><bdi>{str(acc.get(e.accountId ?? "")?.["name"])}</bdi></td><td><bdi>{str(cat.get(e.categoryId ?? "")?.["name"])}</bdi></td><td className="end">{e.cents > 0 ? typed(e.cents) : ""}</td><td className="end">{e.cents < 0 ? typed(-e.cents) : ""}</td></tr>)}</tbody>
-      </table>
+      <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("bk.h.no")}</th><th scope="col">{t("bk.h.day")}</th><th scope="col" style={{ width: "30%" }}>{t("bk.h.what")}</th><th scope="col">{t("bk.h.account")}</th><th scope="col">{t("bk.h.category")}</th><th scope="col" className="end">{t("bk.h.in")}</th><th scope="col" className="end">{t("bk.h.out")}</th></tr></thead>
+        <tbody>{inOrder(book.entries).map((e) => <tr key={e.id}><td>{e.no}</td><td><Day>{f.date(e.day)}</Day></td><td><bdi>{names ? titleOf(t, book, e) : plainTitle(t, e)}</bdi></td><td><bdi>{str(acc.get(e.accountId ?? "")?.["name"])}</bdi></td><td><bdi>{str(cat.get(e.categoryId ?? "")?.["name"])}</bdi></td><td className="end">{e.cents > 0 ? m(e.cents) : ""}</td><td className="end">{e.cents < 0 ? m(-e.cents) : ""}</td></tr>)}</tbody>
+      </table></div>
     </Paper>
   );
 }
@@ -87,9 +87,9 @@ export function ReceiptsPaper({ year, receipts, number }: { year: string; receip
   return (
     <Paper label={title} lang={locale}>
       <Letterhead title={title} />
-      <table className="tbl bk-tight"><thead><tr><th scope="col">{t("gf.h.number")}</th><th scope="col">{t("gf.h.issued")}</th><th scope="col">{t("bk.h.from")}</th><th scope="col">{t("bk.h.state")}</th><th scope="col" className="end">{t("bk.h.sum")}</th></tr></thead>
+      <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("gf.h.number")}</th><th scope="col">{t("gf.h.issued")}</th><th scope="col">{t("bk.h.from")}</th><th scope="col">{t("bk.h.state")}</th><th scope="col" className="end">{t("bk.h.sum")}</th></tr></thead>
         <tbody>{receipts.map((r) => <tr key={String(r["id"])}><td>{number(r)}</td><td><Day>{dayOf(r["issued_on"]) === null ? "–" : f.date(dayOf(r["issued_on"])!)}</Day></td><td><bdi>{str(r["name"])}</bdi></td><td>{t(r["state"] === "withdrawn" ? "receipts.withdrawn" : "receipts.issued")}{str(r["reason"]) === null ? null : `: ${str(r["reason"])!}`}</td><td className="end">{m(cents(r["total"]))}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </Paper>
   );
 }

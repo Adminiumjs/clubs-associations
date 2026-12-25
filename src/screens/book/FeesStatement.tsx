@@ -26,7 +26,7 @@ export function FeesStatement({ port, rest, all }: { port: StaffPort; rest: stri
   if (read.status !== "ready") return <NotYet title={t("gf.fees.title")} read={read} />;
   const go = (y: string, p: string) => goStaff("gifts", `fees-${y}-${p}`);
   if (person === null || read.value === null || read.value.who === null)
-    return <MoneyPage title={t("gf.fees.open")} shown onBack={toGifts}><div className="col bk-form"><p>{t("gf.fees.sub")}</p><FindGiver port={port} onPick={(p) => go(year, String(p["id"]))} /></div></MoneyPage>;
+    return <MoneyPage title={t("gf.fees.open")} shown onBack={toGifts}><div className="col bk-form"><p>{t("gf.fees.sub")}</p><FindGiver port={port} label={t("gf.fees.who")} onPick={(p) => go(year, String(p["id"]))} /></div></MoneyPage>;
   const { who, paid } = read.value;
   const name = str(who["name"]) ?? "";
   const sum = paid.reduce((n, p) => n + p.cents, 0);

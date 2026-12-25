@@ -39,7 +39,7 @@ export function bookRows(s: Sample): void {
   s.add("auditors", { year_id: link("year:2026"), user_id: person("ruth"), from_on: "2027-02-08", to_on: "2027-03-21" });
   s.change("club", {
     open_year_id: link("year:2027"), dues_category_id: link("category:fees"), gifts_category_id: link("category:gifts"), online_account_id: link(CARDS), cash_box_on: true,
-    tax_office: "Finanzamt Ahornfeld", tax_number: "99/999/99999", tax_notice_kind: "Freistellungsbescheid zur Körperschaftsteuer", tax_notice_on: "2025-06-17", purposes_text: "Förderung des Sports und der Kultur", receipt_wording_checked_on: "2027-01-08", receipt_wording_checked_by: "Kanzlei Beispiel",
+    tax_office: "Finanzamt Ahornfeld", tax_number: "99/999/99999", tax_notice_kind: "Freistellungsbescheid zur Körperschaftsteuer", tax_notice_on: "2025-06-17", purposes_text: "Sport und Kultur", receipt_wording_checked_on: "2027-01-08", receipt_wording_checked_by: "Kanzlei Beispiel",
   });
   const cards = s.tables.get("payments")!.filter((p) => p.row["method"] === "online");
   for (const p of cards) p.row["account_id"] = link(CARDS);

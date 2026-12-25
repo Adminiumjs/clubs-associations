@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Day, Facts } from "../../components/club.tsx";
 import { useEvery } from "../../components/saving.tsx";
-import { Btn, Empty, Icon, Say, Segments } from "../../components/ui.tsx";
+import { Btn, Empty, Icon, IconBtn, Say, Segments } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -17,7 +17,7 @@ import { csv } from "./logic/csv.ts";
 import { afterEach, inOrder, monthOf, monthsOf, rootOf, takenBackBy, yearSheet } from "./logic/entries.ts";
 import { needsSlip } from "./logic/slips.ts";
 import { entriesRows, YearPaper } from "./papers.tsx";
-import { Amt, fileName, handOver, nameOfRow, plainTitle, useSums } from "./parts.tsx";
+import { Amt, fileName, handOver, nameOfRow, plainTitle, sized, useSums } from "./parts.tsx";
 import { AccountTable, AreaTable, yearBefore } from "./YearTables.tsx";
 
 interface Read { book: Book; before: Entry[]; years: Row[] }
@@ -65,7 +65,7 @@ function Reading({ port, rest, book, before, years }: { port: StaffPort; rest: s
   const underway = sheet.underway;
   return (
     <MoneyPage title={t("bk.closed.title", { year: name })} top={<div className="row wrap no-print" style={{ marginBottom: 26 }}>{tabs}{years.length < 2 ? null : <Segments label={t("yr.years")} value={id} onPick={(v) => goStaff("audit", `y-${v}`)} list={years.map((y) => ({ value: String(y["id"]), label: str(y["name"]) ?? "" }))} />}</div>}>
-      <Head name={t("bk.closed.title", { year: name })} no={m(at)} size={104}>{t(over ? "au.lastDay" : "au.soFar")}</Head>
+      <Head name={t("bk.closed.title", { year: name })} no={m(at)} size={sized(m(at), 104)}>{t(over ? "au.lastDay" : "au.soFar")}</Head>
       <Say tone="info" icon="eye" title={t("au.may")}>{t("au.mayNot")}</Say>
       {isSheet ? (
         <>
@@ -102,7 +102,7 @@ function MonthLines({ book, month, months }: { book: Book; month: string; months
     <>
       {without.length === 0 ? null : <Say tone="danger" icon="circle-alert" title={t("au.missing", { n: without.length, of: needed.length })}>{t("au.missingSub", { list: without.slice(0, 4).map((e) => `${plainTitle(t, e)}, ${f.day(e.day)}, ${m(Math.abs(e.cents))}`).join("; ") })}</Say>}
       <section>
-        <div className="row bk-pager"><Btn icon="arrow-left" className="sq" aria-label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])}>{""}</Btn><h2 className="grow" style={{ textAlign: "center" }}>{f.month(`${month}-01`)}</h2><Btn icon="arrow-right" className="sq" aria-label={t("bk.month.next")} disabled={at >= months.length - 1} onClick={() => go(months[at + 1])}>{""}</Btn></div>
+        <div className="row bk-pager"><IconBtn icon="arrow-left" label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])} /><h2 className="grow" style={{ textAlign: "center" }}>{f.month(`${month}-01`)}</h2><IconBtn icon="arrow-right" label={t("bk.month.next")} disabled={at >= months.length - 1} onClick={() => go(months[at + 1])} /></div>
         {list.length === 0 ? <Empty>{t("au.noLines")}</Empty> : (
           <table className="tbl mo-tbl bk-list">
             <thead><tr><th scope="col">{t("bk.h.day")}</th><th scope="col">{t("bk.h.what")}</th><th scope="col">{t("bk.h.account")}</th><th scope="col" className="end">{t("bk.h.sum")}</th><th scope="col" className="end">{t("bk.h.after")}</th><th scope="col"><span className="vh">{t("bk.photo")}</span></th></tr></thead>

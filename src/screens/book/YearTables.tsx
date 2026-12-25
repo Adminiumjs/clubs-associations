@@ -16,18 +16,20 @@ export function AreaTable({ book, before, brief = false }: { book: Book; before:
   const sheet = yearSheet(book.entries, book.categories, before);
   const year = str(book.year["name"]) ?? "";
   const last = str(yearBefore(book)?.["name"]) ?? t("yr.before");
+  // Whoever cannot read the year before, or has none, gets no columns of noughts that say it was empty.
+  const two = before.length > 0;
   const heads = [t("yr.inOf", { year }), t("yr.outOf", { year }), t("yr.inOf", { year: last }), t("yr.outOf", { year: last })];
   return (
     <>
       <table className="tbl bk-year">
-        <thead><tr><th scope="col">{t("bk.h.area")}</th>{heads.map((h) => <th key={h} scope="col" className="end">{h}</th>)}</tr></thead>
+        <thead><tr><th scope="col">{t("bk.h.area")}</th>{(two ? heads : heads.slice(0, 2)).map((h) => <th key={h} scope="col" className="end">{h}</th>)}</tr></thead>
         <tbody>
           {sheet.areas.map((a) => [
-            <tr key={a.area} className="area"><th scope="row">{areaName(t, a.area)}</th><Cell bold of={a.in} label={heads[0]!} /><Cell bold of={a.out} label={heads[1]!} /><Cell bold old of={a.before.in} label={heads[2]!} /><Cell bold old of={a.before.out} label={heads[3]!} /></tr>,
-            ...(brief ? [] : a.categories.map((c) => <tr key={c.id} className="cat"><th scope="row"><bdi>{c.name}</bdi></th><Cell of={c.now.in} label={heads[0]!} /><Cell of={c.now.out} label={heads[1]!} /><Cell old of={c.before.in} label={heads[2]!} /><Cell old of={c.before.out} label={heads[3]!} /></tr>)),
+            <tr key={a.area} className="area"><th scope="row">{areaName(t, a.area)}</th><Cell bold of={a.in} label={heads[0]!} /><Cell bold of={a.out} label={heads[1]!} />{two ? <><Cell bold old of={a.before.in} label={heads[2]!} /><Cell bold old of={a.before.out} label={heads[3]!} /></> : null}</tr>,
+            ...(brief ? [] : a.categories.map((c) => <tr key={c.id} className="cat"><th scope="row"><bdi>{c.name}</bdi></th><Cell of={c.now.in} label={heads[0]!} /><Cell of={c.now.out} label={heads[1]!} />{two ? <><Cell old of={c.before.in} label={heads[2]!} /><Cell old of={c.before.out} label={heads[3]!} /></> : null}</tr>)),
           ])}
         </tbody>
-        <tfoot><tr className="area"><th scope="row">{t("yr.together")}</th><Cell bold of={sheet.now.in} label={heads[0]!} /><Cell bold of={sheet.now.out} label={heads[1]!} /><Cell bold old of={sheet.before.in} label={heads[2]!} /><Cell bold old of={sheet.before.out} label={heads[3]!} /></tr></tfoot>
+        <tfoot><tr className="area"><th scope="row">{t("yr.together")}</th><Cell bold of={sheet.now.in} label={heads[0]!} /><Cell bold of={sheet.now.out} label={heads[1]!} />{two ? <><Cell bold old of={sheet.before.in} label={heads[2]!} /><Cell bold old of={sheet.before.out} label={heads[3]!} /></> : null}</tr></tfoot>
       </table>
       {sheet.nowhere.length === 0 ? null : <p className="bad" style={{ paddingTop: 10 }}>{t("yr.nowhere", { n: sheet.nowhere.length, m: m(sheet.nowhere.reduce((n, e) => n + e.cents, 0)) })}</p>}
       {sheet.underway === 0 ? null : <p className="bad" style={{ paddingTop: 10 }}>{t("yr.underway", { m: m(sheet.underway) })}</p>}

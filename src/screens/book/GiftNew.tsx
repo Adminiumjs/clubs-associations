@@ -18,7 +18,7 @@ import { nameOfGiver } from "./Gifts.tsx";
 
 export const toGifts = (): void => goStaff("gifts");
 /** Somebody the club knows, member or not, found by a few letters of the name. */
-export function FindGiver({ port, onPick }: { port: StaffPort; onPick: (p: Row) => void }) {
+export function FindGiver({ port, label, onPick }: { port: StaffPort; label?: string; onPick: (p: Row) => void }) {
   const { t } = useI18n();
   const [typed, setTyped] = useState("");
   const [found, setFound] = useState<Row[] | null>(null);
@@ -34,7 +34,7 @@ export function FindGiver({ port, onPick }: { port: StaffPort; onPick: (p: Row) 
   }, [port, typed]);
   return (
     <div className="col" style={{ gap: 8 }}>
-      <TextField label={t("gf.who")} type="search" autoComplete="off" hint={t("gf.who.hint")} value={typed} onChange={(e) => setTyped(e.target.value)} />
+      <TextField label={label ?? t("gf.who")} type="search" autoComplete="off" hint={t("gf.who.hint")} value={typed} onChange={(e) => setTyped(e.target.value)} />
       {found === null ? null : found.length === 0 ? <p className="mut" role="status">{t("gf.who.none")}</p> : (
         <ul className="rows" aria-label={t("gf.who.list")}>{found.slice(0, 6).map((p) => <li key={String(p["id"])} className="row"><span className="grow"><b><bdi>{str(p["name"])}</bdi></b> <span className="mut">{addressOf(p)}</span></span><Btn aria-label={t("gf.who.takeWho", { who: str(p["name"]) ?? "" })} onClick={() => { setTyped(""); onPick(p); }}>{t("gf.who.take")}</Btn></li>)}{found.length > 6 ? <li className="mut">{t("gf.who.more")}</li> : null}</ul>
       )}

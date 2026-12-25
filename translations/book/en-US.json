@@ -686,6 +686,7 @@
   "gf.country.other": "outside Germany",
   "gf.abroad": "Outside Germany the app writes letters, no tax receipts.",
   "gf.abroadSub": "What a giver needs for their tax, the tax office of your country says.",
+  "gf.fees.who": "Who asks?",
   "gf.fees.open": "Somebody asks about their fees",
   "gf.fees.title": "Statement of fees",
   "gf.fees.sub": "Fees are not gifts. Whoever asks for a gift receipt for them gets a plain statement instead.",

@@ -4,7 +4,7 @@
 .jy .bk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .jy .bk-zip { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; }
 .jy .bk-cats .btn { justify-content: center; }
-.jy .bk-note { display: block; margin-top: 12px; font-size: 18px; }
+.jy .bk-note { display: flex; gap: 9px; align-items: center; margin-top: 12px; font-size: 18px; }
 .jy .bk-rows > li { display: grid; grid-template-columns: 138px minmax(0, 1fr) 112px 196px 140px; gap: 6px 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-strong); }
 .jy .bk-rows > li:first-child { border-top: 0; }
 .jy .bk-rows .what { min-width: 0; overflow-wrap: anywhere; font-size: 18px; }
@@ -35,16 +35,21 @@
 .jy .bk-hidden { display: none; }
 /* The year sheet: an area in bold, its categories under it. */
 .jy .bk-year th[scope="row"] { font: inherit; text-align: start; }
+.jy .bk-back .paper > .mark { font-size: 82px; }
+.jy .bk-year :is(.area, .acc) > th[scope="row"] { border-top: 1px solid var(--border-strong); color: var(--fg); }
 .jy .bk-year .area > th { font-family: var(--font-heading); font-size: 18px; font-weight: 800; font-stretch: 120%; }
 .jy .bk-year .area > :is(th, td) { padding-top: 13px; }
 .jy .bk-year .cat > :is(th, td) { padding-block: 5px; border-top: 0; }
 .jy .bk-year .cat > th { padding-inline-start: 18px; }
-.jy .bk-year tfoot > tr > :is(th, td) { border-top: 3px solid var(--fg); }
+.jy .bk-year tfoot > .area > :is(th[scope], td) { border-top: 3px solid var(--fg); }
 /* On paper. */
 .jy .paper .bk-paper-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
 .jy .paper h2 { font-size: 28px; }
 .jy .bk-tight :is(td, th) { padding-block: 4px; font-size: 15px; }
-.jy .bk-tight .d { white-space: nowrap; }
+.jy .bk-tight :is(.d, .end) { white-space: nowrap; }
+.jy .bk-papers > .col { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.jy .bk-papers .btn { width: auto; }
+.jy .bk-papers p { flex-basis: 100%; }
 .jy .paper .bk-year :is(td, th) { padding-block: 4px; font-size: 14px; }
 .jy .paper .bk-year .area > :is(th, td) { padding-top: 10px; }
 .jy .bk-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: auto; padding-top: 72px; }
@@ -70,6 +75,7 @@
   .jy .bk-rows .when, .jy .bk-rows .what { grid-column: 1; }
   .jy .bk-rows .sum { grid-column: 2; grid-row: 1; }
   .jy .bk-rows .what, .jy .bk-rows .go, .jy .bk-rows .else { grid-column: 1 / -1; }
+  .jy .bk-plain > .row { flex-wrap: wrap; }
   .jy .bk-plain .when { min-width: 100%; }
   .jy .bk-photo { grid-template-columns: minmax(0, 1fr); }
   .jy .bk-four { grid-template-columns: 1fr 1fr; }
@@ -77,19 +83,25 @@
   /* Four sums a row are too many for a phone: each gets its heading beside it. */
   .jy .page :not(.paper) > .bk-year > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .jy .page :not(.paper) > .bk-year, .jy .page :not(.paper) > .bk-year > :is(tbody, tfoot) { display: block; }
-  .jy .page :not(.paper) > .bk-year > * > tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; padding: 9px 0; border-top: 1px solid var(--border-strong); }
+  .jy .page :not(.paper) > .bk-year > * > tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; padding: 9px 0; border-top: 1px solid var(--border-strong); }
   .jy .page :not(.paper) > .bk-year > thead > tr { display: block; }
   .jy .page :not(.paper) > .bk-year > tfoot > tr { border-top: 3px solid var(--fg); }
   .jy .page :not(.paper) > .bk-year > tbody > .cat { padding: 6px 0 8px; border-top: 0; }
   .jy .page :not(.paper) > .bk-year > * > tr > :is(th, td) { padding: 0; border: 0; }
   .jy .page :not(.paper) > .bk-year > * > tr > th { grid-column: 1 / -1; }
-  .jy .page :not(.paper) > .bk-year > * > tr > td { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .jy .page :not(.paper) > .bk-year > * > tr > td { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; }
   .jy .page :not(.paper) > .bk-year > * > tr > td:empty { visibility: hidden; height: 0; }
-  .jy .page :not(.paper) > .bk-year > * > tr > td::before { content: attr(data-l); font-weight: 400; color: var(--fg-muted); }
+  .jy .page :not(.paper) > .bk-year > * > tr > td::before { content: attr(data-l); font-weight: 400; color: var(--fg-muted); text-align: start; white-space: nowrap; }
+}
+/* A paper keeps its lines on a small screen, and is moved sideways. */
+@media screen and (max-width: 760px) {
+  .jy .bk-wide { overflow-x: auto; }
+  .jy .bk-wide > table { min-width: 640px; }
 }
 @media (max-width: 480px) {
   .jy .bk-two { grid-template-columns: minmax(0, 1fr); }
   .jy .bk-cats { --cols: 2 !important; }
+  .jy .paper .bk-receipt h2 { font-size: 21px; hyphens: auto; }
   .jy .bk-letterhead, .jy .bk-sumboxes { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {

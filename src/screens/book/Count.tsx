@@ -13,7 +13,7 @@ import { changed, tell } from "../../staff/state.ts";
 import { Head, MoneyPage, Sect } from "../money/parts.tsx";
 import { countOf } from "./logic/count.ts";
 import { offered } from "./logic/guess.ts";
-import { Amt, Categories, nameOfPerson, SumField, sumOr0, To, useSums } from "./parts.tsx";
+import { Amt, Categories, nameOfPerson, sized, SumField, sumOr0, To, useSums } from "./parts.tsx";
 import { back, dayFault, limits } from "./WriteDown.tsx";
 
 export function Count({ port, book }: { port: StaffPort; book: Book }) {
@@ -50,7 +50,7 @@ export function Count({ port, book }: { port: StaffPort; book: Book }) {
   return (
     <MoneyPage title={t("bk.count")} onBack={back} side={<Facts rows={[[t("bk.count.before"), <b key="a"><Amt of={at.before} /></b>], [t("bk.count.now"), <b key="b" className={at.now < 0 ? "bad" : undefined}><Amt of={at.now} /></b>]]} />}
       act={<Next icon="check" busy={saving.busy} line={t("bk.count.once")} onPress={save}>{t("bk.write.go")}</Next>}>
-      <Head name={t(on === book.today ? "bk.count.title" : "bk.count.titleDay", { d: f.day(on) })} no={counted === null ? "–" : m(counted)} size={140}>{f.day(on)}{what.trim() === "" ? null : <>{comma}<bdi>{what.trim()}</bdi></>}</Head>
+      <Head name={t(on === book.today ? "bk.count.title" : "bk.count.titleDay", { d: f.day(on) })} no={m(counted ?? 0)} hollow={counted === null} size={sized(m(counted ?? 0), 140)}>{f.day(on)}{what.trim() === "" ? null : <>{comma}<bdi>{what.trim()}</bdi></>}</Head>
       <Failed saving={saving} onRetry={save} />
       <div className="col bk-form">
         {boxes.length < 2 ? null : <SelectField label={t("bk.count.which")} value={box} onChange={(e) => setBox(e.target.value)} options={boxes.map((b) => ({ value: String(b["id"]), label: str(b["name"]) ?? "" }))} />}

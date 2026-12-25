@@ -21,7 +21,8 @@ export interface Sums { m: (cents: number) => string; typed: (cents: number) => 
 export function useSums(): Sums {
   const { locale } = useI18n();
   const currency = useStaff((s) => s.port)?.currency() ?? "EUR";
-  return { m: (c) => sumText(locale, currency, c), typed: (c) => plainSum(locale, currency, c), read: (text) => sumIn(text, currency), currency };
+  // The minus stays with its sum at the end of a line: alone there, a debt would read as money.
+  return { m: (c) => sumText(locale, currency, c).replace("−", "−\u2060"), typed: (c) => plainSum(locale, currency, c), read: (text) => sumIn(text, currency), currency };
 }
 export function Amt({ of, className, sign = false }: { of: number; className?: string; sign?: boolean }) {
   const { m } = useSums();
@@ -34,6 +35,8 @@ export function SumField({ label, value, onValue, tried = false, hint, empty = f
   const bad = tried && read(value) === null && !(empty && isNought(value));
   return <TextField label={label} hint={hint} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onValue(e.target.value)} error={bad ? t(value.trim() === "" ? "bk.sum.none" : "bk.sum.bad") : undefined} />;
 }
+/** A long sum in a smaller shirt number, so that the words beside it have room. */
+export const sized = (text: string, largest: number): number => Math.min(largest, Math.round(970 / Math.max(text.length, 1)));
 /** "0", "0,00": nothing in the account. */
 export const isNought = (text: string): boolean => /^\D*0+([.,]0{1,2})?\D*$/.test(text.trim());
 /** A sum that may be nought, or below it for an account that is overdrawn. */

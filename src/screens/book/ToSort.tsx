@@ -124,10 +124,10 @@ export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
     </div>
   );
   const [no, say, note]: [number, ReactNode, ReactNode] =
-    unsorted.length > 0 ? [unsorted.length, t("bk.sort.say", { n: unsorted.length }), unsorted.some((e) => e.bankLineId !== null) ? <Note icon="landmark">{t("bk.sort.from")}</Note> : null]
+    unsorted.length > 0 ? [unsorted.length, t("bk.sort.say", { n: unsorted.length }), unsorted.some((e) => e.bankLineId !== null) ? <><Icon name="landmark" size={22} />{t("bk.sort.from")}</> : null]
       : wrong.length > 0 ? [wrong.length, t("bk.wrong.say", { n: wrong.length }), null]
         : half.length > 0 ? [half.length, t("bk.half.say", { n: half.length }), null]
-          : [0, t("bk.sort.done"), list === null ? null : list.difference === 0 ? <Note icon="check">{t("bk.bank.agrees", { d: f.day(list.to!) })}</Note> : null];
+          : [0, t("bk.sort.done"), list === null ? null : list.difference === 0 ? <><Icon name="check" size={22} />{t("bk.bank.agrees", { d: f.day(list.to!) })}</> : null];
   const below = book.accounts.filter((a) => a["kind"] === "cash_box").map((a) => ({ a, at: firstBelow(book.entries, book.openings.get(String(a["id"])) ?? 0, String(a["id"])) })).find((x) => x.at !== null);
   return (
     <MoneyPage title={t("nav.book")} side={<><InAccounts book={book} />{tools}</>} {...(act === undefined ? {} : { act })}>
@@ -306,7 +306,7 @@ function Slip({ port, entry, may }: { port: StaffPort; entry: Entry; may: boolea
   const saving = useSaving();
   const url = port.fileUrl(entry.photo);
   if (url !== null) return <a className="btn q sq" href={url} target="_blank" rel="noreferrer" aria-label={t("bk.photo.show")}><Icon name="image" size={20} /></a>;
-  if (!may || entry.cents >= 0 || entry.correctsId !== null || entry.from !== null) return null;
+  if (!may || entry.cents >= 0 || entry.correctsId !== null || entry.from !== null || entry.betweenKey !== null) return null;
   const add = (file: File | undefined) => file === undefined ? undefined : void saving.run(async () => {
     if (file.size > 5_000_000 || !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) return tell(t("bk.photo.big"));
     await addPhoto(port, entry.id, file, file.name);

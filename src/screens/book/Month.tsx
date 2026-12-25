@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { hrefOf } from "../../app/address.ts";
 import { Day, Next } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Btn, Chip, Go, Say } from "../../components/ui.tsx";
+import { Btn, Chip, Go, IconBtn, Say } from "../../components/ui.tsx";
 import { str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -77,7 +77,7 @@ function OneMonth({ port, book, month, months }: { port: StaffPort; book: Book; 
       side={<><section><h2 style={{ fontSize: 19, marginBottom: 10 }}>{t("bk.month.held", { d: f.date(lastOf(month)) })}</h2><dl className="facts rule">{inUse.map((a) => <div key={String(a["id"])}><dt className="mut"><bdi>{str(a["name"])}</bdi></dt><dd><b><Amt of={held.get(String(a["id"])) ?? 0} /></b></dd></div>)}</dl></section>{shut ? null : <section><h2 style={{ fontSize: 19, marginBottom: 10 }}>{t("bk.month.first", { m: name })}</h2><MonthTicks checks={checks} book={book} /></section>}</>}
       {...(shut || !may || !checks.ok ? {} : { act: <><Next icon="lock" busy={saving.busy} line={t("bk.month.after")} onPress={close}>{t("bk.month.close", { m: name })}</Next><p className="sm">{t("bk.month.closeSub")}</p></> })}>
       <Failed saving={saving} onRetry={close} />
-      <div className="row bk-pager"><Btn icon="arrow-left" className="sq" aria-label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])}>{""}</Btn><span className="grow" /><Btn icon="arrow-right" className="sq" aria-label={t("bk.month.next")} disabled={at < 0 || at >= months.length - 1} onClick={() => go(months[at + 1])}>{""}</Btn></div>
+      <div className="row bk-pager"><IconBtn icon="arrow-left" label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])} /><span className="grow" /><IconBtn icon="arrow-right" label={t("bk.month.next")} disabled={at < 0 || at >= months.length - 1} onClick={() => go(months[at + 1])} /></div>
       {closing === undefined ? null : <Say tone="info" icon="lock" title={t("bk.month.shutOn", { d: f.date(closing.createdAt.slice(0, 10)), no: closing.no })}>{t("bk.month.shutSub")}</Say>}
       {late.length === 0 ? null : <Say tone="warn" icon="triangle-alert" title={t("bk.month.lateTitle", { n: late.length })}>{t("bk.month.lateSub", { list: late.slice(0, 5).map((e) => `${f.date(e.day)} ${titleOf(t, book, e)} ${money(e.cents)}`).join("; ") })}</Say>}
       {!shut && checks.bank !== null && checks.bank.difference !== 0 ? <BankBeside port={port} book={book} busy={saving.busy} write={(work) => void saving.run(async () => { await work(); changed(); })} until={lastOf(month)} /> : null}

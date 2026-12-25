@@ -196,7 +196,7 @@ export function GermanPaper({ settings, name, address, rows, yearly, number, on,
         <div className="bk-sumboxes">{box(yearly ? GERMAN.all : GERMAN.figures, de(total))}{box(yearly ? GERMAN.allWords : GERMAN.words, total > 0 ? eurosInWords(total) : "–")}</div>
         {yearly ? <>
           {box(GERMAN.span, `${germanDay(`${rows[0]!.day.slice(0, 4)}-01-01`)} bis ${germanDay(`${rows[0]!.day.slice(0, 4)}-12-31`)}`)}
-          <table className="tbl bk-tight"><thead><tr><th>{GERMAN.day}</th><th>{GERMAN.kind}</th><th>{GERMAN.waiver}</th><th className="end">{GERMAN.sum}</th></tr></thead><tbody>{rows.map((r, i) => <tr key={i}><td>{germanDay(r.day)}</td><td>{GERMAN.gift}</td><td>{GERMAN.no}</td><td className="end">{de(r.cents)}</td></tr>)}</tbody></table>
+          <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th>{GERMAN.day}</th><th>{GERMAN.kind}</th><th style={{ width: "36%" }}>{GERMAN.waiver}</th><th className="end">{GERMAN.sum}</th></tr></thead><tbody>{rows.map((r, i) => <tr key={i}><td className="d">{germanDay(r.day)}</td><td className="d">{GERMAN.gift}</td><td>{GERMAN.no}</td><td className="end">{de(r.cents)}</td></tr>)}</tbody></table></div>
         </> : box(GERMAN.on, germanDay(rows[0]!.day))}
         {yearly ? null : <p>{GERMAN.noWaiver}</p>}
         <div className={sample ? "bk-sample" : "bk-said"}>{sample ? <p><b>{GERMAN.sample}</b> {GERMAN.sampleText}</p> : null}{sentences(settings, form).map((s, i) => <p key={i}>{s}</p>)}</div>
@@ -214,7 +214,7 @@ function linesOf(all: Gifts, receipt: Row): { day: string; cents: number; gift: 
 function PaperOf({ all, receipt, mark }: { all: Gifts; receipt: Row; mark?: string }) {
   const rows = linesOf(all, receipt);
   const signer = all.people.get(String(receipt["signer_id"]));
-  return rows.length === 0 || rows.some((r) => r.day === "") ? null : <div className="mo-print"><GermanPaper settings={all.settings} name={str(receipt["name"]) ?? ""} address={str(receipt["address"]) ?? ""} rows={rows} yearly={receipt["form"] === "de_yearly"} number={receipt["state"] === "making" ? null : numberOf(receipt, all.today)} on={dayOf(receipt["issued_on"]) ?? all.today} by={str(signer?.["name"]) ?? ""} role={GERMAN.office} {...(mark === undefined ? {} : { mark })} /></div>;
+  return rows.length === 0 || rows.some((r) => r.day === "") ? null : <div className={receipt["state"] === "withdrawn" ? "mo-print bk-back" : "mo-print"}><GermanPaper settings={all.settings} name={str(receipt["name"]) ?? ""} address={str(receipt["address"]) ?? ""} rows={rows} yearly={receipt["form"] === "de_yearly"} number={receipt["state"] === "making" ? null : numberOf(receipt, all.today)} on={dayOf(receipt["issued_on"]) ?? all.today} by={str(signer?.["name"]) ?? ""} role={GERMAN.office} {...(mark === undefined ? {} : { mark })} /></div>;
 }
 function Issued({ port, all, receipt }: { port: StaffPort; all: Gifts; receipt: Row }) {
   const { t } = useI18n();

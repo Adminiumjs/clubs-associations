@@ -299,7 +299,7 @@ export async function readGifts(port: StaffPort): Promise<Gifts> {
   const entries = category === null || !port.me().can("entries", "read") ? [] : (await port.rows("entries", { where: [{ column: "category_id", op: "eq", value: category }] })).map(entryOf);
   const unnamed = unnamedGifts(entries, gifts);
   const bank = port.me().can("bank_lines", "read") ? await byIds(port, "bank_lines", "id", unnamed.map((e) => e.bankLineId)) : [];
-  return { settings, gifts, receipts, lines: receiptLines, people: byId(await byIds(port, "people", "id", [...gifts, ...receipts].map((r) => r["person_id"]))), entries, bank: new Map(bank.map((l) => [id(l["id"]), bankLineOf(l)])), today: today(port) };
+  return { settings, gifts, receipts, lines: receiptLines, people: byId(await byIds(port, "people", "id", [...gifts.map((g) => g["person_id"]), ...receipts.flatMap((r) => [r["person_id"], r["signer_id"]])])), entries, bank: new Map(bank.map((l) => [id(l["id"]), bankLineOf(l)])), today: today(port) };
 }
 /** Sorted as gifts from the bank's list, with nobody's name on them: without one there is no receipt, and no thanks. */
 export function unnamedGifts(entries: readonly Entry[], gifts: readonly Row[]): Entry[] {

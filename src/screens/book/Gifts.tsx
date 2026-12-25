@@ -19,7 +19,7 @@ import { GiftNew, GiverNew } from "./GiftNew.tsx";
 import { MOVED } from "./logic/missing.ts";
 import { certifiable, isThing, nextNumber, numberOf, thingOf, waitsForReceipt, yearOf } from "./logic/receipts.ts";
 import { csv, inCell } from "./logic/csv.ts";
-import { Amt, fileName, handOver, To, useSums } from "./parts.tsx";
+import { Amt, fileName, handOver, sized, To, useSums } from "./parts.tsx";
 import { ReceiptPage } from "./ReceiptPage.tsx";
 import { ReturnGift } from "./ReturnGift.tsx";
 
@@ -86,7 +86,7 @@ function List({ port, all, year }: { port: StaffPort; all: Read; year: string })
       </>}
       {...(act === undefined ? {} : { act })}
       {...(years.length < 2 ? {} : { top: <nav className="row wrap bk-years" aria-label={t("yr.years")}>{years.map((y) => (y === year ? <span key={y} aria-current="page" className="btn q on"><b>{y}</b></span> : <Go key={y} className="btn q" href={hrefOf("gifts", y)} onGo={() => goStaff("gifts", y)}>{y}</Go>))}</nav> })}>
-      <Head name={t("gf.of", { year })} no={m(sum)} size={150}>{t(givers === 0 ? "gf.fromNobody" : "gf.from", { n: givers })}{things === 0 ? null : <>. {t("gf.things", { m: m(things) })}</>}</Head>
+      <Head name={t("gf.of", { year })} no={m(sum)} size={sized(m(sum), 150)}>{t(givers === 0 ? "gf.fromNobody" : "gf.from", { n: givers })}{things === 0 ? null : <>. {t("gf.things", { m: m(things) })}</>}</Head>
       {unnamed.length === 0 ? null : (
         <Sect title={t("gf.unnamed")}>
           <p style={{ marginBottom: 12 }}>{t("gf.unnamed.sub")}</p>

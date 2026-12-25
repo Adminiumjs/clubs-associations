@@ -17,7 +17,8 @@ export function sumIn(text: string, currency: string): number | null {
   const places = placesOf(currency);
   const bare = text.trim().replace(/[\s\u00a0\u202f'’]/g, "").replace(/^[^\d.,-]+|[^\d.,]+$/gu, "");
   // The last mark is the point if one or two figures follow it; every other mark only groups thousands.
-  const [, whole = "", part] = /^([\d.,]*?)(?:[.,](\d{1,2}))?$/.exec(bare) ?? [];
+  const [, whole = "", point, part] = /^([\d.,]*?)(?:([.,])(\d{1,2}))?$/.exec(bare) ?? [];
+  if (point !== undefined && whole.includes(point)) return null;
   if (whole === "" || !/^\d{1,9}$|^\d{1,3}([.,]\d{3})+$/.test(whole) || (/\./.test(whole) && /,/.test(whole))) return null;
   if (part !== undefined && places === 0) return null;
   try {

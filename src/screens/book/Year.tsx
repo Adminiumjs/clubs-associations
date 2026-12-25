@@ -20,7 +20,7 @@ import { yearSheet } from "./logic/entries.ts";
 import { csv } from "./logic/csv.ts";
 import { numberOf } from "./logic/receipts.ts";
 import { EntriesPaper, entriesRows, ReceiptsPaper, YearPaper, yearRows } from "./papers.tsx";
-import { Check, fileName, handOver, missingTitle, NoBook, SumField, sumOr0, useSums } from "./parts.tsx";
+import { Check, fileName, handOver, missingTitle, NoBook, sized, SumField, sumOr0, useSums } from "./parts.tsx";
 import { AccountTable, AreaTable, yearBefore } from "./YearTables.tsx";
 
 interface Read { book: Book; before: Entry[]; auditors: Row[]; people: readonly SignIn[]; receipts: Row[]; signers: { name: string; role: "chair" | "treasurer" }[] }
@@ -141,7 +141,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
   const than = sheet.resultBefore === 0 && before.length === 0 ? null : t(sheet.result > sheet.resultBefore ? "yr.more" : sheet.result < sheet.resultBefore ? "yr.less" : "yr.same");
   return (
     <MoneyPage title={t("yr.of", { year: name })} actions={<StateChip of="years" state={state} />} side={<>{ticks}{readers}</>} {...(act === undefined ? {} : { act })} {...(pager === null ? {} : { top: pager })}>
-      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={124}>{t(sheet.result < 0 ? "yr.minus" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
+      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
       <Failed saving={saving} />
       {hasOpenings ? null : <Openings port={port} book={book} busy={saving.busy} write={write} />}
       <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /><p className="sm mut" style={{ paddingTop: 10 }}>{t("yr.noAdvice")}</p></Sect>
@@ -156,7 +156,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
         </Sect>
       )}
       {state === "checking" ? <Say tone="info" icon="eye" title={t("yr.withAuditors")} act={<Btn busy={saving.busy} onClick={() => write(() => fromAuditors(port, id))}>{t("yr.back")}</Btn>}>{board ? null : t("yr.boardCloses")}</Say> : null}
-      <Sect title={t("yr.papers")}>{prints}</Sect>
+      <Sect title={t("yr.papers")}><div className="bk-papers">{prints}</div></Sect>
       {papers}
       {open === "auditor" ? <Reader port={port} book={book} people={all.people} auditors={all.auditors} busy={saving.busy} failed={<Failed saving={saving} />} onClose={() => setOpen(null)} onSave={(who, to) => write(() => letRead(port, id, who, book.today, to), t("yr.reader.done"))} /> : null}
       {open === "close" && next !== null ? (

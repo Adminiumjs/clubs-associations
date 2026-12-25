@@ -151,22 +151,70 @@
     "one": "{n} medlem har ingen betaler. Uden en er der ingen regning.",
     "other": "{n} medlemmer har ingen betaler. Uden en er der ingen regning."
   },
-  "mo.many.part_billed": "For {n} kontingenter er en del af perioden opkrævet før. Kun resten kan stadig opkræves.",
-  "mo.many.earlier_membership": "{n} medlemmer har fået regning før i perioden, under et tidligere medlemskab.",
-  "mo.many.no_birth_date": "{n} medlemmer har ingen fødselsdato. Prisen for voksne er brugt.",
-  "mo.many.no_band": "{n} medlemmer passer ikke på noget trin i deres kontingent. Den normale pris er brugt.",
-  "mo.many.proof_ended": "{n} dokumentationer er udløbet. Den fulde pris er brugt for dem.",
-  "mo.many.turned_18": "{n} medlemmer er fyldt 18, og en anden betaler for dem.",
-  "mo.many.exception_without_reason": "{n} priser sat manuelt har ingen begrundelse.",
-  "mo.many.exception_without_fee": "{n} priser sat manuelt siger ikke, for hvilket kontingent. De bruges ikke.",
-  "mo.many.two_exceptions": "{n} medlemmer har to priser sat manuelt for ét kontingent. Den seneste er brugt.",
-  "mo.many.two_households": "{n} personer er i to husstande. Den første tæller.",
-  "mo.many.household_price_unknown": "{n} husstande beder om en pris, der ikke står i kontingentsatserne. Den billigste måde er brugt.",
-  "mo.many.nothing_to_pay": "{n} betalere betaler intet efter kontingentsatserne. Der laves ingen regning til dem.",
-  "mo.many.far_off_last": "{n} regninger er langt fra sidste gang. Efter nye kontingentsatser er det, som man kan vente.",
-  "mo.many.payer_unreachable": "Mail til {n} betalere kommer ikke længere frem. Deres regninger sendes som brev.",
-  "mo.many.mandate_ends": "{n} mandater ophører kort efter, at pengene er hævet.",
-  "mo.many.bill_too_long": "{n} regninger har for mange linjer til at blive gemt på én gang.",
+  "mo.many.part_billed": {
+    "one": "For {n} kontingent er en del af perioden opkrævet før. Kun resten kan stadig opkræves.",
+    "other": "For {n} kontingenter er en del af perioden opkrævet før. Kun resten kan stadig opkræves."
+  },
+  "mo.many.earlier_membership": {
+    "one": "{n} medlem har fået regning før i perioden, under et tidligere medlemskab.",
+    "other": "{n} medlemmer har fået regning før i perioden, under et tidligere medlemskab."
+  },
+  "mo.many.no_birth_date": {
+    "one": "{n} medlem har ingen fødselsdato. Prisen for voksne er brugt.",
+    "other": "{n} medlemmer har ingen fødselsdato. Prisen for voksne er brugt."
+  },
+  "mo.many.no_band": {
+    "one": "{n} medlem passer ikke på noget trin i sit kontingent. Den normale pris er brugt.",
+    "other": "{n} medlemmer passer ikke på noget trin i deres kontingent. Den normale pris er brugt."
+  },
+  "mo.many.proof_ended": {
+    "one": "{n} dokumentation er udløbet. Den fulde pris er brugt for den.",
+    "other": "{n} dokumentationer er udløbet. Den fulde pris er brugt for dem."
+  },
+  "mo.many.turned_18": {
+    "one": "{n} medlem er fyldt 18, og en anden betaler for vedkommende.",
+    "other": "{n} medlemmer er fyldt 18, og en anden betaler for dem."
+  },
+  "mo.many.exception_without_reason": {
+    "one": "{n} pris sat manuelt har ingen begrundelse.",
+    "other": "{n} priser sat manuelt har ingen begrundelse."
+  },
+  "mo.many.exception_without_fee": {
+    "one": "{n} pris sat manuelt siger ikke, for hvilket kontingent. Den bruges ikke.",
+    "other": "{n} priser sat manuelt siger ikke, for hvilket kontingent. De bruges ikke."
+  },
+  "mo.many.two_exceptions": {
+    "one": "{n} medlem har to priser sat manuelt for ét kontingent. Den seneste er brugt.",
+    "other": "{n} medlemmer har to priser sat manuelt for ét kontingent. Den seneste er brugt."
+  },
+  "mo.many.two_households": {
+    "one": "{n} person er i to husstande. Den første tæller.",
+    "other": "{n} personer er i to husstande. Den første tæller."
+  },
+  "mo.many.household_price_unknown": {
+    "one": "{n} husstand beder om en pris, der ikke står i kontingentsatserne. Den billigste måde er brugt.",
+    "other": "{n} husstande beder om en pris, der ikke står i kontingentsatserne. Den billigste måde er brugt."
+  },
+  "mo.many.nothing_to_pay": {
+    "one": "{n} betaler betaler intet efter kontingentsatserne. Der laves ingen regning.",
+    "other": "{n} betalere betaler intet efter kontingentsatserne. Der laves ingen regning til dem."
+  },
+  "mo.many.far_off_last": {
+    "one": "{n} regning er langt fra sidste gang. Efter nye kontingentsatser er det, som man kan vente.",
+    "other": "{n} regninger er langt fra sidste gang. Efter nye kontingentsatser er det, som man kan vente."
+  },
+  "mo.many.payer_unreachable": {
+    "one": "Mail til {n} betaler kommer ikke længere frem. Regningen sendes som brev.",
+    "other": "Mail til {n} betalere kommer ikke længere frem. Deres regninger sendes som brev."
+  },
+  "mo.many.mandate_ends": {
+    "one": "{n} mandat ophører kort efter, at pengene er hævet.",
+    "other": "{n} mandater ophører kort efter, at pengene er hævet."
+  },
+  "mo.many.bill_too_long": {
+    "one": "{n} regning har for mange linjer til at blive gemt på én gang.",
+    "other": "{n} regninger har for mange linjer til at blive gemt på én gang."
+  },
   "mo.odd.several": {
     "one": "Én",
     "other": "{n} sammen"
@@ -305,7 +353,14 @@
   "mo.stands.payer_unreachable": "får et brev, fordi mail ikke længere kommer frem.",
   "mo.stands.mandate_ends": "har givet et mandat, der snart ophører.",
   "mo.stands.bill_too_long": "har en meget lang regning.",
-  "mo.tell.line": "{a} mails med det samme, {b} breve til udskrift",
+  "mo.n.mails": {
+    "one": "{n} mail med det samme",
+    "other": "{n} mails med det samme"
+  },
+  "mo.n.letters": {
+    "one": "{n} brev til udskrift",
+    "other": "{n} breve til udskrift"
+  },
   "mo.tell.do": {
     "one": "Meld ud til {n} betaler",
     "other": "Meld ud til {n} betalere"
@@ -353,7 +408,10 @@
   "mo.after.next": "Det næste, der sker",
   "mo.after.window": "{a} til {b}",
   "mo.after.fileDo": "Lav bankfilen, og upload den.",
-  "mo.after.fileSub": "{n} debiteringer, i alt {m}. {d} er den sidste dag uden hastværk.",
+  "mo.after.fileSub": {
+    "one": "{n} debitering, {m}. {d} er den sidste dag uden hastværk.",
+    "other": "{n} debiteringer, i alt {m}. {d} er den sidste dag uden hastværk."
+  },
   "mo.after.bank": "Banken hæver debiteringerne.",
   "mo.after.bankSub": "Overførsler bør også være der til den tid.",
   "mo.after.from": "Fra {d}",
@@ -576,7 +634,10 @@
   "mo.file.written": "Bogstaver, en bank ikke kan læse: {a} skrives {b} i filen.",
   "mo.file.into": "Til foreningens konto {a}, brugt siden {y}.",
   "mo.file.firstInto": "Til foreningens konto {a}, i navnet {who}. Det er den første fil dertil, så sammenlign den en gang til.",
-  "mo.file.parts": "{n} filer, for der kan højst være {most} debiteringer i en fil.",
+  "mo.file.parts": {
+    "one": "{n} fil: der kan højst være {most} debiteringer i den.",
+    "other": "{n} filer, for der kan højst være {most} debiteringer i en fil."
+  },
   "mo.file.missing": "Foreningens egne oplysninger er ikke fuldstændige: {what}.",
   "mo.file.need.name": "kontohaveren",
   "mo.file.need.iban": "kontonummeret",
@@ -591,7 +652,10 @@
   "mo.file.changedAsk": "Sammenlign først, og sæt så kryds her.",
   "mo.file.thenFixed": "Derefter kan intet i den ændres",
   "mo.file.make": "Lav filen",
-  "mo.file.makeTwo": "Lav {n} filer",
+  "mo.file.makeTwo": {
+    "one": "Lav {n} fil",
+    "other": "Lav {n} filer"
+  },
   "mo.file.makeMore": {
     "one": "Lav en fil mere til {n} debitering",
     "other": "Lav en fil mere til {n} debiteringer"
@@ -808,8 +872,8 @@
   "mo.bank.toReturned": "Debiteringer, der kom retur",
   "mo.fits.file": "Bankfilen til {d}",
   "mo.fits.transfers": {
-    "one": "{n} overførsel for {k} regninger",
-    "other": "{n} overførsler for {k} regninger"
+    "one": "{n} overførsel for {k}",
+    "other": "{n} overførsler for {k}"
   },
   "mo.fits.rest": {
     "one": "{n} anden linje, til kassebogen",
@@ -899,7 +963,10 @@
   "mo.said.stop": "Ingen debitering og ingen mail går til denne person mere.",
   "mo.said.later": "Besluttes senere.",
   "mo.said.pay": "For {who}.",
-  "mo.said.split": "Delt på {n} regninger: {who}.",
+  "mo.said.split": {
+    "one": "For {n} regning: {who}.",
+    "other": "Delt på {n} regninger: {who}."
+  },
   "mo.said.payBack": "For {who}, og {m} betales tilbage.",
   "mo.said.onBill": "Det kommer på regningen.",
   "mo.said.clubPays": "Foreningen betaler det.",
@@ -980,8 +1047,8 @@
     "other": "{n} debiteringer kom retur og venter på dit svar."
   },
   "mo.late.sum": {
-    "one": "{n} betaler skylder {m} fra {k} regninger.",
-    "other": "{n} betalere skylder {m} fra {k} regninger."
+    "one": "{n} betaler skylder {m} fra {k}.",
+    "other": "{n} betalere skylder {m} fra {k}."
   },
   "mo.late.nobody": "Ingen er i restance.",
   "mo.late.noRun": "De første regninger forfalder, når bestyrelsen har meldt en kørsel ud.",
@@ -1015,8 +1082,9 @@
   "mo.late.lastFrom": "Påmindelse sendt. Næste skridt kommer {d}.",
   "mo.late.debitOn": "Den næste debitering er {d}.",
   "mo.late.board": "Bestyrelsen beslutter",
-  "mo.late.two": "To påmindelser om: {a}.",
-  "mo.late.also": "{b} er også åben.",
+  "mo.late.two": "To påmindelser: {a}.",
+  "mo.late.also": "Også åben: {b}.",
+  "mo.late.billOf": "regning med frist {d}",
   "mo.late.third": "En tredje ville ikke hjælpe.",
   "mo.late.wait": "Vent til en dag",
   "mo.late.boardSees": "Bestyrelsen beslutter det på denne side.",
@@ -1069,7 +1137,6 @@
   "mo.late.stays": "Debiteringen fra {who} {d} bliver, og der sendes ingen påmindelse om den.",
   "mo.late.who": "Hvem der får en",
   "mo.late.mailEach": "En mail til hver, med det samme",
-  "mo.late.mailSome": "{a} mails med det samme, {b} breve til udskrift",
   "mo.late.send": {
     "one": "Send {n} påmindelse",
     "other": "Send {n} påmindelser"

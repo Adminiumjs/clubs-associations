@@ -87,7 +87,10 @@
   "office.today.goneDone": "De er fjernet fra listerne.",
   "office.today.trainer": "{name} stopper som træner {day}.",
   "office.today.trainerOne": "En træners plads slutter {day}.",
-  "office.today.trainerSub": "{groups}, {n} personer: Fra da af kan træneren ikke længere se listen.",
+  "office.today.trainerSub": {
+    "one": "{groups}, {n} person: Fra da af kan træneren ikke længere se listen.",
+    "other": "{groups}, {n} personer: Fra da af kan træneren ikke længere se listen."
+  },
   "office.today.certNone": "{name} træner børn og har ikke vist en børneattest.",
   "office.today.certNoneMany": {
     "one": "Én træner for børn har ikke vist en børneattest.",
@@ -288,8 +291,12 @@
   },
   "office.nobody.title": "Personer, som ingen har brug for mere",
   "office.nobody.say": {
-    "one": "Én person: væk i mere end {years} år, og intet er åbent.",
-    "other": "{n} personer: væk i mere end {years} år, og intet er åbent."
+    "one": "Én person, og intet er åbent.",
+    "other": "{n} personer, og intet er åbent."
+  },
+  "office.nobody.gone": {
+    "one": "Væk i mere end et år.",
+    "other": "Væk i mere end {n} år."
   },
   "office.nobody.line": "Se først navnene igennem",
   "office.nobody.go": {
@@ -297,7 +304,10 @@
     "other": "Slet oplysninger om {n}"
   },
   "office.nobody.none": "Der er ingen på listen.",
-  "office.nobody.noneSub": "Den, der er stoppet, gemmes i {years} år. Derefter foreslår appen navnet her.",
+  "office.nobody.noneSub": {
+    "one": "Den, der er stoppet, gemmes i et år. Derefter foreslår appen navnet her.",
+    "other": "Den, der er stoppet, gemmes i {n} år. Derefter foreslår appen navnet her."
+  },
   "office.nobody.look": "Hvem der kan slettes",
   "office.nobody.member": "Nummer {no}.",
   "office.nobody.payer": "Har aldrig været medlem.",
@@ -491,7 +501,7 @@
   "office.member.struck": "Slettet {day}.",
   "office.member.excluded": "Ekskluderet {day}.",
   "office.member.left": "Stoppede {day}.",
-  "office.member.lastDay": "sidste dag",
+  "office.member.lastDay": "Sidste dag: {day}.",
   "office.member.leaving": "Stopper {day}",
   "office.member.nowNo": "Medlem igen: nummer {no}",
   "office.member.fee": "Kontingent",
@@ -839,7 +849,10 @@
   "office.cert.seenOn": "Set den",
   "office.cert.seenLater": "Den dag er ikke kommet endnu.",
   "office.cert.nextOn": "Den næste senest",
-  "office.cert.nextHint": "Højst {n} år efter børneattestens dato.",
+  "office.cert.nextHint": {
+    "one": "Højst {n} år efter børneattestens dato.",
+    "other": "Højst {n} år efter børneattestens dato."
+  },
   "office.cert.noPaper": "Giv papiret tilbage. Behold ikke en kopi eller et foto.",
   "office.cert.endTitle": "{name} arbejder ikke længere med børn",
   "office.cert.lastDuty": "Sidste dag",
@@ -939,7 +952,7 @@
   "office.look.step": "Trin 2 af 3",
   "office.look.which": "Hvilke afdelinger?",
   "office.look.tick": "Sæt kryds ved det, der passer. Priserne er for et helt år.",
-  "office.look.for": "FOR {year}",
+  "office.look.for": "for {year}",
   "office.look.goOn": "Fortsæt",
   "office.set.saved": "Gemt.",
   "office.set.need": "Det skal udfyldes.",
@@ -1068,7 +1081,10 @@
   "office.set.ibanBy": "{name} ændrede IBAN {day}.",
   "office.set.bankState": "konto, der ender på {last4}",
   "office.set.bankOpen": "ingen debiteringer endnu",
-  "office.set.lateState": "første påmindelse efter {n} dage",
+  "office.set.lateState": {
+    "one": "første påmindelse efter {n} dag",
+    "other": "første påmindelse efter {n} dage"
+  },
   "office.set.receiptsOk": "Kvitteringer kan udstedes.",
   "office.set.receiptsNot": "Kvitteringer kan ikke udstedes endnu.",
   "office.set.receiptsNotSub": "Det kræver alt ovenfor og en, der har sammenlignet teksten med skattemyndighedens egen.",

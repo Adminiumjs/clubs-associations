@@ -578,7 +578,10 @@
   "gf.back.lineReceipt": "Le reçu est retiré en même temps",
   "gf.back.receipt": "Il figure sur le reçu {n}.",
   "gf.back.receiptSub": "Celui-ci est d’abord retiré, avec votre raison. Demandez que le papier vous soit rendu.",
-  "gf.back.receiptMore": "Celui-ci est d’abord retiré, avec votre raison. Dons sur ce reçu : {n}. Il en faut un nouveau pour les autres. Demandez que le papier vous soit rendu.",
+  "gf.back.receiptMore": {
+    "one": "Celui-ci est d’abord retiré, avec votre raison. Il porte sur {n} don. Il en faut un nouveau pour les autres. Demandez que le papier vous soit rendu.",
+    "other": "Celui-ci est d’abord retiré, avec votre raison. Il porte sur {n} dons. Il en faut un nouveau pour les autres. Demandez que le papier vous soit rendu."
+  },
   "gf.back.listed": "Il est sur le relevé de la banque ({d}).",
   "gf.back.listedSub": "Ce jour compte, et il est une seule fois dans le livre.",
   "gf.back.money": "L’application ne fait bouger aucun argent. Faites le virement à votre banque.",
@@ -600,7 +603,10 @@
   "gf.issue.then": "Ensuite, imprimez-le et signez-le à la main.",
   "gf.issue.done": "Le reçu est émis.",
   "gf.notNow": "Pas maintenant",
-  "gf.together": "Dons de {year} encore sans reçu : {n}.",
+  "gf.together": {
+    "one": "{n} don de {year} n’a pas encore de reçu.",
+    "other": "{n} dons de {year} n’ont pas encore de reçu."
+  },
   "gf.together.go": "Un seul pour tous",
   "gf.no": "Aucun reçu ne peut encore être émis.",
   "gf.no.country": "Le formulaire est celui du service des impôts allemand.",

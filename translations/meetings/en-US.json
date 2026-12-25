@@ -63,18 +63,31 @@
   "gm.start.other": "Any other business",
   "gm.inThePast": "This day has passed.",
   "gm.tooLate": "Too late for {day}.",
-  "gm.tooLateSay": "Your statutes ask for {days} days. Everybody had to be invited by {last}. The first day that keeps the time is {next}.",
+  "gm.tooLateSay": {
+    "one": "Your statutes ask for one day. Everybody had to be invited by {last}. The first day that keeps the time is {next}.",
+    "other": "Your statutes ask for {n} days. Everybody had to be invited by {last}. The first day that keeps the time is {next}."
+  },
   "gm.tooLateToday": {
     "one": "Today is {today}, that is one day before. Your statutes ask for {days}. The last day to invite was {last}.",
     "other": "Today is {today}, that is {n} days before. Your statutes ask for {days}. The last day to invite was {last}."
   },
+  "gm.tooLateNow": "The meeting is today. Your statutes ask for {days} days before it. The last day to invite was {last}.",
   "gm.tooLateTonight": "{last} is the last day to invite, and the last mails would leave after midnight.",
   "gm.inviteBy": "Everybody has to be invited by {day}.",
   "gm.againBy": "Everybody has to be told by {day}.",
   "gm.motionsBy": "Motions can come in until {day}.",
-  "gm.how.whole": "{days} whole days before: neither the day of the invitation nor the day of the meeting counts.",
-  "gm.how.plain": "Counted: {days} days before the meeting.",
-  "gm.how.arrives": "A letter has to have arrived by then; the post is counted with {days} days.",
+  "gm.how.whole": {
+    "one": "One whole day before: neither the day of the invitation nor the day of the meeting counts.",
+    "other": "{n} whole days before: neither the day of the invitation nor the day of the meeting counts."
+  },
+  "gm.how.plain": {
+    "one": "Counted: one day before the meeting.",
+    "other": "Counted: {n} days before the meeting."
+  },
+  "gm.how.arrives": {
+    "one": "A letter has to have arrived by then; the post is counted with one day.",
+    "other": "A letter has to have arrived by then; the post is counted with {n} days."
+  },
   "gm.how.sent": "The day it is sent counts.",
   "gm.how.statutes": "The rules are in the settings.",
   "gm.change": "Change day or place",
@@ -138,11 +151,17 @@
     "one": "1 text missing",
     "other": "{n} texts missing"
   },
-  "gm.act.newDay": "A new day keeps the {days} days",
+  "gm.act.newDay": {
+    "one": "A new day keeps the one day",
+    "other": "A new day keeps the {n} days"
+  },
   "gm.act.moveTo": "Move to {day}",
   "gm.act.noMail": "Mails are switched off",
   "gm.act.toMails": "To the settings",
-  "gm.act.by": "By {day}, {days} days before",
+  "gm.act.by": {
+    "one": "By {day}, one day before",
+    "other": "By {day}, {n} days before"
+  },
   "gm.act.invite": {
     "one": "Invite one person",
     "other": "Invite {n} people"
@@ -151,12 +170,15 @@
   "gm.act.locked": "The mails go out at once. After that the items are locked.",
   "gm.act.lockedPost": "The letters are printed on the next page. After that the items are locked.",
   "gm.act.takes": {
-    "one": "Writing the list takes about one minute.",
+    "one": "Writing the list takes about one minute. Keep this window open; the mails then go out by themselves.",
     "other": "Writing the list takes about {n} minutes. Keep this window open; the mails then go out by themselves."
   },
-  "gm.act.mailsTake": "They leave one after the other: the last one about {n} minutes after the first.",
+  "gm.act.mailsTake": {
+    "one": "They leave one after the other: the last one about one minute after the first.",
+    "other": "They leave one after the other: the last one about {n} minutes after the first."
+  },
   "gm.act.noAddress": {
-    "one": "One person has no mail address",
+    "one": "One letter for somebody without a mail address",
     "other": "{n} letters for people without a mail address"
   },
   "gm.act.lettersOff": {
@@ -335,7 +357,10 @@
     "one": "one person without a vote",
     "other": "{n} people without a vote"
   },
-  "gm.d.enough": "Enough to decide: {n} are needed.",
+  "gm.d.enough": {
+    "one": "Enough to decide: one vote is needed.",
+    "other": "Enough to decide: {n} votes are needed."
+  },
   "gm.d.tooFew": "Too few to decide: your statutes ask for {n}.",
   "gm.d.find": "Name or number",
   "gm.d.found": {
@@ -498,8 +523,14 @@
   "gm.v.shortOf": "{yes} of {cast}",
   "gm.v.onlyAbs": "{abstained} abstained.",
   "gm.v.notFor": "For others, or nobody",
-  "gm.v.correctSayOf": "Written down were {yes} votes for {name}. They stay readable below the right count.",
-  "gm.v.beforeOf": "{name}, before: {yes} votes.",
+  "gm.v.correctSayOf": {
+    "one": "Written down was one vote for {name}. It stays readable below the right count.",
+    "other": "Written down were {n} votes for {name}. They stay readable below the right count."
+  },
+  "gm.v.beforeOf": {
+    "one": "{name}, before: one vote.",
+    "other": "{name}, before: {n} votes."
+  },
   "gm.v.hasMore": "*{name}* has more than half. *{n}* of *{cast}* are needed.",
   "gm.v.needRunoff": "Nobody has more than half: *{n}* of *{cast}* are needed. These stand again: {names}",
   "gm.v.nameAccepts": "{name} accepts",
@@ -549,8 +580,14 @@
   "gm.p.andOnline": "and online",
   "gm.p.chair": "In the chair: {name}.",
   "gm.p.writer": "Minutes: {name}.",
-  "gm.p.invited": "Invited on {day}, {ways}, {before} before, with {items} items.",
-  "gm.p.invitedTo": "Invited from {first} to {day}, {ways}, the last ones {before} before, with {items} items.",
+  "gm.p.invited": {
+    "one": "Invited on {day}, {ways}, {before} before, with one item.",
+    "other": "Invited on {day}, {ways}, {before} before, with {n} items."
+  },
+  "gm.p.invitedTo": {
+    "one": "Invited from {first} to {day}, {ways}, the last ones {before} before, with one item.",
+    "other": "Invited from {first} to {day}, {ways}, the last ones {before} before, with {n} items."
+  },
   "gm.p.came": {
     "one": "Of {votes} with a vote one was there.",
     "other": "Of {votes} with a vote {n} were there."
@@ -571,7 +608,10 @@
   "gm.p.share.two_thirds": "Two thirds of {cast} are {n}.",
   "gm.p.share.three_quarters": "Three quarters of {cast} are {n}.",
   "gm.p.numbersFor": "{name}: {yes} of {cast} votes, {abstained} abstained.",
-  "gm.p.beforeFor": "Corrected; first written down were {yes} votes.",
+  "gm.p.beforeFor": {
+    "one": "Corrected; first written down was one vote.",
+    "other": "Corrected; first written down were {n} votes."
+  },
   "gm.p.passed": "Passed.",
   "gm.p.notPassed": "Not passed.",
   "gm.p.statutes": "The change is passed.",

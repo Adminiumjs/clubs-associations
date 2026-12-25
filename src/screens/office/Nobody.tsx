@@ -53,11 +53,11 @@ export default function Nobody({ port }: ScreenProps) {
   return (
     <Office
       title={title}
-      say={list.length === 0 ? undefined : t("office.nobody.say", { n: list.length, years: ADDRESS_YEARS })}
+      say={list.length === 0 ? undefined : `${t("office.nobody.say", { n: list.length })}${gap}${t("office.nobody.gone", { n: ADDRESS_YEARS })}`}
       onBack={back}
       act={board && going.length > 0 ? <Next line={t("office.nobody.line")} onPress={() => setSure(true)}>{t("office.nobody.go", { n: going.length })}</Next> : undefined}
     >
-      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b>{gap}{t("office.nobody.noneSub", { years: ADDRESS_YEARS })}</Line></div> : (
+      {list.length === 0 ? <div className="rule col" style={{ paddingTop: 18 }}><Line icon="check"><b>{t("office.nobody.none")}</b>{gap}{t("office.nobody.noneSub", { n: ADDRESS_YEARS })}</Line></div> : (
         <Part title={t("office.nobody.look")}>
           <ul className="rows">
             {list.map((n) => {

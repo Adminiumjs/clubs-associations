@@ -151,22 +151,70 @@
     "one": "{n} member has no payer. Without one there is no bill.",
     "other": "{n} members have no payer. Without one there is no bill."
   },
-  "mo.many.part_billed": "For {n} fees a part of this time was billed before. Only what is left can still be billed.",
-  "mo.many.earlier_membership": "{n} members were billed before in this time, under an earlier membership.",
-  "mo.many.no_birth_date": "{n} members have no birth date. The price for grown-ups was taken.",
-  "mo.many.no_band": "{n} members fit no line of their fee. The regular price was taken.",
-  "mo.many.proof_ended": "{n} proofs have ended. The full price was taken for them.",
-  "mo.many.turned_18": "{n} members have turned 18 and somebody else pays for them.",
-  "mo.many.exception_without_reason": "{n} prices by hand have no reason.",
-  "mo.many.exception_without_fee": "{n} prices by hand don't say for which fee. They are not used.",
-  "mo.many.two_exceptions": "{n} members have two prices by hand for one fee. The later one was taken.",
-  "mo.many.two_households": "{n} people are in two households. The first one counts.",
-  "mo.many.household_price_unknown": "{n} households ask for a price that is not on the fee sheet. The cheapest way was taken.",
-  "mo.many.nothing_to_pay": "{n} payers pay nothing by the fee sheet. No bill is made for them.",
-  "mo.many.far_off_last": "{n} bills are far from the last time. After a new fee sheet that is what you would expect.",
-  "mo.many.payer_unreachable": "Mail to {n} payers no longer arrives. Their bills go by letter.",
-  "mo.many.mandate_ends": "{n} permissions to debit end soon after the money is collected.",
-  "mo.many.bill_too_long": "{n} bills have too many lines for one save.",
+  "mo.many.part_billed": {
+    "one": "For {n} fee a part of this time was billed before. Only what is left can still be billed.",
+    "other": "For {n} fees a part of this time was billed before. Only what is left can still be billed."
+  },
+  "mo.many.earlier_membership": {
+    "one": "{n} member was billed before in this time, under an earlier membership.",
+    "other": "{n} members were billed before in this time, under an earlier membership."
+  },
+  "mo.many.no_birth_date": {
+    "one": "{n} member has no birth date. The price for grown-ups was taken.",
+    "other": "{n} members have no birth date. The price for grown-ups was taken."
+  },
+  "mo.many.no_band": {
+    "one": "{n} member fits no line of their fee. The regular price was taken.",
+    "other": "{n} members fit no line of their fee. The regular price was taken."
+  },
+  "mo.many.proof_ended": {
+    "one": "{n} proof has ended. The full price was taken for it.",
+    "other": "{n} proofs have ended. The full price was taken for them."
+  },
+  "mo.many.turned_18": {
+    "one": "{n} member has turned 18 and somebody else pays for them.",
+    "other": "{n} members have turned 18 and somebody else pays for them."
+  },
+  "mo.many.exception_without_reason": {
+    "one": "{n} price by hand has no reason.",
+    "other": "{n} prices by hand have no reason."
+  },
+  "mo.many.exception_without_fee": {
+    "one": "{n} price by hand doesn't say for which fee. It is not used.",
+    "other": "{n} prices by hand don't say for which fee. They are not used."
+  },
+  "mo.many.two_exceptions": {
+    "one": "{n} member has two prices by hand for one fee. The later one was taken.",
+    "other": "{n} members have two prices by hand for one fee. The later one was taken."
+  },
+  "mo.many.two_households": {
+    "one": "{n} person is in two households. The first one counts.",
+    "other": "{n} people are in two households. The first one counts."
+  },
+  "mo.many.household_price_unknown": {
+    "one": "{n} household asks for a price that is not on the fee sheet. The cheapest way was taken.",
+    "other": "{n} households ask for a price that is not on the fee sheet. The cheapest way was taken."
+  },
+  "mo.many.nothing_to_pay": {
+    "one": "{n} payer pays nothing by the fee sheet. No bill is made for them.",
+    "other": "{n} payers pay nothing by the fee sheet. No bill is made for them."
+  },
+  "mo.many.far_off_last": {
+    "one": "{n} bill is far from the last time. After a new fee sheet that is what you would expect.",
+    "other": "{n} bills are far from the last time. After a new fee sheet that is what you would expect."
+  },
+  "mo.many.payer_unreachable": {
+    "one": "Mail to {n} payer no longer arrives. Their bill goes by letter.",
+    "other": "Mail to {n} payers no longer arrives. Their bills go by letter."
+  },
+  "mo.many.mandate_ends": {
+    "one": "{n} permission to debit ends soon after the money is collected.",
+    "other": "{n} permissions to debit end soon after the money is collected."
+  },
+  "mo.many.bill_too_long": {
+    "one": "{n} bill has too many lines for one save.",
+    "other": "{n} bills have too many lines for one save."
+  },
   "mo.odd.several": {
     "one": "One",
     "other": "{n} together"
@@ -305,7 +353,14 @@
   "mo.stands.payer_unreachable": "gets a letter, because mail no longer arrives.",
   "mo.stands.mandate_ends": "gave a permission to debit that ends soon.",
   "mo.stands.bill_too_long": "has a very long bill.",
-  "mo.tell.line": "{a} mails at once, {b} letters to print",
+  "mo.n.mails": {
+    "one": "{n} mail at once",
+    "other": "{n} mails at once"
+  },
+  "mo.n.letters": {
+    "one": "{n} letter to print",
+    "other": "{n} letters to print"
+  },
   "mo.tell.do": {
     "one": "Announce to {n} payer",
     "other": "Announce to {n} payers"
@@ -353,7 +408,10 @@
   "mo.after.next": "What comes next",
   "mo.after.window": "{a} to {b}",
   "mo.after.fileDo": "Make the bank file and upload it.",
-  "mo.after.fileSub": "{n} debits, together {m}. {d} is the last day without a hurry.",
+  "mo.after.fileSub": {
+    "one": "{n} debit, {m}. {d} is the last day without a hurry.",
+    "other": "{n} debits, together {m}. {d} is the last day without a hurry."
+  },
   "mo.after.bank": "The bank collects the debits.",
   "mo.after.bankSub": "Transfers should be there by then too.",
   "mo.after.from": "From {d}",
@@ -576,7 +634,10 @@
   "mo.file.written": "Letters a bank cannot read: {a} is written {b} in the file.",
   "mo.file.into": "Into the club's account {a}, used since {y}.",
   "mo.file.firstInto": "Into the club's account {a}, in the name of {who}. It is the first file that goes there, so compare it once more.",
-  "mo.file.parts": "{n} files, because a file holds {most} debits at the most.",
+  "mo.file.parts": {
+    "one": "{n} file: it holds {most} debits at the most.",
+    "other": "{n} files, because a file holds {most} debits at the most."
+  },
   "mo.file.missing": "The club's own details are not complete: {what}.",
   "mo.file.need.name": "the account holder",
   "mo.file.need.iban": "the account number",
@@ -591,7 +652,10 @@
   "mo.file.changedAsk": "Compare it first, then tick this.",
   "mo.file.thenFixed": "Then nothing in it can change",
   "mo.file.make": "Make the file",
-  "mo.file.makeTwo": "Make {n} files",
+  "mo.file.makeTwo": {
+    "one": "Make {n} file",
+    "other": "Make {n} files"
+  },
   "mo.file.makeMore": {
     "one": "Make another file for {n} debit",
     "other": "Make another file for {n} debits"
@@ -808,8 +872,8 @@
   "mo.bank.toReturned": "Debits that came back",
   "mo.fits.file": "The bank file for {d}",
   "mo.fits.transfers": {
-    "one": "{n} transfer for {k} bills",
-    "other": "{n} transfers for {k} bills"
+    "one": "{n} transfer for {k}",
+    "other": "{n} transfers for {k}"
   },
   "mo.fits.rest": {
     "one": "{n} other line, for the book",
@@ -899,7 +963,10 @@
   "mo.said.stop": "No debit and no mail goes out to this person any more.",
   "mo.said.later": "To be decided later.",
   "mo.said.pay": "For {who}.",
-  "mo.said.split": "Split over {n} bills: {who}.",
+  "mo.said.split": {
+    "one": "For {n} bill: {who}.",
+    "other": "Split over {n} bills: {who}."
+  },
   "mo.said.payBack": "For {who}, and {m} is paid back.",
   "mo.said.onBill": "It goes on the bill.",
   "mo.said.clubPays": "The club pays it.",
@@ -980,8 +1047,8 @@
     "other": "{n} debits came back and wait for your answer."
   },
   "mo.late.sum": {
-    "one": "{n} payer owes {m} from {k} bills.",
-    "other": "{n} payers owe {m} from {k} bills."
+    "one": "{n} payer owes {m} from {k}.",
+    "other": "{n} payers owe {m} from {k}."
   },
   "mo.late.nobody": "Nobody is behind.",
   "mo.late.noRun": "The first bills are due when the board has announced a run.",
@@ -1015,8 +1082,9 @@
   "mo.late.lastFrom": "Reminded. The next step comes on {d}.",
   "mo.late.debitOn": "The next debit is on {d}.",
   "mo.late.board": "The board decides",
-  "mo.late.two": "Two reminders for {a}.",
-  "mo.late.also": "{b} is open too.",
+  "mo.late.two": "Two reminders: {a}.",
+  "mo.late.also": "Open too: {b}.",
+  "mo.late.billOf": "bill due on {d}",
   "mo.late.third": "A third one would not help.",
   "mo.late.wait": "Wait until a day",
   "mo.late.boardSees": "The board decides it on this page.",
@@ -1069,7 +1137,6 @@
   "mo.late.stays": "The debit of {who} on {d} stays, and is not reminded of.",
   "mo.late.who": "Who gets one",
   "mo.late.mailEach": "One mail each, at once",
-  "mo.late.mailSome": "{a} mails at once, {b} letters to print",
   "mo.late.send": {
     "one": "Send {n} reminder",
     "other": "Send {n} reminders"

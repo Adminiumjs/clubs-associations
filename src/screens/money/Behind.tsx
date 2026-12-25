@@ -79,7 +79,7 @@ export default function Behind({ port }: ScreenProps) {
     const charges = levels.map((r) => chargeOf(club, r.level)).filter((c) => c > 0);
     const kept = who.remind.flatMap((l) => l.bills.filter((b) => b.again !== null).map((b) => ({ l, b })));
     return (
-      <MoneyPage title={title} onBack={() => setView("list")} act={<><Next line={t(papers === 0 ? "mo.late.mailEach" : "mo.late.mailSome", { a: mails, b: papers })} busy={saving.busy} icon="send" onPress={send}>{t("mo.late.send", { n: round.length })}</Next><Btn kind="quiet" onClick={() => setView("list")}>{t("common.back")}</Btn></>}>
+      <MoneyPage title={title} onBack={() => setView("list")} act={<><Next line={papers === 0 ? t("mo.late.mailEach") : [...(mails === 0 ? [] : [t("mo.n.mails", { n: mails })]), t("mo.n.letters", { n: papers })].join(comma)} busy={saving.busy} icon="send" onPress={send}>{t("mo.late.send", { n: round.length })}</Next><Btn kind="quiet" onClick={() => setView("list")}>{t("common.back")}</Btn></>}>
         <Head name={title} no={who.remind.length} icon="mail" note={t(fresh ? "mo.late.listFresh" : "mo.late.listOld", { d: until === null ? "–" : f.day(until) })}>{t("mo.late.getReminder", { n: who.remind.length })}</Head>
         {part === null ? null : <Going done={part.done} of={part.of} by={40} />}
         <Failed saving={saving} onRetry={send} />
@@ -103,7 +103,7 @@ export default function Behind({ port }: ScreenProps) {
   const theirs = who.board.length === 0 ? null : <Sect title={t("mo.late.board")}><ul className="mo-lines">{who.board.map((l) => <BoardOne key={String(l.payer["id"])} late={l} now={now} by={read.value.by} titles={titles} {...(decides ? { onWait: () => setWait(l) } : {})} />)}</ul>{!decides ? null : <p className="mut" style={{ paddingTop: 12 }}>{t("mo.late.strikes")}</p>}</Sect>;
   return (
     <MoneyPage title={title} act={act}>
-      <Head name={title} no={who.payers} {...(nobody ? { icon: "check" as const } : { icon: "landmark" as const })} note={until === null ? t("mo.late.noList") : t(until === now ? "mo.late.listToday" : "mo.late.listOld", { d: f.day(until) })}>{nobody ? t("mo.late.nobody") : rich("mo.late.sum", { n: who.payers, m: <b>{f.money(who.open / 100)}</b>, k: who.bills })}</Head>
+      <Head name={title} no={who.payers} {...(nobody ? { icon: "check" as const } : { icon: "landmark" as const })} note={until === null ? t("mo.late.noList") : t(until === now ? "mo.late.listToday" : "mo.late.listOld", { d: f.day(until) })}>{nobody ? t("mo.late.nobody") : rich("mo.late.sum", { n: who.payers, m: <b>{f.money(who.open / 100)}</b>, k: t("mo.total.bills", { n: who.bills }) })}</Head>
       <Failed saving={saving} onRetry={changed} />
       {quicker ? <Say tone="n" icon="users" title={t("mo.late.quicker")}>{t("mo.late.quickerSub")}</Say> : null}
       {sent.length === 0 ? null : <Say tone="pos" icon="check" title={t("mo.late.today", { n: new Set(sent.map((x) => String(x.payer["id"]))).size })} {...(mine && post.length > 0 && who.remind.length > 0 ? { act: <Btn icon="printer" onClick={() => setView("letters")}>{t("mo.after.print", { n: post.length })}</Btn> } : {})}>{who.next === null ? null : t("mo.late.nextFrom", { d: f.day(who.next) })}</Say>}
@@ -149,7 +149,7 @@ function BoardOne({ late, now, by, titles, onWait }: { late: Late; now: string; 
   const f = useFormat();
   const done = late.bills.filter((b) => b.level >= 2);
   const also = late.bills.filter((b) => b.level < 2);
-  const name = (b: Late["bills"][number]) => titles.get(String(b.bill["run_id"])) ?? f.dayYear(day(b.bill["due_on"])!);
+  const name = (b: Late["bills"][number]) => titles.get(String(b.bill["run_id"])) ?? t("mo.late.billOf", { d: f.dayYear(day(b.bill["due_on"])!) });
   const word = late.decided;
   const note = str(word?.["note"]);
   const counts = stands(word, now);

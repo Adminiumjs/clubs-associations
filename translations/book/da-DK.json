@@ -578,7 +578,10 @@
   "gf.back.lineReceipt": "Kvitteringen trækkes tilbage samtidig",
   "gf.back.receipt": "Den står på kvittering {n}.",
   "gf.back.receiptSub": "Den trækkes først tilbage, med din begrundelse. Bed om at få papiret igen.",
-  "gf.back.receiptMore": "Den trækkes først tilbage, med din begrundelse. Den omfatter {n} gaver, og de andre skal have en ny. Bed om at få papiret igen.",
+  "gf.back.receiptMore": {
+    "one": "Den trækkes først tilbage, med din begrundelse. Den omfatter én gave, og de andre skal have en ny. Bed om at få papiret igen.",
+    "other": "Den trækkes først tilbage, med din begrundelse. Den omfatter {n} gaver, og de andre skal have en ny. Bed om at få papiret igen."
+  },
   "gf.back.listed": "Bankens liste har den, {d}.",
   "gf.back.listedSub": "Den dag tæller, og den står én gang i kassebogen.",
   "gf.back.money": "Appen flytter ingen penge. Overfør dem hos banken.",
@@ -600,7 +603,10 @@
   "gf.issue.then": "Udskriv den derefter, og skriv under i hånden.",
   "gf.issue.done": "Kvitteringen er udstedt.",
   "gf.notNow": "Ikke nu",
-  "gf.together": "{n} gaver fra {year} har ingen kvittering endnu.",
+  "gf.together": {
+    "one": "Én gave fra {year} har ingen kvittering endnu.",
+    "other": "{n} gaver fra {year} har ingen kvittering endnu."
+  },
   "gf.together.go": "Én for dem alle",
   "gf.no": "Ingen kvittering kan udstedes endnu.",
   "gf.no.country": "Formularen er den tyske skattemyndigheds.",

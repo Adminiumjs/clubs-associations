@@ -116,6 +116,8 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const live = bills.filter((b) => b.row?.["state"] !== "cancelled");
   const post = live.filter((b) => isPost(names.people.get(b.payer)));
   const mails = payers - post.length;
+  /** "142 mails at once, 8 letters to print". */
+  const leaves = [...(mails === 0 ? [] : [t("mo.n.mails", { n: mails })]), ...(post.length === 0 ? [] : [t("mo.n.letters", { n: post.length })])].join(comma);
   const way = (w: string) => { const some = live.filter((b) => b.way === w); return { payers: some.length, total: some.reduce((n, b) => n + b.total - (b.later ?? 0), 0) }; };
   const totals = { payers: live.length, total: live.reduce((n, b) => n + b.total - (b.later ?? 0), 0), lines: 0, debit: way("debit"), transfer: way("transfer") };
   const go = (what: Doing, work: () => Promise<void>) => {
@@ -182,7 +184,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     return page({
       head: <Head name={title} no={payers} hollow note={t("mo.run.nothingMailed")}>{rich("mo.run.saved", { n: payers, m: f.money(total / 100) })}{gap}{t(alone ? "mo.run.alone" : "mo.run.askSecond")}</Head>,
       side,
-      act: !treasurer ? undefined : alone ? <><Next line={t("mo.tell.line", { a: mails, b: post.length })} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next>{dropBtn}</> : <><Next line={t("mo.run.askLine")} busy={saving.busy} onPress={() => go("asking", async () => { await readyForLook(port, id, whom === "" ? null : whom); })}>{whom === "" ? t("mo.run.ask") : t("mo.run.askWho", { who: who.get(whom) ?? "" })}</Next>{dropBtn}</>,
+      act: !treasurer ? undefined : alone ? <><Next line={leaves} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next>{dropBtn}</> : <><Next line={t("mo.run.askLine")} busy={saving.busy} onPress={() => go("asking", async () => { await readyForLook(port, id, whom === "" ? null : whom); })}>{whom === "" ? t("mo.run.ask") : t("mo.run.askWho", { who: who.get(whom) ?? "" })}</Next>{dropBtn}</>,
       children: <>{wrong}{alone ? <p>{t("mo.run.aloneSub")}</p> : <p>{t("mo.run.askSub")}</p>}{alone || !treasurer || others.length === 0 ? null : <SelectField label={t("mo.run.who")} hint={t(mailed ? "mo.run.whoHint" : "mo.run.whoHintNoMail")} value={whom} options={[{ value: "", label: t("mo.run.whoAny") }, ...others.map(([value, label]) => ({ value, label }))]} onChange={(e) => setWhom(e.target.value)} />}{decided}{alone ? ten : null}{all}</>,
     });
   if (state === "checked" && (mine || !me.can("fee_runs", "update")))
@@ -204,7 +206,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
     return page({
       head: <Head name={title} no={payers} hollow icon="eye" note={t("mo.look.madeBy", { who: maker, d: f.day(String(run["created_at"])) })}>{rich("mo.look.asked", { n: payers, m: f.money(total / 100) })}{read.before === null ? null : <> {t(total >= read.before ? "mo.look.more" : "mo.look.less", { m: f.money(read.before / 100), p: Math.round(Math.abs(total / read.before - 1) * 1000) / 10 })}</>}</Head>,
       side,
-      act: <><Next line={t("mo.tell.line", { a: mails, b: post.length })} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next><Btn wide onClick={() => setAsk("wrong")}>{t("mo.look.wrong")}</Btn></>,
+      act: <><Next line={leaves} busy={saving.busy} onPress={() => setAsk("announce")}>{t("mo.tell.do", { n: payers })}</Next><Btn wide onClick={() => setAsk("wrong")}>{t("mo.look.wrong")}</Btn></>,
       children: <>{decided}{ten}{all}</>,
     });
 

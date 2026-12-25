@@ -97,7 +97,11 @@
   "office.today.goneDone": "Na seznamech už nejsou.",
   "office.today.trainer": "{name} končí {day} jako trenér.",
   "office.today.trainerOne": "Jednomu trenérovi končí {day} jeho místo.",
-  "office.today.trainerSub": "{groups}, počet lidí: {n}. Potom už tento seznam neuvidí.",
+  "office.today.trainerSub": {
+    "one": "{groups}, {n} člověk. Potom už tento seznam neuvidí.",
+    "few": "{groups}, {n} lidé. Potom už tento seznam neuvidí.",
+    "other": "{groups}, {n} lidí. Potom už tento seznam neuvidí."
+  },
   "office.today.certNone": "{name} trénuje děti, ale výpis z rejstříku trestů zatím chybí.",
   "office.today.certNoneMany": {
     "one": "Jeden trenér dětí neukázal výpis z rejstříku trestů.",
@@ -321,9 +325,14 @@
   },
   "office.nobody.title": "Lidé, jejichž údaje už nikdo nepotřebuje",
   "office.nobody.say": {
-    "one": "Jeden člověk: odešel před více než {years} lety a nic nezbývá vyřídit.",
-    "few": "{n} lidé: odešli před více než {years} lety a nic nezbývá vyřídit.",
-    "other": "{n} lidí: odešli před více než {years} lety a nic nezbývá vyřídit."
+    "one": "Jeden člověk a nic nezbývá vyřídit.",
+    "few": "{n} lidé a nic nezbývá vyřídit.",
+    "other": "{n} lidí a nic nezbývá vyřídit."
+  },
+  "office.nobody.gone": {
+    "one": "Odchod před více než rokem.",
+    "few": "Odchod před více než {n} lety.",
+    "other": "Odchod před více než {n} lety."
   },
   "office.nobody.line": "Nejdřív projděte jména",
   "office.nobody.go": {
@@ -332,7 +341,11 @@
     "other": "Smazat údaje {n} lidí"
   },
   "office.nobody.none": "Na tomto seznamu nikdo není.",
-  "office.nobody.noneSub": "Údaje bývalých členů zůstávají uložené (počet let: {years}). Potom aplikace jméno navrhne tady.",
+  "office.nobody.noneSub": {
+    "one": "Údaje bývalých členů zůstávají uložené rok. Potom aplikace jméno navrhne tady.",
+    "few": "Údaje bývalých členů zůstávají uložené {n} roky. Potom aplikace jméno navrhne tady.",
+    "other": "Údaje bývalých členů zůstávají uložené {n} let. Potom aplikace jméno navrhne tady."
+  },
   "office.nobody.look": "Čí údaje smazat",
   "office.nobody.member": "Číslo {no}.",
   "office.nobody.payer": "Nikdy nebyl členem.",
@@ -528,7 +541,7 @@
   "office.member.struck": "Vyškrtnutí {day}",
   "office.member.excluded": "Vyloučení {day}",
   "office.member.left": "Členství skončilo {day}.",
-  "office.member.lastDay": "poslední den",
+  "office.member.lastDay": "Poslední den: {day}",
   "office.member.leaving": "Odchází {day}",
   "office.member.nowNo": "Znovu členem: číslo {no}",
   "office.member.fee": "Příspěvek",
@@ -894,7 +907,11 @@
   "office.cert.seenOn": "Viděno dne",
   "office.cert.seenLater": "Tento den teprve přijde.",
   "office.cert.nextOn": "Další výpis do",
-  "office.cert.nextHint": "Nejvýš tolik let po výpisu: {n}.",
+  "office.cert.nextHint": {
+    "one": "Nejvýš {n} rok po datu výpisu.",
+    "few": "Nejvýš {n} roky po datu výpisu.",
+    "other": "Nejvýš {n} let po datu výpisu."
+  },
   "office.cert.noPaper": "Výpis vraťte. Nenechávejte si prosím kopii ani fotku.",
   "office.cert.endTitle": "{name} už nepracuje s dětmi",
   "office.cert.lastDuty": "Poslední den",
@@ -995,7 +1012,7 @@
   "office.look.step": "Krok 2 ze 3",
   "office.look.which": "Které oddíly?",
   "office.look.tick": "Zaškrtněte, co se hodí. Ceny jsou za celý rok.",
-  "office.look.for": "NA ROK {year}",
+  "office.look.for": "na rok {year}",
   "office.look.goOn": "Pokračovat",
   "office.set.saved": "Uloženo.",
   "office.set.need": "Tohle je potřeba vyplnit.",
@@ -1124,7 +1141,11 @@
   "office.set.ibanBy": "IBAN byl změněn {day}, změna: {name}.",
   "office.set.bankState": "účet končící na {last4}",
   "office.set.bankOpen": "zatím bez inkasa",
-  "office.set.lateState": "dny do první upomínky: {n}",
+  "office.set.lateState": {
+    "one": "první upomínka po {n} dni",
+    "few": "první upomínka po {n} dnech",
+    "other": "první upomínka po {n} dnech"
+  },
   "office.set.receiptsOk": "Potvrzení můžou odcházet.",
   "office.set.receiptsNot": "Potvrzení zatím odcházet nemůžou.",
   "office.set.receiptsNotSub": "Je k tomu potřeba všechno výše a někdo, kdo znění porovnal se vzorem finančního úřadu.",

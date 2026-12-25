@@ -126,7 +126,7 @@ function Phone({ port, club, look, colour, logo }: { port: PaneProps["port"]; cl
           {departments.map((d) => <li key={String(d["id"])} className="row"><span className="grow"><Dep department={d} /></span>{price(d) === null ? null : <span className="tnum">{f.money(price(d)!)}</span>}<span className={d === ticked ? "o-box on" : "o-box"}>{d === ticked ? <Icon name="check" size={16} /> : null}</span></li>)}
         </ul>
       </div>
-      <div className="o-page-foot"><b style={{ fontSize: 14 }}>{t("office.look.for", { year: on.slice(0, 4) })}</b><p className="o-page-sum">{f.money(sum)}</p><div className="next slim"><span className="go">{t("office.look.goOn")}</span><Icon name="arrow-right" size={22} /></div></div>
+      <div className="o-page-foot"><b style={{ fontSize: 14, textTransform: "uppercase" }}>{t("office.look.for", { year: on.slice(0, 4) })}</b><p className="o-page-sum">{f.money(sum)}</p><div className="next slim"><span className="go">{t("office.look.goOn")}</span><Icon name="arrow-right" size={22} /></div></div>
     </div>
   );
 }

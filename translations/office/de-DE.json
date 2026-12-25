@@ -87,7 +87,10 @@
   "office.today.goneDone": "Ausgetragen.",
   "office.today.trainer": "{name} trainiert nur noch bis {day}.",
   "office.today.trainerOne": "Die Aufgabe einer Trainerin oder eines Trainers endet am {day}.",
-  "office.today.trainerSub": "{groups}, {n} Personen: Ab dann ist diese Liste dort nicht mehr zu sehen.",
+  "office.today.trainerSub": {
+    "one": "{groups}, {n} Person: Ab dann ist diese Liste dort nicht mehr zu sehen.",
+    "other": "{groups}, {n} Personen: Ab dann ist diese Liste dort nicht mehr zu sehen."
+  },
   "office.today.certNone": "{name} trainiert Kinder und hat noch kein Führungszeugnis gezeigt.",
   "office.today.certNoneMany": {
     "one": "Eine Person trainiert Kinder und hat noch kein Führungszeugnis gezeigt.",
@@ -288,8 +291,12 @@
   },
   "office.nobody.title": "Personen, deren Daten niemand mehr braucht",
   "office.nobody.say": {
-    "one": "Eine Person: seit mehr als {years} Jahren weg, und nichts ist offen.",
-    "other": "{n} Personen: seit mehr als {years} Jahren weg, und nichts ist offen."
+    "one": "Eine Person, und nichts ist offen.",
+    "other": "{n} Personen, und nichts ist offen."
+  },
+  "office.nobody.gone": {
+    "one": "Seit mehr als einem Jahr weg.",
+    "other": "Seit mehr als {n} Jahren weg."
   },
   "office.nobody.line": "Erst die Namen durchsehen",
   "office.nobody.go": {
@@ -297,7 +304,10 @@
     "other": "Angaben von {n} Personen löschen"
   },
   "office.nobody.none": "Auf dieser Liste steht niemand.",
-  "office.nobody.noneSub": "Wer ausgetreten ist, bleibt noch {years} Jahre gespeichert. Dann schlägt die App den Namen hier vor.",
+  "office.nobody.noneSub": {
+    "one": "Wer ausgetreten ist, bleibt noch ein Jahr gespeichert. Dann schlägt die App den Namen hier vor.",
+    "other": "Wer ausgetreten ist, bleibt noch {n} Jahre gespeichert. Dann schlägt die App den Namen hier vor."
+  },
   "office.nobody.look": "Wer gelöscht werden kann",
   "office.nobody.member": "Nummer {no}.",
   "office.nobody.payer": "War nie Mitglied.",
@@ -491,7 +501,7 @@
   "office.member.struck": "Gestrichen am {day}.",
   "office.member.excluded": "Ausgeschlossen am {day}.",
   "office.member.left": "Ausgetreten am {day}.",
-  "office.member.lastDay": "letzter Tag",
+  "office.member.lastDay": "Letzter Tag: {day}.",
   "office.member.leaving": "Geht am {day}",
   "office.member.nowNo": "Wieder Mitglied: Nummer {no}",
   "office.member.fee": "Beitrag",
@@ -839,7 +849,10 @@
   "office.cert.seenOn": "Gesehen am",
   "office.cert.seenLater": "Dieser Tag kommt erst noch.",
   "office.cert.nextOn": "Das nächste bis",
-  "office.cert.nextHint": "Höchstens {n} Jahre nach dem Datum auf dem Führungszeugnis.",
+  "office.cert.nextHint": {
+    "one": "Höchstens {n} Jahr nach dem Datum auf dem Führungszeugnis.",
+    "other": "Höchstens {n} Jahre nach dem Datum auf dem Führungszeugnis."
+  },
   "office.cert.noPaper": "Gib das Papier zurück. Bitte behalte keine Kopie und kein Foto.",
   "office.cert.endTitle": "{name} arbeitet nicht mehr mit Kindern",
   "office.cert.lastDuty": "Letzter Tag",
@@ -939,7 +952,7 @@
   "office.look.step": "Schritt 2 von 3",
   "office.look.which": "Welche Abteilungen?",
   "office.look.tick": "Wählen Sie, was passt. Die Preise gelten für ein ganzes Jahr.",
-  "office.look.for": "FÜR {year}",
+  "office.look.for": "für {year}",
   "office.look.goOn": "Weiter",
   "office.set.saved": "Gespeichert.",
   "office.set.need": "Das wird gebraucht.",
@@ -1068,7 +1081,10 @@
   "office.set.ibanBy": "{name} hat die IBAN am {day} geändert.",
   "office.set.bankState": "Konto mit der Endung {last4}",
   "office.set.bankOpen": "noch keine Lastschriften",
-  "office.set.lateState": "erste Erinnerung nach {n} Tagen",
+  "office.set.lateState": {
+    "one": "erste Erinnerung nach {n} Tag",
+    "other": "erste Erinnerung nach {n} Tagen"
+  },
   "office.set.receiptsOk": "Zuwendungsbestätigungen können ausgestellt werden.",
   "office.set.receiptsNot": "Zuwendungsbestätigungen können noch nicht ausgestellt werden.",
   "office.set.receiptsNotSub": "Dafür braucht es alle Angaben oben und jemanden, der den Wortlaut mit dem Muster des Finanzamts verglichen hat.",

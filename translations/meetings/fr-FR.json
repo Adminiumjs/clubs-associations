@@ -63,18 +63,31 @@
   "gm.start.other": "Questions diverses",
   "gm.inThePast": "Ce jour est passé.",
   "gm.tooLate": "Trop tard pour cette date : {day}",
-  "gm.tooLateSay": "Vos statuts demandent {days} jours. Tout le monde devait être convoqué au plus tard le {last}, le premier jour qui respecte le délai est le {next}",
+  "gm.tooLateSay": {
+    "one": "Vos statuts demandent {n} jour. Tout le monde devait être convoqué au plus tard le {last}, le premier jour qui respecte le délai est le {next}",
+    "other": "Vos statuts demandent {n} jours. Tout le monde devait être convoqué au plus tard le {last}, le premier jour qui respecte le délai est le {next}"
+  },
   "gm.tooLateToday": {
     "one": "Aujourd’hui, {today}, c’est {n} jour avant. Vos statuts en demandent {days}. Dernier jour pour convoquer : {last}",
     "other": "Aujourd’hui, {today}, c’est {n} jours avant. Vos statuts en demandent {days}. Dernier jour pour convoquer : {last}"
   },
+  "gm.tooLateNow": "La réunion est aujourd’hui. Délai demandé par vos statuts, en jours : {days}. Dernier jour pour convoquer : {last}",
   "gm.tooLateTonight": "Le {last} est le dernier jour pour convoquer, et les derniers e-mails partiraient après minuit.",
   "gm.inviteBy": "Convoquer tout le monde au plus tard le {day}",
   "gm.againBy": "Prévenir tout le monde au plus tard le {day}",
   "gm.motionsBy": "Dernier jour pour les motions : {day}",
-  "gm.how.whole": "{days} jours francs avant : ni le jour de la convocation ni celui de la réunion ne comptent.",
-  "gm.how.plain": "Calcul : {days} jours avant la réunion.",
-  "gm.how.arrives": "Une lettre doit être arrivée d’ici là ; la poste compte pour {days} jours.",
+  "gm.how.whole": {
+    "one": "{n} jour franc avant : ni le jour de la convocation ni celui de la réunion ne comptent.",
+    "other": "{n} jours francs avant : ni le jour de la convocation ni celui de la réunion ne comptent."
+  },
+  "gm.how.plain": {
+    "one": "Calcul : {n} jour avant la réunion.",
+    "other": "Calcul : {n} jours avant la réunion."
+  },
+  "gm.how.arrives": {
+    "one": "Une lettre doit être arrivée d’ici là ; la poste compte pour {n} jour.",
+    "other": "Une lettre doit être arrivée d’ici là ; la poste compte pour {n} jours."
+  },
   "gm.how.sent": "Le jour de l’envoi compte.",
   "gm.how.statutes": "Les règles sont dans les réglages.",
   "gm.change": "Changer le jour ou le lieu",
@@ -138,11 +151,17 @@
     "one": "{n} texte manquant",
     "other": "{n} textes manquants"
   },
-  "gm.act.newDay": "Un nouveau jour respecte les {days} jours",
+  "gm.act.newDay": {
+    "one": "Un nouveau jour respecte le délai de {n} jour",
+    "other": "Un nouveau jour respecte les {n} jours"
+  },
   "gm.act.moveTo": "Déplacer : {day}",
   "gm.act.noMail": "Les e-mails sont désactivés",
   "gm.act.toMails": "Voir les réglages",
-  "gm.act.by": "Dernier jour : {day}, {days} jours avant",
+  "gm.act.by": {
+    "one": "Dernier jour : {day}, {n} jour avant",
+    "other": "Dernier jour : {day}, {n} jours avant"
+  },
   "gm.act.invite": {
     "one": "Convoquer {n} personne",
     "other": "Convoquer {n} personnes"
@@ -154,10 +173,13 @@
     "one": "L’écriture de la liste prend environ {n} minute. Gardez cette fenêtre ouverte ; les e-mails partent ensuite tout seuls.",
     "other": "L’écriture de la liste prend environ {n} minutes. Gardez cette fenêtre ouverte ; les e-mails partent ensuite tout seuls."
   },
-  "gm.act.mailsTake": "Ils partent l’un après l’autre : le dernier environ {n} minutes après le premier.",
+  "gm.act.mailsTake": {
+    "one": "Ils partent l’un après l’autre : le dernier environ {n} minute après le premier.",
+    "other": "Ils partent l’un après l’autre : le dernier environ {n} minutes après le premier."
+  },
   "gm.act.noAddress": {
-    "one": "{n} personne sans adresse e-mail reçoit une lettre",
-    "other": "{n} personnes sans adresse e-mail reçoivent une lettre"
+    "one": "{n} lettre pour une personne sans adresse e-mail",
+    "other": "{n} lettres pour des personnes sans adresse e-mail"
   },
   "gm.act.lettersOff": {
     "one": "{n} personne prévenue par lettre",
@@ -335,7 +357,10 @@
     "one": "{n} personne sans voix",
     "other": "{n} personnes sans voix"
   },
-  "gm.d.enough": "Assez pour décider : il en faut {n}.",
+  "gm.d.enough": {
+    "one": "Assez pour décider : il faut {n} voix.",
+    "other": "Assez pour décider : il faut {n} voix."
+  },
   "gm.d.tooFew": "Trop peu pour décider : vos statuts en demandent {n}.",
   "gm.d.find": "Nom ou numéro",
   "gm.d.found": {
@@ -498,8 +523,14 @@
   "gm.v.shortOf": "{yes} sur {cast}",
   "gm.v.onlyAbs": "Abstentions : {abstained}.",
   "gm.v.notFor": "Pour d’autres, ou personne",
-  "gm.v.correctSayOf": "Il était noté : {yes} voix pour {name}. Cela reste lisible sous le bon résultat.",
-  "gm.v.beforeOf": "{name}, avant : {yes} voix.",
+  "gm.v.correctSayOf": {
+    "one": "Il était noté : {n} voix pour {name}. Cela reste lisible sous le bon résultat.",
+    "other": "Il était noté : {n} voix pour {name}. Cela reste lisible sous le bon résultat."
+  },
+  "gm.v.beforeOf": {
+    "one": "{name}, avant : {n} voix.",
+    "other": "{name}, avant : {n} voix."
+  },
   "gm.v.hasMore": "*{name}* a plus de la moitié. Il faut *{n}* voix sur *{cast}*.",
   "gm.v.needRunoff": "Personne n’a plus de la moitié : il faut *{n}* voix sur *{cast}*. Se présentent de nouveau : {names}",
   "gm.v.nameAccepts": "{name} accepte",
@@ -549,8 +580,14 @@
   "gm.p.andOnline": "et en ligne",
   "gm.p.chair": "Présidence de séance : {name}.",
   "gm.p.writer": "Secrétaire de séance : {name}.",
-  "gm.p.invited": "Convocation envoyée le {day}, {ways}, {before} avant ; points à l’ordre du jour : {items}.",
-  "gm.p.invitedTo": "Convocations envoyées du {first} au {day}, {ways}, les dernières {before} avant ; points à l’ordre du jour : {items}.",
+  "gm.p.invited": {
+    "one": "Convocation envoyée le {day}, {ways}, {before} avant, avec {n} point à l’ordre du jour.",
+    "other": "Convocation envoyée le {day}, {ways}, {before} avant, avec {n} points à l’ordre du jour."
+  },
+  "gm.p.invitedTo": {
+    "one": "Convocations envoyées du {first} au {day}, {ways}, les dernières {before} avant, avec {n} point à l’ordre du jour.",
+    "other": "Convocations envoyées du {first} au {day}, {ways}, les dernières {before} avant, avec {n} points à l’ordre du jour."
+  },
   "gm.p.came": {
     "one": "{n} voix présente sur {votes}.",
     "other": "{n} voix présentes sur {votes}."
@@ -571,7 +608,10 @@
   "gm.p.share.two_thirds": "Deux tiers de {cast}, c’est {n}.",
   "gm.p.share.three_quarters": "Trois quarts de {cast}, c’est {n}.",
   "gm.p.numbersFor": "{name} : {yes} voix sur {cast}, abstentions {abstained}.",
-  "gm.p.beforeFor": "Corrigé ; il était d’abord noté : {yes} voix.",
+  "gm.p.beforeFor": {
+    "one": "Corrigé ; il était d’abord noté : {n} voix.",
+    "other": "Corrigé ; il était d’abord noté : {n} voix."
+  },
   "gm.p.passed": "Adopté.",
   "gm.p.notPassed": "Non adopté.",
   "gm.p.statutes": "La modification est adoptée.",

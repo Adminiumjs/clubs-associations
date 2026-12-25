@@ -595,7 +595,11 @@
   "gf.back.lineReceipt": "Zároveň se zruší potvrzení",
   "gf.back.receipt": "Je na potvrzení {n}.",
   "gf.back.receiptSub": "To se nejdřív zruší, s vaším důvodem. Papír si vyžádejte zpět.",
-  "gf.back.receiptMore": "To se nejdřív zruší, s vaším důvodem. Počet darů na něm: {n}, ostatní potřebují nové. Papír si vyžádejte zpět.",
+  "gf.back.receiptMore": {
+    "one": "To se nejdřív zruší, s vaším důvodem. Na potvrzení: {n} dar, ostatní potřebují nové. Papír si vyžádejte zpět.",
+    "few": "To se nejdřív zruší, s vaším důvodem. Na potvrzení: {n} dary, ostatní potřebují nové. Papír si vyžádejte zpět.",
+    "other": "To se nejdřív zruší, s vaším důvodem. Na potvrzení: {n} darů, ostatní potřebují nové. Papír si vyžádejte zpět."
+  },
   "gf.back.listed": "Je na výpisu z banky ({d}).",
   "gf.back.listedSub": "Platí ten den a v deníku je jen jednou.",
   "gf.back.money": "Aplikace peníze neposílá. Převeďte je ve své bance.",
@@ -618,7 +622,11 @@
   "gf.issue.then": "Potom ho vytiskněte a ručně podepište.",
   "gf.issue.done": "Potvrzení je vystavené.",
   "gf.notNow": "Teď ne",
-  "gf.together": "Dary z roku {year} zatím bez potvrzení: {n}.",
+  "gf.together": {
+    "one": "{n} dar z roku {year} zatím nemá potvrzení.",
+    "few": "{n} dary z roku {year} zatím nemají potvrzení.",
+    "other": "{n} darů z roku {year} zatím nemá potvrzení."
+  },
   "gf.together.go": "Jedno za všechny",
   "gf.no": "Zatím nelze vystavit žádné potvrzení.",
   "gf.no.country": "Formulář je pro německý finanční úřad.",

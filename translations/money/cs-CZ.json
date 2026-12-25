@@ -167,26 +167,90 @@
   "mo.odd.mandate_ends": "{first}: mandát končí {d}, možná dřív, než bude potřeba inkaso opakovat.",
   "mo.odd.bill_too_long": "{who}: výzva má na jedno uložení příliš mnoho položek. Některým členům určete jiného plátce.",
   "mo.many.no_payer": {
-    "one": "{n} člen nemá plátce. Bez něj výzva nevznikne.",
-    "few": "{n} členové nemají plátce. Bez něj výzva nevznikne.",
-    "other": "{n} členů nemá plátce. Bez něj výzva nevznikne."
+    "one": "Bez plátce: {n} člen. Bez něj výzva nevznikne.",
+    "few": "Bez plátce: {n} členové. Bez něj výzva nevznikne.",
+    "other": "Bez plátce: {n} členů. Bez něj výzva nevznikne."
   },
-  "mo.many.part_billed": "Část tohoto období už byla předepsaná, počet příspěvků: {n}. Předepsat jde jen zbytek.",
-  "mo.many.earlier_membership": "V tomto období už předepsáno v rámci dřívějšího členství, počet členů: {n}.",
-  "mo.many.no_birth_date": "Bez data narození, počet členů: {n}. Počítá se cena pro dospělé.",
-  "mo.many.no_band": "Žádný řádek se nehodí, počet členů: {n}. Počítá se běžná cena.",
-  "mo.many.proof_ended": "Doklady po platnosti: {n}. Počítá se plná cena.",
-  "mo.many.turned_18": "Je jim už 18 a platí za ně někdo jiný, počet členů: {n}.",
-  "mo.many.exception_without_reason": "Ručně nastavené ceny bez důvodu: {n}.",
-  "mo.many.exception_without_fee": "Ručně nastavené ceny bez uvedení příspěvku: {n}. Nepoužijí se.",
-  "mo.many.two_exceptions": "Dvě ručně nastavené ceny pro jeden příspěvek, počet členů: {n}. Použila se novější.",
-  "mo.many.two_households": "Ve dvou domácnostech, počet lidí: {n}. Počítá se první.",
-  "mo.many.household_price_unknown": "Domácnosti s cenou, která v sazebníku není: {n}. Použil se nejlevnější výpočet.",
-  "mo.many.nothing_to_pay": "Podle sazebníku nic neplatí, počet plátců: {n}. Výzva se jim nevytvoří.",
-  "mo.many.far_off_last": "Výzvy, které se od minula hodně liší: {n}. Po novém sazebníku se to dá čekat.",
-  "mo.many.payer_unreachable": "E-maily už nedocházejí, počet plátců: {n}. Jejich výzvy půjdou poštou.",
-  "mo.many.mandate_ends": "Mandáty, které skončí brzy po inkasu: {n}.",
-  "mo.many.bill_too_long": "Výzvy, které mají na jedno uložení příliš mnoho položek: {n}.",
+  "mo.many.part_billed": {
+    "one": "Část tohoto období už byla předepsaná: {n} příspěvek. Předepsat jde jen zbytek.",
+    "few": "Část tohoto období už byla předepsaná: {n} příspěvky. Předepsat jde jen zbytek.",
+    "other": "Část tohoto období už byla předepsaná: {n} příspěvků. Předepsat jde jen zbytek."
+  },
+  "mo.many.earlier_membership": {
+    "one": "V tomto období už předepsáno v rámci dřívějšího členství: {n} člen.",
+    "few": "V tomto období už předepsáno v rámci dřívějšího členství: {n} členové.",
+    "other": "V tomto období už předepsáno v rámci dřívějšího členství: {n} členů."
+  },
+  "mo.many.no_birth_date": {
+    "one": "Bez data narození: {n} člen. Počítá se cena pro dospělé.",
+    "few": "Bez data narození: {n} členové. Počítá se cena pro dospělé.",
+    "other": "Bez data narození: {n} členů. Počítá se cena pro dospělé."
+  },
+  "mo.many.no_band": {
+    "one": "Žádný řádek se nehodí: {n} člen. Počítá se běžná cena.",
+    "few": "Žádný řádek se nehodí: {n} členové. Počítá se běžná cena.",
+    "other": "Žádný řádek se nehodí: {n} členů. Počítá se běžná cena."
+  },
+  "mo.many.proof_ended": {
+    "one": "Po platnosti: {n} doklad. Počítá se plná cena.",
+    "few": "Po platnosti: {n} doklady. Počítá se plná cena.",
+    "other": "Po platnosti: {n} dokladů. Počítá se plná cena."
+  },
+  "mo.many.turned_18": {
+    "one": "Už je jim 18 a platí za ně někdo jiný: {n} člen.",
+    "few": "Už je jim 18 a platí za ně někdo jiný: {n} členové.",
+    "other": "Už je jim 18 a platí za ně někdo jiný: {n} členů."
+  },
+  "mo.many.exception_without_reason": {
+    "one": "Ručně nastaveno bez důvodu: {n} cena.",
+    "few": "Ručně nastaveno bez důvodu: {n} ceny.",
+    "other": "Ručně nastaveno bez důvodu: {n} cen."
+  },
+  "mo.many.exception_without_fee": {
+    "one": "Ručně nastaveno bez uvedení příspěvku: {n} cena. Nepoužije se.",
+    "few": "Ručně nastaveno bez uvedení příspěvku: {n} ceny. Nepoužije se.",
+    "other": "Ručně nastaveno bez uvedení příspěvku: {n} cen. Nepoužije se."
+  },
+  "mo.many.two_exceptions": {
+    "one": "Dvě ručně nastavené ceny pro jeden příspěvek: {n} člen. Použila se novější.",
+    "few": "Dvě ručně nastavené ceny pro jeden příspěvek: {n} členové. Použila se novější.",
+    "other": "Dvě ručně nastavené ceny pro jeden příspěvek: {n} členů. Použila se novější."
+  },
+  "mo.many.two_households": {
+    "one": "Ve dvou domácnostech: {n} člověk. Počítá se první.",
+    "few": "Ve dvou domácnostech: {n} lidé. Počítá se první.",
+    "other": "Ve dvou domácnostech: {n} lidí. Počítá se první."
+  },
+  "mo.many.household_price_unknown": {
+    "one": "Cena, která v sazebníku není: {n} domácnost. Použil se nejlevnější výpočet.",
+    "few": "Cena, která v sazebníku není: {n} domácnosti. Použil se nejlevnější výpočet.",
+    "other": "Cena, která v sazebníku není: {n} domácností. Použil se nejlevnější výpočet."
+  },
+  "mo.many.nothing_to_pay": {
+    "one": "Podle sazebníku bez platby: {n} plátce. Výzva se nevytvoří.",
+    "few": "Podle sazebníku bez platby: {n} plátci. Výzva se nevytvoří.",
+    "other": "Podle sazebníku bez platby: {n} plátců. Výzva se nevytvoří."
+  },
+  "mo.many.far_off_last": {
+    "one": "Velký rozdíl proti minule: {n} výzva. Po novém sazebníku se to dá čekat.",
+    "few": "Velký rozdíl proti minule: {n} výzvy. Po novém sazebníku se to dá čekat.",
+    "other": "Velký rozdíl proti minule: {n} výzev. Po novém sazebníku se to dá čekat."
+  },
+  "mo.many.payer_unreachable": {
+    "one": "E-maily už nedocházejí: {n} plátce. Výzvy půjdou poštou.",
+    "few": "E-maily už nedocházejí: {n} plátci. Výzvy půjdou poštou.",
+    "other": "E-maily už nedocházejí: {n} plátců. Výzvy půjdou poštou."
+  },
+  "mo.many.mandate_ends": {
+    "one": "Konec brzy po inkasu: {n} mandát.",
+    "few": "Konec brzy po inkasu: {n} mandáty.",
+    "other": "Konec brzy po inkasu: {n} mandátů."
+  },
+  "mo.many.bill_too_long": {
+    "one": "Příliš mnoho položek na jedno uložení: {n} výzva.",
+    "few": "Příliš mnoho položek na jedno uložení: {n} výzvy.",
+    "other": "Příliš mnoho položek na jedno uložení: {n} výzev."
+  },
   "mo.odd.several": {
     "one": "Jeden",
     "few": "{n} dohromady",
@@ -334,7 +398,16 @@
   "mo.stands.payer_unreachable": "dostane dopis, protože e-maily už nedocházejí.",
   "mo.stands.mandate_ends": "má mandát, který brzy končí.",
   "mo.stands.bill_too_long": "má velmi dlouhou výzvu.",
-  "mo.tell.line": "e-maily hned: {a}, dopisy k tisku: {b}",
+  "mo.n.mails": {
+    "one": "{n} e-mail hned",
+    "few": "{n} e-maily hned",
+    "other": "{n} e-mailů hned"
+  },
+  "mo.n.letters": {
+    "one": "{n} dopis k tisku",
+    "few": "{n} dopisy k tisku",
+    "other": "{n} dopisů k tisku"
+  },
   "mo.tell.do": {
     "one": "Oznámit {n} plátci",
     "few": "Oznámit {n} plátcům",
@@ -389,7 +462,11 @@
   "mo.after.next": "Co bude dál",
   "mo.after.window": "{a} až {b}",
   "mo.after.fileDo": "Vytvořit soubor pro banku a nahrát ho.",
-  "mo.after.fileSub": "Počet inkas: {n}, celkem {m}. {d} je poslední den, kdy se to dá stihnout v klidu.",
+  "mo.after.fileSub": {
+    "one": "{n} inkaso, {m}. {d} je poslední den, kdy se to dá stihnout v klidu.",
+    "few": "{n} inkasa, celkem {m}. {d} je poslední den, kdy se to dá stihnout v klidu.",
+    "other": "{n} inkas, celkem {m}. {d} je poslední den, kdy se to dá stihnout v klidu."
+  },
   "mo.after.bank": "Banka provede inkasa.",
   "mo.after.bankSub": "Do té doby by měly dorazit i převody.",
   "mo.after.from": "Od {d}",
@@ -634,7 +711,11 @@
   "mo.file.written": "Písmena, která banka nepřečte: {a} se v souboru píše {b}.",
   "mo.file.into": "Na účet spolku {a}, používaný od roku {y}.",
   "mo.file.firstInto": "Na účet spolku {a}, majitel {who}. Je to první soubor na tento účet, proto ho ještě jednou porovnejte.",
-  "mo.file.parts": "Počet souborů: {n}, protože do jednoho se vejde nejvýš tolik inkas: {most}.",
+  "mo.file.parts": {
+    "one": "{n} soubor, vejde se do něj nejvýš {most} inkas.",
+    "few": "{n} soubory, protože do jednoho se vejde nejvýš {most} inkas.",
+    "other": "{n} souborů, protože do jednoho se vejde nejvýš {most} inkas."
+  },
   "mo.file.missing": "Údaje spolku nejsou úplné, chybí: {what}.",
   "mo.file.need.name": "majitel účtu",
   "mo.file.need.iban": "číslo účtu",
@@ -649,7 +730,11 @@
   "mo.file.changedAsk": "Nejdřív porovnejte, pak zaškrtněte.",
   "mo.file.thenFixed": "Pak se v něm nic nezmění",
   "mo.file.make": "Vytvořit soubor",
-  "mo.file.makeTwo": "Vytvořit soubory ({n})",
+  "mo.file.makeTwo": {
+    "one": "Vytvořit {n} soubor",
+    "few": "Vytvořit {n} soubory",
+    "other": "Vytvořit {n} souborů"
+  },
   "mo.file.makeMore": {
     "one": "Vytvořit další soubor pro {n} inkaso",
     "few": "Vytvořit další soubor pro {n} inkasa",
@@ -897,9 +982,9 @@
   "mo.bank.toReturned": "Vrácená inkasa",
   "mo.fits.file": "Soubor pro banku na {d}",
   "mo.fits.transfers": {
-    "one": "{n} převod, výzvy: {k}",
-    "few": "{n} převody, výzvy: {k}",
-    "other": "{n} převodů, výzvy: {k}"
+    "one": "{n} převod ({k})",
+    "few": "{n} převody ({k})",
+    "other": "{n} převodů ({k})"
   },
   "mo.fits.rest": {
     "one": "{n} další řádek do deníku",
@@ -991,7 +1076,11 @@
   "mo.said.stop": "Tomuto člověku už neodejde žádné inkaso ani e-mail.",
   "mo.said.later": "Rozhodne se později.",
   "mo.said.pay": "Za: {who}.",
-  "mo.said.split": "Rozděleno na výzvy ({n}): {who}.",
+  "mo.said.split": {
+    "one": "Pro {n} výzvu: {who}.",
+    "few": "Rozděleno na {n} výzvy: {who}.",
+    "other": "Rozděleno na {n} výzev: {who}."
+  },
   "mo.said.payBack": "Za: {who}. Vrátí se {m}.",
   "mo.said.onBill": "Připočte se to k výzvě.",
   "mo.said.clubPays": "Zaplatí to spolek.",
@@ -1075,9 +1164,9 @@
     "other": "{n} inkas se vrátilo a čeká na vaši odpověď."
   },
   "mo.late.sum": {
-    "one": "{n} plátce dluží {m}, výzvy: {k}.",
-    "few": "{n} plátci dluží {m}, výzvy: {k}.",
-    "other": "{n} plátců dluží {m}, výzvy: {k}."
+    "one": "{n} plátce dluží {m} ({k}).",
+    "few": "{n} plátci dluží {m} ({k}).",
+    "other": "{n} plátců dluží {m} ({k})."
   },
   "mo.late.nobody": "Nikdo není po splatnosti.",
   "mo.late.noRun": "První výzvy budou splatné, až výbor oznámí předpis.",
@@ -1116,6 +1205,7 @@
   "mo.late.board": "Rozhoduje výbor",
   "mo.late.two": "Dvě upomínky: {a}.",
   "mo.late.also": "Nezaplaceno je také: {b}.",
+  "mo.late.billOf": "výzva splatná {d}",
   "mo.late.third": "Třetí by nepomohla.",
   "mo.late.wait": "Počkat do určitého dne",
   "mo.late.boardSees": "Výbor o tom rozhoduje na této stránce.",
@@ -1169,7 +1259,6 @@
   "mo.late.stays": "Inkaso {d} zůstává a neupomíná se: {who}.",
   "mo.late.who": "Kdo ji dostane",
   "mo.late.mailEach": "Každému jeden e-mail, hned",
-  "mo.late.mailSome": "e-maily hned: {a}, dopisy k tisku: {b}",
   "mo.late.send": {
     "one": "Poslat {n} upomínku",
     "few": "Poslat {n} upomínky",

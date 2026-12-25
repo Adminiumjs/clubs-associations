@@ -66,7 +66,7 @@ function MeetingFacts({ port, meeting }: { port: StaffPort; meeting: Row }) {
 /** How the last day was worked out, in one sentence. */
 export function HowCounted({ rules, letters }: { rules: CallRules; letters: boolean }) {
   const { t, gap } = useI18n();
-  return <Rule>{t(rules.clear ? "gm.how.whole" : "gm.how.plain", { days: rules.days })}{letters ? `${gap}${t(rules.arrives ? "gm.how.arrives" : "gm.how.sent", { days: rules.postDays })}` : ""}{gap}{t("gm.how.statutes")}</Rule>;
+  return <Rule>{t(rules.clear ? "gm.how.whole" : "gm.how.plain", { n: rules.days })}{letters ? `${gap}${t(rules.arrives ? "gm.how.arrives" : "gm.how.sent", { n: rules.postDays })}` : ""}{gap}{t("gm.how.statutes")}</Rule>;
 }
 
 // ── before anybody was told ──
@@ -106,9 +106,9 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
     : open > 0 ? <Next icon="arrow-down" line={t("gm.act.questions")} onPress={() => scrollTo("gm-questions")}>{t("gm.act.left", { n: open })}</Next>
     : items.length === 0 ? <Next icon="plus" line={t("gm.act.noItems")} onPress={() => setEdit("new")}>{t("gm.addItem")}</Next>
     : missing.length > 0 ? <Next icon="arrow-down" line={t("gm.act.wording")} onPress={() => scrollTo("gm-items")}>{t("gm.act.texts", { n: missing.length })}</Next>
-    : plan.move !== null ? <Next busy={saving.busy} line={t("gm.act.newDay", { days: rules.call.days })} onPress={shift}>{t("gm.act.moveTo", { day: f.dayMonth(plan.move) })}</Next>
+    : plan.move !== null ? <Next busy={saving.busy} line={t("gm.act.newDay", { n: rules.call.days })} onPress={shift}>{t("gm.act.moveTo", { day: f.dayMonth(plan.move) })}</Next>
     : !read.mails && plan.mails > 0 ? (settings ? <NextTo href={hrefOf("settings", "mails")} onGo={() => goStaff("settings", "mails")} line={t("gm.act.noMail")}>{t("gm.act.toMails")}</NextTo> : undefined)
-    : <Next busy={saving.busy} line={rich("gm.act.by", { day, days: rules.call.days })} onPress={go}>{t("gm.act.invite", { n: all })}</Next>;
+    : <Next busy={saving.busy} line={rich("gm.act.by", { day, n: rules.call.days })} onPress={go}>{t("gm.act.invite", { n: all })}</Next>;
   const under = open > 0 || (!read.mails && plan.mails > 0) || items.length === 0 || missing.length > 0 || plan.move !== null || !may ? null : (
     <>
       {plan.last.mail !== null && plan.last.post !== null && plan.last.mail !== plan.last.post ? <p>{rich("gm.act.twoDays", { post: <b><Day>{f.day(plan.last.post)}</Day></b>, mail: <b><Day>{f.day(plan.last.mail)}</Day></b> })}</p> : null}
@@ -125,7 +125,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
       <Trouble saving={saving}>{saving.error instanceof Refusal ? t(`gm.refused.${saving.error.why}`) : undefined}</Trouble>
       {read.list.length > 0 && !saving.busy ? <Say tone="warn" icon="hourglass">{t("gm.half", { done: read.list.length, of: all })}</Say> : null}
       {open > 0 ? <Questions port={port} rules={rules} may={settings} /> : plan.move !== null ? (
-        <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(plan.day) })}>{left < 0 ? t("gm.inThePast") : plan.midnight ? rich("gm.tooLateTonight", { last: day }) : rich("gm.tooLateToday", { today: <Day>{f.day(plan.today)}</Day>, n: left, days: rules.call.days, last: day })}</Say>
+        <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(plan.day) })}>{left < 0 ? t("gm.inThePast") : plan.midnight ? rich("gm.tooLateTonight", { last: day }) : left === 0 ? rich("gm.tooLateNow", { days: rules.call.days, last: day }) : rich("gm.tooLateToday", { today: <Day>{f.day(plan.today)}</Day>, n: left, days: rules.call.days, last: day })}</Say>
       ) : !read.mails && plan.mails > 0 ? <Say tone="warn" icon="mail-x" title={t("gm.mailsOff")}>{t(settings ? "gm.mailsOffSay" : "gm.mailsOffBoard")}</Say> : null}
       {open === 0 && plan.unknown.length > 0 ? <Say tone="info" icon="circle-help" title={t("gm.unknown", { n: plan.unknown.length })}>{t("gm.unknownSay", { names: list(plan.unknown.slice(0, 4).map((l) => str(people.get(String(l.member["person_id"]))?.["name"]) ?? "–")) })}{plan.unknown.length > 4 ? `${gap}${t("gm.andMore", { n: plan.unknown.length - 4 })}` : ""}</Say> : null}
       <Agenda port={port} items={items} edit={may && !saving.busy} onEdit={setEdit} />

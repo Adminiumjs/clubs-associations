@@ -150,7 +150,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
         ) : <p className="gm-asked"><bdi>{str(main["question"])}</bdi></p>}
         {item["kind"] === "statutes" ? <><Quotes item={item} />{won === undefined ? null : <p className="mut">{t("gm.v.register")}</p>}</> : null}
         {yes(main["by_ballot"]) ? <p className="mut">{t("gm.v.wasSecret")}</p> : null}
-        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), yes: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : `${gap}${str(r["correct_why"])!}`}</li>; })}</ul>}
+        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), n: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : `${gap}${str(r["correct_why"])!}`}</li>; })}</ul>}
       </div>
       {election && won !== undefined ? <Accepts row={won} name={nameOf(won)} busy={saving.busy} onSay={(v) => accept(won, v)} /> : null}
       {own.some((r) => roundOf(r) < last) ? <Sect small title={t("gm.v.earlier")}><ul className="rows rule">{own.filter((r) => roundOf(r) < last).map((r) => <li key={String(r["id"])} className="row wrap"><span className="grow"><bdi>{str(r["question"])}</bdi></span><b>{rivals(r, own) ? t("gm.v.votes", { n: countIn(r).yes }) : lineOf(t, countIn(r))}</b></li>)}</ul></Sect> : null}
@@ -200,7 +200,7 @@ export function Correct({ port, rules, item, result, rival, onClose }: { port: D
   return (
     <Ask title={t("gm.v.correct")} go={t("gm.v.correctGo")} saving={saving} off={fault !== null || same || why.trim() === ""} onGo={go} onClose={onClose}>
       {saving.error instanceof TooMany ? <Say tone="danger" icon="circle-x">{t("gm.v.over", { all: (typed.yes ?? 0) + (typed.no ?? 0) + (typed.abstained ?? 0), n: saving.error.here })}</Say> : saving.error instanceof Already ? <Say tone="warn" icon="users-round">{t("gm.v.already", { count: lineOf(t, countIn(saving.error.row)) })}</Say> : null}
-      <p>{rival === null ? t("gm.v.correctSay", { yes: was.yes, no: was.no, abstained: was.abstained }) : t("gm.v.correctSayOf", { name: rival, yes: was.yes })}</p>
+      <p>{rival === null ? t("gm.v.correctSay", { yes: was.yes, no: was.no, abstained: was.abstained }) : t("gm.v.correctSayOf", { name: rival, n: was.yes })}</p>
       <div className="gm-digits">{(["yes", "no", "abstained"] as const).map((k) => <DigitField key={k} label={rival === null || k === "abstained" ? t(`gm.v.${k}`) : k === "yes" ? rival : t("gm.v.notFor")} value={v[k]} onChange={(x) => setV((old) => ({ ...old, [k]: x }))} />)}</div>
       {fault === "over" ? <p className="bad">{t("gm.v.over", { all: typed.yes! + typed.no! + typed.abstained!, n: here ?? 0 })}</p> : fault === null ? <p>{t(isPassed(needsIn(result), typed as Count, yes(result["abstentions"])) ? "gm.v.isPassed" : "gm.v.isNot")}</p> : null}
       <TextArea label={t("gm.v.correctWhy")} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} />

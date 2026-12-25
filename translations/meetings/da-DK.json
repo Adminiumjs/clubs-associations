@@ -63,18 +63,31 @@
   "gm.start.other": "Eventuelt",
   "gm.inThePast": "Den dag er forbi.",
   "gm.tooLate": "For sent til {day}.",
-  "gm.tooLateSay": "Jeres vedtægter kræver {days} dage. Alle skulle være indkaldt senest {last}. Den første dag, der overholder fristen, er {next}.",
+  "gm.tooLateSay": {
+    "one": "Jeres vedtægter kræver én dag. Alle skulle være indkaldt senest {last}. Den første dag, der overholder fristen, er {next}.",
+    "other": "Jeres vedtægter kræver {n} dage. Alle skulle være indkaldt senest {last}. Den første dag, der overholder fristen, er {next}."
+  },
   "gm.tooLateToday": {
     "one": "I dag er det {today}, altså én dag før. Jeres vedtægter kræver {days}. Den sidste dag at indkalde var {last}.",
     "other": "I dag er det {today}, altså {n} dage før. Jeres vedtægter kræver {days}. Den sidste dag at indkalde var {last}."
   },
+  "gm.tooLateNow": "Mødet er i dag. Jeres vedtægter kræver {days} dage før. Den sidste dag at indkalde var {last}.",
   "gm.tooLateTonight": "{last} er den sidste dag at indkalde, og de sidste mails ville først blive sendt efter midnat.",
   "gm.inviteBy": "Alle skal være indkaldt senest {day}.",
   "gm.againBy": "Alle skal have besked senest {day}.",
   "gm.motionsBy": "Forslag kan komme ind til {day}.",
-  "gm.how.whole": "{days} hele dage før: hverken indkaldelsesdagen eller mødedagen tæller med.",
-  "gm.how.plain": "Regnet sådan: {days} dage før mødet.",
-  "gm.how.arrives": "Et brev skal være nået frem til den tid; posten regnes med {days} dage.",
+  "gm.how.whole": {
+    "one": "Én hel dag før: hverken indkaldelsesdagen eller mødedagen tæller med.",
+    "other": "{n} hele dage før: hverken indkaldelsesdagen eller mødedagen tæller med."
+  },
+  "gm.how.plain": {
+    "one": "Regnet sådan: én dag før mødet.",
+    "other": "Regnet sådan: {n} dage før mødet."
+  },
+  "gm.how.arrives": {
+    "one": "Et brev skal være nået frem til den tid; posten regnes med én dag.",
+    "other": "Et brev skal være nået frem til den tid; posten regnes med {n} dage."
+  },
   "gm.how.sent": "Dagen, den sendes, tæller.",
   "gm.how.statutes": "Reglerne står i indstillingerne.",
   "gm.change": "Ret dag eller sted",
@@ -138,11 +151,17 @@
     "one": "1 tekst mangler",
     "other": "{n} tekster mangler"
   },
-  "gm.act.newDay": "En ny dag overholder de {days} dage",
+  "gm.act.newDay": {
+    "one": "En ny dag overholder fristen på én dag",
+    "other": "En ny dag overholder de {n} dage"
+  },
   "gm.act.moveTo": "Flyt til {day}",
   "gm.act.noMail": "Mails er slået fra",
   "gm.act.toMails": "Til indstillingerne",
-  "gm.act.by": "Senest {day}, {days} dage før",
+  "gm.act.by": {
+    "one": "Senest {day}, én dag før",
+    "other": "Senest {day}, {n} dage før"
+  },
   "gm.act.invite": {
     "one": "Indkald én person",
     "other": "Indkald {n} personer"
@@ -151,12 +170,15 @@
   "gm.act.locked": "Mailene sendes med det samme. Derefter er punkterne låst.",
   "gm.act.lockedPost": "Brevene udskrives på næste side. Derefter er punkterne låst.",
   "gm.act.takes": {
-    "one": "Det tager cirka ét minut at skrive listen.",
+    "one": "Det tager cirka ét minut at skrive listen. Lad vinduet være åbent; mailene sendes så af sig selv.",
     "other": "Det tager cirka {n} minutter at skrive listen. Lad vinduet være åbent; mailene sendes så af sig selv."
   },
-  "gm.act.mailsTake": "De sendes én efter én: den sidste cirka {n} minutter efter den første.",
+  "gm.act.mailsTake": {
+    "one": "De sendes én efter én: den sidste cirka ét minut efter den første.",
+    "other": "De sendes én efter én: den sidste cirka {n} minutter efter den første."
+  },
   "gm.act.noAddress": {
-    "one": "Én person har ingen mailadresse",
+    "one": "Ét brev til en person uden mailadresse",
     "other": "{n} breve til personer uden mailadresse"
   },
   "gm.act.lettersOff": {
@@ -335,7 +357,10 @@
     "one": "én person uden stemme",
     "other": "{n} personer uden stemme"
   },
-  "gm.d.enough": "Beslutningsdygtigt: {n} er nødvendige.",
+  "gm.d.enough": {
+    "one": "Beslutningsdygtigt: én stemme er nødvendig.",
+    "other": "Beslutningsdygtigt: {n} stemmer er nødvendige."
+  },
   "gm.d.tooFew": "Ikke beslutningsdygtigt: jeres vedtægter kræver {n}.",
   "gm.d.find": "Navn eller nummer",
   "gm.d.found": {
@@ -498,8 +523,14 @@
   "gm.v.shortOf": "{yes} af {cast}",
   "gm.v.onlyAbs": "{abstained} hverken for eller imod.",
   "gm.v.notFor": "På andre eller ingen",
-  "gm.v.correctSayOf": "Noteret var {yes} stemmer på {name}. De kan stadig læses under den rigtige optælling.",
-  "gm.v.beforeOf": "{name}, før: {yes} stemmer.",
+  "gm.v.correctSayOf": {
+    "one": "Noteret var én stemme på {name}. Den kan stadig læses under den rigtige optælling.",
+    "other": "Noteret var {n} stemmer på {name}. De kan stadig læses under den rigtige optælling."
+  },
+  "gm.v.beforeOf": {
+    "one": "{name}, før: én stemme.",
+    "other": "{name}, før: {n} stemmer."
+  },
   "gm.v.hasMore": "*{name}* har mere end halvdelen. *{n}* af *{cast}* er nødvendige.",
   "gm.v.needRunoff": "Ingen har mere end halvdelen: *{n}* af *{cast}* er nødvendige. Disse stiller op igen: {names}",
   "gm.v.nameAccepts": "{name} tager imod valget",
@@ -549,8 +580,14 @@
   "gm.p.andOnline": "og online",
   "gm.p.chair": "Dirigent: {name}.",
   "gm.p.writer": "Referent: {name}.",
-  "gm.p.invited": "Indkaldt {day}, {ways}, {before} før. Punkter på dagsordenen: {items}.",
-  "gm.p.invitedTo": "Indkaldt fra {first} til {day}, {ways}, de sidste {before} før. Punkter på dagsordenen: {items}.",
+  "gm.p.invited": {
+    "one": "Indkaldt {day}, {ways}, {before} før, med ét punkt på dagsordenen.",
+    "other": "Indkaldt {day}, {ways}, {before} før, med {n} punkter på dagsordenen."
+  },
+  "gm.p.invitedTo": {
+    "one": "Indkaldt fra {first} til {day}, {ways}, de sidste {before} før, med ét punkt på dagsordenen.",
+    "other": "Indkaldt fra {first} til {day}, {ways}, de sidste {before} før, med {n} punkter på dagsordenen."
+  },
   "gm.p.came": {
     "one": "Af {votes} med stemmeret var én der.",
     "other": "Af {votes} med stemmeret var {n} der."
@@ -571,7 +608,10 @@
   "gm.p.share.two_thirds": "To tredjedele af {cast} er {n}.",
   "gm.p.share.three_quarters": "Tre fjerdedele af {cast} er {n}.",
   "gm.p.numbersFor": "{name}: {yes} af {cast} stemmer, hverken for eller imod {abstained}.",
-  "gm.p.beforeFor": "Rettet; først noteret var {yes} stemmer.",
+  "gm.p.beforeFor": {
+    "one": "Rettet; først noteret var én stemme.",
+    "other": "Rettet; først noteret var {n} stemmer."
+  },
   "gm.p.passed": "Vedtaget.",
   "gm.p.notPassed": "Ikke vedtaget.",
   "gm.p.statutes": "Ændringen er vedtaget.",

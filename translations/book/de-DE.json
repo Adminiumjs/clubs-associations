@@ -578,7 +578,10 @@
   "gf.back.lineReceipt": "Die Bestätigung wird damit zurückgezogen",
   "gf.back.receipt": "Sie steht auf der Bestätigung {n}.",
   "gf.back.receiptSub": "Die wird zuerst zurückgezogen, mit deinem Grund. Bitte um das Papier zurück.",
-  "gf.back.receiptMore": "Die wird zuerst zurückgezogen, mit deinem Grund. Darauf stehen {n} Spenden, die anderen brauchen eine neue. Bitte um das Papier zurück.",
+  "gf.back.receiptMore": {
+    "one": "Die wird zuerst zurückgezogen, mit deinem Grund. Darauf steht eine Spende, die anderen brauchen eine neue. Bitte um das Papier zurück.",
+    "other": "Die wird zuerst zurückgezogen, mit deinem Grund. Darauf stehen {n} Spenden, die anderen brauchen eine neue. Bitte um das Papier zurück."
+  },
   "gf.back.listed": "Auf der Liste der Bank steht es, am {d}.",
   "gf.back.listedSub": "Dieser Tag zählt, und es steht einmal im Kassenbuch.",
   "gf.back.money": "Die App bewegt kein Geld. Überweise es bei deiner Bank.",
@@ -600,7 +603,10 @@
   "gf.issue.then": "Dann drucken und von Hand unterschreiben.",
   "gf.issue.done": "Die Bestätigung ist ausgestellt.",
   "gf.notNow": "Jetzt nicht",
-  "gf.together": "{n} Spenden aus {year} haben noch keine Bestätigung.",
+  "gf.together": {
+    "one": "Eine Spende aus {year} hat noch keine Bestätigung.",
+    "other": "{n} Spenden aus {year} haben noch keine Bestätigung."
+  },
   "gf.together.go": "Eine für alle",
   "gf.no": "Noch kann keine Bestätigung ausgestellt werden.",
   "gf.no.country": "Das Formular ist das des deutschen Finanzamts.",

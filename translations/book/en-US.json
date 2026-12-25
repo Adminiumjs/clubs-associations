@@ -578,7 +578,10 @@
   "gf.back.lineReceipt": "The receipt is withdrawn with it",
   "gf.back.receipt": "It stands on receipt {n}.",
   "gf.back.receiptSub": "That is withdrawn first, with your reason. Ask for the paper back.",
-  "gf.back.receiptMore": "That is withdrawn first, with your reason. It holds {n} gifts, the others need a new one. Ask for the paper back.",
+  "gf.back.receiptMore": {
+    "one": "That is withdrawn first, with your reason. It holds one gift, the others need a new one. Ask for the paper back.",
+    "other": "That is withdrawn first, with your reason. It holds {n} gifts, the others need a new one. Ask for the paper back."
+  },
   "gf.back.listed": "The bank's list has it, on {d}.",
   "gf.back.listedSub": "That day counts, and it stands in the book once.",
   "gf.back.money": "The app moves no money. Transfer it at your bank.",
@@ -600,7 +603,10 @@
   "gf.issue.then": "Then print it and sign it by hand.",
   "gf.issue.done": "The receipt is issued.",
   "gf.notNow": "Not now",
-  "gf.together": "{n} gifts of {year} have no receipt yet.",
+  "gf.together": {
+    "one": "One gift of {year} has no receipt yet.",
+    "other": "{n} gifts of {year} have no receipt yet."
+  },
   "gf.together.go": "One for all of them",
   "gf.no": "No receipt can be issued yet.",
   "gf.no.country": "The form is that of the German tax office.",

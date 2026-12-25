@@ -36,7 +36,7 @@ export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<st
   }
   if (yes(r["by_ballot"])) parts.push(t("gm.p.secret"));
   // Every correction stands in the minutes, with what was read out first.
-  for (const was of before) { const b = countIn(was); parts.push(several ? t("gm.p.beforeFor", { yes: b.yes }) : t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
+  for (const was of before) { const b = countIn(was); parts.push(several ? t("gm.p.beforeFor", { n: b.yes }) : t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
   if (before.length > 0 && str(r["correct_why"]) !== null) parts.push(t("gm.p.why", { why: str(r["correct_why"])! }));
   return parts.join(w.gap);
 }
@@ -66,7 +66,7 @@ export function write(w: Writing, e: Evening, draft: string | null, who: { leade
     { kind: "title", text: t("gm.p.title", { title: str(meeting["title"]) ?? "" }) },
     { kind: "text", text: [t(ended === null ? "gm.p.whenOpen" : "gm.p.when", { day: f.dayYear(at), from: f.time(began), to: ended === null ? "" : f.time(ended), place }), t("gm.p.chair", { name: nameOf(who.leader) }), t("gm.p.writer", { name: nameOf(who.writer) })].join(gap) },
     { kind: "text", text: [
-      ...(last === undefined ? [] : [t(days[0] === last ? "gm.p.invited" : "gm.p.invitedTo", { first: f.day(days[0]!), day: f.day(last), ways: list(ways), before: f.count(before!, "day"), items: own.length })]),
+      ...(last === undefined ? [] : [t(days[0] === last ? "gm.p.invited" : "gm.p.invitedTo", { first: f.day(days[0]!), day: f.day(last), ways: list(ways), before: f.count(before!, "day"), n: own.length })]),
       t("gm.p.came", { votes, n: came.length }), ...(meeting["way"] === "both" && far > 0 ? [t("gm.p.far", { n: far })] : []), ...(written > 0 ? [t("gm.p.proxies", { n: written })] : []),
       ...(need === null ? [] : [t(came.length >= need ? "gm.p.quorum" : "gm.p.noQuorum", { need })]), t("gm.p.names"),
     ].join(gap) },

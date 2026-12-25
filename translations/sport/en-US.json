@@ -253,7 +253,10 @@
     "one": "person is wanted on {day}. Nobody has said yes yet.",
     "other": "people are wanted on {day}. Nobody has said yes yet."
   },
-  "sp.duty.taken": "{n} of {of} places are taken.",
+  "sp.duty.taken": {
+    "one": "{n} of {of} places is taken.",
+    "other": "{n} of {of} places are taken."
+  },
   "sp.duty.enough": {
     "one": "more people wanted on {day}. One comes.",
     "other": "more people wanted on {day}. {n} come."
@@ -273,7 +276,10 @@
   "sp.duty.moveTo": "Move to",
   "sp.duty.moveSay": "Please ask them first. No mail goes out.",
   "sp.duty.moveWho": "Move {name}",
-  "sp.duty.tooMany": "{what}: {n} people want to do it, {wanted} are wanted.",
+  "sp.duty.tooMany": {
+    "one": "{what}: {n} person wants to do it, {wanted} are wanted.",
+    "other": "{what}: {n} people want to do it, {wanted} are wanted."
+  },
   "sp.duty.elsewhere": "{n} more are wanted for: {what}. Will {names} change?",
   "sp.duty.wereHere": {
     "one": "hours, from one person who was here.",
@@ -310,7 +316,10 @@
     "other": "Helping hours: {n} to look at"
   },
   "sp.hours.season": "Hours {season}",
-  "sp.hours.done": "hours done this season.",
+  "sp.hours.done": {
+    "one": "hour done this season.",
+    "other": "hours done this season."
+  },
   "sp.hours.asksNone": "The fee sheet asks for no hours.",
   "sp.hours.owe": {
     "one": "One member still owes some.",
@@ -392,6 +401,9 @@
   "sp.fig.twice": "Whoever is in two departments counts in both, and once in the club.",
   "sp.fig.long": "Long with us in {year}",
   "sp.fig.longNone": "Nobody reaches a round number of years.",
-  "sp.fig.years": "{n} years",
+  "sp.fig.years": {
+    "one": "{n} year",
+    "other": "{n} years"
+  },
   "sp.fig.since": "since {year}"
 }

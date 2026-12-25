@@ -87,7 +87,10 @@
   "office.today.goneDone": "They are off the lists.",
   "office.today.trainer": "{name} stops as a trainer on {day}.",
   "office.today.trainerOne": "The place of a trainer ends on {day}.",
-  "office.today.trainerSub": "{groups}, {n} people: from then on they no longer see this list.",
+  "office.today.trainerSub": {
+    "one": "{groups}, {n} person: from then on they no longer see this list.",
+    "other": "{groups}, {n} people: from then on they no longer see this list."
+  },
   "office.today.certNone": "{name} trains children and has shown no certificate of good conduct.",
   "office.today.certNoneMany": {
     "one": "One trainer of children has shown no certificate of good conduct.",
@@ -288,8 +291,12 @@
   },
   "office.nobody.title": "People nobody needs any more",
   "office.nobody.say": {
-    "one": "One person: gone for more than {years} years, and nothing is open.",
-    "other": "{n} people: gone for more than {years} years, and nothing is open."
+    "one": "One person, and nothing is open.",
+    "other": "{n} people, and nothing is open."
+  },
+  "office.nobody.gone": {
+    "one": "Gone for more than a year.",
+    "other": "Gone for more than {n} years."
   },
   "office.nobody.line": "Look through the names first",
   "office.nobody.go": {
@@ -297,7 +304,10 @@
     "other": "Delete the details of {n}"
   },
   "office.nobody.none": "There is nobody on this list.",
-  "office.nobody.noneSub": "Whoever has left stays on file for {years} years. Then the app proposes the name here.",
+  "office.nobody.noneSub": {
+    "one": "Whoever has left stays on file for a year. Then the app proposes the name here.",
+    "other": "Whoever has left stays on file for {n} years. Then the app proposes the name here."
+  },
   "office.nobody.look": "Whom to let go",
   "office.nobody.member": "Number {no}.",
   "office.nobody.payer": "Never a member.",
@@ -491,7 +501,7 @@
   "office.member.struck": "Struck off on {day}.",
   "office.member.excluded": "Excluded on {day}.",
   "office.member.left": "Left on {day}.",
-  "office.member.lastDay": "last day",
+  "office.member.lastDay": "Last day {day}.",
   "office.member.leaving": "Leaving on {day}",
   "office.member.nowNo": "A member again: number {no}",
   "office.member.fee": "Fee",
@@ -839,7 +849,10 @@
   "office.cert.seenOn": "Seen on",
   "office.cert.seenLater": "This day is still to come.",
   "office.cert.nextOn": "Next one by",
-  "office.cert.nextHint": "At most {n} years after the certificate.",
+  "office.cert.nextHint": {
+    "one": "At most {n} year after the certificate.",
+    "other": "At most {n} years after the certificate."
+  },
   "office.cert.noPaper": "Give the paper back. Please don't keep a copy or a photo.",
   "office.cert.endTitle": "{name} no longer works with children",
   "office.cert.lastDuty": "Last day",
@@ -939,7 +952,7 @@
   "office.look.step": "Step 2 of 3",
   "office.look.which": "Which departments?",
   "office.look.tick": "Tick what fits. Prices are for a whole year.",
-  "office.look.for": "FOR {year}",
+  "office.look.for": "for {year}",
   "office.look.goOn": "Go on",
   "office.set.saved": "Saved.",
   "office.set.need": "This is needed.",
@@ -1068,7 +1081,10 @@
   "office.set.ibanBy": "{name} changed the IBAN on {day}.",
   "office.set.bankState": "account ending in {last4}",
   "office.set.bankOpen": "no debits yet",
-  "office.set.lateState": "first reminder after {n} days",
+  "office.set.lateState": {
+    "one": "first reminder after {n} day",
+    "other": "first reminder after {n} days"
+  },
   "office.set.receiptsOk": "Receipts can go out.",
   "office.set.receiptsNot": "Receipts can't go out yet.",
   "office.set.receiptsNotSub": "They need everything above, and somebody who has compared the wording with the tax office's own.",

@@ -190,7 +190,7 @@ function Fits({ lines, know }: { lines: readonly Found[]; know: { files: readonl
   return (
     <ul className="mo-rows">
       {files.map((x) => <li key={x.booking.mark}><span className="grow">{t("mo.fits.file", { d: f.day(know.files.find((k) => x.proposal.kind === "file" && k.id === x.proposal.fileId)?.dueOn ?? x.booking.day) })}</span><Sum of={x.booking.cents / 100} /></li>)}
-      {pays.length === 0 ? null : <li><span className="grow">{t("mo.fits.transfers", { n: pays.length, k: pays.reduce((n, x) => n + (x.proposal.kind === "bills" ? x.proposal.parts.length : 0), 0) })}</span><Sum of={sum(pays)} /></li>}
+      {pays.length === 0 ? null : <li><span className="grow">{t("mo.fits.transfers", { n: pays.length, k: t("mo.total.bills", { n: pays.reduce((n, x) => n + (x.proposal.kind === "bills" ? x.proposal.parts.length : 0), 0) }) })}</span><Sum of={sum(pays)} /></li>}
       {rest === 0 ? null : <li><span className="grow">{t("mo.fits.rest", { n: rest })}</span></li>}
     </ul>
   );

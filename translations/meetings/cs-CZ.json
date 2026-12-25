@@ -64,19 +64,36 @@
   "gm.start.other": "Různé",
   "gm.inThePast": "Tento den už minul.",
   "gm.tooLate": "Na tento den už je pozdě: {day}",
-  "gm.tooLateSay": "Vaše stanovy požadují {days} dní. Všichni měli být pozváni nejpozději {last} První den, který lhůtu dodrží: {next}",
+  "gm.tooLateSay": {
+    "one": "Vaše stanovy požadují {n} den. Všichni měli být pozváni nejpozději {last} První den, který lhůtu dodrží: {next}",
+    "few": "Vaše stanovy požadují {n} dny. Všichni měli být pozváni nejpozději {last} První den, který lhůtu dodrží: {next}",
+    "other": "Vaše stanovy požadují {n} dní. Všichni měli být pozváni nejpozději {last} První den, který lhůtu dodrží: {next}"
+  },
   "gm.tooLateToday": {
     "one": "Dnes, {today}, je {n} den předem. Vaše stanovy požadují {days}. Poslední den na pozvání: {last}",
     "few": "Dnes, {today}, jsou {n} dny předem. Vaše stanovy požadují {days}. Poslední den na pozvání: {last}",
     "other": "Dnes, {today}, je {n} dní předem. Vaše stanovy požadují {days}. Poslední den na pozvání: {last}"
   },
+  "gm.tooLateNow": "Schůze je dnes. Počet dní předem podle vašich stanov: {days}. Poslední den na pozvání: {last}",
   "gm.tooLateTonight": "{last} je poslední den na pozvání a poslední e-maily by odešly až po půlnoci.",
   "gm.inviteBy": "Všichni musí být pozváni do {day}",
   "gm.againBy": "Všichni se to musí dozvědět do {day}",
   "gm.motionsBy": "Návrhy můžou přijít do {day}",
-  "gm.how.whole": "{days} celých dní předem: den pozvání ani den schůze se nepočítá.",
-  "gm.how.plain": "Počítá se {days} dní před schůzí.",
-  "gm.how.arrives": "Dopis musí do té doby dojít, na poštu se počítá {days} dní.",
+  "gm.how.whole": {
+    "one": "{n} celý den předem: den pozvání ani den schůze se nepočítá.",
+    "few": "{n} celé dny předem: den pozvání ani den schůze se nepočítá.",
+    "other": "{n} celých dní předem: den pozvání ani den schůze se nepočítá."
+  },
+  "gm.how.plain": {
+    "one": "Počítá se {n} den před schůzí.",
+    "few": "Počítají se {n} dny před schůzí.",
+    "other": "Počítá se {n} dní před schůzí."
+  },
+  "gm.how.arrives": {
+    "one": "Dopis musí do té doby dojít, na poštu se počítá {n} den.",
+    "few": "Dopis musí do té doby dojít, na poštu se počítají {n} dny.",
+    "other": "Dopis musí do té doby dojít, na poštu se počítá {n} dní."
+  },
   "gm.how.sent": "Počítá se den odeslání.",
   "gm.how.statutes": "Pravidla jsou v nastavení.",
   "gm.change": "Změnit den nebo místo",
@@ -149,11 +166,19 @@
     "few": "chybí {n} texty",
     "other": "chybí {n} textů"
   },
-  "gm.act.newDay": "Nový den dodrží {days} dní",
+  "gm.act.newDay": {
+    "one": "Nový den dodrží {n} den předem",
+    "few": "Nový den dodrží {n} dny předem",
+    "other": "Nový den dodrží {n} dní předem"
+  },
   "gm.act.moveTo": "Přesunout na {day}",
   "gm.act.noMail": "E-maily jsou vypnuté",
   "gm.act.toMails": "Přejít do nastavení",
-  "gm.act.by": "Do {day}, {days} dní předem",
+  "gm.act.by": {
+    "one": "Do {day}, {n} den předem",
+    "few": "Do {day}, {n} dny předem",
+    "other": "Do {day}, {n} dní předem"
+  },
   "gm.act.invite": {
     "one": "Pozvat jednoho člověka",
     "few": "Pozvat {n} lidi",
@@ -167,7 +192,11 @@
     "few": "Zápis seznamu trvá asi {n} minuty. Nechte toto okno otevřené, e-maily pak odejdou samy.",
     "other": "Zápis seznamu trvá asi {n} minut. Nechte toto okno otevřené, e-maily pak odejdou samy."
   },
-  "gm.act.mailsTake": "Odcházejí jeden po druhém: poslední asi {n} minut po prvním.",
+  "gm.act.mailsTake": {
+    "one": "Odcházejí jeden po druhém: poslední asi {n} minutu po prvním.",
+    "few": "Odcházejí jeden po druhém: poslední asi {n} minuty po prvním.",
+    "other": "Odcházejí jeden po druhém: poslední asi {n} minut po prvním."
+  },
   "gm.act.noAddress": {
     "one": "Jeden dopis pro člověka bez e-mailové adresy",
     "few": "{n} dopisy pro lidi bez e-mailové adresy",
@@ -356,7 +385,11 @@
     "few": "{n} bez hlasu",
     "other": "{n} bez hlasu"
   },
-  "gm.d.enough": "K rozhodování to stačí, potřeba je {n}.",
+  "gm.d.enough": {
+    "one": "K rozhodování to stačí, potřeba je {n} hlas.",
+    "few": "K rozhodování to stačí, potřeba jsou {n} hlasy.",
+    "other": "K rozhodování to stačí, potřeba je {n} hlasů."
+  },
   "gm.d.tooFew": "K rozhodování je to málo: vaše stanovy požadují {n}.",
   "gm.d.find": "Jméno nebo číslo",
   "gm.d.found": {
@@ -529,8 +562,16 @@
   "gm.v.shortOf": "{yes} z {cast}",
   "gm.v.onlyAbs": "Zdrželo se {abstained}.",
   "gm.v.notFor": "Pro jiné, nebo pro nikoho",
-  "gm.v.correctSayOf": "Zapsáno bylo: {name}, hlasy: {yes}. Pod správným výsledkem to zůstane čitelné.",
-  "gm.v.beforeOf": "{name}, předtím hlasů: {yes}.",
+  "gm.v.correctSayOf": {
+    "one": "Zapsáno bylo: {name}, {n} hlas. Pod správným výsledkem to zůstane čitelné.",
+    "few": "Zapsáno bylo: {name}, {n} hlasy. Pod správným výsledkem to zůstane čitelné.",
+    "other": "Zapsáno bylo: {name}, {n} hlasů. Pod správným výsledkem to zůstane čitelné."
+  },
+  "gm.v.beforeOf": {
+    "one": "{name}, předtím: {n} hlas.",
+    "few": "{name}, předtím: {n} hlasy.",
+    "other": "{name}, předtím: {n} hlasů."
+  },
   "gm.v.hasMore": "*{name}* má víc než polovinu. Potřeba je *{n}* z *{cast}*.",
   "gm.v.needRunoff": "Nikdo nemá víc než polovinu: potřeba je *{n}* z *{cast}*. Znovu kandidují: {names}",
   "gm.v.nameAccepts": "{name} přijímá",
@@ -582,8 +623,16 @@
   "gm.p.andOnline": "a online",
   "gm.p.chair": "Schůzi řídí: {name}.",
   "gm.p.writer": "Zápis píše: {name}.",
-  "gm.p.invited": "Pozvánka {day}, {ways}, {before} předem, počet bodů: {items}.",
-  "gm.p.invitedTo": "Pozvánky od {first} do {day}, {ways}, poslední {before} předem, počet bodů: {items}.",
+  "gm.p.invited": {
+    "one": "Pozvánka {day}, {ways}, {before} předem, na programu {n} bod.",
+    "few": "Pozvánka {day}, {ways}, {before} předem, na programu {n} body.",
+    "other": "Pozvánka {day}, {ways}, {before} předem, na programu {n} bodů."
+  },
+  "gm.p.invitedTo": {
+    "one": "Pozvánky od {first} do {day}, {ways}, poslední {before} předem, na programu {n} bod.",
+    "few": "Pozvánky od {first} do {day}, {ways}, poslední {before} předem, na programu {n} body.",
+    "other": "Pozvánky od {first} do {day}, {ways}, poslední {before} předem, na programu {n} bodů."
+  },
   "gm.p.came": {
     "one": "Z {votes} hlasů byl přítomen jeden.",
     "few": "Z {votes} hlasů byly přítomny {n}.",
@@ -607,7 +656,11 @@
   "gm.p.share.two_thirds": "Dvě třetiny z {cast} jsou {n}.",
   "gm.p.share.three_quarters": "Tři čtvrtiny z {cast} jsou {n}.",
   "gm.p.numbersFor": "{name}: {yes} z {cast} hlasů, zdrželo se {abstained}.",
-  "gm.p.beforeFor": "Opraveno, původně zapsáno hlasů: {yes}.",
+  "gm.p.beforeFor": {
+    "one": "Opraveno, původně zapsáno: {n} hlas.",
+    "few": "Opraveno, původně zapsáno: {n} hlasy.",
+    "other": "Opraveno, původně zapsáno: {n} hlasů."
+  },
   "gm.p.passed": "Schváleno.",
   "gm.p.notPassed": "Neschváleno.",
   "gm.p.statutes": "Změna je schválena.",

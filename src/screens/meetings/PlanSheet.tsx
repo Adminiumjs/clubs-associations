@@ -32,7 +32,7 @@ export function Deadlines({ port, of, day, on, again = false }: { port: StaffPor
   if (of.status !== "ready" || !isDay(day)) return null;
   if (day < on) return <Say tone="danger" icon="circle-x" title={t("gm.inThePast")} />;
   const plan = planOf(of.value.club, of.value.rules, day, on, port);
-  if (plan.move !== null) return <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(day) })}>{plan.midnight ? rich("gm.tooLateTonight", { last: <Day>{f.day(plan.last.last)}</Day> }) : rich("gm.tooLateSay", { days: of.value.rules.call.days, last: <Day>{f.day(plan.last.last)}</Day>, next: <Day>{f.day(plan.move)}</Day> })}</Say>;
+  if (plan.move !== null) return <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(day) })}>{plan.midnight ? rich("gm.tooLateTonight", { last: <Day>{f.day(plan.last.last)}</Day> }) : rich("gm.tooLateSay", { n: of.value.rules.call.days, last: <Day>{f.day(plan.last.last)}</Day>, next: <Day>{f.day(plan.move)}</Day> })}</Say>;
   return (
     <div className="col" style={{ gap: 6 }}>
       <p>{rich(again ? "gm.againBy" : "gm.inviteBy", { day: <b><Day>{f.day(plan.last.last)}</Day></b> })}{plan.motions === null ? null : <> {rich("gm.motionsBy", { day: <b><Day>{f.day(plan.motions)}</Day></b> })}</>}</p>

@@ -92,7 +92,7 @@
   "mb.adds": "Le calcul",
   "mb.noPrice": "L’association vous indique le prix.",
   "mb.partMonths": "{a} mois sur {b}, car le {d} est votre premier jour.",
-  "mb.partQuarters": "{a} trimestres sur {b}, car le {d} est votre premier jour.",
+  "mb.partQuarters": "{a} sur {b} trimestres, car le {d} est votre premier jour.",
   "mb.familyAll": "Prix famille pour tout le monde",
   "mb.family": "Prix famille",
   "mb.familySingles": "{a} au lieu de {b} en prix individuels",

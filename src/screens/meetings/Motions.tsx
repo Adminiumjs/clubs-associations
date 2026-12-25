@@ -40,8 +40,8 @@ export function Motions({ port, meeting, motions, items, offices, people, last }
                   <Chip tone={look[0]} icon={look[1]}>{t(`gm.m.${String(m["state"]) as keyof typeof LOOK}`)}</Chip>
                 </div>
                 <p>{from === null ? null : <><bdi>{from}</bdi>{comma}</>}<Day>{f.day(String(m["received_on"]))}</Day>{late ? <>{comma}<span className="bad">{t("gm.m.late")}</span></> : null}{item === undefined ? null : <>{comma}{t("gm.itemNo", { n: String(item["position"]) })}</>}</p>
-                {str(m["text"]) === null ? null : <p className="mut" style={{ whiteSpace: "pre-line" }}>{str(m["text"])}</p>}
-                {str(m["why"]) === null ? null : <p>{str(m["why"])}</p>}
+                {str(m["text"]) === null ? null : <p className="mut" style={{ whiteSpace: "pre-line" }}><bdi>{str(m["text"])}</bdi></p>}
+                {str(m["why"]) === null ? null : <p><bdi>{str(m["why"])}</bdi></p>}
                 {m["state"] === "new" && !done ? (
                   <div className="row wrap" style={{ gap: 8 }}>
                     {planned ? <Btn icon="check" onClick={() => setOpen({ take: m })}>{t("gm.m.take")}</Btn> : <Btn icon="gavel" busy={saving.busy} onClick={() => urgent(m)}>{t("gm.m.ask")}</Btn>}

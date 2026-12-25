@@ -46445,7 +46445,7 @@
       "locales": {
         "en-US": {
           "subject": "Your hours at {{appName}}",
-          "preheader": "{{member.hours_open|0}} minutes to go.",
+          "preheader": "Minutes still to do: {{member.hours_open|0}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -46459,7 +46459,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Half of the season is over. {{member.hours_open|0}} minutes of helping are still to do. On your page you see where help is wanted."
+                  "Half of the season is over. Minutes of helping still to do: {{member.hours_open|0}}. On your page you see where help is wanted."
                 ]
               }
             },
@@ -46488,7 +46488,7 @@
         },
         "de-DE": {
           "subject": "Ihre Stunden bei {{appName}}",
-          "preheader": "Es fehlen noch {{member.hours_open|0}} Minuten.",
+          "preheader": "Noch offen, in Minuten: {{member.hours_open|0}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -46502,7 +46502,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Die halbe Saison ist vorbei. {{member.hours_open|0}} Minuten Mithilfe fehlen noch. Auf Ihrer Seite sehen Sie, wo Hilfe gesucht wird."
+                  "Die halbe Saison ist vorbei. Mithilfe, die noch fehlt, in Minuten: {{member.hours_open|0}}. Auf Ihrer Seite sehen Sie, wo Hilfe gesucht wird."
                 ]
               }
             },
@@ -46574,7 +46574,7 @@
         },
         "da-DK": {
           "subject": "Dine timer hos {{appName}}",
-          "preheader": "Der mangler {{member.hours_open|0}} minutter.",
+          "preheader": "Minutter, der mangler: {{member.hours_open|0}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -46588,7 +46588,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Halvdelen af sæsonen er gået. Der mangler stadig {{member.hours_open|0}} minutters hjælp. På din side ser du, hvor der søges hjælp."
+                  "Halvdelen af sæsonen er gået. Hjælp, der stadig mangler, i minutter: {{member.hours_open|0}}. På din side ser du, hvor der søges hjælp."
                 ]
               }
             },
@@ -48766,7 +48766,7 @@
       "locales": {
         "en-US": {
           "subject": "Please look at “{{run.title}}”",
-          "preheader": "{{run.payers}} bills, {{run.total.money}} in all.",
+          "preheader": "Bills: {{run.payers}}, {{run.total.money}} in all.",
           "blocks": [
             {
               "block": "email.heading",
@@ -48813,7 +48813,7 @@
         },
         "de-DE": {
           "subject": "Bitte sieh dir „{{run.title}}“ an",
-          "preheader": "{{run.payers}} Rechnungen, zusammen {{run.total.money}}.",
+          "preheader": "Rechnungen: {{run.payers}}, zusammen {{run.total.money}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -48907,7 +48907,7 @@
         },
         "da-DK": {
           "subject": "Se på “{{run.title}}”",
-          "preheader": "{{run.payers}} regninger, i alt {{run.total.money}}.",
+          "preheader": "Regninger: {{run.payers}}, i alt {{run.total.money}}.",
           "blocks": [
             {
               "block": "email.heading",

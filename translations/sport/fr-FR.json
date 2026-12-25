@@ -253,7 +253,10 @@
     "one": "personne est recherchée ({day}). Personne n’a encore dit oui.",
     "other": "personnes sont recherchées ({day}). Personne n’a encore dit oui."
   },
-  "sp.duty.taken": "{n} places sur {of} sont prises.",
+  "sp.duty.taken": {
+    "one": "{n} place sur {of} est prise.",
+    "other": "{n} places sur {of} sont prises."
+  },
   "sp.duty.enough": {
     "one": "personne de plus à trouver ({day}). {n} vient.",
     "other": "personne de plus à trouver ({day}). {n} viennent."
@@ -273,7 +276,10 @@
   "sp.duty.moveTo": "Déplacer vers",
   "sp.duty.moveSay": "Demandez-lui d’abord. Aucun e-mail ne part.",
   "sp.duty.moveWho": "Déplacer {name}",
-  "sp.duty.tooMany": "{what} : volontaires {n}, places {wanted}.",
+  "sp.duty.tooMany": {
+    "one": "{what} : {n} volontaire, places : {wanted}.",
+    "other": "{what} : {n} volontaires, places : {wanted}."
+  },
   "sp.duty.elsewhere": "{what} : il manque encore {n}. Un changement est-il possible pour {names} ?",
   "sp.duty.wereHere": {
     "one": "heures, de {n} personne présente.",
@@ -310,7 +316,10 @@
     "other": "Heures de bénévolat : {n} à regarder"
   },
   "sp.hours.season": "Heures {season}",
-  "sp.hours.done": "heures faites cette saison.",
+  "sp.hours.done": {
+    "one": "heure faite cette saison.",
+    "other": "heures faites cette saison."
+  },
   "sp.hours.asksNone": "La grille des cotisations ne demande pas d’heures.",
   "sp.hours.owe": {
     "one": "{n} adhérent doit encore en faire.",
@@ -392,6 +401,9 @@
   "sp.fig.twice": "Qui est dans deux sections compte dans les deux, et une seule fois dans l’association.",
   "sp.fig.long": "Fidélité en {year}",
   "sp.fig.longNone": "Personne n’atteint un nombre rond d’années.",
-  "sp.fig.years": "{n} ans",
+  "sp.fig.years": {
+    "one": "{n} an",
+    "other": "{n} ans"
+  },
   "sp.fig.since": "depuis {year}"
 }

@@ -87,7 +87,10 @@
   "office.today.goneDone": "C’est retiré des listes.",
   "office.today.trainer": "Le {day}, {name} arrête d’entraîner.",
   "office.today.trainerOne": "Le {day}, une place d’entraîneur·e prend fin.",
-  "office.today.trainerSub": "{groups}, {n} personnes : ensuite, cette liste ne lui est plus visible.",
+  "office.today.trainerSub": {
+    "one": "{groups}, {n} personne : ensuite, cette liste ne lui est plus visible.",
+    "other": "{groups}, {n} personnes : ensuite, cette liste ne lui est plus visible."
+  },
   "office.today.certNone": "{name} entraîne des enfants et n’a montré aucun extrait de casier judiciaire.",
   "office.today.certNoneMany": {
     "one": "{n} personne qui entraîne des enfants n’a montré aucun extrait de casier judiciaire.",
@@ -288,8 +291,12 @@
   },
   "office.nobody.title": "Personnes dont les données ne servent plus",
   "office.nobody.say": {
-    "one": "{n} personne : départ il y a plus de {years} ans, et plus rien en cours.",
-    "other": "{n} personnes : départ il y a plus de {years} ans, et plus rien en cours."
+    "one": "{n} personne, et plus rien en cours.",
+    "other": "{n} personnes, et plus rien en cours."
+  },
+  "office.nobody.gone": {
+    "one": "Départ il y a plus de {n} an.",
+    "other": "Départ il y a plus de {n} ans."
   },
   "office.nobody.line": "Parcourez d’abord les noms",
   "office.nobody.go": {
@@ -297,7 +304,10 @@
     "other": "Supprimer les données de {n} personnes"
   },
   "office.nobody.none": "Il n’y a personne dans cette liste.",
-  "office.nobody.noneSub": "Après un départ, les données restent {years} ans. Ensuite, l’application propose le nom ici.",
+  "office.nobody.noneSub": {
+    "one": "Après un départ, les données restent {n} an. Ensuite, l’application propose le nom ici.",
+    "other": "Après un départ, les données restent {n} ans. Ensuite, l’application propose le nom ici."
+  },
   "office.nobody.look": "Données à supprimer",
   "office.nobody.member": "Numéro {no}.",
   "office.nobody.payer": "N’a jamais adhéré.",
@@ -491,7 +501,7 @@
   "office.member.struck": "Radiation : le {day}",
   "office.member.excluded": "Exclusion : le {day}",
   "office.member.left": "Départ le {day}.",
-  "office.member.lastDay": "dernier jour",
+  "office.member.lastDay": "Dernier jour : {day}.",
   "office.member.leaving": "Départ le {day}",
   "office.member.nowNo": "De nouveau dans l’association : numéro {no}",
   "office.member.fee": "Cotisation",
@@ -839,7 +849,10 @@
   "office.cert.seenOn": "Vu le",
   "office.cert.seenLater": "Ce jour n’est pas encore venu.",
   "office.cert.nextOn": "Prochain extrait au plus tard le",
-  "office.cert.nextHint": "Au plus tard, en années après l’extrait : {n}.",
+  "office.cert.nextHint": {
+    "one": "Au plus tard {n} an après la date de l’extrait.",
+    "other": "Au plus tard {n} ans après la date de l’extrait."
+  },
   "office.cert.noPaper": "Rendez le document. Ne gardez ni copie ni photo.",
   "office.cert.endTitle": "{name} ne s’occupe plus d’enfants",
   "office.cert.lastDuty": "Dernier jour",
@@ -939,7 +952,7 @@
   "office.look.step": "Étape 2 sur 3",
   "office.look.which": "Quelles sections ?",
   "office.look.tick": "Cochez ce qui convient. Les prix sont pour une année entière.",
-  "office.look.for": "POUR {year}",
+  "office.look.for": "pour {year}",
   "office.look.goOn": "Continuer",
   "office.set.saved": "Enregistré.",
   "office.set.need": "C’est nécessaire.",
@@ -1068,7 +1081,10 @@
   "office.set.ibanBy": "{name} a modifié l’IBAN le {day}.",
   "office.set.bankState": "compte se terminant par {last4}",
   "office.set.bankOpen": "pas encore de prélèvements",
-  "office.set.lateState": "délai du premier rappel, en jours : {n}",
+  "office.set.lateState": {
+    "one": "premier rappel après {n} jour",
+    "other": "premier rappel après {n} jours"
+  },
   "office.set.receiptsOk": "Les reçus peuvent partir.",
   "office.set.receiptsNot": "Les reçus ne peuvent pas encore partir.",
   "office.set.receiptsNotSub": "Il faut tout ce qui précède, et quelqu’un qui a comparé le texte avec celui du service des impôts.",

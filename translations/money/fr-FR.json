@@ -151,22 +151,70 @@
     "one": "Pour {n} personne, il manque qui paie. Sans cela, il n’y a pas de facture.",
     "other": "Pour {n} personnes, il manque qui paie. Sans cela, il n’y a pas de facture."
   },
-  "mo.many.part_billed": "Une partie de cette période a déjà été facturée ; cotisations concernées : {n}. Seul le reste peut encore être facturé.",
-  "mo.many.earlier_membership": "Déjà facturé dans cette période, sous une adhésion précédente ; personnes concernées : {n}.",
-  "mo.many.no_birth_date": "Sans date de naissance : {n} personnes. Le prix adulte a été pris.",
-  "mo.many.no_band": "Sans ligne qui correspond : {n} personnes. Le prix normal a été pris.",
-  "mo.many.proof_ended": "Justificatifs expirés : {n}. Le prix entier a été pris.",
-  "mo.many.turned_18": "18 ans atteints, et quelqu’un d’autre paie : {n} personnes.",
-  "mo.many.exception_without_reason": "Prix fixés à la main sans raison : {n}.",
-  "mo.many.exception_without_fee": "Prix fixés à la main sans indiquer la cotisation : {n}. Ils ne sont pas utilisés.",
-  "mo.many.two_exceptions": "Deux prix fixés à la main pour une cotisation : {n} personnes. Le plus récent a été pris.",
-  "mo.many.two_households": "Dans deux foyers : {n} personnes. Le premier compte.",
-  "mo.many.household_price_unknown": "Foyers avec un prix absent de la grille des cotisations : {n}. Le calcul le moins cher a été pris.",
-  "mo.many.nothing_to_pay": "Rien à payer d’après la grille des cotisations : {n} personnes. Aucune facture n’est créée.",
-  "mo.many.far_off_last": "Factures très différentes de la dernière fois : {n}. Après une nouvelle grille, c’est normal.",
-  "mo.many.payer_unreachable": "Les e-mails n’arrivent plus : {n} personnes. Leurs factures partent par courrier.",
-  "mo.many.mandate_ends": "Mandats qui prennent fin peu après le prélèvement : {n}.",
-  "mo.many.bill_too_long": "Factures avec trop de lignes pour un seul enregistrement : {n}.",
+  "mo.many.part_billed": {
+    "one": "Une partie de cette période a déjà été facturée pour {n} cotisation. Seul le reste peut encore être facturé.",
+    "other": "Une partie de cette période a déjà été facturée pour {n} cotisations. Seul le reste peut encore être facturé."
+  },
+  "mo.many.earlier_membership": {
+    "one": "Déjà facturé dans cette période, sous une adhésion précédente : {n} personne.",
+    "other": "Déjà facturé dans cette période, sous une adhésion précédente : {n} personnes."
+  },
+  "mo.many.no_birth_date": {
+    "one": "Sans date de naissance : {n} personne. Le prix adulte a été pris.",
+    "other": "Sans date de naissance : {n} personnes. Le prix adulte a été pris."
+  },
+  "mo.many.no_band": {
+    "one": "Sans ligne qui correspond : {n} personne. Le prix normal a été pris.",
+    "other": "Sans ligne qui correspond : {n} personnes. Le prix normal a été pris."
+  },
+  "mo.many.proof_ended": {
+    "one": "{n} justificatif a expiré. Le prix entier a été pris.",
+    "other": "{n} justificatifs ont expiré. Le prix entier a été pris."
+  },
+  "mo.many.turned_18": {
+    "one": "18 ans atteints, et quelqu’un d’autre paie : {n} personne.",
+    "other": "18 ans atteints, et quelqu’un d’autre paie : {n} personnes."
+  },
+  "mo.many.exception_without_reason": {
+    "one": "Sans raison indiquée : {n} prix fixé à la main.",
+    "other": "Sans raison indiquée : {n} prix fixés à la main."
+  },
+  "mo.many.exception_without_fee": {
+    "one": "Sans cotisation indiquée : {n} prix fixé à la main. Il n’est pas utilisé.",
+    "other": "Sans cotisation indiquée : {n} prix fixés à la main. Ils ne sont pas utilisés."
+  },
+  "mo.many.two_exceptions": {
+    "one": "Deux prix fixés à la main pour une cotisation : {n} personne. Le plus récent a été pris.",
+    "other": "Deux prix fixés à la main pour une cotisation : {n} personnes. Le plus récent a été pris."
+  },
+  "mo.many.two_households": {
+    "one": "Dans deux foyers : {n} personne. Le premier compte.",
+    "other": "Dans deux foyers : {n} personnes. Le premier compte."
+  },
+  "mo.many.household_price_unknown": {
+    "one": "Prix absent de la grille des cotisations : {n} foyer. Le calcul le moins cher a été pris.",
+    "other": "Prix absent de la grille des cotisations : {n} foyers. Le calcul le moins cher a été pris."
+  },
+  "mo.many.nothing_to_pay": {
+    "one": "Rien à payer d’après la grille des cotisations : {n} personne. Aucune facture n’est créée.",
+    "other": "Rien à payer d’après la grille des cotisations : {n} personnes. Aucune facture n’est créée."
+  },
+  "mo.many.far_off_last": {
+    "one": "Très différent de la dernière fois : {n} facture. Après une nouvelle grille, c’est normal.",
+    "other": "Très différent de la dernière fois : {n} factures. Après une nouvelle grille, c’est normal."
+  },
+  "mo.many.payer_unreachable": {
+    "one": "Les e-mails n’arrivent plus : {n} personne. Sa facture part par courrier.",
+    "other": "Les e-mails n’arrivent plus : {n} personnes. Leurs factures partent par courrier."
+  },
+  "mo.many.mandate_ends": {
+    "one": "{n} mandat prend fin peu après le prélèvement.",
+    "other": "{n} mandats prennent fin peu après le prélèvement."
+  },
+  "mo.many.bill_too_long": {
+    "one": "Trop de lignes pour un seul enregistrement : {n} facture.",
+    "other": "Trop de lignes pour un seul enregistrement : {n} factures."
+  },
   "mo.odd.several": {
     "one": "{n} seul",
     "other": "{n} ensemble"
@@ -305,7 +353,14 @@
   "mo.stands.payer_unreachable": "reçoit une lettre, parce que les e-mails n’arrivent plus.",
   "mo.stands.mandate_ends": "a un mandat qui prend bientôt fin.",
   "mo.stands.bill_too_long": "a une facture très longue.",
-  "mo.tell.line": "{a} e-mails tout de suite, {b} lettres à imprimer",
+  "mo.n.mails": {
+    "one": "{n} e-mail tout de suite",
+    "other": "{n} e-mails tout de suite"
+  },
+  "mo.n.letters": {
+    "one": "{n} lettre à imprimer",
+    "other": "{n} lettres à imprimer"
+  },
   "mo.tell.do": {
     "one": "Annoncer à {n} personne",
     "other": "Annoncer à {n} personnes"
@@ -353,7 +408,10 @@
   "mo.after.next": "La suite",
   "mo.after.window": "{a} au {b}",
   "mo.after.fileDo": "Créer le fichier de prélèvement et le déposer.",
-  "mo.after.fileSub": "{n} prélèvements, {m} en tout. Le {d} est le dernier jour sans se presser.",
+  "mo.after.fileSub": {
+    "one": "{n} prélèvement, {m}. Le {d} est le dernier jour sans se presser.",
+    "other": "{n} prélèvements, {m} en tout. Le {d} est le dernier jour sans se presser."
+  },
   "mo.after.bank": "La banque fait les prélèvements.",
   "mo.after.bankSub": "Les virements devraient aussi être arrivés.",
   "mo.after.from": "À partir du {d}",
@@ -576,7 +634,10 @@
   "mo.file.written": "Des lettres qu’une banque ne peut pas lire : {a} s’écrit {b} dans le fichier.",
   "mo.file.into": "Vers le compte de l’association {a}, utilisé depuis {y}.",
   "mo.file.firstInto": "Vers le compte de l’association {a}, au nom de {who}. C’est le premier fichier vers ce compte : comparez-le encore une fois.",
-  "mo.file.parts": "{n} fichiers, car un fichier contient au plus {most} prélèvements.",
+  "mo.file.parts": {
+    "one": "{n} fichier : il contient au plus {most} prélèvements.",
+    "other": "{n} fichiers, car un fichier contient au plus {most} prélèvements."
+  },
   "mo.file.missing": "Les données de l’association ne sont pas complètes, il manque : {what}.",
   "mo.file.need.name": "le titulaire du compte",
   "mo.file.need.iban": "le numéro de compte",
@@ -591,7 +652,10 @@
   "mo.file.changedAsk": "Comparez d’abord, puis cochez ici.",
   "mo.file.thenFixed": "Ensuite, rien n’y change plus",
   "mo.file.make": "Créer le fichier",
-  "mo.file.makeTwo": "Créer {n} fichiers",
+  "mo.file.makeTwo": {
+    "one": "Créer {n} fichier",
+    "other": "Créer {n} fichiers"
+  },
   "mo.file.makeMore": {
     "one": "Créer un autre fichier pour {n} prélèvement",
     "other": "Créer un autre fichier pour {n} prélèvements"
@@ -808,8 +872,8 @@
   "mo.bank.toReturned": "Prélèvements rejetés",
   "mo.fits.file": "Le fichier de prélèvement du {d}",
   "mo.fits.transfers": {
-    "one": "{n} virement ; factures : {k}",
-    "other": "{n} virements ; factures : {k}"
+    "one": "{n} virement pour {k}",
+    "other": "{n} virements pour {k}"
   },
   "mo.fits.rest": {
     "one": "{n} autre ligne, pour le livre de comptes",
@@ -899,7 +963,10 @@
   "mo.said.stop": "Plus aucun prélèvement ni e-mail pour cette personne.",
   "mo.said.later": "À décider plus tard.",
   "mo.said.pay": "Pour {who}.",
-  "mo.said.split": "Réparti sur {n} factures : {who}.",
+  "mo.said.split": {
+    "one": "Pour {n} facture : {who}.",
+    "other": "Réparti sur {n} factures : {who}."
+  },
   "mo.said.payBack": "Pour {who}, et {m} sont remboursés.",
   "mo.said.onBill": "C’est ajouté à la facture.",
   "mo.said.clubPays": "L’association paie.",
@@ -980,8 +1047,8 @@
     "other": "{n} prélèvements ont été rejetés et attendent votre réponse."
   },
   "mo.late.sum": {
-    "one": "{n} personne doit {m} ; factures : {k}.",
-    "other": "{n} personnes doivent {m} ; factures : {k}."
+    "one": "{n} personne doit {m}, pour {k}.",
+    "other": "{n} personnes doivent {m}, pour {k}."
   },
   "mo.late.nobody": "Personne n’est en retard.",
   "mo.late.noRun": "Les premières factures arrivent à échéance une fois que le bureau a annoncé un appel.",
@@ -1015,8 +1082,9 @@
   "mo.late.lastFrom": "Rappel envoyé. Le {d}, étape suivante.",
   "mo.late.debitOn": "Le {d}, prochain prélèvement.",
   "mo.late.board": "Le bureau décide",
-  "mo.late.two": "Deux rappels : {a}.",
-  "mo.late.also": "Aussi à payer : {b}.",
+  "mo.late.two": "Deux rappels : {a}.",
+  "mo.late.also": "Aussi à payer : {b}.",
+  "mo.late.billOf": "facture à payer le {d}",
   "mo.late.third": "Un troisième n’aiderait pas.",
   "mo.late.wait": "Attendre jusqu’à une date",
   "mo.late.boardSees": "Le bureau décide sur cette page.",
@@ -1069,7 +1137,6 @@
   "mo.late.stays": "Le prélèvement du {d} reste prévu, sans rappel : {who}.",
   "mo.late.who": "Qui en reçoit un",
   "mo.late.mailEach": "Un e-mail chacun, tout de suite",
-  "mo.late.mailSome": "{a} e-mails tout de suite, {b} lettres à imprimer",
   "mo.late.send": {
     "one": "Envoyer {n} rappel",
     "other": "Envoyer {n} rappels"

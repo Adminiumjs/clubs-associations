@@ -253,7 +253,10 @@
     "one": "person søges {day}. Ingen har sagt ja endnu.",
     "other": "personer søges {day}. Ingen har sagt ja endnu."
   },
-  "sp.duty.taken": "{n} af {of} pladser er taget.",
+  "sp.duty.taken": {
+    "one": "{n} af {of} pladser er taget.",
+    "other": "{n} af {of} pladser er taget."
+  },
   "sp.duty.enough": {
     "one": "personer mangler stadig {day}. Én kommer.",
     "other": "personer mangler stadig {day}. {n} kommer."
@@ -273,7 +276,10 @@
   "sp.duty.moveTo": "Flyt til",
   "sp.duty.moveSay": "Spørg først. Der sendes ingen mail.",
   "sp.duty.moveWho": "Flyt {name}",
-  "sp.duty.tooMany": "{what}: {n} personer vil gerne, {wanted} søges.",
+  "sp.duty.tooMany": {
+    "one": "{what}: {n} person vil gerne, {wanted} søges.",
+    "other": "{what}: {n} personer vil gerne, {wanted} søges."
+  },
   "sp.duty.elsewhere": "{n} mere søges til: {what}. Vil {names} skifte?",
   "sp.duty.wereHere": {
     "one": "timer, fra én person, der var her.",
@@ -310,7 +316,10 @@
     "other": "Hjælpetimer: {n} at se på"
   },
   "sp.hours.season": "Timer {season}",
-  "sp.hours.done": "timer givet i denne sæson.",
+  "sp.hours.done": {
+    "one": "time givet i denne sæson.",
+    "other": "timer givet i denne sæson."
+  },
   "sp.hours.asksNone": "Kontingentsatserne kræver ingen timer.",
   "sp.hours.owe": {
     "one": "Ét medlem mangler stadig nogle.",
@@ -392,6 +401,9 @@
   "sp.fig.twice": "Den, der er i to afdelinger, tæller i begge og én gang i foreningen.",
   "sp.fig.long": "Længe med os i {year}",
   "sp.fig.longNone": "Ingen når et rundt antal år.",
-  "sp.fig.years": "{n} år",
+  "sp.fig.years": {
+    "one": "{n} år",
+    "other": "{n} år"
+  },
   "sp.fig.since": "siden {year}"
 }

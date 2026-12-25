@@ -63,18 +63,31 @@
   "gm.start.other": "Verschiedenes",
   "gm.inThePast": "Dieser Tag ist vorbei.",
   "gm.tooLate": "Zu spät für {day}.",
-  "gm.tooLateSay": "Eure Satzung verlangt {days} Tage. Alle mussten bis {last} eingeladen sein. Der erste Tag, der die Frist einhält, ist {next}.",
+  "gm.tooLateSay": {
+    "one": "Eure Satzung verlangt einen Tag. Alle mussten bis {last} eingeladen sein. Der erste Tag, der die Frist einhält, ist {next}.",
+    "other": "Eure Satzung verlangt {n} Tage. Alle mussten bis {last} eingeladen sein. Der erste Tag, der die Frist einhält, ist {next}."
+  },
   "gm.tooLateToday": {
     "one": "Heute ist {today}, das ist einen Tag vorher. Eure Satzung verlangt {days}. Der letzte Tag zum Einladen war {last}.",
     "other": "Heute ist {today}, das ist {n} Tage vorher. Eure Satzung verlangt {days}. Der letzte Tag zum Einladen war {last}."
   },
+  "gm.tooLateNow": "Die Versammlung ist heute. Eure Satzung verlangt {days} Tage vorher. Der letzte Tag zum Einladen war {last}.",
   "gm.tooLateTonight": "{last} ist der letzte Tag zum Einladen, und die letzten Mails gingen erst nach Mitternacht hinaus.",
   "gm.inviteBy": "Alle müssen bis {day} eingeladen sein.",
   "gm.againBy": "Alle müssen bis {day} Bescheid wissen.",
   "gm.motionsBy": "Anträge können bis {day} eingehen.",
-  "gm.how.whole": "{days} volle Tage vorher: Weder der Tag der Einladung noch der Tag der Versammlung zählt mit.",
-  "gm.how.plain": "So gezählt: {days} Tage vor der Versammlung.",
-  "gm.how.arrives": "Ein Brief muss bis dahin angekommen sein; für die Post sind {days} Tage gerechnet.",
+  "gm.how.whole": {
+    "one": "Ein voller Tag vorher: Weder der Tag der Einladung noch der Tag der Versammlung zählt mit.",
+    "other": "{n} volle Tage vorher: Weder der Tag der Einladung noch der Tag der Versammlung zählt mit."
+  },
+  "gm.how.plain": {
+    "one": "So gezählt: ein Tag vor der Versammlung.",
+    "other": "So gezählt: {n} Tage vor der Versammlung."
+  },
+  "gm.how.arrives": {
+    "one": "Ein Brief muss bis dahin angekommen sein; für die Post ist ein Tag gerechnet.",
+    "other": "Ein Brief muss bis dahin angekommen sein; für die Post sind {n} Tage gerechnet."
+  },
   "gm.how.sent": "Es zählt der Tag, an dem sie abgeschickt wird.",
   "gm.how.statutes": "Die Regeln stehen in den Einstellungen.",
   "gm.change": "Tag oder Ort ändern",
@@ -138,11 +151,17 @@
     "one": "1 Text fehlt",
     "other": "{n} Texte fehlen"
   },
-  "gm.act.newDay": "Ein neuer Tag hält die {days} Tage ein",
+  "gm.act.newDay": {
+    "one": "Ein neuer Tag hält die Frist von einem Tag ein",
+    "other": "Ein neuer Tag hält die {n} Tage ein"
+  },
   "gm.act.moveTo": "Auf {day} verlegen",
   "gm.act.noMail": "Mails sind ausgeschaltet",
   "gm.act.toMails": "Zu den Einstellungen",
-  "gm.act.by": "Bis {day}, {days} Tage vorher",
+  "gm.act.by": {
+    "one": "Bis {day}, einen Tag vorher",
+    "other": "Bis {day}, {n} Tage vorher"
+  },
   "gm.act.invite": {
     "one": "Eine Person einladen",
     "other": "{n} Personen einladen"
@@ -151,12 +170,15 @@
   "gm.act.locked": "Die Mails gehen sofort hinaus. Danach lassen sich die Punkte nicht mehr ändern.",
   "gm.act.lockedPost": "Die Briefe druckst du auf der nächsten Seite. Danach lassen sich die Punkte nicht mehr ändern.",
   "gm.act.takes": {
-    "one": "Die Liste zu schreiben dauert etwa eine Minute.",
+    "one": "Die Liste zu schreiben dauert etwa eine Minute. Lass dieses Fenster offen; die Mails gehen danach von selbst hinaus.",
     "other": "Die Liste zu schreiben dauert etwa {n} Minuten. Lass dieses Fenster offen; die Mails gehen danach von selbst hinaus."
   },
-  "gm.act.mailsTake": "Sie gehen nacheinander hinaus: die letzte etwa {n} Minuten nach der ersten.",
+  "gm.act.mailsTake": {
+    "one": "Sie gehen nacheinander hinaus: die letzte etwa eine Minute nach der ersten.",
+    "other": "Sie gehen nacheinander hinaus: die letzte etwa {n} Minuten nach der ersten."
+  },
   "gm.act.noAddress": {
-    "one": "Eine Person hat keine Mailadresse",
+    "one": "Ein Brief an eine Person ohne Mailadresse",
     "other": "{n} Briefe an Personen ohne Mailadresse"
   },
   "gm.act.lettersOff": {
@@ -335,7 +357,10 @@
     "one": "eine Person ohne Stimme",
     "other": "{n} Personen ohne Stimme"
   },
-  "gm.d.enough": "Beschlussfähig: {n} Stimmen sind nötig.",
+  "gm.d.enough": {
+    "one": "Beschlussfähig: Eine Stimme ist nötig.",
+    "other": "Beschlussfähig: {n} Stimmen sind nötig."
+  },
   "gm.d.tooFew": "Nicht beschlussfähig: Eure Satzung verlangt {n}.",
   "gm.d.find": "Name oder Nummer",
   "gm.d.found": {
@@ -498,8 +523,14 @@
   "gm.v.shortOf": "{yes} von {cast}",
   "gm.v.onlyAbs": "{abstained} enthalten.",
   "gm.v.notFor": "Für andere oder niemanden",
-  "gm.v.correctSayOf": "Festgehalten waren {yes} Stimmen für {name}. Das bleibt unter den richtigen Zahlen lesbar.",
-  "gm.v.beforeOf": "{name}, vorher: {yes} Stimmen.",
+  "gm.v.correctSayOf": {
+    "one": "Festgehalten war eine Stimme für {name}. Das bleibt unter den richtigen Zahlen lesbar.",
+    "other": "Festgehalten waren {n} Stimmen für {name}. Das bleibt unter den richtigen Zahlen lesbar."
+  },
+  "gm.v.beforeOf": {
+    "one": "{name}, vorher: eine Stimme.",
+    "other": "{name}, vorher: {n} Stimmen."
+  },
   "gm.v.hasMore": "*{name}* hat mehr als die Hälfte. *{n}* von *{cast}* sind nötig.",
   "gm.v.needRunoff": "Niemand hat mehr als die Hälfte: *{n}* von *{cast}* sind nötig. Noch einmal zur Wahl stehen: {names}",
   "gm.v.nameAccepts": "{name} nimmt an",
@@ -549,8 +580,14 @@
   "gm.p.andOnline": "und online",
   "gm.p.chair": "Versammlungsleitung: {name}.",
   "gm.p.writer": "Protokoll: {name}.",
-  "gm.p.invited": "Eingeladen am {day}, {ways}, {before} vorher. Punkte auf der Tagesordnung: {items}.",
-  "gm.p.invitedTo": "Eingeladen vom {first} bis {day}, {ways}, die letzten {before} vorher. Punkte auf der Tagesordnung: {items}.",
+  "gm.p.invited": {
+    "one": "Eingeladen am {day}, {ways}, {before} vorher. Auf der Tagesordnung: {n} Punkt.",
+    "other": "Eingeladen am {day}, {ways}, {before} vorher. Auf der Tagesordnung: {n} Punkte."
+  },
+  "gm.p.invitedTo": {
+    "one": "Eingeladen vom {first} bis {day}, {ways}, die letzten {before} vorher. Auf der Tagesordnung: {n} Punkt.",
+    "other": "Eingeladen vom {first} bis {day}, {ways}, die letzten {before} vorher. Auf der Tagesordnung: {n} Punkte."
+  },
   "gm.p.came": {
     "one": "Von {votes} Stimmberechtigten war eine Person da.",
     "other": "Von {votes} Stimmberechtigten waren {n} da."
@@ -571,7 +608,10 @@
   "gm.p.share.two_thirds": "Zwei Drittel von {cast} sind {n}.",
   "gm.p.share.three_quarters": "Drei Viertel von {cast} sind {n}.",
   "gm.p.numbersFor": "{name}: {yes} von {cast} Stimmen, enthalten {abstained}.",
-  "gm.p.beforeFor": "Korrigiert; zuerst festgehalten waren {yes} Stimmen.",
+  "gm.p.beforeFor": {
+    "one": "Korrigiert; zuerst festgehalten war eine Stimme.",
+    "other": "Korrigiert; zuerst festgehalten waren {n} Stimmen."
+  },
   "gm.p.passed": "Angenommen.",
   "gm.p.notPassed": "Nicht angenommen.",
   "gm.p.statutes": "Die Änderung ist angenommen.",

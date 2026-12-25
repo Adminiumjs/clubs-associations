@@ -264,7 +264,11 @@
     "few": "lidé jsou potřeba na {day} Zatím se nikdo nepřihlásil.",
     "other": "lidí je potřeba na {day} Zatím se nikdo nepřihlásil."
   },
-  "sp.duty.taken": "Obsazená místa: {n} z {of}.",
+  "sp.duty.taken": {
+    "one": "Obsazeno {n} místo z {of}.",
+    "few": "Obsazena {n} místa z {of}.",
+    "other": "Obsazeno {n} míst z {of}."
+  },
   "sp.duty.enough": {
     "one": "dalších lidí je potřeba na {day} Jeden přijde.",
     "few": "dalších lidí je potřeba na {day} Přijdou {n}.",
@@ -285,7 +289,11 @@
   "sp.duty.moveTo": "Přesunout na",
   "sp.duty.moveSay": "Nejdřív se prosím zeptejte. Žádný e-mail neodejde.",
   "sp.duty.moveWho": "Přesunout: {name}",
-  "sp.duty.tooMany": "{what}: přihlášených {n}, potřeba {wanted}.",
+  "sp.duty.tooMany": {
+    "one": "{what}: přihlášen {n} člověk, potřeba {wanted}.",
+    "few": "{what}: přihlášeni {n} lidé, potřeba {wanted}.",
+    "other": "{what}: přihlášeno {n} lidí, potřeba {wanted}."
+  },
   "sp.duty.elsewhere": "{what}: ještě chybí {n}. Mohli by se přesunout? {names}",
   "sp.duty.wereHere": {
     "one": "hod., od jednoho člověka, který tu byl.",
@@ -330,7 +338,11 @@
     "other": "Brigádnické hodiny: {n} ke kontrole"
   },
   "sp.hours.season": "Hodiny {season}",
-  "sp.hours.done": "hod. odpracováno v této sezoně.",
+  "sp.hours.done": {
+    "one": "hod. odpracováno v této sezoně.",
+    "few": "hod. odpracováno v této sezoně.",
+    "other": "hod. odpracováno v této sezoně."
+  },
   "sp.hours.asksNone": "Sazebník příspěvků žádné hodiny nepožaduje.",
   "sp.hours.owe": {
     "one": "Jednomu členovi ještě nějaké chybí.",
@@ -418,6 +430,10 @@
   "sp.fig.twice": "Kdo je ve dvou oddílech, počítá se v obou, a ve spolku jednou.",
   "sp.fig.long": "Dlouholetí členové v roce {year}",
   "sp.fig.longNone": "Nikdo nemá kulaté výročí.",
-  "sp.fig.years": "{n} let",
+  "sp.fig.years": {
+    "one": "{n} rok",
+    "few": "{n} roky",
+    "other": "{n} let"
+  },
   "sp.fig.since": "od roku {year}"
 }

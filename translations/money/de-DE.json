@@ -151,22 +151,70 @@
     "one": "Für {n} Mitglied zahlt niemand. Ohne das gibt es keine Rechnung.",
     "other": "Für {n} Mitglieder zahlt niemand. Ohne das gibt es keine Rechnung."
   },
-  "mo.many.part_billed": "Bei {n} Beiträgen wurde ein Teil dieser Zeit schon berechnet. Berechnet werden kann nur noch der Rest.",
-  "mo.many.earlier_membership": "{n} Mitglieder hatten für diese Zeit schon eine Rechnung, aus einer früheren Mitgliedschaft.",
-  "mo.many.no_birth_date": "Bei {n} Mitgliedern fehlt der Geburtstag. Es gilt der Preis für Erwachsene.",
-  "mo.many.no_band": "{n} Mitglieder passen in keine Stufe ihres Beitrags. Es gilt der normale Preis.",
-  "mo.many.proof_ended": "{n} Nachweise sind abgelaufen. Dafür gilt der volle Preis.",
-  "mo.many.turned_18": "{n} Mitglieder sind 18 geworden, und jemand anderes zahlt für sie.",
-  "mo.many.exception_without_reason": "Bei {n} Preisen von Hand fehlt der Grund.",
-  "mo.many.exception_without_fee": "Bei {n} Preisen von Hand steht nicht, für welchen Beitrag. Sie werden nicht benutzt.",
-  "mo.many.two_exceptions": "{n} Mitglieder haben für einen Beitrag zwei Preise von Hand. Es gilt der spätere.",
-  "mo.many.two_households": "{n} Personen stehen in zwei Haushalten. Der erste zählt.",
-  "mo.many.household_price_unknown": "Für {n} Haushalte ist ein Preis gewünscht, der nicht in der Beitragsordnung steht. Es gilt der günstigste.",
-  "mo.many.nothing_to_pay": "{n} Personen zahlen nach der Beitragsordnung nichts. Für sie gibt es keine Rechnung.",
-  "mo.many.far_off_last": "{n} Rechnungen weichen stark vom letzten Mal ab. Nach einer neuen Beitragsordnung ist das zu erwarten.",
-  "mo.many.payer_unreachable": "Bei {n} Personen kommen Mails nicht mehr an. Ihre Rechnungen gehen als Brief hinaus.",
-  "mo.many.mandate_ends": "{n} Mandate enden bald nach der Abbuchung.",
-  "mo.many.bill_too_long": "{n} Rechnungen haben zu viele Zeilen, um sie auf einmal zu speichern.",
+  "mo.many.part_billed": {
+    "one": "Bei {n} Beitrag wurde ein Teil dieser Zeit schon berechnet. Berechnet werden kann nur noch der Rest.",
+    "other": "Bei {n} Beiträgen wurde ein Teil dieser Zeit schon berechnet. Berechnet werden kann nur noch der Rest."
+  },
+  "mo.many.earlier_membership": {
+    "one": "{n} Mitglied hatte für diese Zeit schon eine Rechnung, aus einer früheren Mitgliedschaft.",
+    "other": "{n} Mitglieder hatten für diese Zeit schon eine Rechnung, aus einer früheren Mitgliedschaft."
+  },
+  "mo.many.no_birth_date": {
+    "one": "Bei {n} Mitglied fehlt der Geburtstag. Es gilt der Preis für Erwachsene.",
+    "other": "Bei {n} Mitgliedern fehlt der Geburtstag. Es gilt der Preis für Erwachsene."
+  },
+  "mo.many.no_band": {
+    "one": "{n} Mitglied passt in keine Stufe seines Beitrags. Es gilt der normale Preis.",
+    "other": "{n} Mitglieder passen in keine Stufe ihres Beitrags. Es gilt der normale Preis."
+  },
+  "mo.many.proof_ended": {
+    "one": "{n} Nachweis ist abgelaufen. Dafür gilt der volle Preis.",
+    "other": "{n} Nachweise sind abgelaufen. Dafür gilt der volle Preis."
+  },
+  "mo.many.turned_18": {
+    "one": "{n} Mitglied ist 18 geworden, und jemand anderes zahlt dafür.",
+    "other": "{n} Mitglieder sind 18 geworden, und jemand anderes zahlt für sie."
+  },
+  "mo.many.exception_without_reason": {
+    "one": "Bei {n} Preis von Hand fehlt der Grund.",
+    "other": "Bei {n} Preisen von Hand fehlt der Grund."
+  },
+  "mo.many.exception_without_fee": {
+    "one": "Bei {n} Preis von Hand steht nicht, für welchen Beitrag. Er wird nicht benutzt.",
+    "other": "Bei {n} Preisen von Hand steht nicht, für welchen Beitrag. Sie werden nicht benutzt."
+  },
+  "mo.many.two_exceptions": {
+    "one": "{n} Mitglied hat für einen Beitrag zwei Preise von Hand. Es gilt der spätere.",
+    "other": "{n} Mitglieder haben für einen Beitrag zwei Preise von Hand. Es gilt der spätere."
+  },
+  "mo.many.two_households": {
+    "one": "{n} Person steht in zwei Haushalten. Der erste zählt.",
+    "other": "{n} Personen stehen in zwei Haushalten. Der erste zählt."
+  },
+  "mo.many.household_price_unknown": {
+    "one": "Für {n} Haushalt ist ein Preis gewünscht, der nicht in der Beitragsordnung steht. Es gilt der günstigste.",
+    "other": "Für {n} Haushalte ist ein Preis gewünscht, der nicht in der Beitragsordnung steht. Es gilt der günstigste."
+  },
+  "mo.many.nothing_to_pay": {
+    "one": "{n} Person zahlt nach der Beitragsordnung nichts. Für sie gibt es keine Rechnung.",
+    "other": "{n} Personen zahlen nach der Beitragsordnung nichts. Für sie gibt es keine Rechnung."
+  },
+  "mo.many.far_off_last": {
+    "one": "{n} Rechnung weicht stark vom letzten Mal ab. Nach einer neuen Beitragsordnung ist das zu erwarten.",
+    "other": "{n} Rechnungen weichen stark vom letzten Mal ab. Nach einer neuen Beitragsordnung ist das zu erwarten."
+  },
+  "mo.many.payer_unreachable": {
+    "one": "Bei {n} Person kommen Mails nicht mehr an. Die Rechnung geht als Brief hinaus.",
+    "other": "Bei {n} Personen kommen Mails nicht mehr an. Ihre Rechnungen gehen als Brief hinaus."
+  },
+  "mo.many.mandate_ends": {
+    "one": "{n} Mandat endet bald nach der Abbuchung.",
+    "other": "{n} Mandate enden bald nach der Abbuchung."
+  },
+  "mo.many.bill_too_long": {
+    "one": "{n} Rechnung hat zu viele Zeilen, um sie auf einmal zu speichern.",
+    "other": "{n} Rechnungen haben zu viele Zeilen, um sie auf einmal zu speichern."
+  },
   "mo.odd.several": {
     "one": "Eine",
     "other": "{n} zusammen"
@@ -305,7 +353,14 @@
   "mo.stands.payer_unreachable": "bekommt einen Brief, weil Mails nicht mehr ankommen.",
   "mo.stands.mandate_ends": "hat ein Mandat erteilt, das bald endet.",
   "mo.stands.bill_too_long": "hat eine sehr lange Rechnung.",
-  "mo.tell.line": "{a} Mails sofort, {b} Briefe zum Drucken",
+  "mo.n.mails": {
+    "one": "{n} Mail sofort",
+    "other": "{n} Mails sofort"
+  },
+  "mo.n.letters": {
+    "one": "{n} Brief zum Drucken",
+    "other": "{n} Briefe zum Drucken"
+  },
   "mo.tell.do": {
     "one": "An {n} Person ankündigen",
     "other": "An {n} Personen ankündigen"
@@ -353,7 +408,10 @@
   "mo.after.next": "Was als Nächstes kommt",
   "mo.after.window": "{a} bis {b}",
   "mo.after.fileDo": "Bankdatei erstellen und hochladen.",
-  "mo.after.fileSub": "{n} Lastschriften, zusammen {m}. {d} ist der letzte Tag ohne Eile.",
+  "mo.after.fileSub": {
+    "one": "{n} Lastschrift, {m}. {d} ist der letzte Tag ohne Eile.",
+    "other": "{n} Lastschriften, zusammen {m}. {d} ist der letzte Tag ohne Eile."
+  },
   "mo.after.bank": "Die Bank bucht die Lastschriften ab.",
   "mo.after.bankSub": "Bis dahin sollten auch die Überweisungen da sein.",
   "mo.after.from": "Ab {d}",
@@ -576,7 +634,10 @@
   "mo.file.written": "Buchstaben, die eine Bank nicht lesen kann: {a} steht in der Datei als {b}.",
   "mo.file.into": "Auf das Vereinskonto {a}, in Gebrauch seit {y}.",
   "mo.file.firstInto": "Auf das Vereinskonto {a}, auf den Namen {who}. Es ist die erste Datei dorthin, vergleiche es also noch einmal.",
-  "mo.file.parts": "{n} Dateien, denn in eine Datei passen höchstens {most} Lastschriften.",
+  "mo.file.parts": {
+    "one": "{n} Datei: Hinein passen höchstens {most} Lastschriften.",
+    "other": "{n} Dateien, denn in eine Datei passen höchstens {most} Lastschriften."
+  },
   "mo.file.missing": "Die Angaben des Vereins sind nicht vollständig: {what}.",
   "mo.file.need.name": "der Kontoinhaber",
   "mo.file.need.iban": "die Kontonummer",
@@ -591,7 +652,10 @@
   "mo.file.changedAsk": "Vergleiche es erst, dann setz hier den Haken.",
   "mo.file.thenFixed": "Danach lässt sich darin nichts mehr ändern",
   "mo.file.make": "Datei erstellen",
-  "mo.file.makeTwo": "{n} Dateien erstellen",
+  "mo.file.makeTwo": {
+    "one": "{n} Datei erstellen",
+    "other": "{n} Dateien erstellen"
+  },
   "mo.file.makeMore": {
     "one": "Weitere Datei für {n} Lastschrift erstellen",
     "other": "Weitere Datei für {n} Lastschriften erstellen"
@@ -808,8 +872,8 @@
   "mo.bank.toReturned": "Rücklastschriften",
   "mo.fits.file": "Die Bankdatei für {d}",
   "mo.fits.transfers": {
-    "one": "{n} Überweisung für {k} Rechnungen",
-    "other": "{n} Überweisungen für {k} Rechnungen"
+    "one": "{n} Überweisung für {k}",
+    "other": "{n} Überweisungen für {k}"
   },
   "mo.fits.rest": {
     "one": "{n} andere Zeile, fürs Kassenbuch",
@@ -899,7 +963,10 @@
   "mo.said.stop": "An diese Person gehen keine Lastschriften und keine Mails mehr.",
   "mo.said.later": "Wird später entschieden.",
   "mo.said.pay": "Für {who}.",
-  "mo.said.split": "Aufgeteilt auf {n} Rechnungen: {who}.",
+  "mo.said.split": {
+    "one": "Für {n} Rechnung: {who}.",
+    "other": "Aufgeteilt auf {n} Rechnungen: {who}."
+  },
   "mo.said.payBack": "Für {who}, und {m} werden zurückgezahlt.",
   "mo.said.onBill": "Es kommt auf die Rechnung.",
   "mo.said.clubPays": "Das zahlt der Verein.",
@@ -980,8 +1047,8 @@
     "other": "{n} Lastschriften kamen zurück und warten auf deine Antwort."
   },
   "mo.late.sum": {
-    "one": "Bei {n} Person sind {m} aus {k} Rechnungen offen.",
-    "other": "Bei {n} Personen sind {m} aus {k} Rechnungen offen."
+    "one": "Bei {n} Person sind {m} aus {k} offen.",
+    "other": "Bei {n} Personen sind {m} aus {k} offen."
   },
   "mo.late.nobody": "Niemand ist im Rückstand.",
   "mo.late.noRun": "Die ersten Rechnungen werden fällig, wenn der Vorstand einen Lauf angekündigt hat.",
@@ -1015,8 +1082,9 @@
   "mo.late.lastFrom": "Erinnert. Der nächste Schritt kommt am {d}.",
   "mo.late.debitOn": "Die nächste Lastschrift ist am {d}.",
   "mo.late.board": "Der Vorstand entscheidet",
-  "mo.late.two": "Zwei Erinnerungen zu: {a}.",
-  "mo.late.also": "{b} ist auch offen.",
+  "mo.late.two": "Zwei Erinnerungen: {a}.",
+  "mo.late.also": "Auch offen: {b}.",
+  "mo.late.billOf": "Rechnung, fällig am {d}",
   "mo.late.third": "Eine dritte würde nicht helfen.",
   "mo.late.wait": "Bis zu einem Tag warten",
   "mo.late.boardSees": "Der Vorstand entscheidet das auf dieser Seite.",
@@ -1069,7 +1137,6 @@
   "mo.late.stays": "Die Lastschrift von {who} am {d} bleibt; dafür geht keine Erinnerung hinaus.",
   "mo.late.who": "Wer eine bekommt",
   "mo.late.mailEach": "Je eine Mail, sofort",
-  "mo.late.mailSome": "{a} Mails sofort, {b} Briefe zum Drucken",
   "mo.late.send": {
     "one": "{n} Erinnerung senden",
     "other": "{n} Erinnerungen senden"

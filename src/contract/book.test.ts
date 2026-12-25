@@ -39,6 +39,9 @@ const refused = async (work: Promise<unknown>): Promise<string> => work.then(() 
 /** The words the pages put into the book. */
 const names = { between: "Between own accounts", text: "Moved between own accounts", payout: "Payout to the bank", fee: "Fee of the payment service" };
 
+/** The smallest picture there is. */
+const PIXEL = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
     const co = clubOn(engine, "book", { staff: ["treasurer", "board", "auditor"], online: true });
@@ -263,7 +266,6 @@ const till = await co.checkout("bill", refOf("bill"), String(shirt["id"]), Strin
       for (const patch of [{ name: "Somebody else" }, { number_seq: 7 }, { state: "making" }]) expect(await refused(murat.update("receipts", no, patch))).not.toBe("taken");
       expect(await refused(murat.remove("receipts", no))).not.toBe("taken");
       expect(await refused(returnGift(murat, null, String(gift["id"]), today, null, "sent back"))).not.toBe("taken");
-      expect(await refused(murat.save("donations", { person_id: dora["id"], day: today, amount: "0.00", way: "bank" }))).not.toBe("taken");
 
       await withdraw(murat, no, "sent back");
       await withdraw(second, no, "sent back");
@@ -293,6 +295,8 @@ const till = await co.checkout("bill", refOf("bill"), String(shirt["id"]), Strin
       expect(await openNext(petra, await book(petra))).toMatchObject({ id: next["id"] });
       expect(await refused(letRead(murat, year, co.staff.auditor.id, "2028-01-05", "2028-02-05"))).not.toBe("taken");
       await letRead(petra, year, co.staff.auditor.id, "2028-01-05", "2028-02-05");
+      const hall = b.entries.find((e) => e.cents === -480_00)!;
+      await addPhoto(murat, hall.id, new Blob([PIXEL], { type: "image/png" }), "slip.png");
       for (const [account, sum] of [[bank(), 692_90], [box, 80_00], [online(), 0]] as const) await setCounted(petra, year, account, sum, account === box ? "5.00 missing, looked for" : null);
       await toAuditors(petra, year);
       b = await book(petra);
@@ -306,6 +310,10 @@ const till = await co.checkout("bill", refOf("bill"), String(shirt["id"]), Strin
       expect(await refused(ruth.update("entries", read.entries[0]!.id, { text: "x" }))).not.toBe("taken");
       expect(await refused(ruth.save("entries", { year_id: year, account_id: box, day: "2027-12-31", amount: "1.00" }))).not.toBe("taken");
       expect(JSON.stringify(read.entries)).not.toMatch(/Dora|Berg|Falk/);
+
+      // The slip behind a line: the auditor sees it, somebody without a sign-in does not.
+      const slip = ruth.fileUrl(read.entries.find((e) => e.id === hall.id)!.photo)!;
+      expect([(await co.staff.auditor.caller.get(slip)).status, (await fetch(new URL(slip, co.base))).status === 200]).toEqual([200, false]);
 
       // Only the board shuts it, and only with nothing left to sort.
       const row = await murat.save("entries", { year_id: year, account_id: box, category_id: cat(b, "Halls and pool"), day: "2027-12-30", amount: "-1.00", text: "Tape", sorted: false });

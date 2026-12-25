@@ -110,6 +110,7 @@
   "bk.opening.go": "Put them in",
   "bk.opening.title": "In the accounts on {d}",
   "bk.opening.sub": "Take it from the bank statement and from the last count of the cash box. The book adds everything since.",
+  "bk.opening.change": "Change the first day's balances",
   "bk.opening.done": "The first day's balances are in.",
   "bk.below.title": "The cash box stood at {m} on {d}.",
   "bk.below.sub": "A box can't hold less than nothing. Something is missing, or stands on the wrong day.",

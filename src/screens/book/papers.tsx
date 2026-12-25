@@ -60,7 +60,7 @@ export function EntriesPaper({ book, names = true }: { book: Book; names?: boole
   return (
     <Paper label={title} lang={locale}>
       <Letterhead title={title}><p>{f.date(dayOf(book.year["from_on"])!)} – {f.date(dayOf(book.year["to_on"])!)}</p></Letterhead>
-      <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("bk.h.no")}</th><th scope="col">{t("bk.h.day")}</th><th scope="col" style={{ width: "30%" }}>{t("bk.h.what")}</th><th scope="col">{t("bk.h.account")}</th><th scope="col">{t("bk.h.category")}</th><th scope="col" className="end">{t("bk.h.in")}</th><th scope="col" className="end">{t("bk.h.out")}</th></tr></thead>
+      <div className="bk-wide"><table className="tbl bk-tight"><thead><tr><th scope="col">{t("bk.h.no")}</th><th scope="col">{t("bk.h.day")}</th><th scope="col" style={{ width: "28%" }}>{t("bk.h.what")}</th><th scope="col">{t("bk.h.account")}</th><th scope="col" style={{ width: "18%" }}>{t("bk.h.category")}</th><th scope="col" className="end">{t("bk.h.in")}</th><th scope="col" className="end">{t("bk.h.out")}</th></tr></thead>
         <tbody>{inOrder(book.entries).map((e) => <tr key={e.id}><td>{e.no}</td><td><Day>{f.date(e.day)}</Day></td><td><bdi>{names ? titleOf(t, book, e) : plainTitle(t, e)}</bdi></td><td><bdi>{str(acc.get(e.accountId ?? "")?.["name"])}</bdi></td><td><bdi>{str(cat.get(e.categoryId ?? "")?.["name"])}</bdi></td><td className="end">{e.cents > 0 ? m(e.cents) : ""}</td><td className="end">{e.cents < 0 ? m(-e.cents) : ""}</td></tr>)}</tbody>
       </table></div>
     </Paper>

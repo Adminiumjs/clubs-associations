@@ -53,6 +53,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
   const club = str(useStaff((s) => s.club)["club_name"]) ?? "";
   const [open, setOpen] = useState<"close" | "auditor" | null>(null);
   const [counting, setCounting] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [paper, setPaper] = useState<"year" | "entries" | "receipts">("year");
   const year = book.year;
   const id = String(year["id"]);
@@ -67,10 +68,14 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
   const next = checks.next;
   const nextName = str(next?.["name"]) ?? yearAfter(year).name;
   const hasOpenings = book.balances.some((b) => idOf(b["year_id"]) === id && b["opening"] !== null);
+  // The first year's own beginning can be put right; every later one comes from the year before it.
+  const first = !book.years.some((y) => dayOf(y["to_on"])! < dayOf(year["from_on"])!);
+  const mayStart = hasOpenings && first && state === "open" && books && me.can("year_balances", "create");
   const write = (work: () => Promise<unknown>, said?: string) => void saving.run(async () => {
     await work();
     setOpen(null);
     setCounting(false);
+    setStarting(false);
     if (said !== undefined) tell(said);
     changed();
   });
@@ -143,10 +148,11 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
     <MoneyPage title={t("yr.of", { year: name })} actions={<StateChip of="years" state={state} />} side={<>{ticks}{readers}</>} {...(act === undefined ? {} : { act })} {...(pager === null ? {} : { top: pager })}>
       <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
       <Failed saving={saving} />
-      {hasOpenings ? null : <Openings port={port} book={book} busy={saving.busy} write={write} />}
+      {hasOpenings && !starting ? null : <Openings port={port} book={book} busy={saving.busy} write={write} {...(starting ? { onClose: () => setStarting(false) } : {})} />}
       <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /><p className="sm mut" style={{ paddingTop: 10 }}>{t("yr.noAdvice")}</p></Sect>
       <Sect title={t("yr.accounts", { d: f.date(dayOf(year["to_on"])!) })} {...(checks.over && !counting && me.can("year_balances", "create") ? { right: <Btn icon="pencil" onClick={() => setCounting(true)}>{t("yr.countGo")}</Btn> } : {})}>
         {counting ? <Counting lines={lines} busy={saving.busy} onClose={() => setCounting(false)} onSave={(list) => write(async () => { for (const x of list) await setCounted(port, id, x.id, x.cents, x.note); }, t("yr.countDone"))} /> : <AccountTable book={book} />}
+        {mayStart && !starting && !counting ? <div style={{ paddingTop: 12 }}><Btn icon="pencil" onClick={() => setStarting(true)}>{t("bk.opening.change")}</Btn></div> : null}
       </Sect>
       {short === undefined || counting ? null : <Short line={short} busy={saving.busy} onKeep={(note) => write(() => setCounted(port, id, short.id, short.is!, note), t("yr.short.done"))} />}
       {checks.missing.length === 0 ? null : (
@@ -175,13 +181,14 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
 }
 type T = ReturnType<typeof useI18n>["t"];
 const closedLine = (t: T, date: (d: string) => string, on: string | null, who: string | null): string => (on === null ? t("yr.closedPlain") : who === null ? t("yr.closedOn", { d: date(on) }) : t("yr.closedBy", { d: date(on), who }));
+const inField = (c: number, typed: (c: number) => string): string => (c === 0 ? "0" : c < 0 ? `-${typed(-c)}` : typed(c));
 /** What was in the accounts on the first day: without it no balance of the book can be right. */
-function Openings({ port, book, busy, write }: { port: StaffPort; book: Book; busy: boolean; write: (work: () => Promise<unknown>, said?: string) => void }) {
+function Openings({ port, book, busy, write, onClose }: { port: StaffPort; book: Book; busy: boolean; write: (work: () => Promise<unknown>, said?: string) => void; onClose?: () => void }) {
   const { t } = useI18n();
   const f = useFormat();
-  const { read } = useSums();
+  const { read, typed } = useSums();
   const lines = accountsOf(book);
-  const [sums, setSums] = useState<Record<string, string>>({});
+  const [sums, setSums] = useState<Record<string, string>>(() => Object.fromEntries([...book.openings].map(([account, c]) => [account, inField(c, typed)])));
   const [tried, setTried] = useState(false);
   if (!port.me().can("year_balances", "create")) return <Say tone="warn" icon="triangle-alert" title={t("bk.opening.none")} />;
   const save = () => {
@@ -194,7 +201,7 @@ function Openings({ port, book, busy, write }: { port: StaffPort; book: Book; bu
       <div className="col bk-form rule" style={{ paddingTop: 14 }}>
         <p>{t("bk.opening.sub")}</p>
         {lines.map((l) => <SumField key={l.id} label={str(l.account["name"])} value={sums[l.id] ?? ""} onValue={(x) => setSums({ ...sums, [l.id]: x })} tried={tried} empty />)}
-        <div><Btn kind="main" busy={busy} onClick={save}>{t("common.save")}</Btn></div>
+        <div className="row wrap"><Btn kind="main" busy={busy} onClick={save}>{t("common.save")}</Btn>{onClose === undefined ? null : <Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn>}</div>
       </div>
     </Sect>
   );
@@ -203,7 +210,7 @@ function Openings({ port, book, busy, write }: { port: StaffPort; book: Book; bu
 function Counting({ lines, busy, onSave, onClose }: { lines: readonly AccountLine[]; busy: boolean; onSave: (list: { id: string; cents: number; note: string | null }[]) => void; onClose: () => void }) {
   const { t } = useI18n();
   const { read, typed } = useSums();
-  const [sums, setSums] = useState<Record<string, string>>(() => Object.fromEntries(lines.map((l) => [l.id, l.is === null ? "" : l.is === 0 ? "0" : l.is < 0 ? `-${typed(-l.is)}` : typed(l.is)])));
+  const [sums, setSums] = useState<Record<string, string>>(() => Object.fromEntries(lines.map((l) => [l.id, l.is === null ? "" : inField(l.is, typed)])));
   const [tried, setTried] = useState(false);
   const save = () => {
     setTried(true);

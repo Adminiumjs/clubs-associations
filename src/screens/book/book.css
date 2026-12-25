@@ -45,10 +45,11 @@
 /* On paper. */
 .jy .paper .bk-paper-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
 .jy .paper h2 { font-size: 28px; }
-.jy .bk-tight :is(td, th) { padding-block: 4px; font-size: 15px; }
+.jy .bk-tight :is(td, th) { padding-block: 4px; padding-inline-end: 8px; font-size: 14px; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+.jy .bk-tight :is(td, th):last-child { padding-inline-end: 0; }
 .jy .bk-tight :is(.d, .end) { white-space: nowrap; }
 .jy .bk-papers > .col { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.jy .bk-papers .btn { width: auto; }
+.jy .bk-papers .btn.btn.btn { width: auto; }
 .jy .bk-papers p { flex-basis: 100%; }
 .jy .paper .bk-year :is(td, th) { padding-block: 4px; font-size: 14px; }
 .jy .paper .bk-year .area > :is(th, td) { padding-top: 10px; }

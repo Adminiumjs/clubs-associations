@@ -88,6 +88,15 @@
   "office.today.trainer": "{name} stops as a trainer on {day}.",
   "office.today.trainerOne": "The place of a trainer ends on {day}.",
   "office.today.trainerSub": "{groups}, {n} people: from then on they no longer see this list.",
+  "office.today.certNone": "{name} trains children and has shown no certificate of good conduct.",
+  "office.today.certNoneMany": {
+    "one": "One trainer of children has shown no certificate of good conduct.",
+    "other": "{n} trainers of children have shown no certificate of good conduct."
+  },
+  "office.today.certOver": "{name}: the certificate of good conduct ran out on {day}.",
+  "office.today.certEnds": "{name}: the certificate of good conduct runs out on {day}, before the next training.",
+  "office.today.certSub": "Trains {groups}. Until somebody has looked at a new one, please have somebody else train these children, or be there with them.",
+  "office.today.certSomebody": "Somebody from the team",
   "office.today.term": "{office}: the term of {name} ends on {day}.",
   "office.today.termOver": "{office}: the term of {name} ended on {day}.",
   "office.today.termSub": "Nobody is entered for the time after it.",
@@ -612,6 +621,7 @@
   "office.mail.meeting_changed": "A meeting was moved",
   "office.mail.meeting_off": "A meeting was called off",
   "office.mail.training_cancelled": "Training called off",
+  "office.mail.training_moved": "A training was moved",
   "office.mail.helpers_wanted": "Helpers wanted",
   "office.mail.hours_half": "Your hours so far",
   "office.mail.gift_thanks": "Thank you for a gift",

@@ -37,9 +37,9 @@ export const PART_OF: Partial<Record<StaffView, PartKey>> = {
 export type Group = "bar" | "more";
 /** The words on the bar, and the few behind "More". A phone has the first four at its bottom and the rest behind the face. */
 const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
-  board: { bar: ["today", "members", "runs", "meetings", "figures"], more: ["settings"] },
+  board: { bar: ["today", "members", "runs", "meetings", "figures"], more: ["department", "duties", "settings"] },
   treasurer: { bar: ["today", "fees", "bank", "behind", "gifts", "book"], more: ["settings"] },
-  secretary: { bar: ["today", "members", "applications", "meetings", "figures"], more: ["settings"] },
+  secretary: { bar: ["today", "members", "applications", "meetings", "figures"], more: ["department", "duties", "settings"] },
   head: { bar: ["training", "department", "duties"] },
   trainer: { bar: ["training"] },
   "child-protection": { bar: ["certificates"] },
@@ -62,7 +62,7 @@ export const mayOpen = (me: Pick<StaffMe, "roles">, port: Has, view: StaffView):
 /** The menu word a screen reached from another one stands under. */
 const UNDER: Partial<Record<StaffView, readonly StaffView[]>> = {
   member: ["members"], household: ["members"], application: ["applications", "members"], applications: ["members"], runs: ["fees"], run: ["runs", "fees"], bankfile: ["bank"], returned: ["bank"], behind: ["runs"],
-  meeting: ["meetings"], meetingday: ["meetings"], minutes: ["meetings"], year: ["book", "runs"], department: ["members"], duties: ["today"], setup: ["settings"], import: ["setup"],
+  meeting: ["meetings"], meetingday: ["meetings"], minutes: ["meetings"], year: ["book", "runs"], setup: ["settings"], import: ["setup"],
 };
 export function underOf(roles: readonly StaffRole[], port: Has, view: StaffView): StaffView {
   const menu = menuOf(roles, port);

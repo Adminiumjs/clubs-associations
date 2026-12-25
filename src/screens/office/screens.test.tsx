@@ -339,6 +339,17 @@ describe("today", () => {
     const { page: after } = await openStaff("today", { as: "lena", prepare: (w) => w.rows.get("applications")!.forEach((a) => { a["state"] = "refused"; }) });
     expect(textOf(main(after))).not.toContain("Castellan");
   });
+  it("tells the board whose certificate of good conduct does not count, and nobody else", async () => {
+    const seen = async (as: string, prepare?: (w: World) => void) => textOf(main((await openStaff("today", { as, ...(prepare === undefined ? {} : { prepare }) })).page));
+    const until = (day: string | null) => (w: World) => {
+      const tobias = rows(w, "people").find((p) => p["name"] === "Tobias Renk")!["id"];
+      w.rows.set("certificate_notes", rows(w, "certificate_notes").flatMap((n) => (n["person_id"] !== tobias ? [n] : day === null ? [] : [{ ...n, next_on: day }])));
+    };
+    expect(await seen("petra", until("2027-02-20"))).toMatch(/Tobias Renk: the certificate of good conduct ran out on .*20 Feb.*2027/);
+    expect(await seen("petra", until(null))).toMatch(/Tobias Renk trains children and has shown no certificate/);
+    expect(await seen("petra")).not.toMatch(/Tobias Renk.*certificate/);
+    expect(await seen("lena", until(null))).not.toMatch(/certificate/);
+  });
   it("counts the letters of a meeting nobody has posted, the mails that did not go, and the minutes nobody has signed", async () => {
     const [seen, now] = [async (prepare: (w: World) => void) => textOf(main((await openStaff("today", { as: "lena", prepare })).page)), "2027-03-01T09:00:00.000Z"];
     const at = (w: World, state: string, more: Row = {}) => {

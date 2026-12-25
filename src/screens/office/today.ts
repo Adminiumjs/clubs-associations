@@ -11,6 +11,7 @@ import type { I18n } from "../../i18n/index.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { openForFile } from "../../staff/ports/money.ts";
+import { namesOf, trainingsFrom, withoutCertificate, type Uncertain } from "../../staff/ports/sport.ts";
 import { birthdayAt, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { stands, whoIsBehind } from "../money/logic/behind.ts";
@@ -24,6 +25,9 @@ export interface TodayRows {
   forBoard: Row[];
   /** People whom nobody needs any more: looked for in the first month of the club's year, when the list is due. */
   nobody: number;
+  /** Trainers of children without a certificate that counts, and what they are called. */
+  uncertain: Uncertain[];
+  signIns: ReadonlyMap<string, string>;
 }
 /** Everything the day's list is made of; what somebody may not read is not asked for, and what is switched off is not there. */
 export async function readToday(port: StaffPort, all?: Register): Promise<TodayRows> {
@@ -59,8 +63,12 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
     money && inWindow.length > 0 ? openForFile(port, inWindow.map((r) => day(r["due_on"])!).sort().at(-1)!) : [],
   ]);
   const forBoard = me.roles.includes("board") && me.can("arrears", "create") ? (await whoIsBehind(port, people.club)).board.map((l) => l.payer) : [];
+  const watch = me.roles.includes("board") && port.has("sport") && me.can("certificate_notes", "read") && groupStaff.length > 0;
+  const next = watch ? (await trainingsFrom(port, port.now())).filter((x) => x["state"] === "planned") : [];
+  const uncertain = watch ? ((await withoutCertificate(port, { groups: [...people.groups.values()], staff: groupStaff, next, list: [...people.inGroups.values()].flat() })) ?? []) : [];
+  const signIns = (uncertain.length === 0 ? null : await namesOf(port)) ?? new Map<string, string>();
   const firstMonth = Number(on.slice(5, 7)) === (num(people.club["year_starts_month"]) ?? 1);
-  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost: byPost.filter((r) => r["posted_on"] == null), notSent, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
+  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost: byPost.filter((r) => r["posted_on"] == null), notSent, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0, uncertain, signIns };
 }
 
 export interface Waits {
@@ -188,6 +196,17 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
       key: `trainer-${user}`, at: addDays(last, -7), since: ends(last), title: accounts.has(user) ? t("office.today.trainer", { name: accounts.get(user)!, day: f.day(last) }) : t("office.today.trainerOne", { day: f.day(last) }),
       sub: t("office.today.trainerSub", { groups: list(groups.map((g) => str(g["name"]) ?? "")), n: groups.reduce((n, g) => n + (num(g["size"]) ?? 0), 0) }), act: look("department", String(groups[0]!["department_id"])),
     });
+  }
+  // Children are not left with somebody whose certificate nobody has looked at. Those who never showed one are one line together.
+  const called = (u: Uncertain) => accounts.get(u.user) ?? rows.signIns.get(u.user) ?? t("office.today.certSomebody");
+  const taught = (u: Uncertain) => list(u.groups.map((g) => str(g["name"]) ?? ""));
+  const never = rows.uncertain.filter((u) => u.until === null);
+  if (never.length > 0) out.push({
+    key: "cert-none", at: on, since: t("office.today.now"), title: never.length === 1 ? t("office.today.certNone", { name: called(never[0]!) }) : t("office.today.certNoneMany", { n: never.length }),
+    sub: never.length === 1 ? t("office.today.certSub", { groups: taught(never[0]!) }) : `${list(never.slice(0, 6).map(called))}${never.length > 6 ? " …" : ""}`, act: look("department", String(never[0]!.groups[0]!["id"])),
+  });
+  for (const u of rows.uncertain) {
+    if (u.until !== null) out.push({ key: `cert-${u.user}`, at: u.until, since: u.until < on ? since(u.until) : until(u.until), title: t(u.until < on ? "office.today.certOver" : "office.today.certEnds", { name: called(u), day: f.dayYear(u.until) }), sub: t("office.today.certSub", { groups: taught(u) }), act: look("department", String(u.groups[0]!["id"])) });
   }
   const offices = byId(rows.offices);
   for (const term of rows.terms) {

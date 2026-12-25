@@ -57,6 +57,7 @@ export function Ask({ question, list }: { question: Question; list: List }) {
 const OWN: Partial<Record<FaultKind, Partial<Record<string, MessageKey>>>> = {
   bad_born: { without: "import.way.noBirthday" }, maybe_here: { new: "import.way.another" }, payer_unknown: { make: "import.way.addPayer" }, home_no_payer: { own: "import.way.each" },
   proof_health: { none: "import.way.noLess" }, credit: { none: "import.way.leave" },
+  bad_balance: { none: "import.way.noOpen" }, bad_mail: { without: "import.way.noMail" },
 };
 const SHOWN = 8;
 const CASES = 50;

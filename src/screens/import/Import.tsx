@@ -262,7 +262,7 @@ function Cut({ work, port }: { work: Extract<Work, { is: "cut" }>; port: StaffPo
   const id = work.import_;
   return (
     <Office title={t(work.way === "in" ? "import.cut.in" : "import.cut.out")} say={t(work.way === "in" ? (id === null ? "import.cut.none" : "import.cut.say") : "import.cut.sayOut")} act={<Next icon="refresh-cw" onPress={on}>{t("import.go.on")}</Next>}>
-      <Refused error={error} onRetry={on} />
+      <Refused error={error} />
       {work.way === "in" && work.at !== null ? <Line icon="hourglass">{t("import.in.of", { what: t(`import.step.${work.at.step}`), n: work.at.done, of: work.at.of })}</Line> : null}
       {work.way === "out" ? null : id === null ? <p><Btn icon="arrow-left" onClick={leave}>{t("common.back")}</Btn></p> : <p><Btn icon="undo-2" onClick={() => void undo(port, id, work.again.plan.members.length)}>{t("import.half.back")}</Btn></p>}
     </Office>

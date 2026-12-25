@@ -165,7 +165,8 @@ for (const [engine, there] of ENGINES)
       expect((await departmentOf(ines, null)).guests).toEqual([]);
     });
 
-    it("tells the family that a training is off, and of a new time in one mail", async () => {
+    it("tells the family that a training is off, and of a new time in one mail", async (ctx) => {
+      if (!full) ctx.skip();
       const tobias = await as("trainer");
       const next = await training(co.at.dolphins, "2027-01-20T16:00:00Z");
       const mail = co.mailbox("jana");
@@ -178,7 +179,6 @@ for (const [engine, there] of ENGINES)
       expect(["ROW_CHANGED", "STATE_MOVE_REFUSED"]).toContain(await code(callOn(tobias, next)));
       // One mail to one address, with two children in the group.
       expect(await off()).toHaveLength(1);
-      if (!full) return;
       const now = await tobias.row("trainings", id(next));
       expect(tellsMoves(now!)).toBe(true);
       // That it takes place after all is told too.

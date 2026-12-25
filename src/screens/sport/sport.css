@@ -318,9 +318,19 @@
     order: 1;
     padding-bottom: 6px;
   }
+  .jy .o.sp-thumb .p-head {
+    position: relative;
+  }
+  /* The way back has a line of its own, with the face, as on every other page. */
+  .jy .o.sp-thumb .p-head > .btn.sq {
+    margin-inline-end: calc(100% - 60px);
+  }
+  /* Beside the name of the group, however wide the number is: every line above the list costs a child. */
   .jy .o.sp-thumb .p-head > .narrow {
-    order: 2;
-    align-self: flex-start;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 16px;
+    margin: 0;
   }
   .jy .sp-groups,
   .jy .sp-groups tbody,

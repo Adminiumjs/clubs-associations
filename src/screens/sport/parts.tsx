@@ -86,7 +86,7 @@ export function KnowSheet({ port, place, write = false, onClose }: { port: Staff
         <dl className="sp-know">
           {care === null ? null : <div><dt>{t("sp.know.care")}</dt><dd className="big"><bdi>{care}</bdi></dd></div>}
           {phone === null && who === null ? null : <div><dt>{t("sp.know.call")}</dt><dd>{who === null ? null : <bdi>{who}</bdi>}{phone === null ? null : <a className="btn w" href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" /><bdi dir="ltr">{phone}</bdi></a>}</dd></div>}
-          {goes === null ? null : <div><dt>{t("sp.know.goes")}</dt><dd>{goes === "named" ? <><b>{t("sp.know.named")}</b><br /><bdi>{str(row["fetched_by"])}</bdi></> : <b>{t(goes === "alone" ? "sp.know.alone" : "sp.know.parents")}</b>}</dd></div>}
+          {goes === null ? null : <div><dt>{t("sp.know.goes")}</dt><dd>{goes === "named" ? <><b>{t("sp.know.named")}</b><b><bdi>{str(row["fetched_by"])}</bdi></b></> : <b>{t(goes === "alone" ? "sp.know.alone" : "sp.know.parents")}</b>}</dd></div>}
           {care === null && phone === null && who === null && goes === null ? <div><dd>{t("sp.know.nothing")}</dd></div> : null}
         </dl>
         <p className="sm mut">{t("sp.know.said", { name: str(row["said_by"]) ?? "–", day: f.date(String(row["said_on"])) })}</p>

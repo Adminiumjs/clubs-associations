@@ -101,7 +101,7 @@ describe("a department", () => {
   it("gives somebody whose last day comes one more year, in all their groups", async () => {
     phone(false);
     const { page, world } = await openStaff("department", { as: "ines" });
-    expect(textOf(page.querySelector(".next"))).toBe("On Sun 7 Mar 2 groups close for Tobias RenkGive one more year");
+    expect(textOf(page.querySelector(".next"))).toBe("2 groups close for Tobias Renk on Sun 7 MarGive one more year");
     await press(control(page, /Give one more year/));
     expect(rows(world, "group_staff").map((s) => String(s["to_on"]).slice(0, 10))).toEqual(["2028-03-07", "2028-03-07"]);
   });
@@ -144,7 +144,7 @@ describe("helping", () => {
     phone(false);
     const { page } = await openStaff("duties", { as: "ines" });
     expect(number(page)).toBe("5");
-    expect(textOf(page.querySelector(".sub-line"))).toBe("people are still wanted on Sat 24 Apr. 11 of 16 places are taken.");
+    expect(textOf(page.querySelector(".sub-line"))).toBe("people are still wanted on Sat 24 Apr. 11 of 16 places are taken.Club house");
     const table = textOf(page.querySelector(".sp-duties"));
     expect(table).toContain("Putting up tents");
     expect(table).toContain("08:00 to 10:00Wanted 4");

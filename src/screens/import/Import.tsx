@@ -239,7 +239,7 @@ function Working({ work }: { work: Extract<Work, { is: "in" | "out" }> }) {
   const no = out ? 0 : Math.max(0, STEPS.indexOf(work.at?.step ?? "people"));
   const title = out ? t("import.out.title") : t("import.in.title", { n: work.people });
   // Adminium takes three hundred requests a minute from one person: that, not the server, sets the pace.
-  const minutes = out ? 0 : Math.round((work.people * 0.26) / 60);
+  const minutes = out ? 0 : Math.round((work.people * 0.3) / 60);
   return (
     <Office title={title} say={t(out ? "import.out.say" : "import.in.say")}>
       <div className="col" style={{ gap: 28, maxWidth: 900 }}>

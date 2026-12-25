@@ -37,7 +37,7 @@ function faultOf(word: Word, english: Word, tag: string): string | null {
 }
 
 /** A part whose screens are still being built: a word that is missing there reads English, and one that is there is right. */
-const GROWING: readonly string[] = ["import"];
+const GROWING: readonly string[] = [];
 for (const [tag, words] of Object.entries(MESSAGES)) addWords(tag, words);
 describe("the words", () => {
   for (const tag of LANGUAGES)

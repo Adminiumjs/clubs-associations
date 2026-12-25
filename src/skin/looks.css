@@ -212,7 +212,7 @@ html:not([data-kit-skin]) .jy:is([data-look="soft"], [data-look="poster"]) .shir
 html:not([data-kit-skin]) .jy:is([data-look="soft"], [data-look="poster"]) .strip {
   border-radius: 4px;
 }
-html:not([data-kit-skin]) .jy:is([data-look="soft"], [data-look="poster"]) :is(.next, .next .go) {
+html:not([data-kit-skin]) .jy:is([data-look="soft"], [data-look="poster"]) .next {
   border-radius: var(--radius-card);
 }
 html:not([data-kit-skin]) .jy:is([data-look="soft"], [data-look="poster"]) .next {

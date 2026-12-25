@@ -11,7 +11,7 @@
   "license": "MIT",
   "description": {
     "key": "addon.local-pennant-skin.description",
-    "fallback": "An example of a club's own look for Clubs & Associations: deep green, round corners, a header with a row of pennants under the club's name."
+    "fallback": "An example of a club's own look for Clubs & Associations: deep green, round corners, a header with a row of pennants above the club's name."
   },
   "categories": [
     "skin"

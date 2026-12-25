@@ -16,14 +16,14 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { agendaOf, dayOf, everybody, invite, isPosted, letterInstead, lettersOf, mailsGo, missingIn, motionsOf, move, NotYet as Refusal, planOf, posted, proofsOf, rulesOf, toldId, type Letter, type Plan, type Proof, type Rules } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { Going, Head, MoneyPage, NotYet, Sect, useRows, useStay } from "../money/parts.tsx";
+import { Going, Head, NotYet, Sect, useRows, useStay } from "../money/parts.tsx";
 import { Agenda } from "./Agenda.tsx";
 import { ItemSheet } from "./ItemSheet.tsx";
 import { MeetingLetter } from "./Letters.tsx";
 import { lastCall, lastForMotions, type CallRules } from "./logic/days.ts";
 import { questionsOpen } from "./logic/rights.ts";
 import { Motions } from "./Motions.tsx";
-import { ListPaper, plain, Printing, Rule, Trouble } from "./parts.tsx";
+import { ListPaper, MeetingPage, plain, Printing, Rule, Trouble } from "./parts.tsx";
 import { MoveSheet } from "./PlanSheet.tsx";
 import { Questions } from "./Questions.tsx";
 
@@ -45,7 +45,7 @@ export default function Meeting({ port, rest }: ScreenProps) {
   const read = useRows(() => readMeeting(port, rest ?? ""), [port, rest]);
   const back = () => goStaff("meetings");
   if (read.status !== "ready") return <NotYet title={t("nav.meeting")} read={read} />;
-  if (read.value === null) return <MoneyPage title={t("nav.meeting")} shown onBack={back}><Empty act={<Btn onClick={back}>{t("nav.meetings")}</Btn>}>{t("gm.gone")}</Empty></MoneyPage>;
+  if (read.value === null) return <MeetingPage title={t("nav.meeting")} shown onBack={back}><Empty act={<Btn onClick={back}>{t("nav.meetings")}</Btn>}>{t("gm.gone")}</Empty></MeetingPage>;
   return read.value.plan === null ? <Called port={port} read={read.value} /> : <Planned port={port} read={read.value} plan={read.value.plan} />;
 }
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -117,7 +117,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
     </>
   );
   return (
-    <MoneyPage title={str(meeting["title"]) ?? t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{may ? <Btn wide icon="pencil" disabled={saving.busy} onClick={() => setMoving(true)}>{t("gm.change")}</Btn> : null}</>} act={act === undefined && under === null ? undefined : <>{act}{under}</>}>
+    <MeetingPage title={t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{may ? <Btn wide icon="pencil" disabled={saving.busy} onClick={() => setMoving(true)}>{t("gm.change")}</Btn> : null}</>} next={act} more={under}>
       <Head name={str(meeting["title"])} no={all} hollow note={t("gm.nobodyYet")}>
         {open > 0 ? t("gm.head.open", { n: all }) : rich("gm.head.plan", { n: all, mails: t("gm.head.mails", { n: plan.mails }), letters: t("gm.head.letters", { n: plan.letters }), votes: t("gm.head.votes", { n: plan.votes }) })}
       </Head>
@@ -132,7 +132,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
       <HowCounted rules={rules.call} letters={plan.letters > 0} />
       {edit === null ? null : <ItemSheet port={port} rules={rules} meeting={id} item={edit === "new" ? null : edit} offices={read.offices} onClose={() => setEdit(null)} />}
       {moving ? <MoveSheet port={port} meeting={meeting} onClose={() => setMoving(false)} /> : null}
-    </MoneyPage>
+    </MeetingPage>
   );
 }
 
@@ -165,11 +165,18 @@ function Called({ port, read }: { port: StaffPort; read: Read }) {
   const instead = () => void saving.run(async () => { await letterInstead(port, failed); changed(); });
   const sent = () => void saving.run(async () => { await posted(port, rules, letters, on); setPrinted(false); tell(t("gm.lettersPosted")); changed(); });
   const print = () => setPaper({ letters });
-  const act: ReactNode = letters.length > 0 && may ? (
-    printed ? <><Next busy={saving.busy} icon="check" line={t("gm.act.printed")} onPress={sent}>{t("gm.act.posted")}</Next><Btn wide icon="printer" onClick={print}>{t("gm.act.printAgain")}</Btn></>
-      : <><Next icon="printer" line={t(off ? "gm.act.lettersOff" : "gm.act.noAddress", { n: letters.length })} onPress={print}>{t("gm.act.print", { n: letters.length })}</Next><Btn wide icon="check" busy={saving.busy} onClick={sent}>{t("gm.act.posted")}</Btn></>
+  const open = letters.length > 0 && may;
+  const act: ReactNode = open ? (
+    printed ? <Next busy={saving.busy} icon="check" line={t("gm.act.printed")} onPress={sent}>{t("gm.act.posted")}</Next>
+      : <Next icon="printer" line={t(off ? "gm.act.lettersOff" : "gm.act.noAddress", { n: letters.length })} onPress={print}>{t("gm.act.print", { n: letters.length })}</Next>
   ) : invited ? <NextTo href={hrefOf("meetingday", String(meeting["id"]))} onGo={() => goStaff("meetingday", String(meeting["id"]))} line={<Day>{f.day(String(meeting["starts_at"]))}</Day>}>{t(day <= on ? "gm.next.today" : "gm.act.door")}</NextTo>
     : off ? undefined : <NextTo href={hrefOf("minutes", String(meeting["id"]))} onGo={() => goStaff("minutes", String(meeting["id"]))}>{t("gm.act.minutes")}</NextTo>;
+  const more: ReactNode = may && (open || invited) ? (
+    <>
+      {!open ? null : printed ? <Btn wide icon="printer" onClick={print}>{t("gm.act.printAgain")}</Btn> : <Btn wide icon="check" busy={saving.busy} onClick={sent}>{t("gm.act.posted")}</Btn>}
+      {invited ? <Btn wide onClick={() => setMoving(true)}>{t("gm.offOrMove")}</Btn> : null}
+    </>
+  ) : undefined;
   const how = (r: Row): ReactNode => {
     const to = toldId(r);
     return <>{t(`gm.by.${String(r["invited_how"]) as "mail" | "post" | "both"}`)}{to === String(r["person_id"]) ? null : <span className="mut"> {rich("gm.by.to", { name: nameOf(to) })}</span>}</>;
@@ -186,8 +193,8 @@ function Called({ port, read }: { port: StaffPort; read: Read }) {
   };
   const rows = [...list].sort((a, b) => (num(a["member_no"]) ?? 1e9) - (num(b["member_no"]) ?? 1e9));
   return (
-    <MoneyPage title={str(meeting["title"]) ?? t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{invited ? null : <p><StateChip of="meetings" state={state} /></p>}</>}
-      act={<>{act}{invited && may ? <Btn wide onClick={() => setMoving(true)}>{t("gm.offOrMove")}</Btn> : null}</>}>
+    <MeetingPage title={t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{invited ? null : <p><StateChip of="meetings" state={state} /></p>}</>}
+      next={act} more={more}>
       <Head name={str(meeting["title"])} no={list.length} icon="mail-check" note={t("gm.kept")}>
         {rich("gm.head.called", { n: list.length, day: firsts[0] === undefined ? t("gm.toPrint") : <Day>{f.day(firsts[0])}</Day>, mails: mail, letters: letters.length > 0 && invited ? t("gm.head.getLetters", { n: post.length }) : t("gm.head.gotLetters", { n: post.length }) })}
       </Head>
@@ -201,11 +208,11 @@ function Called({ port, read }: { port: StaffPort; read: Read }) {
       {moving ? <MoveSheet port={port} meeting={meeting} onClose={() => setMoving(false)} /> : null}
       {paper === null ? null : (
         <Printing onDone={() => { if (paper !== "list") setPrinted(true); setPaper(null); }}>
-          {paper === "list" ? <ListPaper size={26} label={t("gm.who")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.whoPaper", { title: str(meeting["title"]) ?? "" })} say={t("gm.whoPaperSay", { day: f.when(String(meeting["starts_at"])), n: list.length, on: f.dayYear(on) })} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.how"), t("gm.h.when"), ""]} rows={rows.map((r) => ({ key: String(r["id"]), cells: [str(r["member_no"]), <b key="n">{nameOf(r["person_id"])}</b>, how(r), when(r), chip(r)] }))} />
+          {paper === "list" ? <ListPaper size={25} label={t("gm.who")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.whoPaper", { title: str(meeting["title"]) ?? "" })} say={t("gm.whoPaperSay", { day: f.when(String(meeting["starts_at"])), n: list.length, on: f.dayYear(on) })} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.how"), t("gm.h.when"), ""]} rows={rows.map((r) => ({ key: String(r["id"]), cells: [str(r["member_no"]), <b key="n">{nameOf(r["person_id"])}</b>, how(r), when(r), chip(r)] }))} />
             : paper.letters.map((l) => <MeetingLetter key={String(l.rows[0]!["id"])} club={rules.club} meeting={meeting} items={items} letter={l} people={people} on={on} by={port.me().name} again={l.rows.every((r) => str(r["invited_on"]) !== null)} votes={(r) => (!yes(r["has_vote"]) ? "none" : toldId(r) !== String(r["person_id"]) && rules.vote.parents === true ? "parent" : "own")} />)}
         </Printing>
       )}
-    </MoneyPage>
+    </MeetingPage>
   );
 }
 const FEW = 5;

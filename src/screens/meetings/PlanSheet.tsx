@@ -66,7 +66,7 @@ export function PlanSheet({ port, before, onClose, onDone }: { port: StaffPort; 
   const on = today(port);
   const of = useDeadlines(port);
   const [copy, setCopy] = useState(true);
-  const [v, setV] = useState<When>({ title: t("gm.titleOf", { year: String(Number(on.slice(0, 4)) + (on.slice(5) > "09-30" ? 1 : 0)) }), day: "", time: before === null ? "19:00" : f.time(String(before["starts_at"])), place: str(before?.["place"]) ?? "", way: before?.["way"] === "both" ? "both" : "hall", join: str(before?.["how_to_join"]) ?? "", decided: "" });
+  const [v, setV] = useState<When>({ title: t("gm.titleOf", { year: String(Math.max(Number(on.slice(0, 4)) + (on.slice(5) > "09-30" ? 1 : 0), before === null ? 0 : Number(dayOf(port, before).slice(0, 4)) + 1)) }), day: "", time: before === null ? "19:00" : f.time(String(before["starts_at"])), place: str(before?.["place"]) ?? "", way: before?.["way"] === "both" ? "both" : "hall", join: str(before?.["how_to_join"]) ?? "", decided: "" });
   const go = () => void saving.run(async () => {
     const by = Number(v.day.slice(0, 4)) - Number(before === null ? 0 : dayOf(port, before).slice(0, 4));
     const start = before !== null && copy

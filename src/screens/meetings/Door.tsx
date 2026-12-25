@@ -14,11 +14,11 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { begin, bringUpToDate, changedSince, dayOf, everybody, voteByHand, type Changed } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { MoneyPage, Sect } from "../money/parts.tsx";
+import { Sect } from "../money/parts.tsx";
 import { quorumOf } from "./logic/count.ts";
 import { comes, freeProxy, gives, heldBy, isThere, leaves, mayGive, mayHold, never, parentComes, parentLeaves, takesBack, votesHere, votesIn, votesOf, type Seat } from "./logic/door.ts";
 import { restOf, type DayProps } from "./MeetingDay.tsx";
-import { Ask, inParts, ListPaper, plain, Printing, Trouble } from "./parts.tsx";
+import { Ask, inParts, ListPaper, MeetingPage, plain, Printing, Trouble } from "./parts.tsx";
 
 export function Door({ port, desk, state, evening, id, top, early }: DayProps & { top: ReactNode; early: boolean }) {
   const { t, rich } = useI18n();
@@ -46,8 +46,9 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
 
   const words = plain(typed).split(/\s+/).filter((w) => w !== "");
   const looking = typed.trim().length >= 2 || /^\d+$/.test(typed.trim());
-  const found = !looking ? [] : seats.filter((s) => /^\d+$/.test(typed.trim()) ? s.no === typed.trim() : words.every((w) => plain([s.name, ...(s.young ? s.parents.map(nameOf) : [])].join(" ")).includes(w)))
-    .sort((a, b) => Number(plain(b.name).startsWith(words[0] ?? "")) - Number(plain(a.name).startsWith(words[0] ?? "")) || a.name.localeCompare(b.name));
+  // The beginning of a name, first or last: "bra" is Brandt, and not every Ibrahim.
+  const fits = (s: Seat, w: string) => plain([s.name, ...(s.young ? s.parents.map(nameOf) : [])].join(" ")).split(/[\s-]+/).some((part) => part.startsWith(w));
+  const found = !looking ? [] : seats.filter((s) => (/^\d+$/.test(typed.trim()) ? s.no === typed.trim() : words.every((w) => fits(s, w)))).sort((a, b) => a.name.localeCompare(b.name));
   const done = () => {
     setTyped("");
     field.current?.focus();
@@ -112,14 +113,9 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
   });
   const to = started ? t("gm.d.toItem", { n: first }) : t("gm.d.begin");
   const print = <Btn wide icon="printer" onClick={() => setPaper(true)}>{t("gm.d.print")}</Btn>;
-  const act = early ? print : (
-    <>
-      {due && !started ? <Next busy={saving.busy} line={t("gm.d.itIs", { time: f.time(now()) })} onPress={start}>{to}</Next> : <Btn wide icon="arrow-right" busy={saving.busy} onClick={start}>{to}</Btn>}
-      {print}
-    </>
-  );
+  const begins = early ? undefined : due && !started ? <Next busy={saving.busy} line={t("gm.d.itIs", { time: f.time(now()) })} onPress={start}>{to}</Next> : <Btn wide icon="arrow-right" busy={saving.busy} onClick={start}>{to}</Btn>;
   return (
-    <MoneyPage title={t("gm.d.votesHere")} onBack={() => goStaff("meeting", id)} top={top} act={act}>
+    <MeetingPage title={str(meeting["title"]) ?? t("nav.meetingday")} onBack={() => goStaff("meeting", id)} top={top} next={begins} more={print}>
       <Trouble saving={saving} />
       <div className="gm-count">
         <Shirt name={t("gm.d.votesHere")} no={String(here)} size={230} hollow={here === 0} />
@@ -143,8 +139,8 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
       )}
       {sheet === null ? null : "give" in sheet ? <Give seat={sheet.give} seats={seats} most={rules.vote.proxies} onClose={() => setSheet(null)} onPick={(holder, no) => { desk.press([gives(sheet.give, holder, no, now())]); setSheet(null); done(); }} />
         : <ByHand seat={sheet.hand} onClose={() => setSheet(null)} onSave={async (note) => { if (!(await desk.settled())) throw new TypeError("offline"); await voteByHand(port, rules, sheet.hand.id, true, note); changed(); }} />}
-      {paper ? <Printing onDone={() => setPaper(false)}><ListPaper size={22} label={t("gm.d.print")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.d.paper", { title: str(meeting["title"]) ?? "" })} say={`${f.when(String(meeting["starts_at"]))}${str(meeting["place"]) === null ? "" : `, ${str(meeting["place"])!}`}`} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.vote"), t("gm.h.sign")]} rows={[...seats].sort((a, b) => a.name.split(" ").at(-1)!.localeCompare(b.name.split(" ").at(-1)!) || a.name.localeCompare(b.name)).map((s) => ({ key: s.id, cells: [s.no, <b key="n">{s.name}</b>, !s.vote ? t("gm.h.none") : s.young ? t("gm.h.parent", { names: s.parents.map(nameOf).join(", ") || "–" }) : t("gm.h.own"), ""] }))} /></Printing> : null}
-    </MoneyPage>
+      {paper ? <Printing onDone={() => setPaper(false)}><ListPaper sign size={25} label={t("gm.d.print")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.d.paper", { title: str(meeting["title"]) ?? "" })} say={`${f.when(String(meeting["starts_at"]))}${str(meeting["place"]) === null ? "" : `, ${str(meeting["place"])!}`}`} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.vote"), t("gm.h.sign")]} rows={[...seats].sort((a, b) => a.name.split(" ").at(-1)!.localeCompare(b.name.split(" ").at(-1)!) || a.name.localeCompare(b.name)).map((s) => ({ key: s.id, cells: [s.no, <b key="n">{s.name}</b>, !s.vote ? t("gm.h.none") : s.young ? t("gm.h.parent", { names: s.parents.map(nameOf).join(", ") || "–" }) : t("gm.h.own"), ""] }))} /></Printing> : null}
+    </MeetingPage>
   );
 }
 /** The item the evening goes on with: the first one after the last that has a result. */

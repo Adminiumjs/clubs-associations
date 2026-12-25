@@ -14,12 +14,12 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { dayOf, evening, finish, inForce, keepDraft, lock, minutesOf, nextSheet, startMinutes, traceOf, type Evening } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { MoneyPage, NotYet, Sect, useRows } from "../money/parts.tsx";
+import { NotYet, Sect, useRows, useWide } from "../money/parts.tsx";
 import { passedIn } from "./Hall.tsx";
 import { fromText, notesOf, toText, withNote, type Block } from "./logic/sheet.ts";
 import { cameIn, write, writeNext, type Written } from "./logic/write.ts";
 import { restOf } from "./MeetingDay.tsx";
-import { Ask, FindSomebody, inParts, PageOf, Printing, Rule, Trouble } from "./parts.tsx";
+import { Ask, FindSomebody, inParts, MeetingPage, PageOf, Printing, Rule, Trouble } from "./parts.tsx";
 
 interface Read { evening: Evening; sheets: Row[]; leader: string | null; writer: string | null; offices: Row[] }
 async function readMinutes(port: StaffPort, id: string): Promise<Read | null> {
@@ -44,7 +44,7 @@ export default function Minutes({ port, rest }: ScreenProps) {
   if (read.status !== "ready") return <NotYet title={t("nav.minutes")} read={read} />;
   const back = () => goStaff("meetings");
   const state = read.value?.evening.meeting["state"];
-  if (read.value === null || (state !== "held" && state !== "signed")) return <MoneyPage title={t("nav.minutes")} shown onBack={back}><Empty act={read.value === null ? <Btn onClick={back}>{t("nav.meetings")}</Btn> : <Btn onClick={() => goStaff("meeting", id)}>{t("nav.meeting")}</Btn>}>{t(read.value === null ? "gm.gone" : "gm.p.notYet")}</Empty></MoneyPage>;
+  if (read.value === null || (state !== "held" && state !== "signed")) return <MeetingPage title={t("nav.minutes")} shown onBack={back}><Empty act={read.value === null ? <Btn onClick={back}>{t("nav.meetings")}</Btn> : <Btn onClick={() => goStaff("meeting", id)}>{t("nav.meeting")}</Btn>}>{t(read.value === null ? "gm.gone" : "gm.p.notYet")}</Empty></MeetingPage>;
   const { sheets } = read.value;
   // Without a number: the sheet that is being written, or the first one.
   const draft = sheets.findIndex((s) => s["state"] !== "signed");
@@ -139,7 +139,8 @@ function Draft({ port, id, read, no, sheet }: { port: StaffPort; id: string; rea
   const act = !may ? undefined : missing.length > 0 && no === 0 ? <Next icon="arrow-down" line={missing.length === 1 ? t("gm.p.noResult", { no: missing[0]!.no }) : t("gm.p.noResults", { list: list(missing.map((m) => m.no)) })} onPress={() => jump(missing[0]!.no)}>{t("gm.p.missing", { n: missing.length })}</Next>
     : missing.length > 0 ? <Next icon="arrow-down" line={t("gm.p.emptySheet")} onPress={() => { jump("0"); setTyped(""); setOpen("0"); }}>{t("gm.p.writeSheet")}</Next>
     : nobody ? <Next icon="arrow-down" line={t("gm.p.noSigners")} onPress={() => setSheetIs("who")}>{t("gm.p.setSigners")}</Next>
-    : <><Next icon="printer" line={t(no === 0 ? "gm.p.printSay" : "gm.p.printOne")} onPress={() => setPrinting(true)}>{t("gm.p.print")}</Next><Btn wide icon="lock" onClick={() => setSheetIs("lock")}>{t("gm.p.lock")}</Btn></>;
+    : <Next icon="printer" line={t(no === 0 ? "gm.p.printSay" : "gm.p.printOne")} onPress={() => setPrinting(true)}>{t("gm.p.print")}</Next>;
+  const locks = may && missing.length === 0 && !nobody ? <Btn wide icon="lock" onClick={() => setSheetIs("lock")}>{t("gm.p.lock")}</Btn> : null;
   const edit = (item: string): ReactNode => {
     const part = w.parts.find((p) => p.no === item);
     if (!may || part === undefined || (no === 0 && item === "0")) return null;
@@ -163,9 +164,9 @@ function Draft({ port, id, read, no, sheet }: { port: StaffPort; id: string; rea
   const step = (n: number, text: string, state: "done" | "now" | "later") => <li key={n} className={state} aria-current={state === "now" ? "step" : undefined}>{state === "done" ? <Icon name="check" size={20} /> : <b>{n}</b>}<span>{text}</span></li>;
   const ready = missing.length === 0 && !nobody;
   return (
-    <MoneyPage title={title} shown onBack={() => goStaff("meetings")}
+    <MeetingPage title={title} shown onBack={() => goStaff("meetings")}
       side={<div><h2 className="gm-side-h">{t("gm.p.steps")}</h2><ol className="gm-steps">{step(1, t("gm.p.step1"), ready ? "done" : "now")}{step(2, t("gm.p.step2", { a: first(who.leader), b: first(who.writer) }), ready ? "now" : "later")}{step(3, t("gm.p.step3"), "later")}</ol></div>}
-      {...(act === undefined ? {} : { act: <>{act}<p>{t("gm.p.never")}</p></> })}>
+      next={act} more={<>{locks}<p>{t("gm.p.never")}</p></>}>
       <p style={{ fontSize: 19, marginTop: -18 }}>{t(no === 0 ? "gm.p.say" : "gm.p.sheetSay")}</p>
       <Trouble saving={saving} />
       <SheetPaper label={title} blocks={blocks} edit={edit} />
@@ -175,7 +176,7 @@ function Draft({ port, id, read, no, sheet }: { port: StaffPort; id: string; rea
       {sheetIs === "who" ? <Who people={e.people} who={who} onClose={() => setSheetIs(null)} onSave={async (next) => { if (sheet === undefined) await startMinutes(port, e.rules, id, next); else await keepDraft(port, sheet, { leader_id: next.leader, writer_id: next.writer }); changed(); }} /> : null}
       {sheetIs === "lock" ? <LockSheet from={no === 0 ? dayOf(port, e.meeting) : (str(sheets[no - 1]?.["signed_on"])?.slice(0, 10) ?? dayOf(port, e.meeting))} on={on} names={[first(who.leader), first(who.writer)]} onClose={() => setSheetIs(null)} onLock={lockIt} /> : null}
       {printing ? <Printing onDone={() => setPrinting(false)}><SheetPaper label={title} blocks={blocks} />{no === 0 ? <NamesPaper evening={e} /> : null}</Printing> : null}
-    </MoneyPage>
+    </MeetingPage>
   );
 }
 function Who({ people, who, onSave, onClose }: { people: ReadonlyMap<string, Row>; who: { leader: string | null; writer: string | null }; onSave: (who: { leader: string | null; writer: string | null }) => Promise<void>; onClose: () => void }) {
@@ -219,6 +220,7 @@ function Signed({ port, id, read, no, sheet }: { port: StaffPort; id: string; re
   const { evening: e, sheets, offices } = read;
   const saving = useSaving();
   const [printing, setPrinting] = useState(false);
+  const wide = useWide();
   const open = sheets.some((s) => s["state"] !== "signed");
   const may = port.me().can("minutes", "create");
   const signed = sheets.filter((s) => s["state"] === "signed");
@@ -232,14 +234,15 @@ function Signed({ port, id, read, no, sheet }: { port: StaffPort; id: string; re
   const more = () => void saving.run(async () => { await nextSheet(port, e.rules, sheets.at(-1)!); changed(); goStaff("minutes", restOf(id, sheets.length + 1)); });
   const print = <Btn wide icon="printer" onClick={() => setPrinting(true)}>{t(signed.length > 1 ? "gm.p.printAll" : "gm.p.print", { n: signed.length })}</Btn>;
   return (
-    <MoneyPage title={title} shown onBack={() => goStaff("meetings")} actions={<Chip icon="lock">{t("gm.p.signedLocked")}</Chip>} side={<Sheets id={id} sheets={sheets} at={no} />}
-      act={<>{half && may ? <Next busy={saving.busy} line={t("gm.p.halfSay")} onPress={() => void saving.run(async () => { await finish(port, e.rules, id); changed(); })}>{t("gm.p.half")}</Next> : null}{print}{may && !open ? <Btn wide icon="plus" busy={saving.busy} onClick={more}>{t(sheets.length > 1 ? "gm.p.another" : "gm.p.second")}</Btn> : null}</>}>
+    <MeetingPage title={title} shown onBack={() => goStaff("meetings")} actions={wide ? <Chip icon="lock">{t("gm.p.signedLocked")}</Chip> : undefined} side={<Sheets id={id} sheets={sheets} at={no} />}
+      next={half && may ? <Next busy={saving.busy} line={t("gm.p.halfSay")} onPress={() => void saving.run(async () => { await finish(port, e.rules, id); changed(); })}>{t("gm.p.half")}</Next> : undefined} more={<>{print}{may && !open ? <Btn wide icon="plus" busy={saving.busy} onClick={more}>{t(sheets.length > 1 ? "gm.p.another" : "gm.p.second")}</Btn> : null}</>}>
       <Trouble saving={saving} />
+      {wide ? null : <p><Chip icon="lock">{t("gm.p.signedLocked")}</Chip></p>}
       {no === 0 && (board.length > 0 || statutes) ? <Say tone="info" icon="landmark" title={t("gm.p.register")}>{[board.length > 0 ? t("gm.p.registerBoard", { names: list(board.map((r) => str(e.people.get(String(r["elected_id"]))?.["name"]) ?? "–")) }) : null, statutes ? t("gm.p.registerStatutes") : null, t("gm.noAdvice")].filter((x) => x !== null).join(" ")}</Say> : null}
       <SheetPaper label={title} blocks={fromText(str(sheet["text"]) ?? "")} />
       {no === 0 && e.list.length === 0 ? <p className="mut">{t("gm.p.listGone")}</p> : null}
       {no === 0 && e.list.length > 0 ? <Sect small title={t("gm.p.list", { day: f.date(String(e.meeting["starts_at"])) })}><p className="rule" style={{ paddingTop: 12 }}>{t("gm.p.listKept", { n: cameIn(e.list).length })}</p></Sect> : null}
       {printing ? <Printing onDone={() => setPrinting(false)}>{signed.map((s, i) => <SheetPaper key={i} label={title} blocks={fromText(str(s["text"]) ?? "")} foot={<p className="gm-page mut">{t("gm.p.signedAt", { day: f.dayYear(String(s["signed_on"])) })}</p>} />)}<NamesPaper evening={e} /></Printing> : null}
-    </MoneyPage>
+    </MeetingPage>
   );
 }

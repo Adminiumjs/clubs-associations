@@ -37,8 +37,7 @@ export function MeetingLetter({ club, meeting, items, letter, people, on, by, vo
             {letter.rows.map((r) => <p key={String(r["id"])}>{t(`gm.l.vote.${votes(r)}`, { name: str(people.get(String(r["person_id"]))?.["name"]) ?? "" })}</p>)}
           </>
         )}
-        <p>{t("gm.l.end")}</p>
-        <p style={{ paddingTop: 30 }}><bdi>{by}</bdi><br />{t("gm.l.board", { club: str(club["club_name"]) ?? "" })}</p>
+        <p className="end-of">{t("gm.l.end")}<br /><br /><br /><bdi>{by}</bdi><br />{t("gm.l.board", { club: str(club["club_name"]) ?? "" })}</p>
       </div>
     </Paper>
   );

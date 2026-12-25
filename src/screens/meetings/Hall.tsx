@@ -11,16 +11,17 @@ import { Btn, classes, Go, Say, TextArea } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { close, correct, inForce, takesOffice, TooMany, traceOf, Already, type Typed } from "../../staff/ports/meetings.ts";
+import { close, correct, dayOf, inForce, takesOffice, TooMany, traceOf, Already, type Typed } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { MoneyPage, Sect, useRows } from "../money/parts.tsx";
+import { Sect, useRows } from "../money/parts.tsx";
 import { Ballot, countOf, DigitField, lineOf } from "./Ballot.tsx";
 import { ItemSheet } from "./ItemSheet.tsx";
 import { castOf, faultOf, isPassed, neededOf, type Count, type Needs } from "./logic/count.ts";
+import { lastForMotions } from "./logic/days.ts";
 import { votesHere } from "./logic/door.ts";
 import { fromText } from "./logic/sheet.ts";
 import { restOf, type DayProps } from "./MeetingDay.tsx";
-import { Ask, isVote, Rule, Trouble } from "./parts.tsx";
+import { Ask, isVote, MeetingPage, Rule, Trouble } from "./parts.tsx";
 
 export const countIn = (r: Row): Count => ({ yes: num(r["yes"]) ?? 0, no: num(r["no"]) ?? 0, abstained: num(r["abstained"]) ?? 0 });
 export const needsIn = (r: Row): Needs => (r["needs"] === "two_thirds" || r["needs"] === "three_quarters" ? r["needs"] : "simple");
@@ -62,6 +63,13 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
   const back = () => (closed ? goStaff("minutes", id) : go());
   const onward = closed ? <Next line={t("nav.minutes")} onPress={back}>{t("gm.v.toMinutes")}</Next> : next === undefined ? <Next icon="check" line={t("gm.v.allDone")} onPress={() => setEnding(true)}>{t("gm.v.end")}</Next>
     : <Next line={t("gm.itemNo", { n: String(next["position"]) })} onPress={() => go(num(next["position"]) ?? 1)}>{str(next["title"])}</Next>;
+  const more = closed ? null : (
+    <>
+        <Btn wide icon="users-round" onClick={() => go()}>{t("gm.v.toDoor")}</Btn>
+        {rules.full ? <Btn wide kind="quiet" icon="plus" onClick={() => setAdding(true)}>{t("gm.lateItem")}</Btn> : null}
+        {next === undefined ? null : <Btn wide kind="quiet" onClick={() => setEnding(true)}>{t("gm.v.end")}</Btn>}
+      </>
+  );
   const side = (
     <nav className="gm-side" aria-label={t("gm.v.items")}>
       <h2 className="gm-side-h">{t("gm.v.here", { n: here })}</h2>
@@ -78,20 +86,17 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
           );
         })}
       </ol>
-      {closed ? null : <div className="col" style={{ gap: 10, paddingTop: 14 }}>
-        <Btn wide icon="users-round" onClick={() => go()}>{t("gm.v.toDoor")}</Btn>
-        {rules.full ? <Btn wide kind="quiet" icon="plus" onClick={() => setAdding(true)}>{t("gm.lateItem")}</Btn> : null}
-        {next === undefined ? null : <Btn wide kind="quiet" onClick={() => setEnding(true)}>{t("gm.v.end")}</Btn>}
-      </div>}
     </nav>
   );
-  const head = <p className="gm-item"><b>{t("gm.itemNo", { n: String(at) })}</b>, <bdi>{str(item["title"])}</bdi></p>;
+  const head = <p className={classes("gm-item", !isVote(item) && "alone")}><b className="n">{t("gm.itemNo", { n: String(at) })}</b>{isVote(item) ? <><span className="n">, </span><bdi>{str(item["title"])}</bdi></> : null}</p>;
   const accept = (r: Row, accepted: boolean) => void saving.run(async () => { await takesOffice(port, String(r["id"]), accepted); changed(); });
   const open = motions.status === "ready" && !closed ? motions.value : [];
+  const until = lastForMotions(dayOf(port, meeting), rules.call);
+  const inTime = (m: Row) => until !== null && String(m["received_on"]).slice(0, 10) <= until;
   const extra = (
     <>
       {open.map((m) => (
-        <Say key={String(m["id"])} tone="info" icon="gavel" title={t("gm.v.urgent", { title: str(m["title"]) ?? "" })} act={<div className="row wrap" style={{ gap: 8 }}><Btn icon="check" onClick={() => setMotion(m)}>{t("gm.v.urgentYes")}</Btn><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await port.update("motions", String(m["id"]), { state: "not_taken", why: t("gm.v.urgentWhy") }, undefined, { state: "urgent" }); changed(); })}>{t("gm.v.urgentNo")}</Btn></div>}>{t("gm.v.urgentSay")}</Say>
+        <Say key={String(m["id"])} tone="info" icon="gavel" title={t(inTime(m) ? "gm.v.inTime" : "gm.v.urgent", { title: str(m["title"]) ?? "" })} act={<div className="row wrap" style={{ gap: 8 }}><Btn icon="check" onClick={() => setMotion(m)}>{t("gm.v.urgentYes")}</Btn><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await port.update("motions", String(m["id"]), { state: "not_taken", why: t("gm.v.urgentWhy") }, undefined, { state: "urgent" }); changed(); })}>{t("gm.v.urgentNo")}</Btn></div>}>{t(inTime(m) ? "gm.v.inTimeSay" : "gm.v.urgentSay")}</Say>
       ))}
       {adding ? <ItemSheet port={port} rules={rules} meeting={id} item={null} offices={[]} late onClose={() => setAdding(false)} /> : null}
       {motion === null ? null : <ItemSheet port={port} rules={rules} meeting={id} item={null} motion={motion} offices={[]} late onClose={() => setMotion(null)} />}
@@ -99,10 +104,10 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
       {fix === null ? null : <Correct port={port} rules={rules} item={item} result={fix} onClose={() => setFix(null)} />}
     </>
   );
-  if (voting) return <Ballot port={port} desk={desk} evening={evening} item={item} offices={offices.status === "ready" ? offices.value : []} here={here} round={last + 1} before={own} head={head} side={side} top={top} extra={extra} onBack={back} onDone={() => { setAgain(false); void desk.refresh(); changed(); }} />;
+  if (voting) return <Ballot port={port} desk={desk} evening={evening} item={item} offices={offices.status === "ready" ? offices.value : []} here={here} round={last + 1} before={own} head={head} side={side} more={more} top={top} extra={extra} onBack={back} onDone={() => { setAgain(false); void desk.refresh(); changed(); }} />;
 
   if (!isVote(item)) return (
-    <MoneyPage title={str(item["title"]) ?? ""} onBack={back} top={top} side={side} act={onward}>
+    <MeetingPage title={t("gm.itemNo", { n: String(at) })} onBack={back} top={top} side={side} next={onward} more={more}>
       {extra}
       <Trouble saving={saving} />
       <div>
@@ -111,7 +116,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
         <p className="gm-talk">{t("gm.v.talk")}</p>
       </div>
       {str(item["text"]) === null ? null : <TextOf item={item} />}
-    </MoneyPage>
+    </MeetingPage>
   );
 
   const shown = own.filter((r) => roundOf(r) === last);
@@ -124,7 +129,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
   const nameOf = (r: Row) => str(people.get(idOf(r["elected_id"]) ?? "")?.["name"]) ?? "–";
   const old = shown.flatMap((r) => traceOf(results, r).map((was) => ({ was, r })));
   return (
-    <MoneyPage title={str(item["title"]) ?? ""} onBack={back} top={top} side={side} act={<>{election && won === undefined ? <Next line={t("gm.v.nobody")} onPress={() => setAgain(true)}>{t("gm.v.runoff")}</Next> : onward}{shown.length === 1 && !(election && won === undefined) ? <Btn wide onClick={() => setFix(main)}>{t("gm.v.correct")}</Btn> : null}</>}>
+    <MeetingPage title={t("gm.itemNo", { n: String(at) })} onBack={back} top={top} side={side} next={election && won === undefined ? <Next line={t("gm.v.nobody")} onPress={() => setAgain(true)}>{t("gm.v.runoff")}</Next> : onward} more={<>{shown.length === 1 && !(election && won === undefined) ? <Btn wide onClick={() => setFix(main)}>{t("gm.v.correct")}</Btn> : null}{more}</>}>
       {extra}
       <Trouble saving={saving} />
       <div>
@@ -147,7 +152,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
       {own.some((r) => roundOf(r) < last) ? <Sect small title={t("gm.v.earlier")}><ul className="rows rule">{own.filter((r) => roundOf(r) < last).map((r) => <li key={String(r["id"])} className="row wrap"><span className="grow"><bdi>{str(r["question"])}</bdi></span><b>{lineOf(t, countIn(r))}</b></li>)}</ul></Sect> : null}
       {election && won === undefined ? null : <p><Btn kind="quiet" icon="rotate-ccw" onClick={() => setAgain(true)}>{t("gm.v.again")}</Btn></p>}
       <p className="mut">{t("gm.v.written", { time: f.time(String(main["created_at"] ?? new Date(port.now()).toISOString())) })}</p>
-    </MoneyPage>
+    </MeetingPage>
   );
 }
 function Accepts({ row, name, busy, onSay }: { row: Row; name: string; busy: boolean; onSay: (v: boolean) => void }) {

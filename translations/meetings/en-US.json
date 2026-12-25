@@ -516,6 +516,8 @@
   },
   "gm.v.urgent": "A motion that came too late: {title}",
   "gm.v.urgentSay": "Does the meeting take it on?",
+  "gm.v.inTime": "A motion that came in time: {title}",
+  "gm.v.inTimeSay": "It is not in the invitation. Read it out and take it on, as your statutes say.",
   "gm.v.urgentYes": "Yes, take it on",
   "gm.v.urgentNo": "No",
   "gm.v.urgentWhy": "The meeting did not take it on.",

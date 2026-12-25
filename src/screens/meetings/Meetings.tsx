@@ -12,7 +12,7 @@ import { today } from "../../staff/port.ts";
 import { dayOf } from "../../staff/ports/meetings.ts";
 import { goStaff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
-import { MoneyPage, NotYet, Sect, useRows } from "../money/parts.tsx";
+import { MoneyPage, NotYet, Sect, useRows, useWide } from "../money/parts.tsx";
 import { PlanSheet } from "./PlanSheet.tsx";
 
 /** Where a meeting is gone on with: called, held, written down. */
@@ -21,6 +21,7 @@ export const viewOf = (meeting: Row, day: string, on: string): StaffView => (mee
 export default function Meetings({ port }: ScreenProps) {
   const { t, rich } = useI18n();
   const f = useFormat();
+  const wide = useWide();
   const [plan, setPlan] = useState(false);
   const read = useRows(() => port.rows("meetings"), [port]);
   if (read.status !== "ready") return <NotYet title={t("nav.meetings")} read={read} />;
@@ -45,7 +46,7 @@ export default function Meetings({ port }: ScreenProps) {
   return (
     <MoneyPage
       title={t("nav.meetings")} shown
-      actions={mayPlan && by.length > 0 ? add : undefined}
+      actions={mayPlan && by.length > 0 && wide ? add : undefined}
       {...(first === undefined ? {} : {
         act: (
           <NextTo href={hrefOf(viewOf(first, dayOf(port, first), on), String(first["id"]))} onGo={() => goStaff(viewOf(first, dayOf(port, first), on), String(first["id"]))} line={<>{str(first["title"])}, <bdi>{f.day(String(first["starts_at"]))}</bdi></>}>
@@ -58,7 +59,7 @@ export default function Meetings({ port }: ScreenProps) {
         <Empty act={mayPlan ? <Btn kind="main" size="big" icon="plus" onClick={() => setPlan(true)}>{t("gm.planFirst")}</Btn> : undefined}>{t("gm.none")}</Empty>
       ) : (
         <>
-          <Sect title={t("gm.ahead")}>{open.length === 0 ? <p className="row rule" style={{ paddingTop: 14 }}><Icon name="calendar-plus" size={22} /><span>{rich("gm.noneAhead")}</span></p> : <ul className="mo-rows">{open.map(row)}</ul>}</Sect>
+          <Sect title={t("gm.ahead")} right={mayPlan && !wide ? add : undefined}>{open.length === 0 ? <p className="row rule" style={{ paddingTop: 14 }}><Icon name="calendar-plus" size={22} /><span>{rich("gm.noneAhead")}</span></p> : <ul className="mo-rows">{open.map(row)}</ul>}</Sect>
           {past.length === 0 ? null : <Sect title={t("gm.past")}><ul className="mo-rows">{past.map(row)}</ul></Sect>}
         </>
       )}

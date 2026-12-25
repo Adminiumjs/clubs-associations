@@ -6,10 +6,11 @@ import "./meetings.css";
 import { Paper } from "../../components/club.tsx";
 import { Failed, type useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Icon, TextField } from "../../components/ui.tsx";
+import { Btn, classes, Icon, TextField } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
+import { MoneyPage, useWide } from "../money/parts.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { changed } from "../../staff/state.ts";
 
@@ -108,14 +109,14 @@ export const PageOf = ({ page, of }: { page: number; of: number }) => {
   return of < 2 ? null : <p className="gm-page mut">{t("gm.pageOf", { a: page, b: of })}</p>;
 };
 /** A long list on paper: so many rows on a sheet, its heads and its number on each. */
-export function ListPaper({ label, club, title, say, heads, rows, size = 30 }: { label: string; club: string; title: string; say?: ReactNode; heads: readonly string[]; rows: readonly { key: string; cells: readonly ReactNode[] }[]; size?: number }) {
+export function ListPaper({ label, club, title, say, heads, rows, size = 30, sign = false }: { label: string; club: string; title: string; say?: ReactNode; heads: readonly string[]; rows: readonly { key: string; cells: readonly ReactNode[] }[]; size?: number; /** The last column is for a signature. */ sign?: boolean }) {
   const parts = inParts(rows, size);
   return parts.map((part, i) => (
     <Paper key={i} label={label}>
       <p><b>{club}</b></p>
       <h2 className="gm-list-h">{title}</h2>
       {i === 0 && say !== undefined ? <p style={{ paddingBottom: 10 }}>{say}</p> : null}
-      <table className="gm-list"><thead><tr>{heads.map((h, k) => <th key={k} scope="col">{h}</th>)}</tr></thead><tbody>{part.map((r) => <tr key={r.key}>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table>
+      <table className={classes("gm-list", sign && "sign")}><thead><tr>{heads.map((h, k) => <th key={k} scope="col">{h}</th>)}</tr></thead><tbody>{part.map((r) => <tr key={r.key}>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table>
       <PageOf page={i + 1} of={parts.length} />
     </Paper>
   ));
@@ -123,3 +124,14 @@ export function ListPaper({ label, club, title, say, heads, rows, size = 30 }: {
 export const Told = ({ icon, children }: { icon: Parameters<typeof Icon>[0]["name"]; children: ReactNode }) => <p className="row" style={{ gap: 9, alignItems: "flex-start" }}><Icon name={icon} size={22} style={{ marginTop: 1 }} /><span>{children}</span></p>;
 /** The last day of the month, so many years on: an office runs until its successor is elected, and spring meetings wander. */
 export const addYears = (day: string, years: number): string => new Date(Date.UTC(Number(day.slice(0, 4)) + years, Number(day.slice(5, 7)), 0)).toISOString().slice(0, 10);
+
+/**
+ * A page of a meeting: its one next step, and what else can be done. Beside the page both stand together; on a phone only the next
+ * step stays at the bottom of the screen, and the rest follows the page, so that a name or a number is never hidden behind buttons.
+ */
+export function MeetingPage({ next, more, side, children, ...rest }: Omit<Parameters<typeof MoneyPage>[0], "act" | "brief"> & { next?: ReactNode; more?: ReactNode }) {
+  const wide = useWide();
+  const has = (x: ReactNode) => x !== undefined && x !== null && x !== false;
+  if (wide) return <MoneyPage {...rest} side={side} {...(has(next) || has(more) ? { act: <>{next}{more}</> } : {})}>{children}</MoneyPage>;
+  return <MoneyPage {...rest} {...(has(side) || has(more) ? { side: <>{side}{has(more) ? <div className="gm-more">{more}</div> : null}</> } : {})} {...(has(next) ? { act: next } : {})}>{children}</MoneyPage>;
+}

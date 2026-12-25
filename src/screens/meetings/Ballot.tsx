@@ -9,12 +9,12 @@ import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { Already, TooMany, writeResult, type Evening } from "../../staff/ports/meetings.ts";
-import { kept, keepHere, MoneyPage } from "../money/parts.tsx";
+import { kept, keepHere } from "../money/parts.tsx";
 import type { Desk } from "./desk.ts";
 import { castOf, electionOf, faultOf, isPassed, neededOf, quorumOf, type Count } from "./logic/count.ts";
 import { votesOf } from "./logic/door.ts";
 import { countIn, passedIn, roundOf, TextOf } from "./Hall.tsx";
-import { FindSomebody, needsOf, Rule, Trouble } from "./parts.tsx";
+import { FindSomebody, MeetingPage, needsOf, Rule, Trouble } from "./parts.tsx";
 
 const digits = (s: string): number | null => (/^\d{1,5}$/.test(s) ? Number(s) : null);
 export const countOf = (v: { yes: string; no: string; abstained: string }) => ({ yes: digits(v.yes), no: digits(v.no), abstained: digits(v.abstained) });
@@ -23,10 +23,10 @@ export const DigitField = ({ label, value, onChange, ...rest }: { label: ReactNo
   <Field label={label}>{(p) => <input className="gm-digit" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={value} onFocus={(e) => e.currentTarget.select()} onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 5))} {...rest} {...p} />}</Field>
 );
 
-interface Props { port: StaffPort; desk: Desk; evening: Evening; item: Row; offices: readonly Row[]; here: number; round: number; /** What stands there from the ballots before. */ before: readonly Row[]; head: ReactNode; side: ReactNode; top: ReactNode; extra: ReactNode; onBack: () => void; onDone: () => void }
+interface Props { port: StaffPort; desk: Desk; evening: Evening; item: Row; offices: readonly Row[]; here: number; round: number; /** What stands there from the ballots before. */ before: readonly Row[]; head: ReactNode; side: ReactNode; more: ReactNode; top: ReactNode; extra: ReactNode; onBack: () => void; onDone: () => void }
 const EMPTY = { yes: "", no: "", abstained: "" };
 export function Ballot(props: Props) {
-  const { port, desk, evening, item, offices, here, round, before, head, side, top, extra, onBack, onDone } = props;
+  const { port, desk, evening, item, offices, here, round, before, head, side, more, top, extra, onBack, onDone } = props;
   const { t, rich, locale } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -98,7 +98,7 @@ export function Ballot(props: Props) {
   );
   const needWho = election && who.length === 0;
   return (
-    <MoneyPage title={str(item["title"]) ?? ""} onBack={onBack} top={top} side={side} {...(needWho ? {} : { act })}>
+    <MeetingPage title={t("gm.itemNo", { n: String(item["position"]) })} onBack={onBack} top={top} side={side} next={needWho ? undefined : act} more={more}>
       {extra}
       {settledNot ? <Say tone="danger" icon="wifi-off" title={t("gm.v.noLine")}>{t("gm.v.noLineSay")}</Say> : saving.error instanceof TooMany ? <Say tone="danger" icon="circle-x">{t("gm.v.over", { all, n: saving.error.here })}</Say>
         : saving.error instanceof Already ? <Say tone="warn" icon="users-round" act={<Btn onClick={onDone}>{t("gm.changedShow")}</Btn>}>{t("gm.v.already", { count: lineOf(t, countIn(saving.error.row)) })}</Say> : <Trouble saving={saving} />}
@@ -134,7 +134,7 @@ export function Ballot(props: Props) {
       {str(item["text"]) === null ? null : <TextOf item={item} />}
       {!election && wording === null ? <p><Btn kind="quiet" icon="pencil" onClick={() => setWording(asked)}>{t("gm.v.reword")}</Btn></p> : null}
       <p className="mut">{t("gm.v.now", { n: here, time: f.time(new Date(port.now()).toISOString()) })}</p>
-    </MoneyPage>
+    </MeetingPage>
   );
 }
 function Made({ count, fault, here, all, cast, needed, abstentions }: { count: Count | null; fault: ReturnType<typeof faultOf>; here: number; all: number; cast: number; needed: number; abstentions: boolean }) {

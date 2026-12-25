@@ -178,14 +178,43 @@ export async function readyForLook(port: StaffPort, run: string, user: string | 
 export const askAgain = async (port: StaffPort, run: string, user: string): Promise<Row> => port.update("fee_runs", run, { asked_id: await lookerOf(port, user), asked_at: new Date(port.now()).toISOString() });
 /** Not told yet: the run goes back to whoever made it, to be changed or thrown away; from the second person with a word about what is wrong. */
 export const takeBack = (port: StaffPort, run: string, note?: string): Promise<Row> => port.update("fee_runs", run, { state: "writing", ...(note === undefined ? {} : { sent_back_note: note }) }, { state: "checked" });
+/** How long it waits between two looks at the rows of a part whose answer never came, in milliseconds. */
+const LOOKS: readonly number[] = [2_000, 5_000, 10_000, 15_000, 30_000];
+export type OnPart = (done: number, of: number) => void;
+/**
+ * Takes many rows from one state to the next, to the last of them. On a slow evening the answer to a part stays out while
+ * Adminium still works on it: then the rows are looked at until that part has moved, and it goes on with the rest. Where
+ * nothing moves any more, the error comes as it came, and a second press goes on.
+ */
+async function moveAll(port: StaffPort, table: string, ids: readonly string[], patch: Row, from: string, { onPart, looks = LOOKS }: { onPart?: OnPart | undefined; looks?: readonly number[] | undefined } = {}): Promise<void> {
+  let left = ids;
+  while (left.length > 0) {
+    const [before, all] = [ids.length - left.length, left];
+    let answered = 0;
+    try {
+      return await port.updateMany(table, all, patch, { from: { state: from }, onPart: (done) => { answered = done; onPart?.(before + done, ids.length); } });
+    } catch (error) {
+      let deaf = 0;
+      for (const pause of refusalOf(error) === null ? looks : [0]) {
+        if (pause > 0) await new Promise((done) => setTimeout(done, pause));
+        const still = await port.rows(table, { where: [{ column: "id", op: "in", value: [...all] }, { column: "state", op: "eq", value: from }] }).catch(() => null);
+        // No line at all: nobody is helped by waiting a minute for that.
+        if (still === null && ++deaf === 2) break;
+        if (still !== null) [left, deaf] = [still.map((row) => id(row["id"])), 0];
+        if (left.length < all.length - answered) break;
+      }
+      if (left.length >= all.length) throw error;
+    }
+  }
+}
 /** "Yes, announce": one press by somebody who did not make the run. The run first, then its bills; pressed again it goes on. */
-export async function announce(port: StaffPort, run: string, onPart?: (done: number, of: number) => void): Promise<void> {
+export async function announce(port: StaffPort, run: string, onPart?: OnPart, looks?: readonly number[]): Promise<void> {
   const row = (await port.row("fee_runs", run))!;
   // Where the club wants no second look, whoever made the run tells it; the mark of a second person is not theirs to set.
   const alone = (num(row["second_look"]) ?? 1) <= 0 && row["made_by"] === port.me().id;
   if (row["state"] === "checked") await port.update("fee_runs", run, alone ? { state: "announced" } : { looked: 1, state: "announced" });
   const open = await port.rows("bills", { where: [{ column: "run_id", op: "eq", value: run }, { column: "state", op: "eq", value: "draft" }] });
-  await port.updateMany("bills", open.map((b) => id(b["id"])), { state: "announced" }, { from: { state: "draft" }, ...(onPart === undefined ? {} : { onPart }) });
+  await moveAll(port, "bills", open.map((b) => id(b["id"])), { state: "announced" }, "draft", { onPart, looks });
 }
 
 /** The bills a bank file for this day would take: announced, by debit, with something open, told in time, on a mandate that is good. */
@@ -264,7 +293,7 @@ async function foundInstead(port: StaffPort, wanted: readonly string[], error: u
 /** Never sent, or sent back whole: its bills are free again, and the next file gets a number of its own. */
 export async function withdrawFile(port: StaffPort, file: string, onPart?: (done: number, of: number) => void): Promise<Row> {
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }, { column: "state", op: "eq", value: "sent" }] });
-  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])), { state: "withdrawn" }, { from: { state: "sent" }, ...(onPart === undefined ? {} : { onPart }) });
+  await moveAll(port, "debit_lines", lines.map((l) => id(l["id"])), { state: "withdrawn" }, "sent", { onPart });
   return port.update("debit_files", file, { state: "withdrawn" });
 }
 /** A new day for bills that were told already: each payer by debit gets a new mail with it. Those that have the day are left alone, so it goes on after a stop. */
@@ -291,8 +320,8 @@ export const uploaded = (port: StaffPort, file: string, fingerprint: string): Pr
 export async function booked(port: StaffPort, file: string, refused: readonly string[] = [], on?: string, onPart?: (done: number, of: number) => void): Promise<Row> {
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }, { column: "state", op: "eq", value: "sent" }] });
   const out = lines.filter((l) => refused.includes(id(l["id"]))).map((l) => id(l["id"]));
-  if (out.length > 0) await port.updateMany("debit_lines", out, { state: "refused", returned_on: on ?? today(port) }, { from: { state: "sent" } });
-  await port.updateMany("debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, { from: { state: "sent" }, ...(onPart === undefined ? {} : { onPart }) });
+  await moveAll(port, "debit_lines", out, { state: "refused", returned_on: on ?? today(port) }, "sent");
+  await moveAll(port, "debit_lines", lines.map((l) => id(l["id"])).filter((x) => !out.includes(x)), { state: "booked" }, "sent", { onPart });
   await mandatesUsed(port, lines.filter((l) => !out.includes(id(l["id"]))));
   return port.update("debit_files", file, { state: "booked" });
 }

@@ -174,10 +174,64 @@ describe("the second look", () => {
     const { world, it: run } = await evenings.saved();
     const petra = as(world, "petra");
     const broken: StaffPort = { ...petra, updateMany: async (table, ids, patch, more) => { await petra.updateMany(table, ids.slice(0, 60), patch, more); throw new TypeError("Failed to fetch"); } };
-    await expect(announce(broken, run)).rejects.toThrow();
+    await expect(announce(broken, run, undefined, [])).rejects.toThrow();
     expect(num((await petra.row("fee_runs", run))!["unsent"])).toBe(90);
     await announce(petra, run);
     expect(num((await petra.row("fee_runs", run))!["unsent"])).toBe(0);
+  });
+});
+
+describe("telling, on a server that is slow", () => {
+  /** Every third part of twenty: the page hears nothing, and Adminium is done with it `later` looks after. */
+  const slow = (petra: StaffPort, { comes = true } = {}) => {
+    let [parts, late] = [0, 0];
+    const waiting: (() => Promise<void>)[] = [];
+    const port: StaffPort = {
+      ...petra,
+      rows: async (table, query) => {
+        if (table === "bills" && waiting.length > 0 && ++late % 2 === 0) await waiting.shift()!();
+        return petra.rows(table, query);
+      },
+      updateMany: async (table, ids, patch, more) => {
+        for (let i = 0; i < ids.length; i += 20) {
+          const part = ids.slice(i, i + 20);
+          if (++parts % 3 === 0) {
+            if (comes) waiting.push(() => petra.updateMany(table, part, patch, { from: { state: "draft" } }));
+            throw new Error("No answer from Adminium within 20 s.");
+          }
+          await petra.updateMany(table, part, patch, { from: { state: "draft" } });
+          more?.onPart?.(Math.min(i + 20, ids.length), ids.length);
+        }
+      },
+    };
+    return port;
+  };
+  const looks = [1, 1, 1, 1];
+  const unsent = async (petra: StaffPort, run: string) => num((await petra.row("fee_runs", run))!["unsent"]);
+  it("waits for the part whose answer never came, and goes on with the rest by itself", async () => {
+    const { world, it: run } = await evenings.saved();
+    const petra = as(world, "petra");
+    const heard: number[] = [];
+    await announce(slow(petra), run, (n, of) => heard.push(n / of), looks);
+    expect(await unsent(petra, run)).toBe(0);
+    expect(heard).toEqual([...heard].sort((a, b) => a - b));
+    expect(heard.at(-1)).toBeLessThanOrEqual(1);
+  });
+  it("sends a part again that never arrived", async () => {
+    const { world, it: run } = await evenings.saved();
+    const petra = as(world, "petra");
+    await announce(slow(petra, { comes: false }), run, undefined, looks);
+    expect(await unsent(petra, run)).toBe(0);
+  });
+  it("gives up where nothing moves, and without a line at once", async () => {
+    const { world, it: run } = await evenings.saved();
+    const petra = as(world, "petra");
+    let asked = 0;
+    const dead: StaffPort = { ...petra, updateMany: () => Promise.reject(new TypeError("Failed to fetch")) };
+    await expect(announce(dead, run, undefined, looks)).rejects.toThrow("Failed to fetch");
+    const off: StaffPort = { ...dead, rows: (table, query) => (++asked > 1 ? Promise.reject(new TypeError("Failed to fetch")) : petra.rows(table, query)) };
+    await expect(announce(off, run, undefined, looks)).rejects.toThrow("Failed to fetch");
+    expect(asked).toBe(3);
   });
 });
 

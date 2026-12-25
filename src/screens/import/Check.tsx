@@ -70,7 +70,7 @@ export function Faults({ checked, list, club }: { checked: Checked; list: List; 
   return (
     <>
       <ul className="im-faults">{(all ? sorted : sorted.slice(0, SHOWN)).map((x) => <OneFault key={x.id} fault={x} list={list} club={club} />)}</ul>
-      <p className="li row wrap" style={{ paddingTop: 10 }}>
+      <p className="li row wrap" style={{ paddingBlock: 12 }}>
         {sorted.length > SHOWN ? <Btn kind="quiet" onClick={() => setAll(!all)}>{all ? t("import.check.fewer") : t("import.check.more", { n: sorted.length - SHOWN })}</Btn> : null}
         {loose.length > 2 ? <Btn icon="check" onClick={() => change({ ways: { ...list.ways, ...Object.fromEntries(loose.map((x) => [x.id, x.way])) } })}>{t("import.check.all", { n: loose.length })}</Btn> : null}
       </p>
@@ -95,6 +95,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
   const plain = ways.filter((w) => !w.startsWith("is:") && (w !== "out" || again));
   const shown = (c: Case): ReactNode => {
     const cell = kind === "mandate_old" || kind === "twice" ? (DAY.test(c.cell) ? f.dayYear(c.cell) : null) : c.cell === "–" ? null : c.cell;
+    if (kind === "proof_health") return t("import.field.proof");
     const label = field === null ? null : t(`import.field.${field}`);
     if (cell === null) return label === null || kind === "no_name" ? "—" : t("import.cell.empty", { f: label });
     return label === null || kind === "bad_born" || kind === "mail_taken" ? <bdi>{cell}</bdi> : t("import.cell.is", { f: label, c: cell });

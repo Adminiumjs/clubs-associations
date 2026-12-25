@@ -112,7 +112,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
       <Office title={t("import.title")}>
         {told}
         <Say tone="pos" icon="check" title={earlier === undefined ? t("import.twice.all") : t("import.twice.title", { d: f.dayYear(earlier.doneAt ?? earlier.at) })} act={<span className="row wrap">{differs ? null : <Btn onClick={() => setDiffers(true)}>{t("import.twice.show")}</Btn>}<Btn onClick={clear}>{t("import.twice.other")}</Btn></span>}>
-          {t("import.twice.say", { n: count.here })}{count.out > 0 ? ` ${t("import.twice.out", { n: count.out })}` : ""}
+          {t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? ` ${t("import.twice.out", { n: count.out })}` : ""}
         </Say>
         {differs ? <Otherwise port={port} checked={checked} /> : null}
         {before}

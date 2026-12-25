@@ -132,10 +132,20 @@ const WAYS: Record<FaultKind, readonly string[]> = {
 };
 const FIELD: Partial<Record<FaultKind, FieldKey>> = {
   no_name: "last", bad_born: "born", no_joined: "joined", bad_left: "left", bad_mail: "email", mail_taken: "email", bad_number: "number", number_twice: "number", number_taken: "number",
-  home_no_payer: "payer", child_alone: "payer", payer_unknown: "payer", bad_fee: "fee", bad_iban: "iban", iban_country: "iban", bad_reference: "reference", bad_balance: "balance",
+  home_no_payer: "payer", child_alone: "payer", payer_unknown: "payer", bad_fee: "fee", free: "fee", credit: "balance", bad_iban: "iban", iban_country: "iban", bad_reference: "reference", bad_balance: "balance",
 };
 /** Nobody has to look at these: they are told, and that is all. */
-const ONLY_TOLD: readonly FaultKind[] = ["mail_taken"];
+const ONLY_TOLD: readonly FaultKind[] = ["mail_taken", "new_department", "new_kind"];
+/** One slip of the hand apart: "Schwimen" and "Schwimmen". */
+function near(a: string, b: string): boolean {
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let from = 0;
+  while (a[from] !== undefined && a[from] === b[from]) from += 1;
+  let [x, y] = [a.length, b.length];
+  while (x > from && y > from && a[x - 1] === b[y - 1]) [x, y] = [x - 1, y - 1];
+  const [left, right] = [a.slice(from, x), b.slice(from, y)];
+  return left.length <= 1 && right.length <= 1 ? true : left.length === 2 && right === `${left[1]!}${left[0]!}`;
+}
 
 /** SEPA forgets a mandate that was not used for three years. */
 const GOOD_FOR = 1_095;
@@ -312,17 +322,32 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   // ── kinds and departments ──
   const kindNames = new Map(there.kinds.map((name) => [bareWords(name), name]));
   const departmentNames = new Map(there.departments.map((name) => [bareWords(name), name]));
-  const oneOf = (kind: "new_department" | "new_kind", names: Map<string, string>, made: string[], line: Line, text: string): string | null => {
+  /** How often the list writes each name, so that a slip in one row is told from a department of its own. */
+  const written = (names: readonly string[]): Map<string, { name: string; n: number }> => {
+    const out = new Map<string, { name: string; n: number }>();
+    for (const name of names) if (bareWords(name) !== "") out.set(bareWords(name), { name: out.get(bareWords(name))?.name ?? plain(name, 60), n: (out.get(bareWords(name))?.n ?? 0) + 1 });
+    return out;
+  };
+  const slips = new Set<string>();
+  const oneOf = (kind: "new_department" | "new_kind", names: Map<string, string>, all: Map<string, { name: string; n: number }>, made: string[], line: Line, text: string): string | null => {
     const name = plain(text, 60);
     const key = bareWords(name);
     if (key === "") return null;
     if (names.has(key)) return key;
-    const way = tell(kind, line, name, { value: name, ways: [...WAYS[kind], ...[...names.keys()].map((k) => `is:${k}`)] });
-    if (way.startsWith("is:")) return way.slice(3);
+    const meant = [...names.keys(), ...[...all].filter(([, x]) => x.n > (all.get(key)?.n ?? 0) * 2).map(([k]) => k)].find((k) => k !== key && near(k, key));
+    if (meant !== undefined) slips.add(`${kind}/${key}`);
+    const known = [...new Set([...names.keys(), ...(meant === undefined ? [] : [meant])])].sort((a, b) => Number(b === meant) - Number(a === meant)).map((k) => `is:${k}`);
+    const way = tell(kind, line, name, { value: name, ways: meant === undefined ? [...WAYS[kind], ...known] : [known[0]!, ...WAYS[kind], ...known.slice(1)] });
+    if (way.startsWith("is:")) {
+      const is = way.slice(3);
+      if (!names.has(is) && !made.some((m) => bareWords(m) === is)) made.push(all.get(is)!.name);
+      return is;
+    }
     if (way === "leave") return null;
     if (!made.some((m) => bareWords(m) === key)) made.push(name);
     return key;
   };
+  const kindsSaid = written(fresh.map((line) => of(line, "kind")));
   const usual = [...kindNames.keys()][0] ?? bareWords(words.member);
   const departmentColumns = columnsOf.get("department") ?? [];
   const departmentsOf = (line: Line): string[] => {
@@ -335,6 +360,8 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
       return ticked === null ? listIn(text) : ticked && text !== "" ? [sheet.heads[c]!.replace(/\s*\d{1,2}$/, "")] : [];
     });
   };
+
+  const departmentsSaid = written(fresh.flatMap((line) => [line, ...(more.get(line) ?? [])].flatMap(departmentsOf)));
 
   // ── people ──
   const personOf = (line: Line): NewPerson => {
@@ -524,9 +551,9 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   let noProofDay = 0;
   for (const line of fresh) {
     const both = [line, ...(more.get(line) ?? [])];
-    const kind = oneOf("new_kind", kindNames, plan.kinds, line, of(line, "kind")) ?? usual;
+    const kind = oneOf("new_kind", kindNames, kindsSaid, plan.kinds, line, of(line, "kind")) ?? usual;
     if (kind === usual && kindNames.size === 0 && !plan.kinds.some((k) => bareWords(k) === usual)) plan.kinds.push(words.member);
-    const list = [...new Set(both.flatMap(departmentsOf).map((name) => oneOf("new_department", departmentNames, plan.departments, line, name)).filter((x) => x !== null))];
+    const list = [...new Set(both.flatMap(departmentsOf).map((name) => oneOf("new_department", departmentNames, departmentsSaid, plan.departments, line, name)).filter((x) => x !== null))];
     const since = of(line, "joined");
     let joined = dayOf(since, latest + 1) ?? null;
     if (joined === null) {
@@ -603,6 +630,8 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     const used = lastly ?? given(answers.used);
     const signed = onPaper ?? given(answers.signed);
     const since = [used, signed].filter((x) => x !== null && x <= today).sort().at(-1) ?? null;
+    // Whether an old one is still good hangs on the last debit: until that is answered nobody is told it ended.
+    if (lastly === null && answers.used === undefined) continue;
     if (since !== null && daysBetween(since, today) > GOOD_FOR - UNTIL_FIRST) {
       tell("mandate_old", line, since);
       continue;
@@ -649,7 +678,9 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   // ── how many ──
   const all = [...faults.values()];
   const number = new Map(sheet.lines.map((line, at) => [line, lines[at]!]));
-  const looks = new Set(all.filter((f) => !f.settled && !f.out && !ONLY_TOLD.includes(f.kind)).flatMap((f) => f.cases.map((c) => c.lines[0]!)).filter((l) => number.get(l)?.out !== true));
+  // A department the club has yet to make is nothing to look at, unless its name is one letter away from another.
+  const told = (f: Fault) => ONLY_TOLD.includes(f.kind) && !slips.has(f.id);
+  const looks = new Set(all.filter((f) => !f.settled && !f.out && !told(f)).flatMap((f) => f.cases.map((c) => c.lines[0]!)).filter((l) => number.get(l)?.out !== true));
   const here = people.filter((l) => l.here !== null);
   const unread = lines.filter((l) => l.out && !gone.has(l)).length;
   for (const l of here) if (!all.some((f) => f.kind === "maybe_here" && f.cases.some((c) => c.lines[0] === l.line))) looks.delete(l.line);
@@ -666,6 +697,6 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   };
 }
 /** What is about the money first, then what keeps somebody out, then the rest; what is settled goes down. */
-const FIRST: readonly FaultKind[] = ["no_name", "bad_born", "home_no_payer", "child_alone", "payer_unknown", "two_payers", "bad_fee", "free", "bad_iban", "two_accounts", "mandate_old", "bad_balance", "credit", "twice", "maybe_here", "new_department", "new_kind", "no_joined"];
+const FIRST: readonly FaultKind[] = ["no_name", "bad_born", "home_no_payer", "child_alone", "payer_unknown", "two_payers", "bad_fee", "free", "bad_iban", "two_accounts", "mandate_old", "bad_balance", "credit", "twice", "maybe_here", "no_joined", "new_department", "new_kind"];
 const place = (kind: FaultKind): number => (FIRST.indexOf(kind) < 0 ? FIRST.length : FIRST.indexOf(kind));
 const inOrder = (faults: Fault[]): Fault[] => [...faults].sort((a, b) => place(a.kind) - place(b.kind));

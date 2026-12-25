@@ -182,11 +182,18 @@ describe("what is wrong", () => {
   it("in forty rows is said once", () => {
     const rows = Array.from({ length: 40 }, (_, i) => `${String(i + 1)};P${String(i)};Q${String(i)};1.1.1980;;;;;1.1.2020;;;Schwimen;Familie;;;;;;`);
     const done = look(list(...rows), SURE);
-    expect(done.faults.map((f) => [f.kind, f.cases.length, f.way])).toEqual([["bad_fee", 40, "sheet"], ["new_department", 40, "make"]]);
-    expect(done.of("new_department")!.ways).toEqual(["make", "leave", "is:schwimmen"]);
-    const right = look(list(...rows), { ...SURE, ways: { "new_department/schwimen": "is:schwimmen" } });
-    expect([right.plan.departments, right.plan.members[0]!.departments]).toEqual([[], ["schwimmen"]]);
-    expect([done.plan.departments, done.plan.members[0]!.departments]).toEqual([["Schwimen"], ["schwimen"]]);
+    expect(done.faults.map((f) => [f.kind, f.cases.length, f.way])).toEqual([["bad_fee", 40, "sheet"], ["new_department", 40, "is:schwimmen"]]);
+    expect(done.of("new_department")!.ways).toEqual(["is:schwimmen", "make", "leave"]);
+    const right = look(list(...rows), { ...SURE, ways: { "new_department/schwimen": "make" } });
+    expect([right.plan.departments, right.plan.members[0]!.departments]).toEqual([["Schwimen"], ["schwimen"]]);
+    expect([done.plan.departments, done.plan.members[0]!.departments]).toEqual([[], ["schwimmen"]]);
+  });
+  it("is not a department the club has yet to make, but one with a slip in its name is", () => {
+    const text = `Vorname;Nachname;Eintritt;Sparte\n${["Turnen", "Turnen", "Turnen", "Tunren", "Judo", "Schach"].map((d, i) => `A${String(i)};B${String(i)};1.1.2020;${d}`).join("\n")}`;
+    const done = look(text);
+    expect(done.plan.departments).toEqual(["Turnen", "Judo", "Schach"]);
+    expect(done.plan.members[3]!.departments).toEqual(["turnen"]);
+    expect(done.count).toMatchObject({ fine: 5, look: 1 });
   });
   it("keeps out who cannot be read, until the cell is put right", () => {
     const text = list(SELIN, ";;;1.1.1980;;;;;;;;;;;;;;;", "30;Jan;Ohm;31.2.1970;;;;;1.1.2020;;;;;;;;;;");

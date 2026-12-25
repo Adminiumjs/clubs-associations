@@ -82,7 +82,8 @@ export async function otherwise(port: StaffPort, here: Checked["here"]): Promise
   const ids = here.map((h) => h.id);
   const [people, members] = await Promise.all([port.rows("people", { where: [among("id", ids)] }), port.rows("members", { where: [among("person_id", ids), among("state", HERE)] })]);
   const [byId, memberOf] = [new Map(people.map((p) => [id(p), p])), new Map(members.map((m) => [String(m["person_id"]), m]))];
-  return here.flatMap((h) => {
+  // Of two rows of one person the first counts, as it did when it came in.
+  return here.filter((h, i) => here.findIndex((x) => x.id === h.id) === i).flatMap((h) => {
     const [person, member] = [byId.get(h.id), memberOf.get(h.id)];
     if (person === undefined) return [];
     const now = (said: string) => (said === "number" ? (member === undefined ? null : String(num(member["number_seq"]))) : str(person[said]));

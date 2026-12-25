@@ -376,8 +376,9 @@ for (const [engine, there] of ENGINES)
         await page.sendLink(co.mailbox("payer"), "en-US");
         const mail = await until(async () => (await co.mails(co.mailbox("payer"))).find((m) => /#[A-Za-z0-9_-]{20,}/.test(m.text)), "the sign-in mail", 60_000, 250);
         await page.openSignIn(/#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]!);
-        expect((await readFamily(page))!.people.length).toBeGreaterThan(0);
+        expect(id((await readFamily(page))!.me["name"])).toBe(id((await co.row("people", bill!["payer_id"]))["name"]));
         const open = (await co.rows("bills")).filter((b) => id(b["payer_id"]) === id(bill!["payer_id"]) && b["state"] === "announced");
+        expect(open.length).toBeGreaterThan(0);
         expect((await readOwing(page)).bills.map((b) => cents(b.row["balance"])).sort()).toEqual(open.map((b) => cents(b["balance"])).sort());
       });
     }, 900_000);

@@ -1,1 +1,21 @@
-{}
+{
+  "demo.note": "Ein erfundener Sportverein. Hier wird nichts verschickt oder gespeichert.",
+  "demo.persona.member": "Mitglied",
+  "demo.persona.member.who": "Eine Mutter von zwei Kindern zahlt die Beiträge der Familie",
+  "demo.persona.treasurer": "Kasse",
+  "demo.persona.treasurer.who": "Murat Aydin zieht die Beiträge ein und führt das Kassenbuch",
+  "demo.persona.secretary": "Schriftführung",
+  "demo.persona.secretary.who": "Lena Hoffmann kümmert sich um Mitglieder und Versammlungen",
+  "demo.persona.trainer": "Training",
+  "demo.persona.trainer.who": "Tobias Renk sieht die eigene Gruppe und keine Adresse",
+  "demo.screen.home": "Die Seite der Familie",
+  "demo.screen.today": "Heute",
+  "demo.screen.runs": "Der Beitragslauf",
+  "demo.screen.members": "Mitglieder",
+  "demo.screen.training": "Training",
+  "demo.owe.title": "Sehen, was die Familie zu zahlen hat",
+  "demo.run.title": "Die Beiträge des Jahres ankündigen",
+  "demo.join.title": "Ein neues Mitglied aufnehmen",
+  "demo.marks.title": "Abhaken, wer da war",
+  "demo.again": "Von vorn beginnen"
+}

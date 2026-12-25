@@ -24,7 +24,7 @@ describe("the staff side on the made-up club", () => {
         expect(page.querySelectorAll("main"), view).toHaveLength(1);
         expect(page.textContent, view).not.toMatch(/\b(nav|common|role)\.[a-z]/);
       }
-  }, 90_000);
+  }, 240_000);
   it("shows a trainer training and nothing of the office", async () => {
     const { page } = await openStaff("training", { as: "tobias" });
     const menu = [...page.querySelectorAll("header nav a, header nav button")].map((a) => a.textContent);

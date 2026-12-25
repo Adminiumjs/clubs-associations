@@ -205,7 +205,7 @@ function WhoPays({ port, home, member, onClose }: { port: StaffPort; home: Home;
 
 /** Line by line, a column for each payer: the single prices, the price of the household, the departments, and the sum. */
 function Price({ home: { all, members, priced, rules }, payers, first, by }: { home: Home; payers: readonly string[]; first: (p: unknown) => string; by: Row | null }) {
-  const { t, list, gap, quote } = useI18n();
+  const { t, list, gap, quote, comma } = useI18n();
   const f = useFormat();
   const signIns = new Map([...all.people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), nameOf(p)] as const])));
   const lines = priced!.lines.filter((l) => l.kind === "fee");
@@ -238,8 +238,8 @@ function Price({ home: { all, members, priced, rules }, payers, first, by }: { h
           {rest.map((l) => {
             const r = rule.get(l.ruleId);
             const department = all.departments.get(String(r?.["department_id"]));
-            const words = `${str(r?.["name"]) ?? l.code}${members.length > 1 ? `, ${person(l.memberId)}` : ""}`;
-            return <tr key={`${l.payerId}-${String(l.memberId)}-${l.ruleId}`}><td>{department === undefined ? words : <Dep department={department}>{members.length > 1 ? `, ${person(l.memberId)}` : null}</Dep>}</td>{payers.map((p) => <td key={p} className="end">{p === l.payerId ? money(l.amount) : null}</td>)}</tr>;
+            const words = `${str(r?.["name"]) ?? l.code}${members.length > 1 ? `${comma}${person(l.memberId)}` : ""}`;
+            return <tr key={`${l.payerId}-${String(l.memberId)}-${l.ruleId}`}><td>{department === undefined ? words : <Dep department={department}>{members.length > 1 ? `${comma}${person(l.memberId)}` : null}</Dep>}</td>{payers.map((p) => <td key={p} className="end">{p === l.payerId ? money(l.amount) : null}</td>)}</tr>;
           })}
         </tbody>
         <tfoot><tr style={{ borderTop: "3px solid var(--fg)" }}><td><b>{payers.length > 1 ? t("office.home.bills", { n: payers.length }) : t("office.home.sum")}</b></td>{cells(lines, (l) => l.amount)}</tr></tfoot>

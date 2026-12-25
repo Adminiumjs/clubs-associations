@@ -266,7 +266,7 @@
   "mo.runs.none": "還沒有收費批次。",
   "mo.runs.noneSub": "批次會算出每個人應繳多少，並在儲存之前先給你看。",
   "mo.runs.line": "你會先看到全部內容",
-  "mo.runs.prepare": "準備 {term}",
+  "mo.runs.prepare": "準備 {term} 批次",
   "mo.runs.hours": "收取 {term} 未完成的服務時數",
   "mo.runs.which": "哪一段期間",
   "mo.runs.joined": "{n} 位繳費人還沒有帳單",

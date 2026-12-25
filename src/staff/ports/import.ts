@@ -10,7 +10,7 @@ import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents, termAt, type FeeInput, type Run } from "../../fees/index.ts";
 import { bareWords } from "../../screens/import/logic/fields.ts";
 import { planPrint, type Plan, type Ref } from "../../screens/import/logic/plan.ts";
-import type { Here, There } from "../../screens/import/logic/check.ts";
+import type { Checked, Here, Said, There } from "../../screens/import/logic/check.ts";
 import { addDays, dueAfterNotice, fileDays } from "../../sepa/index.ts";
 import { refusalOf, today, type StaffPort } from "../port.ts";
 import { feeInput, keyOf, sheetOf } from "./money.ts";
@@ -75,6 +75,22 @@ const onlyOf = (all: FeeInput, people: Set<string>, members: Set<string>, homes:
   households: (all.households ?? []).filter((h) => homes.has(h.id)), householdPeople: (all.householdPeople ?? []).filter((h) => homes.has(h.householdId) && people.has(h.personId)),
   proofs: (all.proofs ?? []).filter((p) => members.has(p.memberId)), exceptions: (all.exceptions ?? []).filter((e) => members.has(e.memberId)), payers: (all.payers ?? []).filter((p) => people.has(p.personId)),
 });
+
+/** What a list says otherwise of somebody who is here already. They are shown, and nothing is changed. */
+export interface Otherwise { id: string; member: string | null; name: string; line: number; what: { said: Said; here: string | null; list: string }[] }
+export async function otherwise(port: StaffPort, here: Checked["here"]): Promise<Otherwise[]> {
+  const ids = here.map((h) => h.id);
+  const [people, members] = await Promise.all([port.rows("people", { where: [among("id", ids)] }), port.rows("members", { where: [among("person_id", ids), among("state", HERE)] })]);
+  const [byId, memberOf] = [new Map(people.map((p) => [id(p), p])), new Map(members.map((m) => [String(m["person_id"]), m]))];
+  return here.flatMap((h) => {
+    const [person, member] = [byId.get(h.id), memberOf.get(h.id)];
+    if (person === undefined) return [];
+    const now = (said: string) => (said === "number" ? (member === undefined ? null : String(num(member["number_seq"]))) : str(person[said]));
+    // "Am Weg 4" and "Am Weg  4" are one address.
+    const what = (Object.entries(h.says) as [Said, string][]).filter(([said, list]) => bareWords(list) !== bareWords(now(said) ?? "")).map(([said, list]) => ({ said, here: now(said), list }));
+    return what.length === 0 ? [] : [{ id: h.id, member: member === undefined ? null : id(member), name: [str(person["first_name"]), str(person["last_name"])].filter((x) => x !== null).join(" "), line: h.line, what }];
+  });
+}
 
 // ── the imports there were ───────────────────────────────────────────────────
 /** Without a sign of life for so long, whoever was at it has gone: their page saves a part every few seconds. */

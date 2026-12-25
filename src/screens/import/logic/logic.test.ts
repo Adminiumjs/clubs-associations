@@ -212,7 +212,7 @@ describe("what is wrong", () => {
     expect(twice.count).toMatchObject({ members: 1, merged: 1 });
     const selin = { id: "9", first: "Selin", last: "Brandt", born: "1985-05-01", birthYear: 1985, number: 23, mandate: true, home: "4" };
     const here = look(list(SELIN, MILA), { there: { ...SURE.there, people: [selin], homes: new Map([["4", "9"]]), signIns: new Set(["selin@club.dev"]), highest: 23 } });
-    expect(here.here).toEqual([{ line: 2, id: "9" }]);
+    expect(here.here).toEqual([{ line: 2, id: "9", says: { email: "selin@club.dev", street: "Lindenweg 4", zip: "12345", town: "Ahornfeld", number: "23" } }]);
     expect(here.plan.homes).toEqual([{ name: "Brandt", there: "4", payer: "9", people: [{ person: 0, as: "child" }] }]);
     expect([here.plan.people[0]!.signIn, here.plan.mandates, here.count.members]).toEqual([null, [], 1]);
     const maybe = { there: { ...SURE.there, people: [{ ...selin, born: null, birthYear: null, number: null }] } };

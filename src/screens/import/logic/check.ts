@@ -93,6 +93,7 @@ export interface Fault {
 export type QuestionKind = "month" | "used" | "signed" | "proofUntil" | "homes" | "minus";
 export interface Question { kind: QuestionKind; n: number; answered: boolean; example: string }
 
+export type Said = "email" | "phone" | "street" | "zip" | "town" | "number";
 export interface Checked {
   plan: Plan;
   faults: Fault[];
@@ -115,8 +116,8 @@ export interface Checked {
   lineOf: number[];
   /** The sums of the old list by member of the plan, in cents; null where it says none. */
   fees: (number | null)[];
-  /** Whoever is here already, by line. */
-  here: { line: number; id: string }[];
+  /** Whoever is here already, by line, and what the list says of them, where it says anything. */
+  here: { line: number; id: string; says: Partial<Record<Said, string>> }[];
 }
 
 const WAYS: Record<FaultKind, readonly string[]> = {
@@ -655,7 +656,12 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   const settledHere = here.filter((l) => !looks.has(l.line)).length;
   return {
     plan, faults: inOrder(all), questions, fees, lineOf,
-    here: here.map((l) => ({ line: l.line, id: l.here! })),
+    here: here.map((l) => {
+      const { phone, street, zip, town } = personOf(l);
+      const [mail, no] = [of(l, "email").toLowerCase(), readNumber(of(l, "number"))];
+      const said: [Said, string | null][] = [["email", isMail(mail) ? mail : null], ["phone", phone], ["street", street], ["zip", zip], ["town", town], ["number", no === null ? null : String(no)]];
+      return { line: l.line, id: l.here!, says: Object.fromEntries(said.filter(([, x]) => x !== null)) as Partial<Record<Said, string>> };
+    }),
     count: { rows: lines.length, fine: lines.length - unread - left - settledHere - looks.size, look: looks.size, out: unread, here: settledHere, left, merged, members: plan.members.length, payers: plan.people.length - plan.members.length },
   };
 }

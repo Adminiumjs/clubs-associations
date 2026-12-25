@@ -1,1 +1,483 @@
-{}
+{
+  "import.title": "Bring in your members",
+  "import.name": "Import",
+  "import.lead": "One list, one row for each member. Take it as your old program writes it out, or as you keep it yourself.",
+  "import.field.number": "Member number",
+  "import.field.first": "First name",
+  "import.field.last": "Last name",
+  "import.field.name": "Full name",
+  "import.field.born": "Birthday",
+  "import.field.gender": "Gender",
+  "import.field.email": "Mail address",
+  "import.field.phone": "Phone",
+  "import.field.street": "Street",
+  "import.field.house": "House number",
+  "import.field.zip": "Postcode",
+  "import.field.town": "Town",
+  "import.field.country": "Country",
+  "import.field.kind": "Kind of member",
+  "import.field.joined": "Joined on",
+  "import.field.left": "Left on",
+  "import.field.household": "Household",
+  "import.field.payer": "Payer",
+  "import.field.department": "Department",
+  "import.field.fee": "Fee",
+  "import.field.proof": "Reason for reduction",
+  "import.field.proofUntil": "Reduced until",
+  "import.field.iban": "IBAN",
+  "import.field.holder": "Account holder",
+  "import.field.reference": "Mandate reference",
+  "import.field.signed": "Mandate signed on",
+  "import.field.used": "Last debited on",
+  "import.field.balance": "Open amount",
+  "import.empty.say": "Starting from paper? Take the empty one and fill it in.",
+  "import.empty.do": "Download an empty one",
+  "import.empty.file": "members",
+  "import.pasted": "Copied cells",
+  "import.take.title": "Put your list here",
+  "import.take.say": "A file from Excel (.xlsx) or a CSV file. The first row says what is in each column.",
+  "import.take.choose": "Choose a file",
+  "import.take.paste": "Paste cells instead",
+  "import.take.cells": "Cells from your spreadsheet",
+  "import.take.cellsHint": "Copy them with their headings and paste them here.",
+  "import.take.read": "Read them",
+  "import.take.stays": "The file is read here in your browser and is not kept. Nothing is saved until you say so, and nobody gets a mail.",
+  "import.take.back": "Back to the list",
+  "import.no.empty": "There are no members in this list.",
+  "import.no.emptyDo": "It needs a row with headings and at least one row below it.",
+  "import.no.no_heads": "No headings were found.",
+  "import.no.no_headsDo": "The first row should say what is in each column, such as “Last name” and “Birthday”.",
+  "import.no.too_large": "This file is too large.",
+  "import.no.too_largeDo": "Keep only the sheet with the members, or save it as CSV.",
+  "import.no.too_many": "A list can have up to {n} rows.",
+  "import.no.too_manyDo": "Split it into two files and bring them in one after the other.",
+  "import.no.old_excel": "This is an old Excel file (.xls).",
+  "import.no.old_excelDo": "Open it and save it as .xlsx or CSV.",
+  "import.no.not_a_list": "This is not a list.",
+  "import.no.not_a_listDo": "Take an Excel file (.xlsx) or a CSV file.",
+  "import.no.broken": "This file can't be read.",
+  "import.no.brokenDo": "Open it in your spreadsheet program, save it again and take that one.",
+  "import.file.title": "The file",
+  "import.file.another": "Another file",
+  "import.file.rows": {
+    "one": "{n} row",
+    "other": "{n} rows, one for each member"
+  },
+  "import.col.title": "The columns",
+  "import.col.all": {
+    "one": "{n} recognised",
+    "other": "all {n} recognised"
+  },
+  "import.col.some": "{n} of {of} taken over",
+  "import.col.noHead": "Column {n}",
+  "import.col.pick": "What is in “{c}”?",
+  "import.col.none": "Not taken over",
+  "import.col.change": "Change",
+  "import.col.changeWho": "Change “{c}”",
+  "import.col.keepWho": "Leave “{c}” as it is",
+  "import.col.fewer": "Show fewer",
+  "import.col.more": {
+    "one": "Show the other one",
+    "other": "Show the other {n}"
+  },
+  "import.col.empty": {
+    "one": "{n} more column is empty.",
+    "other": "{n} more columns are empty."
+  },
+  "import.col.health": {
+    "one": "{list} is left out.",
+    "other": "{list} are left out."
+  },
+  "import.col.healthSub": "This speaks of somebody's health. A club's list of members has no place for that, and it can't be taken over.",
+  "import.check.title": "Check",
+  "import.check.first": "faults first",
+  "import.check.none": "Nothing to put right.",
+  "import.check.fewer": "Show fewer",
+  "import.check.more": {
+    "one": "Show {n} more",
+    "other": "Show the other {n}"
+  },
+  "import.check.all": "Take all {n} proposals",
+  "import.check.show": "Show all {n}",
+  "import.check.hide": "Hide them",
+  "import.check.rest": {
+    "one": "and {n} more",
+    "other": "and {n} more"
+  },
+  "import.lines": "Line in the file",
+  "import.noName": "(no name)",
+  "import.rows": {
+    "one": "{n} row",
+    "other": "{n} rows"
+  },
+  "import.cell.empty": "{f}: empty",
+  "import.cell.is": "{f}: “{c}”",
+  "import.f.no_name": {
+    "one": "No last name. This row can't be read and is left out.",
+    "other": "No last name. These rows can't be read and are left out."
+  },
+  "import.f.bad_born": {
+    "one": "There is no such day. Left out.",
+    "other": "These birthdays are no days in the calendar. Left out."
+  },
+  "import.f.twice": {
+    "one": "The same person is on line {who} too.",
+    "other": "{n} people are on the list twice."
+  },
+  "import.f.maybe_here": {
+    "one": "Somebody with this name is here already, and no birthday tells them apart.",
+    "other": "People with these names are here already, and no birthday tells them apart."
+  },
+  "import.f.no_joined": {
+    "one": "Nobody knows since when. The fee needs a day.",
+    "other": "There is no day of joining. The fee needs one."
+  },
+  "import.f.bad_left": {
+    "one": "There is no such last day. They stay a member.",
+    "other": "These last days are no days in the calendar. They stay members."
+  },
+  "import.f.too_long": {
+    "one": "Too long for its place. The end is cut off.",
+    "other": "Too long for their place. The ends are cut off."
+  },
+  "import.f.bad_mail": {
+    "one": "This is no mail address. It is left out.",
+    "other": "These are no mail addresses. They are left out."
+  },
+  "import.f.mail_shared": {
+    "one": "One mail address for {k} people. {who} signs in with it; the others are listed.",
+    "other": "{n} mail addresses are shared. In each household the payer signs in with it; the others are listed."
+  },
+  "import.f.mail_taken": {
+    "one": "Somebody here signs in with this address already. It is kept for letters only.",
+    "other": "People here sign in with these addresses already. They are kept for letters only."
+  },
+  "import.f.bad_number": {
+    "one": "This is no member number. They get a new one.",
+    "other": "These are no member numbers. They get new ones."
+  },
+  "import.f.number_twice": {
+    "one": "Somebody else on the list has this number. They get a new one.",
+    "other": "Others on the list have these numbers. They get new ones."
+  },
+  "import.f.number_taken": {
+    "one": "Somebody here has this number already. They get a new one.",
+    "other": "These numbers are taken already. They get new ones."
+  },
+  "import.f.new_department": {
+    "one": "There is no such department yet.",
+    "other": "There is no such department yet. {n} people are in it."
+  },
+  "import.f.new_kind": {
+    "one": "There is no such kind of member yet.",
+    "other": "There is no such kind of member yet. {n} people are of it."
+  },
+  "import.f.home_no_payer": {
+    "one": "Nobody in this household is marked as the payer.",
+    "other": "In these households nobody is marked as the payer."
+  },
+  "import.f.child_alone": {
+    "one": "A child cannot pay for themselves. No bill can be made until somebody pays.",
+    "other": "Children cannot pay for themselves. No bill can be made until somebody pays."
+  },
+  "import.f.payer_unknown": {
+    "one": "This payer is not on the list.",
+    "other": "These payers are not on the list."
+  },
+  "import.f.two_payers": {
+    "one": "This household has several payers.",
+    "other": "These households have several payers."
+  },
+  "import.f.split_home": {
+    "one": "{who} families share this name, at different addresses.",
+    "other": "Families share these names, at different addresses."
+  },
+  "import.f.bad_fee": {
+    "one": "This should be a sum.",
+    "other": "These should be sums."
+  },
+  "import.f.free": {
+    "one": "The list says that they pay nothing.",
+    "other": "The list says that they pay nothing."
+  },
+  "import.f.proof_health": {
+    "one": "The reason for the lower fee speaks of health. It is not taken over.",
+    "other": "The reasons for the lower fee speak of health. They are not taken over."
+  },
+  "import.f.proof_ended": {
+    "one": "The lower fee has ended. They pay the full one until they show a new proof.",
+    "other": "The lower fees have ended. They pay the full one until they show a new proof."
+  },
+  "import.f.bad_iban": {
+    "one": "This account number can't be right. They pay by transfer until you have the right one.",
+    "other": "These account numbers can't be right. They pay by transfer until you have the right ones."
+  },
+  "import.f.iban_country": {
+    "one": "No debits can be made from an account in this country. They pay by transfer.",
+    "other": "No debits can be made from accounts in these countries. They pay by transfer."
+  },
+  "import.f.two_accounts": {
+    "one": "Two accounts for one payer. The one ending in {who} is used.",
+    "other": "Payers with two accounts. The payer's own is used."
+  },
+  "import.f.mandate_old": {
+    "one": "Last used on this day. A mandate ends after three years without use, so they pay by transfer until they sign a new one.",
+    "other": "These mandates were not used for three years and have ended. They pay by transfer until they sign new ones."
+  },
+  "import.f.bad_reference": {
+    "one": "This reference is taken, or a bank would refuse it. A new one is made.",
+    "other": "These references are taken, or a bank would refuse them. New ones are made."
+  },
+  "import.f.bad_balance": {
+    "one": "This should be a sum. Nothing is noted as open.",
+    "other": "These should be sums. Nothing is noted as open."
+  },
+  "import.f.credit": {
+    "one": "The club owes them this. A first bill can't hold it.",
+    "other": "The club owes them something. A first bill can't hold it."
+  },
+  "import.way.noBirthday": "Bring them in without a birthday",
+  "import.way.another": "It is somebody else",
+  "import.way.addPayer": "Add them as a payer",
+  "import.way.noLess": "No lower fee",
+  "import.way.without": "That is right",
+  "import.way.merge": "Make one person of them",
+  "import.way.both": "They are two people",
+  "import.way.same": "It is the same person",
+  "import.way.new": "That is right",
+  "import.way.year": "Since the start of this year",
+  "import.way.today": "Since today",
+  "import.way.stays": "That is right",
+  "import.way.cut": "That is right",
+  "import.way.right": "That is right",
+  "import.way.make": "Make it",
+  "import.way.leave": "Leave it out",
+  "import.way.adult": "Take the first adult",
+  "import.way.own": "That is right",
+  "import.way.later": "Settle it later",
+  "import.way.self": "They pay for themselves",
+  "import.way.each": "Each pays for themselves",
+  "import.way.first": "Only the first one pays",
+  "import.way.split": "Keep them apart",
+  "import.way.one": "One household",
+  "import.way.sheet": "Use the fee sheet",
+  "import.way.free": "Keep them free",
+  "import.way.other": "Lower fee, without the reason",
+  "import.way.none": "That is right",
+  "import.way.transfer": "That is right",
+  "import.way.note": "Keep it as a note",
+  "import.way.since": "Since {d}",
+  "import.way.sinceDay": "Since another day",
+  "import.way.is": "It is “{name}”",
+  "import.way.isOne": "It is one we have",
+  "import.way.choose": "Choose …",
+  "import.way.out": "Left out",
+  "import.retype": "Type it",
+  "import.retypeWho": "Type it: {f}, {name}",
+  "import.retypeDo": "Take this",
+  "import.retypePayer": "A name, or a member number from the list.",
+  "import.q.homes": "This list has no households.",
+  "import.q.homesSub": {
+    "one": "Then everybody pays a single price, and no family price counts. {n} family lives at one address. Go on?",
+    "other": "Then everybody pays a single price, and no family price counts. {n} families live at one address. Go on?"
+  },
+  "import.q.homesMake": "Make households from the same address",
+  "import.q.homesSingle": "Go on with single prices",
+  "import.q.month": "“{e}” can be read in two ways. What comes first on this list?",
+  "import.q.dayFirst": "The day",
+  "import.q.monthFirst": "The month",
+  "import.q.used": "One question for the whole list: when did the club last debit these accounts? A mandate ends after three years without use.",
+  "import.q.usedLabel": "Last debited on",
+  "import.q.nobody": "Nobody knows",
+  "import.q.signed": "When were these mandates signed? The bank asks for that day with each debit. Whoever has none pays by transfer.",
+  "import.q.signedLabel": "Signed on",
+  "import.q.proofUntil": "Some pay a lower fee, and the list doesn't say how long. Until when does it count?",
+  "import.q.proofUntilLabel": "Reduced until",
+  "import.q.noProof": "No lower fee without proof",
+  "import.q.minus": "“{e}”: what does a minus mean on this list?",
+  "import.q.owes": "The member owes it",
+  "import.q.credit": "The club owes it",
+  "import.noNames": "No column holds the last name.",
+  "import.noNamesDo": "Choose it under “The columns”. Without a name nobody can be brought in.",
+  "import.say.fine": {
+    "one": "row is fine.",
+    "other": "rows are fine."
+  },
+  "import.say.look": {
+    "one": "{n} needs a look.",
+    "other": "{n} need a look."
+  },
+  "import.say.out": {
+    "one": "{n} cannot be read.",
+    "other": "{n} cannot be read."
+  },
+  "import.say.nothing": "Nothing is saved yet.",
+  "import.count.fine": "Fine",
+  "import.count.look": "To look at",
+  "import.count.out": "Left out",
+  "import.count.left": "Have left the club",
+  "import.count.here": "Here already",
+  "import.count.merged": "On the list twice",
+  "import.count.payers": "Pay, but are no members",
+  "import.go.before": "Before you import",
+  "import.go.questions": {
+    "one": "{n} question left",
+    "other": "{n} questions left"
+  },
+  "import.go.noMail": "Nobody gets a mail",
+  "import.go.in": {
+    "one": "Import {n} person",
+    "other": "Import {n} people"
+  },
+  "import.go.on": "Go on",
+  "import.go.away": "Until your first fee run you can throw the whole import away.",
+  "import.loose": "This list is too long for the browser to keep. If you load the page anew, take the file again.",
+  "import.ahead.title": "Your first fee run",
+  "import.ahead.none": "The fee sheet is still empty, so nobody can say what the first run will come to. Put your fees in before the first run.",
+  "import.ahead.toFees": "To the fee sheet",
+  "import.ahead.say": {
+    "one": "With today's fee sheet the next run makes {n} bill for these people: {m}.",
+    "other": "With today's fee sheet the next run makes {n} bills for these people: {m}."
+  },
+  "import.ahead.same": "That is what the list says: {m}.",
+  "import.ahead.differs": {
+    "one": "For {n} payer the list says something else: {a} on the list, {b} by the fee sheet.",
+    "other": "For {n} payers the list says something else: {a} on the list, {b} by the fee sheet."
+  },
+  "import.ahead.line": "Line {l}",
+  "import.ahead.list": "List",
+  "import.ahead.sheet": "Fee sheet",
+  "import.ahead.which": "Bills follow the fee sheet. The sums on the list are only compared.",
+  "import.before": "Lists brought in before",
+  "import.people": {
+    "one": "{n} person",
+    "other": "{n} people"
+  },
+  "import.wasBack": "Taken back on {d}",
+  "import.back.do": "Take this import back",
+  "import.back.title": "Take this import back?",
+  "import.back.say": {
+    "one": "Everything that came with this list on {d} goes: {n} member, their household, account and what was open.",
+    "other": "Everything that came with this list on {d} goes: {n} members, their households, accounts and what was open."
+  },
+  "import.back.stay": "Whoever was here before stays as they are. Departments and kinds of member stay too. What was changed on these people since goes with them.",
+  "import.back.go": {
+    "one": "Throw {n} person away",
+    "other": "Throw {n} people away"
+  },
+  "import.back.keep": "Keep them",
+  "import.late.title": "This import can no longer be taken back.",
+  "import.late.go": "Go to the members",
+  "import.late.since": "On {d}:",
+  "import.late.now": "Correct single people instead.",
+  "import.late.run": "Bills were made from these people.",
+  "import.late.announced": "What was open before has been announced.",
+  "import.late.paid": "Money was booked for these people.",
+  "import.late.file": "These people are in a bank file.",
+  "import.late.training": "These people are in training groups or lists.",
+  "import.late.meeting": "These people are on a meeting's list.",
+  "import.late.help": "These people have helpers' duties or hours.",
+  "import.late.paper": "Papers of these people were noted.",
+  "import.late.gift": "Gifts or receipts of these people were noted.",
+  "import.late.parents": "Parents were linked to these people.",
+  "import.late.answers": "These people have given answers.",
+  "import.late.decided": "Some of these members have left or were struck off.",
+  "import.late.newer": "Something was added to these people.",
+  "import.late.wrote": "These people have written, or were written to.",
+  "import.gone": {
+    "one": "{n} person was taken back.",
+    "other": "{n} people were taken back."
+  },
+  "import.goneSub": "The club stands as it did before this list.",
+  "import.other.title": {
+    "one": "{who} is bringing in {n} person right now.",
+    "other": "{who} is bringing in {n} people right now."
+  },
+  "import.other.say": "One list at a time, so that nobody comes in twice.",
+  "import.other.look": "Look again",
+  "import.half.in": {
+    "one": "A list of {n} person stopped halfway ({d}).",
+    "other": "A list of {n} people stopped halfway ({d})."
+  },
+  "import.half.same": "This is the same list. Go on, and nobody comes in twice.",
+  "import.half.file": "Take the same file to go on, or take back what is in.",
+  "import.half.differs": "This is another list, or it was answered in another way. First take back what is in.",
+  "import.half.back": "Take back what is in",
+  "import.half.out": {
+    "one": "A list of {n} person was not taken back to the end ({d}).",
+    "other": "A list of {n} people was not taken back to the end ({d})."
+  },
+  "import.half.finish": "Take back the rest",
+  "import.twice.title": "You have imported this file before, on {d}.",
+  "import.twice.all": "Everybody on this list is here already.",
+  "import.twice.say": {
+    "one": "{n} person is here already. Nothing was changed.",
+    "other": "All {n} people are here already. Nothing was changed."
+  },
+  "import.twice.out": {
+    "one": "{n} row cannot be read.",
+    "other": "{n} rows cannot be read."
+  },
+  "import.twice.show": "Show what is different",
+  "import.twice.other": "Take another file",
+  "import.twice.none": "Nothing is different.",
+  "import.twice.differs": {
+    "one": "{n} person differs",
+    "other": "{n} people differ"
+  },
+  "import.twice.one": "{f}: “{a}” here, “{b}” on the list",
+  "import.twice.kept": "Nothing of this is changed by itself: whoever knows which is right changes it on the member's page.",
+  "import.in.title": {
+    "one": "{n} person is coming in",
+    "other": "{n} people are coming in"
+  },
+  "import.in.say": "Nobody gets a mail.",
+  "import.in.steps": "What is being saved",
+  "import.in.begins": "It begins …",
+  "import.in.of": "{what}: {n} of {of}",
+  "import.in.leave": "Leave this window open. If it is closed, it stops there, and you go on later.",
+  "import.in.stop": "Stop and take it all back",
+  "import.in.stopping": "One more part, then everything is taken back.",
+  "import.step.people": "People",
+  "import.step.households": "Households",
+  "import.step.members": "Members",
+  "import.step.mandates": "Mandates",
+  "import.step.accounts": "Accounts",
+  "import.step.open": "Open amounts",
+  "import.out.title": "Taking it back",
+  "import.out.say": "Everything that came with the list goes.",
+  "import.out.of": "{n} of {of} rows gone",
+  "import.cut.in": "It stopped halfway",
+  "import.cut.say": "What is in is kept. Go on, and nobody comes in twice.",
+  "import.cut.none": "Nothing was saved yet.",
+  "import.cut.out": "Not everything is gone yet",
+  "import.cut.sayOut": "Go on, and the rest goes too.",
+  "import.done.say": {
+    "one": "person is in.",
+    "other": "people are in."
+  },
+  "import.done.noMail": "Nobody got a mail.",
+  "import.done.homes": "Households",
+  "import.done.mandates": "Accounts to debit",
+  "import.done.line": "The list is in",
+  "import.done.setup": "Back to the set-up",
+  "import.done.next": "What comes next",
+  "import.done.open": {
+    "one": "{n} payer still owes from before, {m} in all. It waits as a run of its own, “{run}”, and nobody has been told.",
+    "other": "{n} payers still owe from before, {m} in all. It waits as a run of its own, “{run}”, and nobody has been told."
+  },
+  "import.done.credits": {
+    "one": "The club owes {n} person something. It stands as a note on them.",
+    "other": "The club owes {n} people something. It stands as a note on them."
+  },
+  "import.done.alone": {
+    "one": "{n} child has nobody who pays yet. The fee run names them.",
+    "other": "{n} children have nobody who pays yet. The fee run names them."
+  },
+  "import.done.fees": "The treasurer can prepare the first fee run now.",
+  "import.word.run": "Open from before",
+  "import.word.open": "Open from before",
+  "import.word.free": "Paid nothing in the old list",
+  "import.word.member": "Member",
+  "import.word.credit": "The club owed them {m} when the list came in."
+}

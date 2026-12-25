@@ -233,6 +233,11 @@ describe("what is wrong", () => {
     const credit = look(list(with_("-20")), { ...SURE, answers: { minus: "credit" } });
     expect([credit.plan.open, credit.plan.people[0]!.note]).toEqual([[], "credit 2000"]);
   });
+  it("a sum of nothing is free, but not where the family's sum stands on another row", () => {
+    const honorary = look(list(SELIN, MILA.replace(";24;", ";0;"), SELIN.replace("23;Selin", "50;Gerd").replace("selin@", "gerd@").replace(";7;ja;", ";;;").replace(";120;", ";frei;").replace(IBAN, "")), SURE);
+    expect(honorary.plan.members.map((m) => m.free)).toEqual([false, false, true]);
+    expect(honorary.of("free")!.cases.map((c) => c.name)).toEqual(["Gerd Brandt"]);
+  });
   it("whoever has left stays out, whoever leaves later comes with the last day", () => {
     const text = "Vorname;Nachname;Eintritt;Austritt\nA;B;1.1.2020;31.12.2025\nC;D;1.1.2020;31.12.2027";
     expect(look(text).count).toMatchObject({ left: 1, members: 1, out: 0 });

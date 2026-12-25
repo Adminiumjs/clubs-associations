@@ -555,13 +555,19 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     if (cents.includes(null)) tell("bad_fee", line, sums[cents.indexOf(null)]!.slice(0, 60));
     // Two rows of one person with the same sum say it twice.
     const fee = sums.length === 0 || cents.includes(null) ? null : [...new Set(cents as number[])].reduce((a, b) => a + b, 0);
-    const free = fee === 0 && tell("free", line, sums[0]!) === "free";
     const payer = payerFor(line);
     line.member = plan.members.length;
-    plan.members.push({ person: line.person, number: numbers.get(line)!, kind, departments: list, joined, leaves: leaves ?? null, payer: payer !== null && payer !== (line.home?.payer ?? refOf(line)) ? payer : null, proof, free });
+    plan.members.push({ person: line.person, number: numbers.get(line)!, kind, departments: list, joined, leaves: leaves ?? null, payer: payer !== null && payer !== (line.home?.payer ?? refOf(line)) ? payer : null, proof, free: false });
     fees.push(fee);
     lineOf.push(line.line);
   }
+  // Nothing to pay. A family's sum may stand on one row and a 0 on the others: free is only who pays for nobody with a sum.
+  const billed = new Map<Ref, number>();
+  const payerAt = fresh.map((line) => payerFor(line) ?? line.person);
+  fees.forEach((fee, i) => billed.set(payerAt[i]!, (billed.get(payerAt[i]!) ?? 0) + (fee ?? 1)));
+  fresh.forEach((line, i) => {
+    if (fees[i] === 0 && billed.get(payerAt[i]!) === 0) plan.members[i]!.free = tell("free", line, of(line, "fee")) === "free";
+  });
   if (noProofDay > 0) questions.push({ kind: "proofUntil", n: noProofDay, answered: false, example: "" });
   else if (answers.proofUntil !== undefined) questions.push({ kind: "proofUntil", n: 0, answered: true, example: "" });
 

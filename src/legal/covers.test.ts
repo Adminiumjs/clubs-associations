@@ -16,9 +16,10 @@ import { DANISH } from "./drafts/da.ts";
 import { GERMAN } from "./drafts/de.ts";
 import { ENGLISH } from "./drafts/en.ts";
 import { FRENCH } from "./drafts/fr.ts";
+import { SIMPLIFIED_CHINESE } from "./drafts/zh-cn.ts";
+import { TRADITIONAL_CHINESE } from "./drafts/zh-tw.ts";
 
-/** One line here for each language that follows the English as it stands now. */
-const FOLLOWING: Record<string, readonly Draft[]> = { "de-DE": GERMAN, "da-DK": DANISH, "fr-FR": FRENCH, "cs-CZ": CZECH, "ar-EG": ARABIC };
+const FOLLOWING: Record<string, readonly Draft[]> = { "de-DE": GERMAN, "da-DK": DANISH, "fr-FR": FRENCH, "cs-CZ": CZECH, "ar-EG": ARABIC, "zh-CN": SIMPLIFIED_CHINESE, "zh-TW": TRADITIONAL_CHINESE };
 
 const privacyOf = (drafts: readonly Draft[]) => drafts.find((d) => d.kind === "privacy")!.body;
 const sectionsOf = (body: string) => new Map(body.split(/^## /m).slice(1).map((s) => [s.slice(0, s.indexOf("\n")), s.slice(s.indexOf("\n") + 1)] as const));

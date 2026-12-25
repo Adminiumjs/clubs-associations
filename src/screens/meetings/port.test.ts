@@ -55,6 +55,13 @@ describe("calling it", () => {
     expect(await code(invite(lena, String(meeting["id"])))).toBe("late");
     expect(await listOf()).toEqual([]);
   }, 30_000);
+  it.each([["was kept", true], ["never arrived", false]])("looks at the meeting when the word that calls it gets no answer and %s", async (_, kept) => {
+    const deaf: StaffPort = { ...lena, update: async (ref, ...rest) => { if (ref !== "meetings") return lena.update(ref, ...rest); if (kept) await lena.update(ref, ...rest); throw new TypeError("Failed to fetch"); } };
+    const going = invite(deaf, String(meeting["id"]), undefined, [1, 1]);
+    if (kept) expect((await going)["state"]).toBe("invited");
+    else await expect(going).rejects.toThrow("Failed to fetch");
+    expect((await again())["state"]).toBe(kept ? "invited" : "planned");
+  }, 30_000);
   it("does not begin so late on the last day that the last mails would leave on the next", async () => {
     world = sampleWorld(Date.parse("2027-03-05T22:57:00Z"));
     lena = as(world, "lena");

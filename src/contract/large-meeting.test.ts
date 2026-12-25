@@ -27,10 +27,12 @@ for (const [i, [engine, there]] of ENGINES.entries())
     const took: string[] = [];
     const timed = async <T>(what: string, work: () => Promise<T>): Promise<T> => {
       const from = Date.now();
-      const out = await work();
-      took.push(`${what} ${((Date.now() - from) / 1000).toFixed(0)} s`);
-      if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${took.at(-1)!}\n`);
-      return out;
+      try {
+        return await work();
+      } finally {
+        took.push(`${what} ${((Date.now() - from) / 1000).toFixed(0)} s`);
+        if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${took.at(-1)!}\n`);
+      }
     };
     const list = () => lena.rows("meeting_people", { where: [{ column: "meeting_id", op: "eq", value: meeting }] });
     const mails = async () => (await co.mails()).filter((m) => m.subject.includes("General meeting 2027"));
@@ -58,7 +60,11 @@ for (const [i, [engine, there]] of ENGINES.entries())
     it("goes on where it stopped: everybody is on the list, once", async () => {
       await back();
       const steps: number[] = [];
-      await timed("the rest", () => invite(lena, meeting, (p) => steps.push(p.of)));
+      let written = 0;
+      // The word that calls it makes two thousand mails: the page stops waiting for the answer and looks at the meeting.
+      await timed("the rest", () => invite(lena, meeting, (p) => { steps.push(p.of); written = Date.now(); }));
+      took.push(`called ${((Date.now() - written) / 1000).toFixed(0)} s after the last line`);
+      if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: ${took.at(-1)!}\n`);
       expect(steps[0], "only what was missing").toBe(ALL - 1_000);
       const rows = await list();
       expect([rows.length, new Set(rows.map((r) => String(r["member_id"]))).size, num((await lena.row("meetings", meeting))!["invited"])]).toEqual([ALL, ALL, ALL]);

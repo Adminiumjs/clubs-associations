@@ -125,12 +125,32 @@ const isTaken = (error: unknown): boolean => { const no = refusalOf(error); retu
 const onlyTaken = (error: unknown): null => { if (isTaken(error)) return null; throw error; };
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+const PAUSES: readonly number[] = [2_000, 5_000, 10_000, 15_000, 30_000, 30_000, 30_000, 60_000, 60_000];
+/**
+ * A save of the meeting that tells everybody. Adminium writes a mail for each of them before it answers, and with two thousand
+ * that is longer than a page waits. The meeting itself then says whether it was kept: it is read until it does.
+ */
+async function saveAndTell(port: StaffPort, id: string, patch: Row, from: Row, pauses: readonly number[] = PAUSES): Promise<Row> {
+  try {
+    return await port.update("meetings", id, patch, undefined, from);
+  } catch (error) {
+    if (refusalOf(error) !== null) throw error;
+    const same = (now: unknown, wanted: unknown): boolean => String(now ?? "") === String(wanted ?? "") || (typeof wanted === "string" && /^\d{4}-\d\d-\d\dT/.test(wanted) && Date.parse(String(now)) === Date.parse(wanted));
+    for (const pause of pauses) {
+      await wait(pause);
+      const now = await port.row("meetings", id).catch(() => null);
+      if (now !== null && Object.entries(patch).every(([column, wanted]) => same(now[column], wanted))) return now;
+    }
+    throw error;
+  }
+}
+
 export interface Progress { done: number; of: number }
 /**
  * Writes down who is invited and how, then invites. The mails go out with the word "invited", never before, and to nobody who
  * is not on the list. Broken off, it goes on where it stopped; what has changed since is written again.
  */
-export async function invite(port: StaffPort, meeting: string, onPart?: (p: Progress) => void): Promise<Row> {
+export async function invite(port: StaffPort, meeting: string, onPart?: (p: Progress) => void, pauses?: readonly number[]): Promise<Row> {
   const rules = await rulesOf(port);
   const [row, items, there, club] = await Promise.all([port.row("meetings", meeting), agendaOf(port, meeting), port.rows("meeting_people", { where: [is("meeting_id", meeting)] }), everybody(port, rules)]);
   // Somebody else was quicker: the list is written, and what is written on it stays.
@@ -168,7 +188,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
     await one();
     onPart?.({ done: i + 1, of: work.length });
   }
-  return port.update("meetings", meeting, { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }, undefined, { state: "planned", starts_at: row!["starts_at"] }).catch(async (error: unknown) => {
+  return saveAndTell(port, meeting, { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }, { state: "planned", starts_at: row!["starts_at"] }, pauses).catch(async (error: unknown) => {
     const now = refusalOf(error)?.code === "ROW_CHANGED" ? await port.row("meetings", meeting) : null;
     if (now?.["state"] !== "invited" || now["starts_at"] !== row!["starts_at"]) throw error;
     return now;
@@ -236,11 +256,11 @@ export async function move(port: StaffPort, rules: Rules, meeting: Row, patch: R
     const mail = newDay ? list.filter((r) => (r["invited_how"] === "mail" || r["invited_how"] === "both") && String(r["invited_on"] ?? "").slice(0, 10) !== on).map((r) => String(r["id"])) : [];
     if (mail.length > 0) await port.updateMany("meeting_people", mail, { invited_on: on });
   }
-  return port.update("meetings", id, { ...patch, ...last }, undefined, { state: meeting["state"], starts_at: meeting["starts_at"] });
+  return saveAndTell(port, id, { ...patch, ...last }, { state: meeting["state"], starts_at: meeting["starts_at"] });
 }
 export async function callOff(port: StaffPort, meeting: Row, why: string): Promise<Row> {
   if (meeting["state"] === "invited") await lettersAgain(port, await peopleOf(port, String(meeting["id"])), false);
-  return port.update("meetings", String(meeting["id"]), { state: "called_off", why }, undefined, { state: meeting["state"] });
+  return saveAndTell(port, String(meeting["id"]), { state: "called_off", why }, { state: meeting["state"] });
 }
 
 // ── the list on the day ──

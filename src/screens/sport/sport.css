@@ -63,7 +63,7 @@
 .jy .sp-marks {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
 }
 .jy .sp-photo,
 .jy .sp-knows {
@@ -191,7 +191,21 @@
   font-stretch: 120%;
 }
 .jy .sp-duties .tick {
+  align-items: center;
   padding: 5px 0;
+}
+.jy .sp-one {
+  display: inline-flex;
+  align-items: baseline;
+  margin-inline-end: 5px;
+}
+.jy .sp-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.jy .sp-links td {
+  padding-block: 3px;
 }
 
 /* ── figures ── */
@@ -234,6 +248,28 @@
 .jy .sp-fig .tbl :is(th, td):first-child {
   padding-inline-start: 0;
 }
+.jy .sp-years .tbl {
+  table-layout: fixed;
+}
+.jy .sp-years :is(th, td):first-child {
+  width: 22%;
+}
+.jy .sp-years :is(th, td):last-child {
+  width: 13%;
+}
+@media (min-width: 1200px) {
+  .jy .sp-fig.o.beside .o-main {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .jy .sp-fig.o.beside .o-aside {
+    grid-row: 1;
+    align-self: end;
+  }
+  .jy .sp-whole.o.beside .o-aside {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+}
 .jy .sp-honours {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -259,8 +295,13 @@
 }
 
 @media (max-width: 899px) {
+  .jy .sp-member > .row {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
   .jy .sp-striped {
-    padding-top: 20px !important;
+    padding-top: 36px !important;
   }
   .jy .sp-band .strip {
     height: 20px !important;

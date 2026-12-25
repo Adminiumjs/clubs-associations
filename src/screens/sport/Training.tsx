@@ -113,6 +113,7 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
   const desk = hallDesk(port, id);
   const s = useStore(desk.store, (x) => x);
   const cut = useOffline() || s.offline;
+  const mails = useMails(port);
   const version = useStaff((x) => x.version);
   const [open, setOpen] = useState<Open | null>(null);
   const [changing, setChanging] = useState(false);
@@ -158,7 +159,7 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
       {keepsNotes(port) && list.length > 0 ? <Btn wide icon="pencil" onClick={() => setOpen({ what: "whom" })}>{t("sp.know.write")}</Btn> : null}
       {training["state"] === "planned" && s.draft.done === null ? <Btn wide icon="calendar-clock" onClick={() => setOpen({ what: "move" })}>{t("sp.move.open")}</Btn> : null}
       {training["state"] === "planned" && s.draft.done === null ? <Btn wide icon="calendar-x" onClick={() => setOpen({ what: "off" })}>{t("sp.off.open")}</Btn> : null}
-      {off && Date.parse(starts) > port.now() ? <Btn wide icon="undo-2" busy={saving.busy} onClick={() => void saving.run(async () => { await callOn(port, training); saved(t("sp.off.back")); })}>{t("sp.off.on")}</Btn> : null}
+      {off && Date.parse(starts) > port.now() ? <Btn wide icon="undo-2" busy={saving.busy} onClick={() => void saving.run(async () => { await callOn(port, training); saved(t(mails && tellsMoves(training) ? "sp.off.back" : "sp.off.backTell")); })}>{t("sp.off.on")}</Btn> : null}
       <Trouble saving={saving} />
       {others.length === 0 ? null : (
         <Part small title={t("sp.hall.others")}>
@@ -198,7 +199,7 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
               {before || off ? <span className="sp-name"><span>{str(m["name"])}</span>{how === "excused" ? <span className="sm mut">{sub}</span> : null}</span> : <Tick on={how === "here"} disabled={!ticks} onChange={(on) => desk.tick(key, on)} label={<bdi>{str(m["name"])}</bdi>} sub={sub} />}
               <span className="sp-marks">
                 <PhotoMark of={m} onOpen={() => setOpen({ what: "photos", of: m })} />
-                {phone === null ? null : <a className="btn sq quiet" href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label={t("sp.hall.call", { name: str(m["name"]) ?? "" })}><Icon name="phone" size={22} /></a>}
+                {phone === null ? null : <a className="btn sq q" href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label={t("sp.hall.call", { name: str(m["name"]) ?? "" })}><Icon name="phone" size={22} /></a>}
               </span>
               {yes(m["has_note"]) && keepsNotes(port) ? <KnowBtn of={m} onOpen={() => setOpen({ what: "know", of: m })} /> : null}
             </li>

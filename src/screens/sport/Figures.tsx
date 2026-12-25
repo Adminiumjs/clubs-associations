@@ -70,7 +70,7 @@ export default function Figures({ port }: ScreenProps) {
       className="sp-fig"
       title={chosen === undefined ? t("sp.fig.members") : <bdi>{str(chosen["name"])}</bdi>}
       no={number(all.total.all)}
-      say={t("sp.fig.on", { day: f.dayYear(day) })}
+      say={t("sp.fig.on", { day: f.date(day) })}
       act={
         <>
           <Next icon="copy" line={t("sp.fig.for")} onPress={copy}>{t("sp.fig.copy")}</Next>
@@ -79,7 +79,7 @@ export default function Figures({ port }: ScreenProps) {
         </>
       }
     >
-      <p className="sp-paper-head"><b>{str(read.value.club?.["club_name"])}</b><br />{chosen === undefined ? t("sp.fig.members") : str(chosen["name"])}: {number(all.total.all)}, {f.dayYear(day)}</p>
+      <p className="sp-paper-head"><b>{str(read.value.club?.["club_name"])}</b><br />{chosen === undefined ? t("sp.fig.members") : str(chosen["name"])}: {number(all.total.all)}, {f.date(day)}</p>
       {text === null ? null : <label className="col"><span className="lbl">{t("sp.fig.byHand")}</span><textarea readOnly rows={6} value={text} onFocus={(e) => e.currentTarget.select()} /></label>}
       <div className="sp-choose">
         {list.length > 6 ? <SelectField label={t("sp.fig.which")} value={department} onChange={(e) => setDepartment(e.target.value)} options={list} /> : list.length > 1 ? <Choose label={t("sp.fig.which")} list={list} value={department} onPick={setDepartment} /> : null}
@@ -108,7 +108,7 @@ export default function Figures({ port }: ScreenProps) {
             <thead><tr>{[t("sp.fig.age"), ...heads.slice(1)].map((h, k) => <th key={h} scope="col" className={k === 0 ? undefined : "end"}>{h}</th>)}</tr></thead>
             <tbody>{bands.map((b) => <tr key={b.from}><td>{b.to === null ? t("sp.fig.from", { from: b.from }) : t("sp.fig.fromTo", { from: b.from, to: b.to })}</td>{COLUMNS.map((k) => <td key={k} className="end">{k === "all" ? <b>{number(b.counts[k])}</b> : cell(b.counts[k])}</td>)}</tr>)}</tbody>
           </table>
-          <p style={{ paddingTop: 12 }}>{t("sp.fig.under", { n: under, day: f.dayYear(day) })}</p>
+          <p style={{ paddingTop: 12 }}>{t("sp.fig.under", { n: under, day: f.date(day) })}</p>
         </Part>
         {chosen !== undefined || departments.length === 0 ? null : (
           <Part title={t("sp.fig.byDepartment")}>

@@ -15,6 +15,8 @@ const DOLPHINS: readonly (readonly [day: string, away: readonly string[], excuse
   ["2027-02-16", ["Juna Busch"], ["Mila Brandt"]],
   ["2027-02-23"],
 ];
+const SILENT = ["Arda Moretti", "Juna Busch", "Juna Wendt", "Mina Fischer", "Nele Funke", "Zoe Klein"];
+const NO_PHOTOS = ["Arda Moretti", "Mina Fischer"];
 interface Work { what: Both; from: string; to: string; wanted: number; who: readonly string[] }
 const PARTY: { day: string; name: Both; duties: readonly Work[] } = {
   day: "2027-04-24", name: ["Spring party", "Frühlingsfest"],
@@ -54,6 +56,18 @@ export function sportRows(s: Sample): void {
   const selin = somebody("Selin Brandt");
   const tomorrow = training("dolphins", "2027-03-02", "17:00", "planned");
   mark(tomorrow, "place:dolphins:Mila Brandt", "excused", { guardian_id: named(selin), said_by: "member", note: ["dentist", "Zahnarzt"] });
+  // Whom to call, and who may be in which picture: most families said yes to all of it.
+  for (const p of places("dolphins")) {
+    const [child, n] = [somebody(p.split(":")[2]!), places("dolphins").indexOf(p)];
+    const who = member(child).to;
+    if (s.of(who)["trainer_phone"] === undefined && !SILENT.includes(p.split(":")[2]!)) s.change(who, { trainer_phone: `+49 40 5550 ${String(210 + n).padStart(4, "0")}` });
+    if (p.endsWith("Mila Brandt") || NO_PHOTOS.includes(p.split(":")[2]!)) continue;
+    s.change(who, { photo_website: true, photo_press: true, photo_social: true });
+    const home = HOUSEHOLDS.find((h) => h.people.includes(child))!;
+    for (const purpose of ["photo_website", "photo_press", "photo_social"]) s.add("consents", { person_id: named(child), purpose, state: "given", given_at: "2026-09-08 18:40", given_by_id: named(home.payer), text_version: "2026-1" });
+  }
+  // Karl came to the swimmers at New Year.
+  s.change("in:swim:Karl Maier", { from_on: "2027-01-01" });
   if (knows("training_guests")) s.add("training_guests", { training_id: link("training:seahorses:2027-02-23"), name: "Noé", settled: false });
   if (knows("child_notes")) {
     const note = (place: string, row: Made) => {

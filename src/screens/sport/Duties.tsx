@@ -131,7 +131,7 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
             </tbody>
           </table>
         </div>
-        {open?.what === "find" ? <FindHelper port={port} all={all} duties={duties} onClose={() => setOpen(null)} onPick={(duty, member) => comes(port, duty, member)} /> : null}
+        {open?.what === "find" ? <FindHelper all={all} duties={duties} onClose={() => setOpen(null)} onPick={(duty, member) => comes(port, duty, member)} /> : null}
         {children}
       </Office>
     );
@@ -144,6 +144,8 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
   const crowded = duties.find((d) => coming(all, d).length > wanted(d));
   const empty = duties.filter((d) => free(d) > 0).sort((a, b) => coming(all, a).length / wanted(a) - coming(all, b).length / wanted(b))[0];
   const latest = crowded === undefined ? [] : coming(all, crowded).slice(wanted(crowded));
+  /** One place for all of it stands once, over the table. */
+  const where = new Set(duties.map((d) => str(d["place"])));
   const shut = duties.filter((d) => !yes(d["open"]));
   return (
     <Office
@@ -159,6 +161,7 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
           {links}
         </>
       }
+      note={where.size === 1 && str(duties[0]!["place"]) !== null ? <bdi>{str(duties[0]!["place"])}</bdi> : undefined}
       side={shut.length === 0 && still > 0 ? <Line icon="eye">{t("sp.duty.isOpen")}</Line> : undefined}
     >
       {others}
@@ -176,12 +179,12 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
               const many = here.length - wanted(d);
               return (
                 <tr key={String(d["id"])}>
-                  <td>{may ? <button type="button" className="sp-name-btn" aria-label={t("sp.duty.changeWhat", { what: str(d["title"]) ?? "" })} onClick={() => setOpen({ what: "duty", duty: d })}><b><bdi>{str(d["title"])}</bdi></b></button> : <b><bdi>{str(d["title"])}</bdi></b>}{str(d["place"]) === null ? null : <span className="mut" style={{ display: "block" }}><bdi>{str(d["place"])}</bdi></span>}</td>
+                  <td>{may ? <button type="button" className="sp-name-btn" aria-label={t("sp.duty.changeWhat", { what: str(d["title"]) ?? "" })} onClick={() => setOpen({ what: "duty", duty: d })}><b><bdi>{str(d["title"])}</bdi></b></button> : <b><bdi>{str(d["title"])}</bdi></b>}{str(d["place"]) === null || where.size === 1 ? null : <span className="mut" style={{ display: "block" }}><bdi>{str(d["place"])}</bdi></span>}</td>
                   <td>{when(d)}</td>
                   <td className="n"><span className="sp-lab">{t("sp.duty.wanted")} </span>{wanted(d)}</td>
                   <td className="who">
                     {here.length + asked.length === 0 ? <span className="mut">{t("sp.duty.nobody")}</span> : [...here, ...asked].map((h, i, x) => (
-                      <span key={String(h["id"])}>{may ? <button type="button" className="sp-name-btn" onClick={() => setOpen({ what: "helper", helper: h, duty: d })}><bdi>{name(h)}</bdi></button> : <bdi>{name(h)}</bdi>}{h["state"] === "asked" ? <span className="mut"> ({t("sp.duty.asked")})</span> : null}{i < x.length - 1 ? ", " : null}</span>
+                      <span key={String(h["id"])} className="sp-one">{may ? <button type="button" className="sp-name-btn" onClick={() => setOpen({ what: "helper", helper: h, duty: d })}><bdi>{name(h)}</bdi></button> : <bdi>{name(h)}</bdi>}{h["state"] === "asked" ? <span className="mut"> ({t("sp.duty.asked")})</span> : null}{i < x.length - 1 ? "," : null}</span>
                     ))}
                   </td>
                   <td className="end">{many > 0 ? <Chip tone="warn" icon="users">{t("sp.duty.over", { n: many })}</Chip> : many === 0 ? <Chip tone="pos" icon="check">{t("sp.duty.full")}</Chip> : <b>{t("sp.duty.more", { n: -many })}</b>}</td>
@@ -193,7 +196,7 @@ function Shown({ port, all, occasion, links, others, children }: { port: StaffPo
       </div>
       {children}
       {open === null ? null : open.what === "duty" ? <DutySheet port={port} all={all} row={open.duty} onClose={() => setOpen(null)} />
-        : open.what === "find" ? <FindHelper port={port} all={all} duties={duties} onClose={() => setOpen(null)} onPick={(duty, member) => comes(port, duty, member)} />
+        : open.what === "find" ? <FindHelper all={all} duties={duties} onClose={() => setOpen(null)} onPick={(duty, member) => comes(port, duty, member)} />
         : open.what === "helper" ? <HelperSheet port={port} all={all} {...open} name={name(open.helper)} duties={duties} onClose={() => setOpen(null)} />
         : (
           <Printing onDone={() => setOpen(null)}>

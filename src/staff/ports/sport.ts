@@ -128,7 +128,8 @@ export async function trainNow(port: StaffPort, group: Row, like?: Row): Promise
   return port.save("trainings", { group_id: group["id"], starts_at: new Date(start).toISOString(), ends_at: new Date(start + long).toISOString(), ...(place === null ? {} : { place }) });
 }
 export const callOff = (port: StaffPort, training: Row, why: string): Promise<Row> => port.update("trainings", id(training["id"]), { state: "cancelled", why: why.trim() }, { state: "planned" });
-export const callOn = (port: StaffPort, training: Row): Promise<Row> => port.update("trainings", id(training["id"]), { state: "planned" }, { state: "cancelled" });
+/** It takes place after all: whoever has read that it is off has to hear that too. */
+export const callOn = (port: StaffPort, training: Row): Promise<Row> => port.update("trainings", id(training["id"]), { state: "planned", ...(tellsMoves(training) ? { told_at: new Date(port.now()).toISOString() } : {}) }, { state: "cancelled" });
 export interface Move { day: string; from: string; to: string; place: string }
 /** The families hear of a new time and place together, once for each press. False: this Adminium has no such mail, and somebody has to tell them. */
 export const tellsMoves = (training: Row): boolean => "told_at" in training;
@@ -181,19 +182,21 @@ export async function standing(port: StaffPort): Promise<Map<string, string> | n
   }
   return out;
 }
-/** Could somebody under 18 be in this group? Unknown years count as yes. */
-export function withMinors(group: Row, on: string): boolean {
+/** Could somebody under 18 be in this group? One without years goes by who is in it; a year nobody knows counts as yes. */
+export function withMinors(group: Row, on: string, list: readonly Row[] = []): boolean {
+  const adult = (year: number | null) => year !== null && Number(on.slice(0, 4)) - year > 18;
   const to = num(group["born_to"]);
-  return to === null || Number(on.slice(0, 4)) - to <= 18;
+  const inside = list.filter((m) => m["group_id"] === group["id"] && yes(m["active"]));
+  return !(to !== null ? adult(to) : inside.length > 0 && inside.every((m) => adult(num(m["birth_year"]))));
 }
 export interface Uncertain { user: string; /** The day the last look ran out; null: nobody has looked. */ until: string | null; groups: Row[]; /** The next training, and what it is about. */ next: Row | null }
 /** Whoever trains minors and has shown no certificate that counts on the day of the next training, the next one first. */
-export async function withoutCertificate(port: StaffPort, given?: { groups: readonly Row[]; staff: readonly Row[]; next: readonly Row[] }): Promise<Uncertain[] | null> {
+export async function withoutCertificate(port: StaffPort, given?: { groups: readonly Row[]; staff: readonly Row[]; next: readonly Row[]; list: readonly Row[] }): Promise<Uncertain[] | null> {
   const on = today(port);
   const looks = await standing(port);
   if (looks === null) return null;
-  const { groups, staff, next } = given ?? { groups: await myGroups(port), staff: await read(port, "group_staff"), next: (await trainingsFrom(port, port.now())).filter((t) => t["state"] === "planned") };
-  const young = byId(groups.filter((g) => yes(g["active"]) && withMinors(g, on)));
+  const { groups, staff, next, list } = given ?? { groups: await myGroups(port), staff: await read(port, "group_staff"), next: (await trainingsFrom(port, port.now())).filter((t) => t["state"] === "planned"), list: await read(port, "group_members") };
+  const young = byId(groups.filter((g) => yes(g["active"]) && withMinors(g, on, list)));
   const found = new Map<string, Uncertain>();
   for (const s of staff) {
     const group = young.get(id(s["group_id"]));
@@ -245,16 +248,16 @@ export async function departmentOf(port: StaffPort, wanted: string | null): Prom
   const group = all.find((g) => id(g["id"]) === wanted);
   const active = departments.filter((d) => yes(d["active"] ?? true));
   const department = active.find((d) => id(d["id"]) === (group === undefined ? wanted : id(group["department_id"]))) ?? active[0] ?? null;
-  const groups = all.filter((g) => department !== null && g["department_id"] === department["id"] && yes(g["active"]));
+  const groups = all.filter((g) => department !== null && g["department_id"] === department["id"] && yes(g["active"])).sort((a, b) => (num(b["born_from"]) ?? 0) - (num(a["born_from"]) ?? 0) || id(a["name"]).localeCompare(id(b["name"])));
   const ids = groups.map((g) => id(g["id"]));
   const [places, list] = await Promise.all([department === null ? [] : port.rows("department_members", { where: [eq("department_id", department["id"])], order: "name.asc" }), among(port, "group_members", "group_id", ids)]);
   const mine = staff.filter((s) => ids.includes(id(s["group_id"])));
   const coming = trainings.filter((t) => t["state"] === "planned" && Date.parse(id(t["ends_at"])) >= port.now());
-  const uncertain = await withoutCertificate(port, { groups, staff: mine, next: coming });
+  const uncertain = await withoutCertificate(port, { groups, staff: mine, next: coming, list });
   const known = byId(trainings);
   return {
     departments: active, department, groups, staff: mine, slots: slots.filter((s) => ids.includes(id(s["group_id"])) && yes(s["active"]) && (day(s["to_on"]) ?? "9999") >= on),
-    places: places.filter((p) => (day(p["to_on"]) ?? "9999") >= on), list: list.filter((m) => yes(m["active"]) && (day(m["ends_on"]) ?? "9999") >= on),
+    places: places.filter((p) => (day(p["to_on"]) ?? "9999") >= on), list: list.filter((m) => yes(m["active"]) && (day(m["ends_on"]) ?? "9999") >= on).sort((a, b) => id(a["name"]).localeCompare(id(b["name"]))),
     guests: guests.filter((g) => ids.includes(id(known.get(id(g["training_id"]))?.["group_id"]))), trainings: known,
     names: names ?? new Map(), uncertain: uncertain ?? [], knowsStanding: uncertain !== null, addresses: addresses ?? new Map(),
   };
@@ -391,8 +394,8 @@ export async function countDay(port: StaffPort, duties: readonly Row[], here: (h
 /** Hours by hand, for a member who helped without a list. */
 export const giveHours = (port: StaffPort, member: Row, work: { what: string; day: string; minutes: number; department: string | null }, startsMonth: number): Promise<Row> =>
   port.save("hours", { member_id: id(member["member_id"] ?? member["id"]), person_id: member["person_id"], department_id: work.department, day: work.day, season: seasonOf(work.day, startsMonth), minutes: work.minutes, what: work.what.trim(), state: "confirmed" });
-export const confirmHours = (port: StaffPort, note: Row): Promise<Row> => port.update("hours", id(note["id"]), { state: "confirmed" }, { state: "noted" });
-export const refuseHours = (port: StaffPort, note: Row, why: string): Promise<Row> => port.update("hours", id(note["id"]), { state: "refused", refused_why: why.trim() || null }, { state: "noted" });
+export const confirmHours = (port: StaffPort, note: Row): Promise<Row> => port.update("hours", id(note["id"]), { state: "confirmed" }, undefined, { state: "noted" });
+export const refuseHours = (port: StaffPort, note: Row, why: string): Promise<Row> => port.update("hours", id(note["id"]), { state: "refused", refused_why: why.trim() || null }, undefined, { state: "noted" });
 
 // ── what a season still asks ─────────────────────────────────────────────────
 export interface Season { name: string; owes: Map<string, Owes>; members: Row[]; people: Map<string, Row>; stale: Map<number | null, string[]> }

@@ -5,7 +5,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Next, Patch } from "../../components/club.tsx";
 import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Chip, Icon, Say, SelectField, TextField } from "../../components/ui.tsx";
+import { Btn, Chip, classes, Icon, Say, SelectField, TextField } from "../../components/ui.tsx";
 import { byId, groupBy, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -23,7 +23,7 @@ import { Band, KnowBtn, KnowSheet, PhotoMark, PhotoSheet } from "./parts.tsx";
 const day = (v: unknown) => str(v)?.slice(0, 10) ?? null;
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 /** How long somebody counts as new. */
-const NEW_DAYS = 31;
+const NEW_DAYS = 62;
 /** From so many days before their last one on, a trainer's place is said to end. */
 const ENDS_DAYS = 14;
 
@@ -94,7 +94,7 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
   const number = String(here.length);
   return (
     <Office
-      className={str(department["strip"]) === null ? undefined : "sp-striped"}
+      className={classes("sp-whole", str(department["strip"]) !== null && "sp-striped")}
       title={<bdi>{str(department["name"])}</bdi>}
       no={number}
       say={
@@ -116,7 +116,6 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
       {all.departments.length > 1 ? <div className="row wrap" style={{ gap: 8 }} role="group" aria-label={t("sp.dep.which")}>{all.departments.map((d) => <To key={String(d["id"])} view="department" rest={String(d["id"])} className={d === department ? "btn on" : "btn"}>{d === department ? <Icon name="check" /> : null}<span><bdi>{str(d["name"])}</bdi></span></To>)}</div> : null}
       <Certificates all={all} may={may.staff} onChoose={(group) => setOpen({ what: "trainer", group })} />
       {putting ? <PutIn port={port} all={all} onDone={() => setPutting(false)} /> : null}
-      <Guests port={port} all={all} />
       <Part title={t("sp.dep.groups")}>
         {groups.length === 0 ? <p style={{ paddingTop: 14 }}>{t("sp.dep.noGroups")}</p> : (
           <table className="tbl sp-groups">
@@ -137,7 +136,7 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
                         return (
                           <span key={String(s["id"])} style={{ display: "block" }}>
                             <b><bdi>{name(s["user_id"])}</bdi></b><br />
-                            {to === on ? <b className="bad">{t("sp.dep.endsTonight")}</b> : <span className="mut">{to !== null ? t("sp.dep.until", { day: f.dayYear(to) }) : t(s["task"] === "head" ? "sp.dep.leads" : "sp.dep.helps")}</span>}
+                            {to === on ? <b className="bad">{t("sp.dep.endsTonight")}</b> : <span className="mut">{to !== null ? t("sp.dep.until", { day: f.date(to) }) : t(s["task"] === "head" ? "sp.dep.leads" : "sp.dep.helps")}</span>}
                             {missing === undefined ? null : <b className="bad sp-cert"><Icon name="shield-alert" size={19} />{t("sp.cert.short")}</b>}
                           </span>
                         );
@@ -151,6 +150,7 @@ function Whole({ port, all, department }: { port: StaffPort; all: Read; departme
           </table>
         )}
       </Part>
+      <Guests port={port} all={all} />
       <Part title={t("sp.dep.moves")}>
         <ul className="rows">
           {joined.map((p) => person(p, [t(day(p["from_on"])! > on ? "sp.dep.joins" : "sp.dep.joined", { day: f.date(day(p["from_on"])!) }), list(inGroups(p)) || t("sp.dep.inNoGroup")].join(", ")))}
@@ -314,14 +314,14 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
                 const later = to === null ? null : addMonths(to, 12);
                 return (
                   <li key={String(s["id"])} className="col" style={{ gap: 6, paddingBlock: 10 }}>
-                    <span><b><bdi>{all.names.get(String(s["user_id"])) ?? t("sp.dep.somebody")}</bdi></b><br /><span className="mut">{to === null ? t(s["task"] === "head" ? "sp.dep.leads" : "sp.dep.helps") : t("sp.dep.until", { day: f.dayYear(to) })}</span></span>
+                    <span><b><bdi>{all.names.get(String(s["user_id"])) ?? t("sp.dep.somebody")}</bdi></b><br /><span className="mut">{to === null ? t(s["task"] === "head" ? "sp.dep.leads" : "sp.dep.helps") : t("sp.dep.until", { day: f.date(to) })}</span></span>
                     {later === null || !may.staff ? null : <Btn busy={saving.busy} onClick={() => void saving.run(async () => { await goesOn(port, [s], later); saved(); })}>{t("sp.dep.oneMore")}</Btn>}
                   </li>
                 );
               })}
             </ul>
           </Part>
-          {nexts.length === 0 ? null : <Part small title={t("sp.day.coming")}><ul className="rows">{nexts.map((x) => <li key={String(x["id"])} style={{ paddingBlock: 6 }}>{port.me().roles.includes("head") || port.me().roles.includes("trainer") ? <To view="training" rest={String(x["id"])}>{f.when(String(x["starts_at"]))}</To> : f.when(String(x["starts_at"]))}</li>)}</ul></Part>}
+          {nexts.length === 0 ? null : <Part small title={t("sp.day.coming")}><ul className="rows sp-links">{nexts.map((x) => <li key={String(x["id"])} style={{ paddingBlock: 6 }}>{port.me().roles.includes("head") || port.me().roles.includes("trainer") ? <To view="training" rest={String(x["id"])}>{f.when(String(x["starts_at"]))}</To> : f.when(String(x["starts_at"]))}</li>)}</ul></Part>}
           <Trouble saving={saving} />
         </>
       }
@@ -333,7 +333,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
             {rows.map((m) => (
               <li key={String(m["id"])} className="sp-member">
                 <span className="sp-who">{str(m["member_no"]) === null ? null : <Patch no={m["member_no"]} />}<span><b><bdi>{str(m["name"])}</bdi></b><br /><span className="mut">{str(m["birth_year"]) === null ? null : t("sp.dep.bornIn", { year: String(m["birth_year"]) })}{day(m["ends_on"]) === null ? null : <>, {t("sp.dep.leaves", { day: f.dayYear(day(m["ends_on"])!) })}</>}</span></span></span>
-                <span className="row wrap" style={{ gap: "4px 10px", justifyContent: "flex-end" }}>
+                <span className="row wrap">
                   <PhotoMark of={m} onOpen={() => setOpen({ what: "photos", of: m })} />
                   {!keepsNotes(port) ? null : yes(m["has_note"]) ? <KnowBtn of={m} onOpen={() => setOpen({ what: "know", of: m })} /> : port.me().can("child_notes", "create") ? <Btn kind="quiet" aria-label={t("sp.know.writeWho", { name: str(m["name"]) ?? "" })} onClick={() => setOpen({ what: "write", of: m })}>{t("sp.know.add")}</Btn> : null}
                   {may.place ? <Btn kind="quiet" aria-label={t("sp.group.outWho", { name: str(m["name"]) ?? "", group: name })} onClick={() => setOpen({ what: "out", of: m })}>{t("sp.group.out")}</Btn> : null}

@@ -71,8 +71,8 @@ function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now:
               return (
                 <li key={String(h["id"])} className="sp-day">
                   <span><b><bdi>{who}</bdi></b>, {hours(num(h["minutes"]) ?? 0)}<br /><span className="mut">{f.day(dayOf(h["day"])!)}, <bdi>{str(h["what"])}</bdi></span>{same.length === 0 ? null : <><br /><b className="bad">{t("sp.hours.twice", { hours: hours(same.reduce((n, x) => n + x.minutes, 0)) })}</b></>}</span>
-                  <Btn busy={saving.busy} aria-label={t("sp.hours.noWho", { name: who })} onClick={() => setOpen({ what: "no", note: h })}>{t("sp.hours.no")}</Btn>
-                  <Btn icon="check" busy={saving.busy} aria-label={t("sp.hours.yesWho", { name: who })} onClick={() => void saving.run(async () => { await confirmHours(port, h); saved(); })}>{t("sp.hours.yes")}</Btn>
+                  <span className="row"><Btn busy={saving.busy} aria-label={t("sp.hours.noWho", { name: who })} onClick={() => setOpen({ what: "no", note: h })}>{t("sp.hours.no")}</Btn>
+                  <Btn icon="check" busy={saving.busy} aria-label={t("sp.hours.yesWho", { name: who })} onClick={() => void saving.run(async () => { await confirmHours(port, h); saved(); })}>{t("sp.hours.yes")}</Btn></span>
                 </li>
               );
             })}
@@ -82,7 +82,7 @@ function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now:
       {now === null || now.owes.size === 0 ? null : (
         <Part title={t("sp.hours.still")}>
           {owes.length === 0 ? <p style={{ paddingTop: 14 }}>{t("sp.hours.allDone")}</p> : (
-            <table className="tbl">
+            <table className="tbl sp-links">
               <thead><tr><th scope="col">{t("sp.group.name")}</th><th scope="col" className="end">{t("sp.hours.owed")}</th><th scope="col" className="end">{t("sp.hours.did")}</th><th scope="col" className="end">{t("sp.hours.open_")}</th></tr></thead>
               <tbody>{owes.slice(0, every ? undefined : 30).map((o) => <tr key={o.memberId}><td><To view="member" rest={o.memberId}><b><bdi>{o.name}</bdi></b></To></td><td className="end">{inHours(o.owed)}</td><td className="end">{inHours(o.done)}</td><td className="end"><b>{inHours(o.open)}</b></td></tr>)}</tbody>
             </table>

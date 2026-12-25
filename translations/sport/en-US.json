@@ -80,7 +80,8 @@
   "sp.off.whyHint": "The families read this.",
   "sp.off.done": "{day} is called off.",
   "sp.off.on": "It takes place after all",
-  "sp.off.back": "The training takes place again.",
+  "sp.off.back": "The training takes place. Everybody gets a mail.",
+  "sp.off.backTell": "The training takes place. Please tell the families yourself.",
   "sp.move.open": "Move it",
   "sp.move.title": "Move this training",
   "sp.move.go": "Move it",
@@ -94,7 +95,7 @@
   "sp.know.label": "Something to know about {name}",
   "sp.know.write": "Write down what to know",
   "sp.know.writeWho": "Write down what to know about {name}",
-  "sp.know.add": "Write something down",
+  "sp.know.add": "Add a note",
   "sp.know.whom": "About whom?",
   "sp.know.title": "What to know about {name}",
   "sp.know.only": "Only what the family gave you for this group. Whoever trains it or leads the department can read it, and nobody else on the team but the office.",
@@ -109,7 +110,7 @@
   "sp.know.who": "Who may fetch the child?",
   "sp.know.saidBy": "Who in the family said so?",
   "sp.know.saidHint": "Without a yes from the family it is not written down.",
-  "sp.know.said": "Said by {name}, {day}.",
+  "sp.know.said": "{name} said so on {day}.",
   "sp.know.trace": "Each look at this page is written down, with your name.",
   "sp.know.change": "Change it",
   "sp.know.nothing": "There is nothing to know any more.",
@@ -143,12 +144,12 @@
   "sp.dep.noTrainer": "{group}: nobody trains this group",
   "sp.dep.choose": "Choose somebody",
   "sp.dep.closesTonight": {
-    "one": "Tonight this group closes for {name}",
-    "other": "Tonight {n} groups close for {name}"
+    "one": "One group closes for {name} tonight",
+    "other": "{n} groups close for {name} tonight"
   },
   "sp.dep.closes": {
-    "one": "On {day} this group closes for {name}",
-    "other": "On {day} {n} groups close for {name}"
+    "one": "One group closes for {name} on {day}",
+    "other": "{n} groups close for {name} on {day}"
   },
   "sp.dep.oneMore": "Give one more year",
   "sp.dep.letEnd": "Let it end",
@@ -385,8 +386,8 @@
   "sp.fig.from": "{from} and older",
   "sp.fig.fromTo": "{from} to {to}",
   "sp.fig.under": {
-    "one": "On {day} one is under 18.",
-    "other": "On {day} {n} are under 18."
+    "one": "One is under 18 on {day}.",
+    "other": "{n} are under 18 on {day}."
   },
   "sp.fig.byDepartment": "By department",
   "sp.fig.department": "Department",

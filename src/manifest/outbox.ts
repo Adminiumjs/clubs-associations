@@ -64,7 +64,7 @@ const WRITTEN: Producer[] = [
   ...TO_LISTED.flatMap((listed): Producer[] => [
     { kind: "invitation", ...link("meeting"), ...listed, ...onTo("meetings", "state", "invited") },
     { kind: "meeting_changed", ...link("meeting"), repeat: true, ...listed, ...onMove("meetings", ["starts_at", "place", "how_to_join"], is("state", "invited")) },
-    { kind: "meeting_changed", ...link("meeting"), ...listed, ...onTo("meetings", "state", "called_off", there("invited_at")) },
+    { kind: "meeting_off", ...link("meeting"), ...listed, ...onTo("meetings", "state", "called_off", there("invited_at")) },
   ]),
   ...(["training_cancelled", "training_cancelled_text"] as const).flatMap((kind): Producer[] =>
     [TO_GROUP, TO_GROUPS_PARENTS].map((whom) => ({ kind, ...link("training"), ...whom, ...onTo("trainings", "state", "cancelled") })),

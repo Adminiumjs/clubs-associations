@@ -8,14 +8,13 @@ import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
-import type { Rules } from "../../staff/ports/meetings.ts";
 import { changed } from "../../staff/state.ts";
 import { Sect } from "../money/parts.tsx";
 import { ItemSheet } from "./ItemSheet.tsx";
 import { Ask, FindSomebody, Rule } from "./parts.tsx";
 
 const LOOK = { new: ["warn", "inbox"], on_agenda: ["pos", "check"], urgent: ["info", "gavel"], not_taken: ["n", "x"] } as const;
-export function Motions({ port, rules, meeting, motions, items, offices, people, last }: { port: StaffPort; rules: Rules; meeting: Row; motions: readonly Row[]; items: readonly Row[]; offices: readonly Row[]; people: ReadonlyMap<string, Row>; last: string | null }) {
+export function Motions({ port, meeting, motions, items, offices, people, last }: { port: StaffPort; meeting: Row; motions: readonly Row[]; items: readonly Row[]; offices: readonly Row[]; people: ReadonlyMap<string, Row>; last: string | null }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -56,7 +55,7 @@ export function Motions({ port, rules, meeting, motions, items, offices, people,
       )}
       {!planned && !done && motions.some((m) => m["state"] === "new") ? <Rule>{t("gm.m.lateRule")}</Rule> : null}
       {open === null ? null : "add" in open ? <AddMotion port={port} meeting={meeting} people={people} onClose={() => setOpen(null)} />
-        : "take" in open ? <ItemSheet port={port} rules={rules} meeting={String(meeting["id"])} item={null} motion={open.take} offices={offices} onClose={() => setOpen(null)} />
+        : "take" in open ? <ItemSheet port={port} meeting={String(meeting["id"])} item={null} motion={open.take} offices={offices} onClose={() => setOpen(null)} />
         : <RefuseMotion port={port} motion={open.refuse} onClose={() => setOpen(null)} />}
     </Sect>
   );

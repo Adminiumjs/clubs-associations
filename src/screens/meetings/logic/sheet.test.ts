@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fromText, nextYears, notesOf, toText, withNote, wordingOf, wordingText, type Block } from "./sheet.ts";
+import { fromText, isWhole, nextYears, notesOf, toText, withNote, wordingOf, wordingText, type Block } from "./sheet.ts";
 
 const SHEET: Block[] = [
   { kind: "club", text: "TSV Example" }, { kind: "title", text: "Minutes" }, { kind: "text", text: "Fri 19 Mar 2027" }, { kind: "item", no: "1", title: "Report" }, { kind: "quote", text: "§ 8 is new." }, { kind: "text", text: "Yes 47, no 9." }, { kind: "sign", name: "Petra Winkler", as: "in the chair" },
@@ -28,7 +28,9 @@ describe("a wording", () => {
     [{ old: "", new: "Only new." }],
   ])("is read back from the item: %o", (w) => expect(wordingOf(wordingText(w, words))).toEqual(w));
   it("is missing until there is a new one", () => {
-    expect(wordingText({ old: "Old", new: " " }, words)).toBeNull();
+    expect(wordingText({ old: "", new: " " }, words)).toBeNull();
+    expect(wordingOf(wordingText({ old: "Old", new: " " }, words))).toEqual({ old: "Old", new: "" });
+    expect([{ old: "Old", new: "" }, { old: "", new: "New" }, { old: "Old", new: "New" }].map(isWhole)).toEqual([false, false, true]);
     expect(wordingOf("Typed without marks")).toEqual({ old: "", new: "Typed without marks" });
   });
 });

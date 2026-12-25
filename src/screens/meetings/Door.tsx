@@ -100,7 +100,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
             : <>
               {one && meeting["way"] !== "online" ? <Next slim icon="check" onPress={() => enter(s, "hall")}>{t(s.left === null ? "gm.d.here" : "gm.d.isBack")}</Next> : meeting["way"] === "online" ? null : <Btn icon="check" onClick={() => enter(s, "hall")}>{t(s.left === null ? "gm.d.here" : "gm.d.isBack")}</Btn>}
               {both ? <Btn icon="globe" onClick={() => enter(s, "online")}>{t("gm.d.online")}</Btn> : null}
-              {rules.full && rules.vote.proxies > 0 && mayGive(s) ? <Btn onClick={() => setSheet({ give: s })}>{t("gm.d.give")}</Btn> : null}
+              {rules.vote.proxies > 0 && mayGive(s) ? <Btn onClick={() => setSheet({ give: s })}>{t("gm.d.give")}</Btn> : null}
             </>}
           {!s.vote ? <Btn kind="quiet" onClick={() => setSheet({ hand: s })}>{t("gm.d.byHand")}</Btn> : null}
         </div>
@@ -111,7 +111,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
   const there = seats.filter((s) => isThere(s) && s.came !== null).sort((a, b) => String(b.came).localeCompare(String(a.came)));
   const left = gone === null ? undefined : seats.find((s) => s.id === gone.id && s.here === "no");
   const start = () => void saving.run(async () => {
-    await begin(port, rules, meeting);
+    await begin(port, meeting);
     changed();
     goStaff("meetingday", restOf(id, first));
   });
@@ -142,7 +142,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
         </>
       )}
       {sheet === null ? null : "give" in sheet ? <Give seat={sheet.give} seats={seats} most={rules.vote.proxies} onClose={() => setSheet(null)} onPick={(holder, no) => { desk.press([gives(sheet.give, holder, no, now())]); setSheet(null); done(); }} />
-        : <ByHand seat={sheet.hand} onClose={() => setSheet(null)} onSave={async (note) => { if (!(await desk.settled())) throw new TypeError("offline"); await voteByHand(port, rules, sheet.hand.id, true, note); changed(); }} />}
+        : <ByHand seat={sheet.hand} onClose={() => setSheet(null)} onSave={async (note) => { if (!(await desk.settled())) throw new TypeError("offline"); await voteByHand(port, sheet.hand.id, true, note); changed(); }} />}
       {paper ? <Printing onDone={() => setPaper(false)}><ListPaper sign size={25} label={t("gm.d.print")} club={str(rules.club["club_name"]) ?? ""} title={t("gm.d.paper", { title: str(meeting["title"]) ?? "" })} say={`${f.when(String(meeting["starts_at"]))}${str(meeting["place"]) === null ? "" : `, ${str(meeting["place"])!}`}`} heads={[t("gm.h.no"), t("gm.h.name"), t("gm.h.vote"), t("gm.h.sign")]} rows={[...seats].sort((a, b) => a.name.split(" ").at(-1)!.localeCompare(b.name.split(" ").at(-1)!) || a.name.localeCompare(b.name)).map((s) => ({ key: s.id, cells: [s.no, <b key="n">{s.name}</b>, !s.vote ? t("gm.h.none") : s.young ? t("gm.h.parent", { names: s.parents.map(nameOf).join(", ") || "–" }) : t("gm.h.own"), ""] }))} /></Printing> : null}
     </MeetingPage>
   );
@@ -165,7 +165,7 @@ function Fresh({ port, evening }: Pick<DayProps, "port" | "evening">) {
   const news = changedSince(read.value, rules, evening.list, dayOf(port, meeting));
   if (news.length === 0) return null;
   const names = (what: Changed["what"]) => news.filter((n) => n.what === what).map((n) => str(people.get(String(n.member["person_id"]))?.["name"]) ?? "–");
-  const apply = () => void saving.run(async () => { for (const part of inParts(news, 200)) await bringUpToDate(port, rules, String(meeting["id"]), part); changed(); });
+  const apply = () => void saving.run(async () => { for (const part of inParts(news, 200)) await bringUpToDate(port, String(meeting["id"]), part); changed(); });
   return (
     <>
       <Trouble saving={saving} />

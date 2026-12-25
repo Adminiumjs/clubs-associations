@@ -55,7 +55,7 @@ export function withNote(draft: string | null, no: string, text: string): string
 
 // ── a change of the statutes: the wording of today and the new one ──
 export interface Wording { old: string; new: string }
-/** The quoted lines of an item: the last ones are the new wording, the ones before them today's. Without any, the whole text is the new one. */
+/** The quoted lines of an item: the last ones are the new wording, the ones before them today's. A line after today's alone waits for the new one. Without any, the whole text is the new one. */
 export function wordingOf(text: string | null): Wording {
   const groups: string[][] = [];
   let open = false;
@@ -67,12 +67,15 @@ export function wordingOf(text: string | null): Wording {
     open = x.startsWith("> ");
   }
   if (groups.length === 0) return { old: "", new: (text ?? "").trim() };
+  if (groups.length === 1 && !open) return { old: groups[0]!.join("\n"), new: "" };
   return { old: groups.length > 1 ? groups[0]!.join("\n") : "", new: groups.at(-1)!.join("\n") };
 }
+/** Everybody who is invited reads both; a part that is new, or is to go, says so in the other half. */
+export const isWhole = (w: Wording): boolean => w.old.trim() !== "" && w.new.trim() !== "";
 export function wordingText(w: Wording, words: { today: string; proposed: string }): string | null {
   const quote = (text: string) => lines(text).map((x) => `> ${x}`).join("\n");
-  if (w.new.trim() === "") return null;
-  return [...(w.old.trim() === "" ? [] : [words.today, quote(w.old)]), words.proposed, quote(w.new)].join("\n");
+  if (w.new.trim() === "" && w.old.trim() === "") return null;
+  return [...(w.old.trim() === "" ? [] : [words.today, quote(w.old)]), words.proposed, ...(w.new.trim() === "" ? [] : [quote(w.new)])].join("\n");
 }
 
 /** Last year's items for this year's meeting: every year named in a title moves on with it. */

@@ -2,6 +2,7 @@
 /** The office's screens, pressed and typed into as a secretary would, on the made-up club and on an empty one. */
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { Row } from "../../data/rows.ts";
 import type { World } from "../../data/world.ts";
 import { staff } from "../../staff/state.ts";
 import { clean, control, dialog, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
@@ -337,6 +338,21 @@ describe("today", () => {
     rows(sample, "applications").forEach((a) => { if (a["state"] === "new") a["state"] = "refused"; });
     const { page: after } = await openStaff("today", { as: "lena", prepare: (w) => w.rows.get("applications")!.forEach((a) => { a["state"] = "refused"; }) });
     expect(textOf(main(after))).not.toContain("Castellan");
+  });
+  it("counts the letters of a meeting nobody has posted, the mails that did not go, and the minutes nobody has signed", async () => {
+    const [seen, now] = [async (prepare: (w: World) => void) => textOf(main((await openStaff("today", { as: "lena", prepare })).page)), "2027-03-01T09:00:00.000Z"];
+    const at = (w: World, state: string, more: Row = {}) => {
+      const m = rows(w, "meetings").find((x) => x["state"] === "planned")!;
+      Object.assign(m, { state, invited_at: now, invite_by: "2027-03-05", ...more });
+      rows(w, "members").slice(0, 4).forEach((x, i) => rows(w, "meeting_people").push({ id: 95_000 + i, meeting_id: m["id"], member_id: x["id"], person_id: x["person_id"], told_id: rows(w, "members")[Math.min(i, 2)]!["person_id"], invited_how: i === 0 ? "both" : "post", posted_on: i === 1 ? "2027-03-01" : null }));
+      return m;
+    };
+    const called = await seen((w) => { const m = at(w, "invited"); rows(w, "messages").push({ id: 95_000, kind: "invitation", meeting_id: m["id"], person_id: rows(w, "people")[9]!["id"], state: "failed" }); });
+    expect(called).toMatch(/2 people get their invitation by post/);
+    expect(called).toMatch(/One invitation could not be sent by mail/);
+    expect(await seen((w) => at(w, "called_off", { why: "Water." }))).toMatch(/2 people get a letter that the meeting is off/);
+    expect(await seen((w) => at(w, "held", { starts_at: "2027-02-20T18:00:00.000Z" }))).toMatch(/The minutes of the meeting are not signed.*To the minutes/);
+    expect(await seen((w) => at(w, "invited", { starts_at: "2027-02-20T18:00:00.000Z" }))).toMatch(/The meeting has not been closed/);
   });
 });
 

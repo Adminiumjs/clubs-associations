@@ -129,7 +129,7 @@ export function Ballot(props: Props) {
         ) : null}
       </div>
       {need !== null && here < need ? <Say tone="danger" icon="circle-alert" title={t("gm.d.tooFew", { n: need })}>{t("gm.v.tooFewSay")}</Say> : null}
-      {needWho ? null : rules.full ? <div className="col" style={{ gap: 8 }}><Tick on={secret} onChange={setSecret} label={t("gm.v.secret")} />{secret ? <p className="gm-secret">{t("gm.v.secretSay")}</p> : null}</div> : null}
+      {needWho ? null : <div className="col" style={{ gap: 8 }}><Tick on={secret} onChange={setSecret} label={t("gm.v.secret")} />{secret ? <p className="gm-secret">{t("gm.v.secretSay")}</p> : null}</div>}
       {item["kind"] === "decision" ? <Rule>{t("gm.v.concerned")}</Rule> : election ? <Rule>{t("gm.v.half")}</Rule> : null}
       {str(item["text"]) === null ? null : <TextOf item={item} />}
       {!election && wording === null ? <p><Btn kind="quiet" icon="pencil" onClick={() => setWording(asked)}>{t("gm.v.reword")}</Btn></p> : null}

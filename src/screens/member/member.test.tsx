@@ -129,7 +129,9 @@ describe("training and helping", () => {
 describe("a meeting and the papers", () => {
   it("says the day, the vote, every item in full, and how to join", async () => {
     const { page } = await openMember("meeting", { ...SELIN, prepare: meeting });
-    expect(said(page)).toMatch(/General meeting 2027.*March19Friday19:00.*You have a vote.*No vote yet: Mila and Emil.*4 items.*Murat Aydin stops after nine years/);
+    expect(said(page)).toMatch(/General meeting 2027.*March19Friday19:00.*You have a vote.*No vote yet: Mila and Emil.*5 items.*Murat Aydin stops after nine years/);
+    expect(said(page)).toMatch(/The board has five people.*Shall § 8 be changed\?.*It takes three quarters of the votes/);
+    expect([...page.querySelectorAll(".mb-quote")].map(textOf)).toEqual(["The board has four people.", "The board has five people."]);
     expect(page.querySelector<HTMLAnchorElement>('main a[href^="https://meet"]')!.rel).toBe("noopener noreferrer");
   });
   it("one that is called off says why, and offers no calendar", async () => {

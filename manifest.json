@@ -1327,7 +1327,15 @@
             "type": "bool",
             "default": true,
             "label": {
-              "en-US": "Mail: A meeting was moved or called off"
+              "en-US": "Mail: A meeting was moved"
+            }
+          },
+          {
+            "ref": "meeting_off_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: A meeting was called off"
             }
           },
           {
@@ -2663,6 +2671,24 @@
             "rules": {
               "copy": {
                 "via": "guardian_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name of the child"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
                 "from": "name",
                 "mode": "always",
                 "follow": true
@@ -12900,6 +12926,7 @@
               "sign_mandate",
               "invitation",
               "meeting_changed",
+              "meeting_off",
               "training_cancelled",
               "helpers_wanted",
               "hours_half",
@@ -12985,7 +13012,10 @@
                     "en-US": "Invitation to a meeting"
                   },
                   "meeting_changed": {
-                    "en-US": "A meeting was moved or called off"
+                    "en-US": "A meeting was moved"
+                  },
+                  "meeting_off": {
+                    "en-US": "A meeting was called off"
                   },
                   "training_cancelled": {
                     "en-US": "Training called off"
@@ -14994,6 +15024,7 @@
             "sign_mandate_on",
             "invitation_on",
             "meeting_changed_on",
+            "meeting_off_on",
             "training_cancelled_on",
             "helpers_wanted_on",
             "hours_half_on",
@@ -15094,6 +15125,7 @@
             "sign_mandate_on",
             "invitation_on",
             "meeting_changed_on",
+            "meeting_off_on",
             "training_cancelled_on",
             "helpers_wanted_on",
             "hours_half_on",
@@ -18429,6 +18461,7 @@
             "sign_mandate_on",
             "invitation_on",
             "meeting_changed_on",
+            "meeting_off_on",
             "training_cancelled_on",
             "helpers_wanted_on",
             "hours_half_on",
@@ -18529,6 +18562,7 @@
             "sign_mandate_on",
             "invitation_on",
             "meeting_changed_on",
+            "meeting_off_on",
             "training_cancelled_on",
             "helpers_wanted_on",
             "hours_half_on",
@@ -21472,7 +21506,10 @@
         "position",
         "title",
         "text",
-        "kind"
+        "kind",
+        "question",
+        "needs",
+        "late"
       ]
     },
     {
@@ -22266,6 +22303,7 @@
       "sign_mandate": "clubs-sign-mandate",
       "invitation": "clubs-invitation",
       "meeting_changed": "clubs-meeting-changed",
+      "meeting_off": "clubs-meeting-off",
       "training_cancelled": "clubs-training-cancelled",
       "helpers_wanted": "clubs-helpers-wanted",
       "hours_half": "clubs-hours-half",
@@ -22307,6 +22345,7 @@
       "sign_mandate": "service",
       "invitation": "service",
       "meeting_changed": "service",
+      "meeting_off": "service",
       "training_cancelled": "service",
       "helpers_wanted": "marketing",
       "hours_half": "service",
@@ -22869,7 +22908,7 @@
         "module": "meetings"
       },
       {
-        "kind": "meeting_changed",
+        "kind": "meeting_off",
         "link": "meeting_id",
         "each": {
           "from": "id",
@@ -22908,7 +22947,7 @@
         "gate": {
           "setting": {
             "table": "settings",
-            "column": "meeting_changed_on"
+            "column": "meeting_off_on"
           }
         },
         "module": "meetings"
@@ -23005,7 +23044,7 @@
         "module": "meetings"
       },
       {
-        "kind": "meeting_changed",
+        "kind": "meeting_off",
         "link": "meeting_id",
         "each": {
           "from": "id",
@@ -23044,7 +23083,7 @@
         "gate": {
           "setting": {
             "table": "settings",
-            "column": "meeting_changed_on"
+            "column": "meeting_off_on"
           }
         },
         "module": "meetings"
@@ -23141,7 +23180,7 @@
         "module": "meetings"
       },
       {
-        "kind": "meeting_changed",
+        "kind": "meeting_off",
         "link": "meeting_id",
         "each": {
           "from": "id",
@@ -23180,7 +23219,7 @@
         "gate": {
           "setting": {
             "table": "settings",
-            "column": "meeting_changed_on"
+            "column": "meeting_off_on"
           }
         },
         "module": "meetings"
@@ -23277,7 +23316,7 @@
         "module": "meetings"
       },
       {
-        "kind": "meeting_changed",
+        "kind": "meeting_off",
         "link": "meeting_id",
         "each": {
           "from": "id",
@@ -23316,7 +23355,7 @@
         "gate": {
           "setting": {
             "table": "settings",
-            "column": "meeting_changed_on"
+            "column": "meeting_off_on"
           }
         },
         "module": "meetings"
@@ -23413,7 +23452,7 @@
         "module": "meetings"
       },
       {
-        "kind": "meeting_changed",
+        "kind": "meeting_off",
         "link": "meeting_id",
         "each": {
           "from": "id",
@@ -23452,7 +23491,7 @@
         "gate": {
           "setting": {
             "table": "settings",
-            "column": "meeting_changed_on"
+            "column": "meeting_off_on"
           }
         },
         "module": "meetings"
@@ -24979,6 +25018,9 @@
       "name": {
         "en-US": "Invitation to a meeting"
       },
+      "mustCarry": [
+        "agenda"
+      ],
       "locales": {
         "en-US": {
           "subject": "Invitation: {{meeting.title}}, {{meeting.starts_at.date}}, {{meeting.starts_at.time}}",
@@ -24996,7 +25038,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{appName}} invites you to {{meeting.title}} on {{meeting.starts_at.date}}, {{meeting.starts_at.time}}. The agenda is below."
+                  "{{appName}} invites you to {{meeting.title}} on {{meeting.starts_at.date}}, {{meeting.starts_at.time}}. The whole agenda is below, with every wording that is to be decided."
                 ]
               }
             },
@@ -25022,6 +25064,28 @@
             },
             {
               "block": "email.rows",
+              "id": "children",
+              "data": {
+                "from": {
+                  "link": "person",
+                  "table": "guardian_links",
+                  "via": "guardian_id",
+                  "where": {
+                    "column": "state",
+                    "in": [
+                      "active"
+                    ]
+                  },
+                  "orderBy": "id"
+                },
+                "row": {
+                  "title": "For {{row.person_name}}",
+                  "meta": "The invitation of a child goes to a parent."
+                }
+              }
+            },
+            {
+              "block": "email.rows",
               "id": "agenda",
               "data": {
                 "from": {
@@ -25032,7 +25096,9 @@
                   "limit": 50
                 },
                 "row": {
-                  "title": "{{row.position}}. {{row.title}}"
+                  "title": "{{row.position}}. {{row.title}}",
+                  "meta": "{{row.question|}}",
+                  "note": "{{row.text|}}"
                 }
               }
             },
@@ -25062,8 +25128,11 @@
     {
       "key": "clubs-meeting-changed",
       "name": {
-        "en-US": "A meeting was moved or called off"
+        "en-US": "A meeting was moved"
       },
+      "mustCarry": [
+        "agenda"
+      ],
       "locales": {
         "en-US": {
           "subject": "Changed: {{meeting.title}}",
@@ -25081,7 +25150,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Something about {{meeting.title}} has changed. This is how it stands now."
+                  "Something about {{meeting.title}} has changed. This is how it stands now, with the whole agenda."
                 ]
               }
             },
@@ -25101,12 +25170,135 @@
                   {
                     "label": "Where",
                     "amount": "{{meeting.place|-}}"
-                  },
-                  {
-                    "label": "State",
-                    "amount": "{{meeting.state.label}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "children",
+              "data": {
+                "from": {
+                  "link": "person",
+                  "table": "guardian_links",
+                  "via": "guardian_id",
+                  "where": {
+                    "column": "state",
+                    "in": [
+                      "active"
+                    ]
+                  },
+                  "orderBy": "id"
+                },
+                "row": {
+                  "title": "For {{row.person_name}}",
+                  "meta": "The invitation of a child goes to a parent."
+                }
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "agenda",
+              "data": {
+                "from": {
+                  "link": "meeting",
+                  "table": "agenda_items",
+                  "via": "meeting_id",
+                  "orderBy": "position",
+                  "limit": 50
+                },
+                "row": {
+                  "title": "{{row.position}}. {{row.title}}",
+                  "meta": "{{row.question|}}",
+                  "note": "{{row.text|}}"
+                }
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "join",
+              "data": {
+                "paras": [
+                  "{{meeting.how_to_join}}"
+                ],
+                "onlyWith": "meeting.how_to_join"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Open my page",
+                "url": "{{booking_url}}meeting"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-meeting-off",
+      "name": {
+        "en-US": "A meeting was called off"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Called off: {{meeting.title}}",
+          "preheader": "The meeting on {{meeting.starts_at.date}}, {{meeting.starts_at.time}} does not take place.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The meeting is called off"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{meeting.title}} on {{meeting.starts_at.date}}, {{meeting.starts_at.time}} does not take place. Nobody has to come."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Meeting",
+                    "amount": "{{meeting.title}}"
+                  },
+                  {
+                    "label": "When",
+                    "amount": "{{meeting.starts_at.date}}, {{meeting.starts_at.time}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "children",
+              "data": {
+                "from": {
+                  "link": "person",
+                  "table": "guardian_links",
+                  "via": "guardian_id",
+                  "where": {
+                    "column": "state",
+                    "in": [
+                      "active"
+                    ]
+                  },
+                  "orderBy": "id"
+                },
+                "row": {
+                  "title": "For {{row.person_name}}",
+                  "meta": "The invitation of a child goes to a parent."
+                }
               }
             },
             {
@@ -25117,14 +25309,6 @@
                   "{{meeting.why}}"
                 ],
                 "onlyWith": "meeting.why"
-              }
-            },
-            {
-              "block": "email.button",
-              "id": "page",
-              "data": {
-                "label": "Open my page",
-                "url": "{{booking_url}}meeting"
               }
             }
           ],

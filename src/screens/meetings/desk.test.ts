@@ -9,7 +9,6 @@ import { sampleStaff } from "../../staff/sample.ts";
 import { deskOf, type Desk } from "./desk.ts";
 import { comes, freeProxy, gives, leaves, votesHere, type Seat } from "./logic/door.ts";
 
-const FULL = "motion_days" in sampleWorld().rows.get("settings")![0]!;
 let world: World;
 let line: { up: boolean; eats: boolean };
 /** Somebody's phone; `line` cuts it off, or loses the answer after Adminium has saved. */
@@ -32,7 +31,7 @@ beforeEach(() => {
   id = String(meeting["id"]);
   const list = world.rows.get("meeting_people")!;
   const like = list[0]!;
-  world.rows.get("members")!.slice(0, 12).forEach((m, i) => list.push({ ...like, id: 90_000 + i, meeting_id: meeting["id"], member_id: m["id"], person_id: m["person_id"], member_no: 1001 + i, has_vote: true, votes_here: false, here: "no", votes_through_id: null, ...(FULL ? { came_at: null, left_at: null, proxy_no: null } : {}) }));
+  world.rows.get("members")!.slice(0, 12).forEach((m, i) => list.push({ ...like, id: 90_000 + i, meeting_id: meeting["id"], member_id: m["id"], person_id: m["person_id"], member_no: 1001 + i, has_vote: true, votes_here: false, here: "no", votes_through_id: null, came_at: null, left_at: null, proxy_no: null }));
   meeting["state"] = "invited";
 });
 const seat = (d: Desk, i: number): Seat => d.seats(d.store.get()).find((s) => s.id === String(90_000 + i))!;
@@ -91,11 +90,11 @@ it("shows on one phone what the other one pressed; for one member the later mome
   // Leaves on the one, and a stale press of the other from before that.
   b.press(leaves(b.seats(b.store.get()), seat(b, 0), at(60)));
   await b.settled();
-  a.press([{ row: "90000", patch: { here: "online", votes_here: true, ...(FULL ? { came_at: at(30) } : {}) }, at: at(30) }]);
+  a.press([{ row: "90000", patch: { here: "online", votes_here: true, came_at: at(30) }, at: at(30) }]);
   await a.settled();
-  if (FULL) expect([saved(), a.store.get().lost.map((l) => l.why)]).toEqual([1, ["theirs"]]);
+  expect([saved(), a.store.get().lost.map((l) => l.why)]).toEqual([1, ["theirs"]]);
 });
-it.skipIf(!FULL)("does not hold up the door for a press that is refused: two phones give one hand a second vote", async () => {
+it("does not hold up the door for a press that is refused: two phones give one hand a second vote", async () => {
   const [a, b] = [deskOf(phone("lena"), id), deskOf(phone("petra"), id)];
   await a.refresh();
   come(a, 0);

@@ -8,6 +8,7 @@ import { faultOf, type Needs } from "../../screens/meetings/logic/count.ts";
 import { callRules, lastCall, lastForMotions, nextDay, type CallRules, type LastCall } from "../../screens/meetings/logic/days.ts";
 import { guardOf, meet, type Press } from "../../screens/meetings/logic/door.ts";
 import { clubOf, listFor, questionsOpen, voteRules, type Club, type Listed, type VoteRules } from "../../screens/meetings/logic/rights.ts";
+import { isWhole, wordingOf } from "../../screens/meetings/logic/sheet.ts";
 import { addDays } from "../../sepa/days.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 
@@ -15,28 +16,15 @@ const is = (column: string, value: unknown): Condition => ({ column, op: "eq", v
 const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
 const moment = (port: StaffPort): string => new Date(port.now()).toISOString();
 
-// ── what the club's own tables can hold ──
-/** An Adminium that still has the app's first tables knows none of these columns: what goes there is left out, and the screens leave out what hangs on it. */
-const LATER: Record<string, readonly string[]> = {
-  meetings: ["invite_by", "began_at", "ended_at"],
-  agenda_items: ["needs", "question", "office_id", "until_on", "late"],
-  meeting_people: ["told_id", "mail_block", "no_vote_why", "vote_note", "posted_on", "proxy_no", "came_at", "left_at"],
-  results: ["abstentions", "votes_here", "by_ballot", "round", "slot", "corrects_id", "correct_why"],
-  minutes: ["sheet_no"],
-};
-const fit = (full: boolean, table: string, row: Row): Row => (full ? row : Object.fromEntries(Object.entries(row).filter(([c]) => LATER[table]?.includes(c) !== true).map(([c, v]) => [c, table === "meeting_people" && c === "invited_how" && v === "both" ? "mail" : v])));
-
 export interface Rules {
   club: Row;
   call: CallRules;
   vote: VoteRules;
-  /** Motions, proxies, corrections and who is told for a child can be written down. */
-  full: boolean;
 }
 export async function rulesOf(port: StaffPort): Promise<Rules> {
   const [settings, closures] = await Promise.all([port.rows("settings", { limit: 1 }), port.rows("closures").catch(() => [])]);
   const club = settings[0] ?? {};
-  return { club, call: callRules(club, closures), vote: voteRules(club), full: "motion_days" in club };
+  return { club, call: callRules(club, closures), vote: voteRules(club) };
 }
 /** The switches of the settings, and Adminium's own mail server: whether an invitation by mail goes out at all. */
 export const mailsGo = async (port: StaffPort, club: Row): Promise<boolean> => yes(club["mails_on"]) && yes(club["invitation_on"]) && (await port.mails().catch(() => null)) !== false;
@@ -66,8 +54,7 @@ export interface Plan {
   unknown: Listed[];
 }
 export function planOf(club: Club, rules: Rules, day: string, on: string): Plan {
-  // On the first tables nobody can be named who is told instead of a child: it gets a letter.
-  const list = listFor(club, rules.vote, day).map((l) => (rules.full || l.told.person === String(l.member["person_id"]) ? l : { ...l, told: { person: String(l.member["person_id"]), how: "post" as const } }));
+  const list = listFor(club, rules.vote, day);
   const letters = list.filter((l) => l.told.how !== "mail").length;
   const mails = list.filter((l) => l.told.how !== "post").length;
   const ways = { mail: mails > 0, post: letters > 0 };
@@ -76,37 +63,37 @@ export function planOf(club: Club, rules: Rules, day: string, on: string): Plan 
 }
 
 // ── the agenda ──
-export const call = async (port: StaffPort, meeting: Row, agenda: readonly Row[]): Promise<Row> => {
-  const { full } = await rulesOf(port);
-  return port.save("meetings", fit(full, "meetings", meeting), { children: { agenda_items: agenda.map((a, i) => fit(full, "agenda_items", { position: i + 1, ...a })) } });
-};
+export const call = (port: StaffPort, meeting: Row, agenda: readonly Row[]): Promise<Row> =>
+  port.save("meetings", meeting, { children: { agenda_items: agenda.map((a, i) => ({ position: i + 1, ...a })) } });
 export const agendaOf = async (port: StaffPort, meeting: string): Promise<Row[]> => (await port.rows("agenda_items", { where: [is("meeting_id", meeting)] })).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"]));
-export async function saveItem(port: StaffPort, rules: Rules, meeting: string, item: Row | null, typed: Row): Promise<Row> {
-  if (item !== null) return port.update("agenda_items", String(item["id"]), fit(rules.full, "agenda_items", typed));
+export async function saveItem(port: StaffPort, meeting: string, item: Row | null, typed: Row): Promise<Row> {
+  if (item !== null) return port.update("agenda_items", String(item["id"]), typed);
   const list = await agendaOf(port, meeting);
-  return port.save("agenda_items", fit(rules.full, "agenda_items", { meeting_id: meeting, position: (num(list.at(-1)?.["position"]) ?? 0) + 1, ...typed }));
+  return port.save("agenda_items", { meeting_id: meeting, position: (num(list.at(-1)?.["position"]) ?? 0) + 1, ...typed });
 }
 /** The items in the order they are given here, numbered from one: only those that move are written. */
 export async function putInOrder(port: StaffPort, items: readonly Row[]): Promise<void> {
   for (const [i, item] of items.entries()) if (num(item["position"]) !== i + 1) await port.update("agenda_items", String(item["id"]), { position: i + 1 });
 }
-export async function dropItem(port: StaffPort, rules: Rules, meeting: string, item: string): Promise<void> {
+export async function dropItem(port: StaffPort, meeting: string, item: string): Promise<void> {
   // A motion that stood there is open again, never lost with its item.
-  if (rules.full) for (const m of await port.rows("motions", { where: [is("agenda_item_id", item)] })) await port.update("motions", String(m["id"]), { state: "new", agenda_item_id: null });
+  for (const m of await port.rows("motions", { where: [is("agenda_item_id", item)] })) await port.update("motions", String(m["id"]), { state: "new", agenda_item_id: null });
   await port.remove("agenda_items", item);
   await putInOrder(port, await agendaOf(port, meeting));
 }
-/** What an item still needs before anybody can be asked to come for it: a change of the statutes says its new words. */
-export const missingIn = (items: readonly Row[]): Row[] => items.filter((i) => i["kind"] === "statutes" && str(i["text"]) === null);
+/** What an item still needs before anybody can be asked to come for it: a change of the statutes says the words of today and the new ones. */
+export const missingIn = (items: readonly Row[]): Row[] => items.filter((i) => i["kind"] === "statutes" && !isWhole(wordingOf(str(i["text"]))));
+/** So many items stand in a mail; what came after them would be left out of it without a word. */
+export const MOST_ITEMS = 50;
 
 // ── motions ──
-export const motionsOf = (port: StaffPort, rules: Rules, meeting: string): Promise<Row[]> => (rules.full ? port.rows("motions", { where: [is("meeting_id", meeting)] }) : Promise.resolve([]));
+export const motionsOf = (port: StaffPort, meeting: string): Promise<Row[]> => port.rows("motions", { where: [is("meeting_id", meeting)] });
 /** Onto the agenda, in the words it is given there. The motion names its item, so it is seen what became of it. */
-export async function takeMotion(port: StaffPort, rules: Rules, motion: Row, typed: Row = { title: motion["title"], text: motion["text"], kind: "decision" }): Promise<Row> {
+export async function takeMotion(port: StaffPort, motion: Row, typed: Row = { title: motion["title"], text: motion["text"], kind: "decision" }): Promise<Row> {
   // Asked again first: somebody else may have put it there while this one was typing.
   const now = await port.row("motions", String(motion["id"]));
   if (idOf(now?.["agenda_item_id"]) !== null) return (await port.row("agenda_items", String(now!["agenda_item_id"])))!;
-  const item = await saveItem(port, rules, String(motion["meeting_id"]), null, typed);
+  const item = await saveItem(port, String(motion["meeting_id"]), null, typed);
   await port.update("motions", String(motion["id"]), { state: "on_agenda", agenda_item_id: item["id"] });
   return item;
 }
@@ -114,7 +101,7 @@ export async function takeMotion(port: StaffPort, rules: Rules, motion: Row, typ
 // ── calling it ──
 /** The invitation cannot go: too late for the day, a question about voting open, words missing. The page says it before; this is the last look. */
 export class NotYet extends Error {
-  readonly why: "late" | "voting" | "missing" | "agenda";
+  readonly why: "late" | "voting" | "missing" | "agenda" | "many";
   constructor(why: NotYet["why"]) {
     super(`the meeting cannot be called: ${why}`);
     this.why = why;
@@ -141,6 +128,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
   if (row!["state"] !== "planned") return row!;
   if (questionsOpen(rules.vote) > 0) throw new NotYet("voting");
   if (items.length === 0) throw new NotYet("agenda");
+  if (items.length > MOST_ITEMS) throw new NotYet("many");
   if (missingIn(items).length > 0) throw new NotYet("missing");
   const on = today(port);
   const plan = planOf(club, rules, dayOf(port, row!), on);
@@ -151,9 +139,9 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
   const listed = new Map(there.map((r) => [String(r["member_id"]), r]));
   const wanted = plan.list.map(({ member, right, told: to }) => ({
     member: String(member["id"]),
-    row: fit(rules.full, "meeting_people", {
+    row: {
       member_no: member["number_seq"], told_id: to.person, invited_how: to.how, invited_on: to.how === "post" ? null : on, posted_on: null, mail_block: block.get(to.person)!, has_vote: right.vote, no_vote_why: right.why,
-    }),
+    },
   }));
   const same = (was: Row, now: Row) => Object.entries(now).every(([c, v]) => (typeof v === "boolean" ? yes(was[c]) === v : String(was[c] ?? "") === String(v ?? "")));
   const work = [
@@ -171,7 +159,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
     await one();
     onPart?.({ done: i + 1, of: work.length });
   }
-  return port.update("meetings", meeting, fit(rules.full, "meetings", { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }), undefined, { state: "planned", starts_at: row!["starts_at"] }).catch(async (error: unknown) => {
+  return port.update("meetings", meeting, { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }, undefined, { state: "planned", starts_at: row!["starts_at"] }).catch(async (error: unknown) => {
     const now = refusalOf(error)?.code === "ROW_CHANGED" ? await port.row("meetings", meeting) : null;
     if (now?.["state"] !== "invited" || now["starts_at"] !== row!["starts_at"]) throw error;
     return now;
@@ -181,25 +169,25 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
 // ── who was told, when and how ──
 export interface Letter { person: Row | undefined; /** Everybody this one letter invites. */ rows: Row[] }
 const byPost = (r: Row): boolean => r["invited_how"] === "post" || r["invited_how"] === "both";
-export const isPosted = (r: Row, full: boolean): boolean => str(full ? r["posted_on"] : r["invited_on"]) !== null;
+export const isPosted = (r: Row): boolean => str(r["posted_on"]) !== null;
 /** One letter to one address: a mother of two gets one that names both. */
-export function lettersOf(list: readonly Row[], people: ReadonlyMap<string, Row>, full: boolean, all = false): Letter[] {
-  const open = list.filter((r) => byPost(r) && (all || !isPosted(r, full)));
+export function lettersOf(list: readonly Row[], people: ReadonlyMap<string, Row>, all = false): Letter[] {
+  const open = list.filter((r) => byPost(r) && (all || !isPosted(r)));
   return [...groupBy(open.map((r) => ({ ...r, to: idOf(r["told_id"]) ?? idOf(r["person_id"]) })), "to")].map(([to, rows]) => ({ person: people.get(to), rows }));
 }
 /** The letters are in the post box: the day stands in the list from now on. */
-export async function posted(port: StaffPort, rules: Rules, letters: readonly Letter[], day: string): Promise<void> {
+export async function posted(port: StaffPort, letters: readonly Letter[], day: string): Promise<void> {
   const rows = letters.flatMap((l) => l.rows);
   const ids = (list: readonly Row[]) => list.map((r) => String(r["id"]));
   // Whoever was called before, and is only told of another place now, was called on the day that stands there.
   const [first, more] = [rows.filter((r) => str(r["invited_on"]) === null), rows.filter((r) => str(r["invited_on"]) !== null)];
-  if (first.length > 0) await port.updateMany("meeting_people", ids(first), rules.full ? { invited_on: day, posted_on: day } : { invited_on: day });
-  if (more.length > 0 && rules.full) await port.updateMany("meeting_people", ids(more), { posted_on: day });
+  if (first.length > 0) await port.updateMany("meeting_people", ids(first), { invited_on: day, posted_on: day });
+  if (more.length > 0) await port.updateMany("meeting_people", ids(more), { posted_on: day });
 }
 /** The letters that went out say something else now: they are printed once more. */
-async function lettersAgain(port: StaffPort, rules: Rules, list: readonly Row[], calledAgain: boolean): Promise<void> {
+async function lettersAgain(port: StaffPort, list: readonly Row[], calledAgain: boolean): Promise<void> {
   const post = list.filter(byPost).map((r) => String(r["id"]));
-  if (post.length > 0) await port.updateMany("meeting_people", post, rules.full ? { posted_on: null, ...(calledAgain ? { invited_on: null } : {}) } : { invited_on: null });
+  if (post.length > 0) await port.updateMany("meeting_people", post, { posted_on: null, ...(calledAgain ? { invited_on: null } : {}) });
 }
 export type MailState = "waiting" | "sent" | "failed";
 export interface Proof { state: MailState; at: string | null }
@@ -235,14 +223,14 @@ export async function move(port: StaffPort, rules: Rules, meeting: Row, patch: R
       last = { invite_by: plan.last.last };
     }
     // The letters first: were the second save lost, they would only be printed once more.
-    await lettersAgain(port, rules, list, newDay);
+    await lettersAgain(port, list, newDay);
     const mail = newDay ? list.filter((r) => (r["invited_how"] === "mail" || r["invited_how"] === "both") && String(r["invited_on"] ?? "").slice(0, 10) !== on).map((r) => String(r["id"])) : [];
     if (mail.length > 0) await port.updateMany("meeting_people", mail, { invited_on: on });
   }
-  return port.update("meetings", id, fit(rules.full, "meetings", { ...patch, ...last }), undefined, { state: meeting["state"], starts_at: meeting["starts_at"] });
+  return port.update("meetings", id, { ...patch, ...last }, undefined, { state: meeting["state"], starts_at: meeting["starts_at"] });
 }
 export async function callOff(port: StaffPort, meeting: Row, why: string): Promise<Row> {
-  if (meeting["state"] === "invited") await lettersAgain(port, await rulesOf(port), await peopleOf(port, String(meeting["id"])), false);
+  if (meeting["state"] === "invited") await lettersAgain(port, await peopleOf(port, String(meeting["id"])), false);
   return port.update("meetings", String(meeting["id"]), { state: "called_off", why }, undefined, { state: meeting["state"] });
 }
 
@@ -264,27 +252,25 @@ export function changedSince(club: Club, rules: Rules, list: readonly Row[], day
   for (const [id, l] of now) if (!there.has(id)) out.push({ row: null, member: l.member, patch: { member_no: l.member["number_seq"], has_vote: l.right.vote, no_vote_why: l.right.why }, what: "joined", why: l.right.why });
   return out;
 }
-export async function bringUpToDate(port: StaffPort, rules: Rules, meeting: string, list: readonly Changed[]): Promise<void> {
+export async function bringUpToDate(port: StaffPort, meeting: string, list: readonly Changed[]): Promise<void> {
   for (const { row, member, patch } of list) {
-    const values = fit(rules.full, "meeting_people", patch);
-    if (row !== null) await port.update("meeting_people", String(row["id"]), values);
+    if (row !== null) await port.update("meeting_people", String(row["id"]), patch);
     // Two at the door: the other one may have written them down a moment ago.
-    else await port.save("meeting_people", { meeting_id: meeting, member_id: member["id"], ...values }).catch(onlyTaken);
+    else await port.save("meeting_people", { meeting_id: meeting, member_id: member["id"], ...patch }).catch(onlyTaken);
   }
 }
 /** Somebody shows that they have paid, or are old enough: a person decides it, and says why. */
-export const voteByHand = (port: StaffPort, rules: Rules, row: string, vote: boolean, note: string): Promise<Row> =>
-  port.update("meeting_people", row, fit(rules.full, "meeting_people", { has_vote: vote, no_vote_why: null, vote_note: note, ...(vote ? {} : { votes_here: false }) }));
+export const voteByHand = (port: StaffPort, row: string, vote: boolean, note: string): Promise<Row> =>
+  port.update("meeting_people", row, { has_vote: vote, no_vote_why: null, vote_note: note, ...(vote ? {} : { votes_here: false }) });
 
 // ── the door ──
 export type Sent = "sent" | "same" | "theirs";
 /** One press on its way. `seen` is the row as the page last read it; when somebody else was quicker, the later moment counts. */
-export async function sendPress(port: StaffPort, full: boolean, press: Press, seen: Row | undefined): Promise<Sent> {
-  const patch = fit(full, "meeting_people", press.patch);
+export async function sendPress(port: StaffPort, press: Press, seen: Row | undefined): Promise<Sent> {
   let guard = seen === undefined ? undefined : guardOf(seen);
   for (let tries = 0; ; tries += 1) {
     try {
-      await port.update("meeting_people", press.row, patch, undefined, guard);
+      await port.update("meeting_people", press.row, press.patch, undefined, guard);
       return "sent";
     } catch (error) {
       if (refusalOf(error)?.code !== "ROW_CHANGED" || tries >= 3) throw error;
@@ -298,14 +284,11 @@ export async function sendPress(port: StaffPort, full: boolean, press: Press, se
 }
 
 // ── counting ──
-export const begin = (port: StaffPort, rules: Rules, meeting: Row): Promise<Row> => (!rules.full || str(meeting["began_at"]) !== null ? Promise.resolve(meeting) : port.update("meetings", String(meeting["id"]), { began_at: moment(port) }));
+export const begin = (port: StaffPort, meeting: Row): Promise<Row> => (str(meeting["began_at"]) !== null ? Promise.resolve(meeting) : port.update("meetings", String(meeting["id"]), { began_at: moment(port) }));
 /** The results that count: one that was corrected gave way to the one that names it. */
 export function inForce(results: readonly Row[]): Row[] {
   const gone = new Set(results.flatMap((r) => idOf(r["corrects_id"]) ?? []));
-  const list = [...results].sort((a, b) => Number(a["id"]) - Number(b["id"])).filter((r) => !gone.has(String(r["id"])));
-  if (results.some((r) => "corrects_id" in r)) return list;
-  // On the first tables a second count of the same question is the correction of the first.
-  return list.filter((r, i) => !list.slice(i + 1).some((x) => String(x["agenda_item_id"]) === String(r["agenda_item_id"]) && x["question"] === r["question"] && String(x["elected_id"] ?? "") === String(r["elected_id"] ?? "")));
+  return [...results].sort((a, b) => Number(a["id"]) - Number(b["id"])).filter((r) => !gone.has(String(r["id"])));
 }
 /** What stood there before, the oldest first. */
 export function traceOf(results: readonly Row[], result: Row): Row[] {
@@ -346,10 +329,10 @@ export class TooMany extends Error {
   }
 }
 const sameCount = (row: Row, t: Pick<Typed, "yes" | "no" | "abstained">): boolean => num(row["yes"]) === t.yes && num(row["no"]) === t.no && num(row["abstained"]) === t.abstained;
-const valuesOf = (rules: Rules, t: Typed, here: number): Row => fit(rules.full, "results", { agenda_item_id: t.item["id"], question: t.question, yes: t.yes, no: t.no, abstained: t.abstained, needs: t.needs, abstentions: rules.vote.abstentions, votes_here: here, by_ballot: t.secret === true, round: t.round ?? 1, elected_id: t.elected ?? null, accepted: t.accepted ?? null });
+const valuesOf = (rules: Rules, t: Typed, here: number): Row => ({ agenda_item_id: t.item["id"], question: t.question, yes: t.yes, no: t.no, abstained: t.abstained, needs: t.needs, abstentions: rules.vote.abstentions, votes_here: here, by_ballot: t.secret === true, round: t.round ?? 1, elected_id: t.elected ?? null, accepted: t.accepted ?? null });
 /** Saves a count in its own place of the item: when it is taken, by oneself a moment ago or by somebody else, that one is read. */
-async function put(port: StaffPort, rules: Rules, t: Typed, slot: string, values: Row): Promise<Row> {
-  const row = await port.save("results", { ...values, ...(rules.full ? { slot } : {}) }).catch(async (error: unknown) => {
+async function put(port: StaffPort, t: Typed, slot: string, values: Row): Promise<Row> {
+  const row = await port.save("results", { ...values, slot }).catch(async (error: unknown) => {
     const there = isTaken(error) ? (await port.rows("results", { where: [is("agenda_item_id", t.item["id"])] })).find((r) => r["slot"] === slot) : undefined;
     if (there === undefined) throw error;
     return there;
@@ -365,23 +348,23 @@ export async function writeResult(port: StaffPort, rules: Rules, t: Typed): Prom
   const [item, meeting] = [String(t.item["id"]), String(t.item["meeting_id"])];
   const [there, here] = await Promise.all([port.rows("results", { where: [is("agenda_item_id", item)] }), votesNow(port, meeting)]);
   if (faultOf(t, here) === "over") throw new TooMany(here);
-  const mine = (r: Row) => (num(r["round"]) ?? 1) === (t.round ?? 1) && String(r["elected_id"] ?? "") === String(t.elected ?? "") && (rules.full || r["question"] === t.question);
+  const mine = (r: Row) => (num(r["round"]) ?? 1) === (t.round ?? 1) && String(r["elected_id"] ?? "") === String(t.elected ?? "");
   const found = inForce(there).find(mine);
   if (found !== undefined) {
     if (sameCount(found, t)) return found;
     throw new Already(found);
   }
-  return put(port, rules, t, [t.round ?? 1, ...(t.elected == null ? [] : [t.elected])].join("-"), valuesOf(rules, t, here));
+  return put(port, t, [t.round ?? 1, ...(t.elected == null ? [] : [t.elected])].join("-"), valuesOf(rules, t, here));
 }
 /** A wrong count stays where it is; the right one names it and says why. Two corrections of one count cannot both stand. */
 export async function correct(port: StaffPort, rules: Rules, old: Row, t: Typed, why: string): Promise<Row> {
   const here = num(old["votes_here"]) ?? (await votesNow(port, String(t.item["meeting_id"])));
   if (faultOf(t, here) === "over") throw new TooMany(here);
-  return put(port, rules, t, `for-${String(old["id"])}`, { ...valuesOf(rules, t, here), ...(rules.full ? { corrects_id: old["id"], correct_why: why } : {}) });
+  return put(port, t, `for-${String(old["id"])}`, { ...valuesOf(rules, t, here), corrects_id: old["id"], correct_why: why });
 }
 export const takesOffice = (port: StaffPort, result: string, accepted: boolean): Promise<Row> => port.update("results", result, { accepted });
 /** The meeting is over: nobody is let in any more, and the minutes can be written. */
-export const close = (port: StaffPort, rules: Rules, meeting: Row): Promise<Row> => port.update("meetings", String(meeting["id"]), fit(rules.full, "meetings", { state: "held", ended_at: moment(port) }), undefined, { state: "invited" });
+export const close = (port: StaffPort, meeting: Row): Promise<Row> => port.update("meetings", String(meeting["id"]), { state: "held", ended_at: moment(port) }, undefined, { state: "invited" });
 
 // ── the minutes ──
 /** The sheets of a meeting, the first one first: each later one names the one before. */
@@ -393,27 +376,27 @@ export async function minutesOf(port: StaffPort, meeting: string): Promise<Row[]
   return out;
 }
 /** One sheet of a number: two who begin it at once write on the same one. */
-const sheet = (port: StaffPort, rules: Rules, values: Row, no: number): Promise<Row> =>
-  port.save("minutes", { ...values, ...(rules.full ? { sheet_no: no } : {}) }).catch(async (error: unknown) => {
+const sheet = (port: StaffPort, values: Row, no: number): Promise<Row> =>
+  port.save("minutes", { ...values, sheet_no: no }).catch(async (error: unknown) => {
     const there = isTaken(error) ? (await minutesOf(port, String(values["meeting_id"])))[no - 1] : undefined;
     if (there === undefined) throw error;
     return there;
   });
-export const startMinutes = (port: StaffPort, rules: Rules, meeting: string, who: { leader: string | null; writer: string | null }): Promise<Row> =>
-  sheet(port, rules, { meeting_id: meeting, leader_id: who.leader, writer_id: who.writer }, 1);
-export const nextSheet = async (port: StaffPort, rules: Rules, before: Row): Promise<Row> =>
-  sheet(port, rules, { meeting_id: before["meeting_id"], corrects_id: before["id"], leader_id: before["leader_id"], writer_id: before["writer_id"] }, (num(before["sheet_no"]) ?? 1) + 1);
+export const startMinutes = (port: StaffPort, meeting: string, who: { leader: string | null; writer: string | null }): Promise<Row> =>
+  sheet(port, { meeting_id: meeting, leader_id: who.leader, writer_id: who.writer }, 1);
+export const nextSheet = async (port: StaffPort, before: Row): Promise<Row> =>
+  sheet(port, { meeting_id: before["meeting_id"], corrects_id: before["id"], leader_id: before["leader_id"], writer_id: before["writer_id"] }, (num(before["sheet_no"]) ?? 1) + 1);
 export const keepDraft = (port: StaffPort, sheet: Row, patch: Row): Promise<Row> => port.update("minutes", String(sheet["id"]), patch, undefined, Object.fromEntries(Object.keys(patch).map((c) => [c, sheet[c] ?? null])));
 
 /** Locks a sheet with the words it was signed with, then the meeting. Broken off in between, `finish` goes on from there. */
-export async function lock(port: StaffPort, rules: Rules, sheet: Row, text: string, signedOn: string): Promise<void> {
+export async function lock(port: StaffPort, sheet: Row, text: string, signedOn: string): Promise<void> {
   await port.update("minutes", String(sheet["id"]), { text, state: "signed", signed_on: signedOn }, undefined, { state: "draft", text: sheet["text"] ?? null });
-  if (idOf(sheet["corrects_id"]) === null) await finish(port, rules, String(sheet["meeting_id"]));
+  if (idOf(sheet["corrects_id"]) === null) await finish(port, String(sheet["meeting_id"]));
 }
 /** What follows from signed minutes: the meeting is shut, and whoever was elected and said yes holds the office. Done twice, it changes nothing. */
-export async function finish(port: StaffPort, rules: Rules, meeting: string): Promise<void> {
+export async function finish(port: StaffPort, meeting: string): Promise<void> {
   const [row, items, results] = await Promise.all([port.row("meetings", meeting), agendaOf(port, meeting), port.rows("results", { where: [is("meeting_id", meeting)] })]);
-  if (rules.full) await fillOffices(port, dayOf(port, row!), items, inForce(results));
+  await fillOffices(port, dayOf(port, row!), items, inForce(results));
   if (row!["state"] === "held") await port.update("meetings", meeting, { state: "signed" });
 }
 async function fillOffices(port: StaffPort, day: string, items: readonly Row[], results: readonly Row[]): Promise<void> {

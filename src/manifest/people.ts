@@ -21,6 +21,7 @@ export const PEOPLE = [
       copy("group_members", "trainer_phone", "phone", "person_id"),
       copy("guardian_links", "guardian_name", "name", "guardian_id"),
       copy("guardian_links", "guardian_email", "email", "guardian_id"),
+      copy("guardian_links", "person_name", "name", "person_id"),
       copy("bills", "payer_email", "email", "payer_id"),
       copy("mandates", "payer_email", "email", "payer_id"),
       copy("mandates", "holder", "name", "payer_id"),

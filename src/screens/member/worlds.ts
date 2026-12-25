@@ -91,6 +91,7 @@ export function meeting(w: World, more: Row = {}): Row {
       { position: 2, title: "The books of 2026", text: "Murat Aydin shows what came in and what went out. The auditors say what they found.", kind: "report" },
       { position: 3, title: "Fees from 2028", text: "The board asks for 8.50 instead of 8.00 a month for adults.", kind: "decision" },
       { position: 4, title: "A new treasurer", text: "Murat Aydin stops after nine years.", kind: "election" },
+      { position: 5, title: "Change of the statutes, § 8", text: "Today:\n> The board has four people.\nNew:\n> The board has five people.", kind: "statutes", question: "Shall § 8 be changed?", needs: "three_quarters" },
     ],
   });
   for (const [who, vote] of [["Selin Brandt", true], ["Mila Brandt", false], ["Emil Brandt", false]] as const) make(w, "meeting_people", { meeting_id: made["id"], member_id: memberOf(w, who)["id"], person_id: person(w, who)["id"], invited_how: "mail", invited_on: "2027-03-01", has_vote: vote });

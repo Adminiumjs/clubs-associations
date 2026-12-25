@@ -23,7 +23,7 @@ const NO_PARTS = { has: () => false };
 function Brand() {
   const { t } = useI18n();
   const club = useStaff((s) => s.club);
-  return <bdi className="brand club hd">{str(club["short_name"]) ?? str(club["club_name"]) ?? t("app.name")}</bdi>;
+  return <bdi className="brand club hd" title={str(club["club_name"]) ?? undefined}>{str(club["short_name"]) ?? str(club["club_name"]) ?? t("app.name")}</bdi>;
 }
 const Entry = ({ item, here, icon = false }: { item: StaffItem; here: boolean; icon?: boolean }) => {
   const { t } = useI18n();

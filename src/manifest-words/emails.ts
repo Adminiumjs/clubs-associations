@@ -2,8 +2,8 @@
  * The club's mails, one a kind, in every language that is written (`translations/mail`).
  *
  * The layout stands here once; a language is only its words, so none can lose a block another has. A mark such as `{N}` is
- * filled from the row the mail is about, so a translator never types a variable. No mail names another member, an
- * account number or a birthday, nor repeats what a stranger typed.
+ * filled from the row the mail is about, so a translator never types a variable. No mail names an account number, a
+ * birthday or another member, but for a child to its parent, nor repeats what a stranger typed.
  */
 import { LOCALES, type Labels, type Tag } from "../manifest/labels.ts";
 import { MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
@@ -27,6 +27,8 @@ interface Layout {
   link?: { url: string; label: string };
   /** What stands between the facts and the button. */
   more?: (w: Words) => Block[];
+  /** Blocks that stay in every copy, whoever changed the words of it. */
+  must?: string[];
 }
 
 const text = (id: string, para: string, when?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...(when === undefined ? {} : { onlyWith: when }) } });
@@ -48,7 +50,14 @@ const account = ({ label }: Words): Block[] => [
 ];
 const OF_MEETING: Marks = { "{MEETING}": "{{meeting.title}}", "{WHEN}": day("meeting.starts_at"), "{PLACE}": "{{meeting.place|-}}" };
 const MEETING_FACTS: Fact[] = [["meeting", "{MEETING}"], ["when", "{WHEN}"], ["where", "{PLACE}"]];
-const AGENDA: Block = { block: "email.rows", id: "agenda", data: { from: { link: "meeting", table: "agenda_items", via: "meeting_id", orderBy: "position", limit: 50 }, row: { title: "{{row.position}}. {{row.title}}" } } };
+/**
+ * Every item with its whole text. A change of the statutes is only called when everybody was told both wordings, the one of
+ * today and the new one: they stand in the mail itself, which its reader keeps and opens without signing in.
+ */
+const AGENDA: Block = { block: "email.rows", id: "agenda", data: { from: { link: "meeting", table: "agenda_items", via: "meeting_id", orderBy: "position", limit: 50 }, row: { title: "{{row.position}}. {{row.title}}", meta: "{{row.question|}}", note: "{{row.text|}}" } } };
+/** For whom a parent reads it. */
+const children = ({ label }: Words): Block => ({ block: "email.rows", id: "children", data: { from: { link: "person", table: "guardian_links", via: "guardian_id", where: { column: "state", in: ["active"] }, orderBy: "id" }, row: { title: label("forChild").replace("{CHILD}", "{{row.person_name}}"), meta: label("forChildWhy") } } });
+const JOIN = text("join", "{{meeting.how_to_join}}", "meeting.how_to_join");
 const OF_RUN: Marks = { "{RUN}": "{{run.title}}", "{FROM}": "{{run.file_from}}", "{UNTIL}": "{{run.file_until}}", "{DAY}": "{{run.due_on}}" };
 const RUN_FACTS: Fact[] = [["run", "{RUN}"], ["from", "{FROM}"], ["until", "{UNTIL}"], ["collected", "{DAY}"]];
 const OF_REMINDER: Marks = { "{N}": "{{reminder.bill.number_seq}}", "{AMOUNT}": "{{reminder.open_then.money}}", "{DAY}": "{{reminder.bill.due_on}}" };
@@ -86,8 +95,10 @@ export const LAYOUTS: Record<string, Layout> = {
     link: { url: "{{booking_url}}stop#{{mandate.link_token}}", label: "notMe" },
   },
   sign_mandate: { marks: {}, link: page("account", "account") },
-  invitation: { marks: OF_MEETING, facts: MEETING_FACTS, more: () => [AGENDA, text("join", "{{meeting.how_to_join}}", "meeting.how_to_join")], link: page("meeting", "open") },
-  meeting_changed: { marks: OF_MEETING, facts: [...MEETING_FACTS, ["state", "{{meeting.state.label}}"]], more: () => [text("why", "{{meeting.why}}", "meeting.why")], link: page("meeting", "open") },
+  invitation: { marks: OF_MEETING, facts: MEETING_FACTS, more: (w) => [children(w), AGENDA, JOIN], must: ["agenda"], link: page("meeting", "open") },
+  // Another day is a new call, so it says everything again.
+  meeting_changed: { marks: OF_MEETING, facts: MEETING_FACTS, more: (w) => [children(w), AGENDA, JOIN], must: ["agenda"], link: page("meeting", "open") },
+  meeting_off: { marks: OF_MEETING, facts: [["meeting", "{MEETING}"], ["when", "{WHEN}"]], more: (w) => [children(w), text("why", "{{meeting.why}}", "meeting.why")] },
   training_cancelled: { marks: { "{GROUP}": "{{training.group_id.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
   helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
   hours_half: { marks: { "{MINUTES}": "{{member.hours_open|0}}" }, facts: [["minutes", "{MINUTES}"]], link: page("hours", "open") },
@@ -128,4 +139,4 @@ function letter(kind: string, tag: Tag) {
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));
 
 export const emailTemplates = (l: (label: string) => Labels) =>
-  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));
+  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), ...(LAYOUTS[kind]!.must === undefined ? {} : { mustCarry: LAYOUTS[kind]!.must }), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));

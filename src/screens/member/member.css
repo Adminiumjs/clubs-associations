@@ -53,6 +53,13 @@
   font-size: 20px;
   line-height: 1.42;
 }
+/* A wording of the statutes, quoted. */
+.jy .mb-quote {
+  margin: 0;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--border-strong);
+  line-height: 1.5;
+}
 .jy .mb-why {
   display: flex;
   gap: 10px;

@@ -56,7 +56,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
   const [ending, setEnding] = useState(false);
   const [motion, setMotion] = useState<Row | null>(null);
   const saving = useSaving();
-  const motions = useRows(() => (rules.full ? port.rows("motions", { where: [{ column: "meeting_id", op: "eq", value: id }, { column: "state", op: "eq", value: "urgent" }] }) : Promise.resolve([])), [port, id]);
+  const motions = useRows(() => port.rows("motions", { where: [{ column: "meeting_id", op: "eq", value: id }, { column: "state", op: "eq", value: "urgent" }] }), [port, id]);
   const offices = useRows(() => port.rows("offices"), [port]);
   const far = Math.max(at, ...items.filter((i) => resultsOf(results, i).length > 0).map((i) => num(i["position"]) ?? 0));
   const go = (n?: number) => goStaff("meetingday", restOf(id, n));
@@ -69,7 +69,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
   const more = closed ? null : (
     <>
         <Btn wide icon="users-round" onClick={() => go()}>{t("gm.v.toDoor")}</Btn>
-        {rules.full ? <Btn wide kind="quiet" icon="plus" onClick={() => setAdding(true)}>{t("gm.lateItem")}</Btn> : null}
+        <Btn wide kind="quiet" icon="plus" onClick={() => setAdding(true)}>{t("gm.lateItem")}</Btn>
         {next === undefined ? null : <Btn wide kind="quiet" onClick={() => setEnding(true)}>{t("gm.v.end")}</Btn>}
       </>
   );
@@ -101,9 +101,9 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
       {open.map((m) => (
         <Say key={String(m["id"])} tone="info" icon="gavel" title={t(inTime(m) ? "gm.v.inTime" : "gm.v.urgent", { title: str(m["title"]) ?? "" })} act={<div className="row wrap" style={{ gap: 8 }}><Btn icon="check" onClick={() => setMotion(m)}>{t("gm.v.urgentYes")}</Btn><Btn busy={saving.busy} onClick={() => void saving.run(async () => { await port.update("motions", String(m["id"]), { state: "not_taken", why: t("gm.v.urgentWhy") }, undefined, { state: "urgent" }); changed(); })}>{t("gm.v.urgentNo")}</Btn></div>}>{t(inTime(m) ? "gm.v.inTimeSay" : "gm.v.urgentSay")}</Say>
       ))}
-      {adding ? <ItemSheet port={port} rules={rules} meeting={id} item={null} offices={[]} late onClose={() => setAdding(false)} /> : null}
-      {motion === null ? null : <ItemSheet port={port} rules={rules} meeting={id} item={null} motion={motion} offices={[]} late onClose={() => setMotion(null)} />}
-      {ending ? <EndSheet evening={evening} onClose={() => setEnding(false)} onEnd={async () => { if (!(await desk.settled())) throw new TypeError("offline"); await close(port, rules, meeting); changed(); goStaff("minutes", id); }} /> : null}
+      {adding ? <ItemSheet port={port} meeting={id} item={null} offices={[]} late onClose={() => setAdding(false)} /> : null}
+      {motion === null ? null : <ItemSheet port={port} meeting={id} item={null} motion={motion} offices={[]} late onClose={() => setMotion(null)} />}
+      {ending ? <EndSheet evening={evening} onClose={() => setEnding(false)} onEnd={async () => { if (!(await desk.settled())) throw new TypeError("offline"); await close(port, meeting); changed(); goStaff("minutes", id); }} /> : null}
       {fix === null ? null : <Correct port={port} rules={rules} item={item} result={fix} rival={rivals(fix, own) ? nameIn(people, fix) : null} onClose={() => setFix(null)} />}
     </>
   );
@@ -198,12 +198,12 @@ export function Correct({ port, rules, item, result, rival, onClose }: { port: D
     onClose();
   });
   return (
-    <Ask title={t("gm.v.correct")} go={t("gm.v.correctGo")} saving={saving} off={fault !== null || same || (rules.full && why.trim() === "")} onGo={go} onClose={onClose}>
+    <Ask title={t("gm.v.correct")} go={t("gm.v.correctGo")} saving={saving} off={fault !== null || same || why.trim() === ""} onGo={go} onClose={onClose}>
       {saving.error instanceof TooMany ? <Say tone="danger" icon="circle-x">{t("gm.v.over", { all: (typed.yes ?? 0) + (typed.no ?? 0) + (typed.abstained ?? 0), n: saving.error.here })}</Say> : saving.error instanceof Already ? <Say tone="warn" icon="users-round">{t("gm.v.already", { count: lineOf(t, countIn(saving.error.row)) })}</Say> : null}
       <p>{rival === null ? t("gm.v.correctSay", { yes: was.yes, no: was.no, abstained: was.abstained }) : t("gm.v.correctSayOf", { name: rival, yes: was.yes })}</p>
       <div className="gm-digits">{(["yes", "no", "abstained"] as const).map((k) => <DigitField key={k} label={rival === null || k === "abstained" ? t(`gm.v.${k}`) : k === "yes" ? rival : t("gm.v.notFor")} value={v[k]} onChange={(x) => setV((old) => ({ ...old, [k]: x }))} />)}</div>
       {fault === "over" ? <p className="bad">{t("gm.v.over", { all: typed.yes! + typed.no! + typed.abstained!, n: here ?? 0 })}</p> : fault === null ? <p>{t(isPassed(needsIn(result), typed as Count, yes(result["abstentions"])) ? "gm.v.isPassed" : "gm.v.isNot")}</p> : null}
-      {rules.full ? <TextArea label={t("gm.v.correctWhy")} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} /> : null}
+      <TextArea label={t("gm.v.correctWhy")} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} />
       <Rule>{t("gm.v.correctRule")}</Rule>
     </Ask>
   );

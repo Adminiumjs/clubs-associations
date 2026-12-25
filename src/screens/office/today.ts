@@ -18,7 +18,7 @@ import { stands, whoIsBehind } from "../money/logic/behind.ts";
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 export interface TodayRows {
   all: Register;
-  applications: Row[]; applicants: Row[]; notices: Row[]; proofs: Row[]; ties: Row[]; groupStaff: Row[]; terms: Row[]; offices: Row[]; meetings: Row[]; byPost: Row[]; closures: Row[];
+  applications: Row[]; applicants: Row[]; notices: Row[]; proofs: Row[]; ties: Row[]; groupStaff: Row[]; terms: Row[]; offices: Row[]; meetings: Row[]; /** Letters of a meeting that nobody has posted yet. */ byPost: Row[]; /** Invitations by mail that did not go. */ notSent: Row[]; closures: Row[];
   runs: Row[]; bills: Row[]; files: Row[]; returned: Row[]; ready: Row[]; arrears: Row[];
   /** Who still owes after two reminders and nobody has decided about: the board alone sees them here. */
   forBoard: Row[];
@@ -41,24 +41,26 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
     read(office && port.has("sport"), "group_staff"),
     read(office, "office_terms"),
     read(office, "offices"),
-    read(office && port.has("meetings"), "meetings", { where: [{ column: "state", op: "in", value: ["planned", "invited"] }] }),
+    read(office && port.has("meetings"), "meetings", { where: [{ column: "state", op: "in", value: ["planned", "invited", "called_off", "held"] }] }),
     read(office, "closures", { where: [{ column: "to_on", op: "gte", value: on }] }),
     read(me.roles.includes("board") || money, "fee_runs", { where: [{ column: "state", op: "neq", value: "closed" }] }),
     read(money, "debit_files", { where: [{ column: "state", op: "in", value: ["made", "sent"] }] }),
     read(money, "arrears", { order: "id.asc" }),
   ]);
-  const invited = meetings.filter((m) => m["state"] === "invited");
+  const invited = meetings.filter((m) => m["state"] === "invited" && String(m["starts_at"]).slice(0, 10) >= on);
+  const toPost = [...invited, ...meetings.filter((m) => m["state"] === "called_off" && m["invited_at"] != null && String(m["starts_at"]).slice(0, 10) >= on)];
   const inWindow = runs.filter((r) => r["state"] === "announced" && day(r["file_from"])! <= on);
-  const [applicants, byPost, bills, returned, ready] = await Promise.all([
+  const [applicants, byPost, notSent, bills, returned, ready] = await Promise.all([
     applications.length === 0 ? [] : port.rows("application_people", { where: [{ column: "application_id", op: "in", value: applications.map((a) => a["id"]) }] }),
-    invited.length === 0 ? [] : port.rows("meeting_people", { where: [{ column: "meeting_id", op: "in", value: invited.map((m) => m["id"]) }, { column: "invited_how", op: "eq", value: "post" }] }),
+    toPost.length === 0 ? [] : port.rows("meeting_people", { where: [{ column: "meeting_id", op: "in", value: toPost.map((m) => m["id"]) }, { column: "invited_how", op: "in", value: ["post", "both"] }] }),
+    read(invited.length > 0, "messages", { where: [{ column: "meeting_id", op: "in", value: invited.map((m) => m["id"]) }, { column: "kind", op: "eq", value: "invitation" }, { column: "state", op: "in", value: ["failed", "skipped"] }] }),
     read(money, "bills", { where: [{ column: "state", op: "eq", value: "announced" }, { column: "can_pay", op: "eq", value: 1 }] }),
     read(money, "debit_lines", { where: [{ column: "state", op: "eq", value: "returned" }, { column: "returned_on", op: "gte", value: addDays(on, -60) }] }),
     money && inWindow.length > 0 ? openForFile(port, inWindow.map((r) => day(r["due_on"])!).sort().at(-1)!) : [],
   ]);
   const forBoard = me.roles.includes("board") && me.can("arrears", "create") ? (await whoIsBehind(port, people.club)).board.map((l) => l.payer) : [];
   const firstMonth = Number(on.slice(5, 7)) === (num(people.club["year_starts_month"]) ?? 1);
-  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
+  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost: byPost.filter((r) => r["posted_on"] == null), notSent, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0 };
 }
 
 export interface Waits {
@@ -198,12 +200,20 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list }: Pick<I18n
     });
   }
 
-  // ── the meeting's letters ──
-  const letters = groupBy(rows.byPost, "meeting_id");
+  // ── the general meeting: its letters, the mails that did not go, and the minutes ──
+  const [letters, notSent] = [groupBy(rows.byPost, "meeting_id"), groupBy(rows.notSent, "meeting_id")];
   for (const m of rows.meetings) {
-    const [n, last] = [letters.get(String(m["id"]))?.length ?? 0, addDays(f.dayOf(String(m["starts_at"])), -(num(all.club["invite_days"]) ?? 14))];
-    if (n === 0 || last < on) continue;
-    out.push({ key: `letters-${String(m["id"])}`, at: String(m["invited_at"]), since: until(last), title: t("office.today.post", { n }), sub: t("office.today.postSub", { title: str(m["title"]) ?? "", day: f.day(String(m["starts_at"])) }), act: { label: t("office.today.print", { n }), icon: "printer", go: ["meeting", String(m["id"])] } });
+    const [id, held] = [String(m["id"]), f.dayOf(String(m["starts_at"]))];
+    const sub = t("office.today.postSub", { title: str(m["title"]) ?? "", day: f.day(String(m["starts_at"])) });
+    const off = m["state"] === "called_off";
+    // One letter to one address, whoever of a family it is for.
+    const n = new Set((letters.get(id) ?? []).map((r) => idOf(r["told_id"]) ?? idOf(r["person_id"]))).size;
+    const last = day(m["invite_by"]) ?? addDays(held, -(num(all.club["invite_days"]) ?? 14));
+    // A letter that is late still has to go: it does not leave the list with its last day.
+    if (n > 0) out.push({ key: `letters-${id}`, at: String(m["invited_at"]), since: off || last < on ? since(off ? String(m["invited_at"]) : last) : until(last), title: t(off ? "office.today.postOff" : "office.today.post", { n }), sub, act: { label: t("office.today.print", { n }), icon: "printer", go: ["meeting", id] } });
+    const failed = new Set((notSent.get(id) ?? []).map((r) => idOf(r["person_id"]))).size;
+    if (failed > 0 && held >= on) out.push({ key: `unsent-${id}`, at: String(m["invited_at"]), since: last < on ? since(last) : until(last), title: t("office.today.unsent", { n: failed }), sub, act: look("meeting", id) });
+    if (m["state"] === "held" || (m["state"] === "invited" && held < on)) out.push({ key: `minutes-${id}`, at: held, since: since(held), title: t(m["state"] === "held" ? "office.today.minutes" : "office.today.notClosed"), sub, act: { label: t(m["state"] === "held" ? "office.today.minutesGo" : "office.today.closeGo"), icon: "arrow-right", go: [m["state"] === "held" ? "minutes" : "meetingday", id] } });
   }
 
   // ── money ──

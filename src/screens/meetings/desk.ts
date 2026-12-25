@@ -91,7 +91,7 @@ function makeDesk(port: StaffPort, meeting: string): Desk {
       const now = store.get().evening;
       if (now === null) return;
       try {
-        const how = await sendPress(port, now.rules.full, press, now.list.find((r) => String(r["id"]) === press.row));
+        const how = await sendPress(port, press, now.list.find((r) => String(r["id"]) === press.row));
         writes += 1;
         tries = 0;
         if (how !== "theirs") change(press.row, press.patch);

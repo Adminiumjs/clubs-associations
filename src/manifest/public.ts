@@ -154,7 +154,7 @@ const MEMBER_DOORS: Word[] = [
   { table: "receipt_lines", ...GET, ...SIGNED_IN, module: "gifts", visibleWith: { table: "receipts", via: "receipt_id" }, select: ["id", "receipt_id", "day", "amount"] },
   { table: "meeting_people", ...GET, ...mine("person_id"), ...FAMILY, module: "meetings", select: ["id", "meeting_id", "member_id", "has_vote", "invited_on", "invited_how"] },
   { table: "meetings", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meeting_people", via: "meeting_id" }, select: ["id", "title", "starts_at", "place", "way", "how_to_join", "state", "why"], filters: [oneOf("state", "invited", "held", "signed", "called_off")] },
-  { table: "agenda_items", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meetings", via: "meeting_id" }, select: ["id", "meeting_id", "position", "title", "text", "kind"] },
+  { table: "agenda_items", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meetings", via: "meeting_id" }, select: ["id", "meeting_id", "position", "title", "text", "kind", "question", "needs", "late"] },
 ];
 
 const LINKED: Word[] = [

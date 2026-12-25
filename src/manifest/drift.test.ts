@@ -10,6 +10,7 @@ import { PUBLIC_ACCESS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { ABOUT } from "./tables/messages.ts";
 import { TABLES } from "./tables.ts";
+import { MOST_ITEMS } from "../staff/ports/meetings.ts";
 
 const manifest = JSON.parse(manifestText()) as Record<string, unknown>;
 
@@ -33,6 +34,15 @@ describe("the manifest", () => {
     const found = asked.filter(({ table, column }) => table !== undefined && TABLES.find((t) => t.ref === table)?.columns.find((c) => c.ref === column)?.rules?.["personal"] === true);
     expect(asked.some(({ table }) => table === "members")).toBe(true);
     expect(found).toEqual([]);
+  });
+  it("lets no mail only name what a meeting decides: whoever lists the agenda gives every word of it, whoever changed the mail", () => {
+    interface Mail { key: string; mustCarry?: string[]; locales: Record<string, { blocks: { id: string; data: { from?: { table?: string; limit?: number }; row?: Record<string, string> } }[] }> }
+    const lists = (manifest["emailTemplates"] as Mail[]).flatMap((mail) => Object.values(mail.locales).flatMap((l) => l.blocks.filter((b) => b.data.from?.table === "agenda_items").map((block) => ({ mail, block }))));
+    expect([...new Set(lists.map(({ mail }) => mail.key))]).toEqual(["clubs-invitation", "clubs-meeting-changed"]);
+    for (const { mail, block } of lists) {
+      expect(block.data.row, mail.key).toMatchObject({ title: "{{row.position}}. {{row.title}}", note: "{{row.text|}}" });
+      expect([mail.mustCarry, block.id, block.data.from!.limit]).toEqual([["agenda"], "agenda", MOST_ITEMS]);
+    }
   });
   it("shows a trainer no sum of money, no address and no account", () => {
     const role = ROLES.find((r) => r.key === "trainer")!;

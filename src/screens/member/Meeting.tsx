@@ -6,12 +6,13 @@ import { Btn, Icon } from "../../components/ui.tsx";
 import { calendarFile, idOfMeeting, isAhead, readInvitations, type Invitation } from "../../data/public/meeting.ts";
 import type { Family } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import { str } from "../../data/rows.ts";
+import { str, yes, type Row } from "../../data/rows.ts";
 import { weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { fromText } from "../meetings/logic/sheet.ts";
 import { LinkTo, Read, Sect, Signed, useNames } from "./parts.tsx";
 
 const back = () => goCustomer("home");
@@ -37,6 +38,24 @@ const LINK = /(https?:\/\/[^\s<>"]+)/g;
 /** The club's own words, with an address in them to press. */
 const Words = ({ children }: { children: string }) => <p style={{ whiteSpace: "pre-line" }}><bdi>{children.split(LINK).map((x, i) => (i % 2 === 1 ? <a key={i} href={x} rel="noopener noreferrer"><bdi dir="ltr">{x}</bdi></a> : x))}</bdi></p>;
 
+/** What is decided on, word for word, and how many yes it takes. */
+function Item({ item, no }: { item: Row; no: number }) {
+  const { t } = useI18n();
+  const [text, question] = [str(item["text"]), item["kind"] === "report" ? null : str(item["question"])];
+  const needs = item["kind"] !== "report" && (item["needs"] === "two_thirds" || item["needs"] === "three_quarters") ? item["needs"] : null;
+  return (
+    <li className="row" style={{ alignItems: "flex-start", gap: 8 }}>
+      <b className="hd" style={{ flex: "0 0 28px", fontSize: 19 }} aria-hidden="true">{no}</b>
+      <div className="grow col" style={{ gap: 6 }}>
+        <p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{str(item["title"]) ?? ""}</bdi></b></p>
+        {text === null ? null : item["kind"] !== "statutes" ? <Words>{text}</Words> : fromText(text).map((b, i) => ("text" in b ? (b.kind === "quote" ? <blockquote key={i} className="mb-quote"><bdi>{b.text}</bdi></blockquote> : <p key={i}><bdi>{b.text}</bdi></p>) : null))}
+        {question === null ? null : <p><b><bdi>{question}</bdi></b></p>}
+        {needs === null ? null : <p className="mut">{t(`mb.meet.needs.${needs}`)}</p>}
+        {yes(item["late"]) ? <p className="mut">{t("mb.meet.late")}</p> : null}
+      </div>
+    </li>
+  );
+}
 function Shown({ port, one }: { port: PublicPort; one: Invitation }) {
   const { t, locale } = useI18n();
   const f = useFormat();
@@ -86,12 +105,7 @@ function Shown({ port, one }: { port: PublicPort; one: Invitation }) {
       {agenda.length === 0 ? null : (
         <Sect title={t("mb.meet.items", { n: agenda.length })}>
           <ol className="rows">
-            {agenda.map((a, i) => (
-              <li key={String(a["id"])} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
-                <b className="hd" style={{ flex: "0 0 28px", fontSize: 19 }} aria-hidden="true">{i + 1}</b>
-                <div className="grow"><p style={{ fontSize: 18, lineHeight: 1.4 }}><b><bdi>{str(a["title"]) ?? ""}</bdi></b></p>{str(a["text"]) === null ? null : <Words>{str(a["text"])!}</Words>}</div>
-              </li>
-            ))}
+            {agenda.map((a, i) => <Item key={String(a["id"])} item={a} no={i + 1} />)}
           </ol>
         </Sect>
       )}

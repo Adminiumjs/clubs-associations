@@ -423,6 +423,9 @@
     "one": "{n} item",
     "other": "{n} items"
   },
+  "mb.meet.needs.two_thirds": "It takes two thirds of the votes.",
+  "mb.meet.needs.three_quarters": "It takes three quarters of the votes.",
+  "mb.meet.late": "The meeting itself put this on the agenda.",
   "mb.meet.joinOnline": "Joining online",
   "mb.meet.invited": "Invited on {d}.",
   "mb.meet.others": "Other meetings",

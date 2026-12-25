@@ -12,14 +12,20 @@
   background: var(--bg);
   border-bottom: 1px solid var(--border-strong);
 }
+/* A long name goes on in a second line before anything of it is cut. */
 .jy .brand {
+  display: -webkit-box;
   align-self: center;
   overflow: hidden;
-  max-width: 220px;
-    text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 120px;
+  max-width: 320px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .jy .top nav {
+  flex-shrink: 0;
   display: flex;
   gap: 2px;
 }
@@ -150,7 +156,8 @@
     padding-inline: 8px;
   }
   .jy .brand {
-    max-width: 130px;
+    max-width: 170px;
+    font-size: 16px;
   }
 }
 /* The full menu asks for this much; under it the bar at the bottom, and the rest behind the face. */

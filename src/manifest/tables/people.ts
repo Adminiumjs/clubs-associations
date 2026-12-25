@@ -80,6 +80,8 @@ export const GUARDIAN_LINKS: Table = table(
     fk("guardian_id", "people", "Parent"),
     fk("person_id", "people", "Child"),
     text("guardian_name", 160, "Name of the parent", { ...opt, rules: { ...followed("guardian_id", "name"), personal: false } }),
+    // The mail that invites a child to a meeting goes to the parent, and names the child.
+    text("person_name", 160, "Name of the child", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     text("guardian_email", 254, "Email of the parent", { ...opt, rules: followed("guardian_id", "sign_in_email") }),
     choice("state", "State", { waiting: "To be checked", active: "Checked", ended: "Ended" }, { default: "waiting", tones: { waiting: "warn", active: "pos", ended: "neutral" } }),
     at("guardian_proved_at", "Parent proved their mailbox", opt),

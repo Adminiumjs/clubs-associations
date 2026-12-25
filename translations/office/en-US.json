@@ -96,6 +96,18 @@
     "one": "One person gets the invitation by post.",
     "other": "{n} people get their invitation by post."
   },
+  "office.today.postOff": {
+    "one": "One person gets a letter that the meeting is off.",
+    "other": "{n} people get a letter that the meeting is off."
+  },
+  "office.today.unsent": {
+    "one": "One invitation could not be sent by mail.",
+    "other": "{n} invitations could not be sent by mail."
+  },
+  "office.today.minutes": "The minutes of the meeting are not signed.",
+  "office.today.minutesGo": "To the minutes",
+  "office.today.notClosed": "The meeting has not been closed.",
+  "office.today.closeGo": "To the meeting",
   "office.today.postSub": "{title}, {day}.",
   "office.today.print": {
     "one": "Print the letter",
@@ -597,7 +609,8 @@
   "office.mail.account_changed": "Bank account changed",
   "office.mail.sign_mandate": "A mandate to sign",
   "office.mail.invitation": "Invitation to a meeting",
-  "office.mail.meeting_changed": "A meeting was moved or called off",
+  "office.mail.meeting_changed": "A meeting was moved",
+  "office.mail.meeting_off": "A meeting was called off",
   "office.mail.training_cancelled": "Training called off",
   "office.mail.helpers_wanted": "Helpers wanted",
   "office.mail.hours_half": "Your hours so far",

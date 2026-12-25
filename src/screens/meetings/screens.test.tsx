@@ -7,7 +7,6 @@ import { sampleWorld } from "../../data/sample/index.ts";
 import type { World } from "../../data/world.ts";
 import { clean, control, dialog, field, has, openStaff, press, settle, textOf, type, type Opened } from "../../testing/render.tsx";
 
-const FULL = "motion_days" in sampleWorld().rows.get("settings")![0]!;
 const NAMES = ["Petra Winkler", "Lena Hoffmann", "Nils Roth", "Dirk Naumann", "Karim Haddad", "Selin Brandt", "Mila Brandt", "Ewald Thiel", "Hermann Stolz", "Rita Olsen", "Murat Aydin"];
 function few(world: World): void {
   const people = new Map(world.rows.get("people")!.map((p) => [p["id"], String(p["name"])]));
@@ -32,7 +31,7 @@ const inside = (votes: number, more?: (w: World) => void) => (w: World): void =>
   w.rows.get("members")!.forEach((m, i) => {
     const vote = yes(kinds.get(String(m["kind_id"]))?.["votes"]) && i < votes + 4;
     const now = vote && left-- > 0;
-    w.rows.get("meeting_people")!.push({ ...like, id: 90_000 + i, meeting_id: meeting["id"], member_id: m["id"], person_id: m["person_id"], member_no: m["number_seq"], invited_how: "mail", invited_on: "2027-03-02", has_vote: vote, votes_here: now, here: now ? "hall" : "no", votes_through_id: null, ...(FULL ? { told_id: m["person_id"], came_at: now ? "2027-03-19T17:50:00.000Z" : null, left_at: null, proxy_no: null, posted_on: null } : {}) });
+    w.rows.get("meeting_people")!.push({ ...like, id: 90_000 + i, meeting_id: meeting["id"], member_id: m["id"], person_id: m["person_id"], member_no: m["number_seq"], invited_how: "mail", invited_on: "2027-03-02", has_vote: vote, votes_here: now, here: now ? "hall" : "no", votes_through_id: null, told_id: m["person_id"], came_at: now ? "2027-03-19T17:50:00.000Z" : null, left_at: null, proxy_no: null, posted_on: null });
   });
   Object.assign(meeting, { state: "invited", settings_id: settings(w)["id"] });
   more?.(w);
@@ -49,7 +48,7 @@ afterEach(clean);
 
 describe("before anybody is told", () => {
   it("says by when, whom and how, and invites with one press", async () => {
-    const { page, world } = await open(ID, { ...(FULL ? {} : { now: "2027-03-01T09:00:00Z" }) });
+    const { page, world } = await open(ID);
     expect(textOf(nextIn(page))).toMatch(/^By .* 14 days beforeInvite 24 people$/);
     expect(textOf(page)).toMatch(/Nobody has been invited yet/);
     expect(textOf(page)).toMatch(/no legal advice/);
@@ -71,11 +70,15 @@ describe("before anybody is told", () => {
     expect([settings(world)["vote_from_age"], yes(settings(world)["guardian_votes"])]).toEqual([16, true]);
     expect(textOf(nextIn(page))).toMatch(/Invite/);
   });
-  it("does not go out without the new wording, and says which item", async () => {
+  it("does not go out without the wording of today and the new one, and says which item", async () => {
     const { page } = await open(ID, { prepare: (w) => (statutes(w)["text"] = null) });
     expect(textOf(nextIn(page))).toMatch(/1 text missing/);
     await press(control(page, "Add the wording"));
     await type(field(dialog(), "The new wording"), "§ 8 The board has five people.");
+    await press(control(dialog(), "Save"));
+    expect(textOf(nextIn(page))).toMatch(/1 text missing/);
+    await press(control(page, "Add the wording"));
+    await press(control(dialog(), "There is nothing about this today"));
     await press(control(dialog(), "Save"));
     expect(textOf(nextIn(page))).toMatch(/Invite/);
   });
@@ -84,7 +87,7 @@ describe("before anybody is told", () => {
     expect(textOf(page)).toMatch(/Too late for Fri 19 Mar\. ?Today is Sat 6 Mar, that is 13 days before/);
     await press(nextIn(page));
     expect(String(planned(world)?.["starts_at"] ?? "moved")).toBe("moved");
-    expect(world.rows.get("meetings")!.find((m) => String(m["id"]) === ID)!["starts_at"]).toMatch(FULL ? /^2027-04-02/ : /^2027-04-\d\d/);
+    expect(world.rows.get("meetings")!.find((m) => String(m["id"]) === ID)!["starts_at"]).toMatch(/^2027-04-02/);
     expect(textOf(nextIn(page))).toMatch(/Invite/);
   });
   it("says that no mail would go out", async () => {
@@ -150,7 +153,6 @@ describe("the evening", () => {
     expect(textOf(page)).toMatch(/One person found/);
     await press(page.querySelector<HTMLElement>(".gm-seats .next")!);
     expect(big()).toBe("6");
-    if (!FULL) return;
     await press(control(page, "Leaves"));
     expect(big()).toBe("5");
     expect(textOf(page)).toMatch(/From the next item on 5 votes count\. What was decided before stays/);
@@ -188,11 +190,11 @@ describe("the evening", () => {
     await press(control(page, "Correct this"));
     await count(dialog(), 5, 6, 1);
     expect(textOf(dialog())).toMatch(/It is not passed/);
-    if (FULL) await type(field(dialog(), "What was wrong"), "One row was counted twice.");
+    await type(field(dialog(), "What was wrong"), "One row was counted twice.");
     await press(control(dialog(), "Write down the right count"));
     expect(results(world)).toHaveLength(2);
     expect(textOf(page)).toMatch(/Not passed/);
-    if (FULL) expect(textOf(page)).toMatch(/Before: 9 yes, 2 no, 1 abstained\. One row was counted twice\./);
+    expect(textOf(page)).toMatch(/Before: 9 yes, 2 no, 1 abstained\. One row was counted twice\./);
   });
   it("elects with more than half, or lets the two in front stand again", async () => {
     const { page, world } = await open(AT.election, { view: "meetingday", now: EVENING, prepare: inside(12) });
@@ -201,14 +203,13 @@ describe("the evening", () => {
       await press(control(page.querySelector(".gm-who")!, new RegExp(`^Take ${name}`)));
     };
     await stand("Nils Roth");
-    expect(textOf(page)).toMatch(FULL ? /Shall Nils Roth become/ : /Election of a treasurer: Nils Roth\?/);
+    expect(textOf(page)).toMatch(/Shall Nils Roth become/);
     await stand("Karim Haddad");
     await stand("Dirk Naumann");
     await count(page, 5, 4, 2, 0, 1);
     expect(textOf(page)).toMatch(/Nobody has more than half: 6 of 11 are needed\. These stand again: Nils Roth, Karim Haddad/);
     await press(nextIn(page));
     expect(results(world).map((r) => [r["yes"], r["no"], r["abstained"]])).toEqual([[5, 6, 1], [4, 7, 1], [2, 9, 1]]);
-    if (!FULL) return;
     await press(control(page, /Vote again$/));
     expect(page.querySelectorAll(".gm-cands li")).toHaveLength(4);
     await count(page, 7, 4, 0, 1);
@@ -219,7 +220,7 @@ describe("the evening", () => {
   });
   it("asks nobody how anybody voted, in a secret vote or any other", async () => {
     const { page, world } = await open(AT.decision, { view: "meetingday", now: EVENING, prepare: inside(12) });
-    if (FULL) await press(page.querySelector<HTMLElement>(".tick input")!);
+    await press(page.querySelector<HTMLElement>(".tick input")!);
     await count(page, 9, 2, 1);
     await press(nextIn(page));
     expect(Object.keys(results(world)[0]!).filter((c) => /person|member|voter|people/.test(c))).toEqual([]);

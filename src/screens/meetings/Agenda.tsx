@@ -10,7 +10,7 @@ import { missingIn, putInOrder } from "../../staff/ports/meetings.ts";
 import { changed } from "../../staff/state.ts";
 import { Sect } from "../money/parts.tsx";
 import { kindText, Trouble, wordFor } from "./parts.tsx";
-import { fromText, wordingOf } from "./logic/sheet.ts";
+import { fromText } from "./logic/sheet.ts";
 
 const moved = (list: readonly string[], from: number, to: number): string[] => {
   const out = [...list];
@@ -58,7 +58,7 @@ export function Agenda({ port, items, edit, locked = false, onEdit }: { port: St
     else setOrder(null);
   };
   const under = (item: Row): string | null => {
-    if (item["kind"] === "statutes") return missing.has(String(item["id"])) ? null : wordingOf(str(item["text"])).old === "" ? t("gm.i.withNew") : t("gm.i.withBoth");
+    if (item["kind"] === "statutes") return missing.has(String(item["id"])) ? null : t("gm.i.withBoth");
     return firstLine(str(item["text"]));
   };
   return (

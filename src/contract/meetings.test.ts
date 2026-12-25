@@ -94,7 +94,7 @@ for (const [engine, there] of ENGINES)
       await petra!.update("settings", String(club["id"]), { vote_from_age: 16, guardian_votes: true });
       expect(await said(invite(lena!, meeting))).toBe("missing");
       const [open] = missingIn(await items());
-      await saveItem(lena!, await rulesOf(lena!), meeting, open!, { text: "§ 8 The board has five people." });
+      await saveItem(lena!, meeting, open!, { text: "§ 8 The board has five people." });
       const rules = await rulesOf(lena!);
       const plan = planOf(await everybody(lena!, rules), rules, "2027-02-19", "2027-01-11");
       // Whole days, and a letter three days on its way: 19 Feb less 14 clear days is 4 Feb; a letter goes out on 1 Feb.
@@ -123,10 +123,10 @@ for (const [engine, there] of ENGINES)
       expect([(await told("selin")).length, (await told("greta")).length]).toEqual([1, 0]);
       // Two letters; the day they are posted stands in the list.
       const people = new Map((await lena!.rows("people")).map((p) => [String(p["id"]), p]));
-      const letters = lettersOf(await list(), people, true);
+      const letters = lettersOf(await list(), people);
       expect(letters.map((l) => String(l.person!["last_name"])).sort()).toEqual(["Allein", "Naumann"]);
       expect((await rowOf("dirk"))["invited_on"] ?? null).toBeNull();
-      await posted(lena!, await rulesOf(lena!), letters, "2027-01-12");
+      await posted(lena!, letters, "2027-01-12");
       expect(String((await rowOf("dirk"))["invited_on"]).slice(0, 10)).toBe("2027-01-12");
       expect(String((await rowOf("petra"))["invited_on"]).slice(0, 10)).toBe("2027-01-11");
       // Pressed again a day later, it changes nothing.
@@ -145,12 +145,11 @@ for (const [engine, there] of ENGINES)
       const [first] = await items();
       expect([await said(lena!.update("agenda_items", String(first!["id"]), { title: "Something else" })), await said(petra!.remove("agenda_items", String(first!["id"])))].includes("taken")).toBe(false);
       const motion = await lena!.save("motions", { meeting_id: meeting, person_id: m["dirk"]!.person["id"], title: "Two benches", text: "For up to 600 euros.", received_on: "2027-02-15", state: "urgent" });
-      const rules = await rulesOf(lena!);
-      const take = (port: StaffPort) => takeMotion(port, rules, motion, { title: "Two benches", text: "For up to 600 euros.", kind: "decision", question: "Shall the club buy two benches?", late: true });
+      const take = (port: StaffPort) => takeMotion(port, motion, { title: "Two benches", text: "For up to 600 euros.", kind: "decision", question: "Shall the club buy two benches?", late: true });
       const got = await take(lena!);
       expect((await take(petra!))["id"]).toBe(got["id"]);
       expect((await items()).map((i) => [num(i["position"]), i["title"]]).at(-1)).toEqual([5, "Two benches"]);
-      expect(await motionsOf(lena!, rules, meeting)).toMatchObject([{ state: "on_agenda" }]);
+      expect(await motionsOf(lena!, meeting)).toMatchObject([{ state: "on_agenda" }]);
     });
 
     it("shows a member the invitation, and neither the list, nor a result, nor the minutes", async () => {
@@ -186,9 +185,9 @@ for (const [engine, there] of ENGINES)
       const fresh = changedSince(await everybody(lena, rules), rules, await list(), "2027-02-19");
       expect(fresh.map((x) => x.what)).toEqual(["joined"]);
       // Both at the door press it.
-      await Promise.all([bringUpToDate(lena, rules, meeting, fresh), bringUpToDate(petra, rules, meeting, fresh)]);
+      await Promise.all([bringUpToDate(lena, meeting, fresh), bringUpToDate(petra, meeting, fresh)]);
       expect((await list()).filter((r) => String(r["member_id"]) === String(m["neu"]!.member["id"]))).toHaveLength(1);
-      await voteByHand(lena, rules, String((await rowOf("sara"))["id"]), true, "Changed to active, the paper was here.");
+      await voteByHand(lena, String((await rowOf("sara"))["id"]), true, "Changed to active, the paper was here.");
       expect(changedSince(await everybody(lena, rules), rules, await list(), "2027-02-19")).toEqual([]);
     });
 
@@ -227,7 +226,7 @@ for (const [engine, there] of ENGINES)
     it("writes a count down once, judges it by the statutes, and keeps a wrong one under the right one", async () => {
       const rules = await rulesOf(lena!);
       const n = await saved();
-      await begin(lena!, rules, (await lena!.row("meetings", meeting))!);
+      await begin(lena!, (await lena!.row("meetings", meeting))!);
       const discharge = await typed("Discharge", n - 2, 1, 1);
       const [one, two] = await Promise.all([writeResult(lena!, rules, discharge), writeResult(petra!, rules, discharge)]);
       expect(one["id"]).toBe(two["id"]);
@@ -260,12 +259,11 @@ for (const [engine, there] of ENGINES)
     });
 
     it("closes the door, writes the minutes, and nobody changes them after they are locked", async () => {
-      const rules = await rulesOf(lena!);
-      await close(lena!, rules, (await lena!.row("meetings", meeting))!);
+      await close(lena!, (await lena!.row("meetings", meeting))!);
       const late = await rowOf("jonas");
       const who = { leader: String(m["petra"]!.person["id"]), writer: String(m["lena"]!.person["id"]) };
-      const sheet = await startMinutes(lena!, rules, meeting, who);
-      expect((await startMinutes(petra!, rules, meeting, who))["id"]).toBe(sheet["id"]);
+      const sheet = await startMinutes(lena!, meeting, who);
+      expect((await startMinutes(petra!, meeting, who))["id"]).toBe(sheet["id"]);
       const e = (await evening(lena!, meeting))!;
       const written: Written = write(w, e, null, who, inForce, traceOf);
       expect(written.parts.map((p) => p.missing)).toEqual([false, false, false, false, true]);
@@ -275,7 +273,7 @@ for (const [engine, there] of ENGINES)
       const full = write(w, e, String(draft["text"]), who, inForce, traceOf);
       expect(full.parts.map((p) => p.missing)).not.toContain(true);
       const text = toText([...full.head, ...full.parts.flatMap((p) => p.blocks), ...full.signs]);
-      expect(await said(lock(lena!, rules, draft, text, "2027-02-19"))).toBe("taken");
+      expect(await said(lock(lena!, draft, text, "2027-02-19"))).toBe("taken");
       expect(await lena!.row("meetings", meeting)).toMatchObject({ state: "signed" });
       const [signed] = await minutesOf(petra!, meeting);
       expect([signed!["state"], signed!["text"]]).toEqual(["signed", text]);
@@ -299,13 +297,12 @@ for (const [engine, there] of ENGINES)
       await co.later(co.now() + 3 * DAY + HOUR);
       lena = await as("secretary");
       petra = await as("board");
-      const rules = await rulesOf(lena);
       const [first] = await minutesOf(lena, meeting);
-      const [x, y] = await Promise.all([nextSheet(lena, rules, first!), nextSheet(petra, rules, first!)]);
+      const [x, y] = await Promise.all([nextSheet(lena, first!), nextSheet(petra, first!)]);
       expect(x["id"]).toBe(y["id"]);
       const who = { leader: idStr(first!["leader_id"]), writer: idStr(first!["writer_id"]) };
       const next = writeNext(w, (await evening(lena, meeting))!, withNote(null, "0", "Item 2: one abstained, not two."), 1, who, "2027-02-22");
-      await lock(lena, rules, x, toText([...next.head, ...next.parts.flatMap((p) => p.blocks), ...next.signs]), "2027-02-22");
+      await lock(lena, x, toText([...next.head, ...next.parts.flatMap((p) => p.blocks), ...next.signs]), "2027-02-22");
       const sheets = await minutesOf(lena, meeting);
       expect([sheets.map((s) => s["state"]), sheets[0]!["text"]]).toEqual([["signed", "signed"], first!["text"]]);
     });

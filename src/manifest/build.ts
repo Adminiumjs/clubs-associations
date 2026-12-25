@@ -14,7 +14,7 @@ import { OUTBOX } from "./outbox.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { MODULES } from "./parts.ts";
 import { PAYMENTS } from "./payments.ts";
-import { unfilled } from "./placeholders.ts";
+import { lookLikeLinks, unfilled } from "./placeholders.ts";
 import { POINTS } from "./points.ts";
 import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
@@ -90,6 +90,8 @@ export function manifestText(): string {
   const text = `${JSON.stringify(manifest, null, 2)}\n`;
   const dead = unfilled({ tables: TABLES, outbox: OUTBOX, templates: [...(manifest["emailTemplates"] as Mails), ...(manifest["textTemplates"] as Mails)] });
   if (dead.length > 0) throw new Error(`these mails would never be sent:\n  ${dead.join("\n  ")}`);
+  const guessed = lookLikeLinks(TABLES);
+  if (guessed.length > 0) throw new Error(`these columns are called like a link and are none:\n  ${guessed.join("\n  ")}`);
   const missing = unwritten();
   if (missing.length > 0) throw new Error(`these labels are not in translations/manifest:\n  ${missing.join("\n  ")}`);
   return text;

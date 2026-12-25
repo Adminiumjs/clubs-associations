@@ -8416,7 +8416,7 @@
             "index": true
           },
           {
-            "ref": "message_id",
+            "ref": "bank_ref",
             "type": "text",
             "maxLength": 35,
             "label": {
@@ -8611,7 +8611,7 @@
             }
           }
         ],
-        "keyField": "message_id",
+        "keyField": "bank_ref",
         "states": {
           "column": "state",
           "initial": "made",
@@ -14406,7 +14406,7 @@
               "id": "s1",
               "fields": [
                 {
-                  "column": "message_id",
+                  "column": "bank_ref",
                   "control": "title",
                   "span": 2
                 },
@@ -16593,7 +16593,7 @@
           ],
           "creatable": [
             "run_id",
-            "message_id",
+            "bank_ref",
             "due_on",
             "creditor_name",
             "creditor_iban",
@@ -20032,7 +20032,7 @@
         "debit_files": {
           "creatable": [
             "run_id",
-            "message_id",
+            "bank_ref",
             "due_on",
             "creditor_name",
             "creditor_iban",
@@ -20043,7 +20043,7 @@
           ],
           "writable": [
             "run_id",
-            "message_id",
+            "bank_ref",
             "due_on",
             "creditor_name",
             "creditor_iban",
@@ -22564,7 +22564,7 @@
           "from": "booked_total"
         },
         "text": {
-          "from": "message_id"
+          "from": "bank_ref"
         }
       }
     },
@@ -26626,7 +26626,7 @@
       "locales": {
         "en-US": {
           "subject": "Debits came back",
-          "preheader": "From file {{file.message_id}}.",
+          "preheader": "From file {{file.bank_ref}}.",
           "blocks": [
             {
               "block": "email.heading",
@@ -26640,7 +26640,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The bank sent debits of the file {{file.message_id}} back. Under \"Bank\" you see which, and what to do next."
+                  "The bank sent debits of the file {{file.bank_ref}} back. Under \"Bank\" you see which, and what to do next."
                 ]
               }
             },
@@ -26651,7 +26651,7 @@
                 "lines": [
                   {
                     "label": "Bank file",
-                    "amount": "{{file.message_id}}"
+                    "amount": "{{file.bank_ref}}"
                   }
                 ]
               }

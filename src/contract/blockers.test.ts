@@ -38,7 +38,7 @@ for (const [engine, there] of ENGINES)
     let tries = 0;
     const fileOf = (bills: Row[], more: Row = {}) => {
       tries += 1;
-      return co.save(tr, "debit_files", { message_id: `F-${String(tries)}`, due_on: "2027-02-15" }, { debit_lines: bills.map((b) => ({ bill_id: b["id"], attempt: tries, mandate_id: b["mandate_id"], end_to_end: `B${String(b["id"])}-${String(tries)}`, ...more })) });
+      return co.save(tr, "debit_files", { bank_ref: `F-${String(tries)}`, due_on: "2027-02-15" }, { debit_lines: bills.map((b) => ({ bill_id: b["id"], attempt: tries, mandate_id: b["mandate_id"], end_to_end: `B${String(b["id"])}-${String(tries)}`, ...more })) });
     };
     const linesOf = async (file: Row) => (await co.rows("debit_lines", tr)).filter((l) => String(l["file_id"]) === String(file["id"]));
     const inBook = async (link: string) => (await co.rows("entries", tr)).filter((e) => e[link] !== null).map((e) => money(e["amount"])).sort();

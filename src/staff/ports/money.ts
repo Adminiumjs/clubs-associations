@@ -233,7 +233,7 @@ export async function makeFiles(port: StaffPort, dueOn: string, bills: readonly 
     });
     // Counted just before: the file of another window may have come in meanwhile.
     const last = num((await port.rows("debit_files", { order: "id.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
-    const values = { message_id: messageId(options.install ?? "1", last + 1), due_on: dueOn, ...(options.run === undefined ? {} : { run_id: options.run }) };
+    const values = { bank_ref: messageId(options.install ?? "1", last + 1), due_on: dueOn, ...(options.run === undefined ? {} : { run_id: options.run }) };
     try {
       files.push(await port.save("debit_files", values, { children: { debit_lines: lines }, clientKey: keyOf("bank-file", dueOn, lines.map((l) => l.end_to_end)) }));
     } catch (error) {
@@ -281,7 +281,7 @@ export async function textOf(port: StaffPort, file: string): Promise<WrittenFile
   const row = (await port.row("debit_files", file))!;
   const lines = await port.rows("debit_lines", { where: [{ column: "file_id", op: "eq", value: file }] });
   return writeFile({
-    messageId: id(row["message_id"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: cleanIban(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
+    messageId: id(row["bank_ref"]), madeAt: id(row["created_at"]), dueOn: day(row["due_on"])!, creditorName: write(id(row["creditor_name"]), 70).text, creditorIban: cleanIban(row["creditor_iban"]), creditorId: id(row["creditor_id"]),
     lines: lines.map((l) => ({ endToEnd: id(l["end_to_end"]), cents: cents(l["amount"]), mandateRef: id(l["mandate_ref"]), signedOn: day(l["signed_on"])!, holder: write(id(l["holder"]), 70).text, iban: cleanIban(l["iban"]), text: write(str(l["text"]) ?? "-", 140).text })),
   }, { count: num(row["count"]) ?? 0, totalCents: cents(row["total"]) });
 }

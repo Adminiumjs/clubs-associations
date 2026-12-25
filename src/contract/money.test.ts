@@ -141,7 +141,7 @@ for (const [engine, there] of ENGINES)
       const files = await murat.rows("debit_files");
       expect(files.map((f) => f["state"]).sort()).toEqual(["made", "withdrawn"]);
       const file = files.find((f) => f["state"] === "made")!;
-      expect(file["message_id"]).not.toBe(mine!["message_id"]);
+      expect(file["bank_ref"]).not.toBe(mine!["bank_ref"]);
       const [one, two] = [await textOf(murat, String(file["id"])), await textOf(await co.portOf("treasurer"), String(file["id"]))];
       if (!one.ok || !two.ok) throw new Error(JSON.stringify([one, two]).slice(0, 600));
       expect(two.xml).toBe(one.xml);
@@ -165,7 +165,7 @@ for (const [engine, there] of ENGINES)
         { day: "2027-02-09", kind: "GUTSCHR. UEBERWEISUNG", text: "Mitgliedsbeitrag", name: "Cem Gul", sum: 70_00 },
         { day: "2027-02-12", kind: "GUTSCHR. UEBERWEISUNG", text: "Beitrag Fay und Gus Jung", name: "Fay Jung", sum: 120_00 },
         { day: "2027-02-12", kind: "GUTSCHR. UEBERWEISUNG", text: "Danke", name: "Bakery Ahorn", sum: 25_00 },
-        { day: "2027-02-15", kind: "SAMMEL-LS-EINZUG", text: `Sammler ${String(file["message_id"])}`, sum: cents(file["total"]), batch: String(file["message_id"]) },
+        { day: "2027-02-15", kind: "SAMMEL-LS-EINZUG", text: `Sammler ${String(file["bank_ref"])}`, sum: cents(file["total"]), batch: String(file["bank_ref"]) },
         back("Dana", "AM04 RUECKGABE MANGELS DECKUNG"), back("Hugo", "AC04 KONTO AUFGELOEST"),
       ]);
       const read = async (port = murat): Promise<{ account: Row; found: Found[] }> => {

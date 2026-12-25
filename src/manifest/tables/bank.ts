@@ -60,7 +60,7 @@ export const DEBIT_FILES: Table = table(
     createdAt,
     running("Number"),
     fk("run_id", "fee_runs", "Run", true),
-    text("message_id", 35, "Name at the bank", { unique: true }),
+    text("bank_ref", 35, "Name at the bank", { unique: true }),
     date("due_on", "Collected on"),
     text("creditor_name", 70, "Account holder", { ...opt, rules: fromSettings("creditor_name") }),
     text("creditor_iban", 34, "Into IBAN", { ...opt, rules: { ...fromSettings("creditor_iban"), personal: false } }),
@@ -74,7 +74,7 @@ export const DEBIT_FILES: Table = table(
     text("fingerprint", 64, "Fingerprint", opt),
     pressKey,
   ],
-  { keyField: "message_id" },
+  { keyField: "bank_ref" },
 );
 export const DEBIT_LINES: Table = table(
   "debit_lines",

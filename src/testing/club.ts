@@ -46,6 +46,8 @@ export interface ClubOptions {
   addOns?: readonly string[];
   /** As it is right after it was installed: no name, no member, no fee. People can sign in, and that is all. */
   bare?: boolean;
+  /** With `bare`: the members' page is switched on all the same. */
+  page?: boolean;
   /** Paid online on the service that is only rehearsed. */
   online?: boolean;
   /** Whom this file needs signed in; everybody when left out. */
@@ -269,6 +271,14 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     return liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, caller.fetcher());
   };
 
+  /** The members' page answers, as once somebody has switched it on. */
+  const openPage = async (): Promise<void> => {
+    ok(await root.put("/api/v1/public-api", { enabled: true }));
+    ok(await root.put("/api/v1/privacy/notice", { businessName: "TSV Ahornfeld", noticeUrl: "https://example.com/privacy" }));
+    const doc = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
+    keys = { ...doc.publicKeys, customer: doc.publishableKey };
+  };
+
   beforeAll(async () => {
     booted = await boot(engine, port, `clb_${file.replaceAll("-", "_")}_${engine}${SUFFIX}`, { CONTRACT_NOW: String(NOW) });
     [clock, setAt] = [NOW, Date.now()];
@@ -295,12 +305,10 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     const people = options.staff ?? EVERYBODY;
     if (options.bare === true) {
       for (const who of people) await hire(who);
+      if (options.page === true) await openPage();
       return void (await later(now() + 31_000));
     }
-    ok(await root.put("/api/v1/public-api", { enabled: true }));
-    ok(await root.put("/api/v1/privacy/notice", { businessName: "TSV Ahornfeld", noticeUrl: "https://example.com/privacy" }));
-    const doc = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
-    keys = { ...doc.publicKeys, customer: doc.publishableKey };
+    await openPage();
     for (const who of people) await hire(who);
 
     at.bank = await make("accounts", { name: "Bank", kind: "bank" });

@@ -118,7 +118,7 @@ export function bankList(world: World): string {
     paid("2027-02-01", "Leon Marek"), line("2027-02-02", "UEBERWEISUNG", "Zurück", "Dora Lang", -50_00), paid("2027-02-03", "Peter Hartmann"), paid("2027-02-04", "Ibrahim Winter"), paid("2027-02-05", "Uwe Zander"), paid("2027-02-08", "Ibrahim Celik"),
     line("2027-02-09", "GUTSCHR. UEBERWEISUNG", "Mitgliedsbeitrag", "Ulla Haas", 120_00), line("2027-02-10", "GUTSCHR. UEBERWEISUNG", "Auszahlung", "Zahlungsdienst", 94_35), paid("2027-02-10", "Nina Tran"),
     line("2027-02-11", "UEBERWEISUNG", "Spiele Januar", "Schiedsrichter Kreis Ahorn", -120_00), paid("2027-02-11", "Walter Fuchs"), line("2027-02-12", "GUTSCHR. UEBERWEISUNG", "Beitrag 2027 Schäfer und Möller", "Eva Schäfer", 192_00),
-    paid("2027-02-12", "Jens Radu"), line("2027-02-15", "SAMMEL-LS-EINZUG", `Sammler ${String(file["message_id"])}`, "", Math.round(Number(file["total"]) * 100), { batch: String(file["message_id"]) }),
+    paid("2027-02-12", "Jens Radu"), line("2027-02-15", "SAMMEL-LS-EINZUG", `Sammler ${String(file["bank_ref"])}`, "", Math.round(Number(file["total"]) * 100), { batch: String(file["bank_ref"]) }),
     line("2027-02-15", "GUTSCHR. UEBERWEISUNG", "Walter, Beitrag", "Walter", 192_00), back("Sven Lüders", "AM04 RUECKGABE MANGELS DECKUNG"), back("Irina Petrov", "AC04 KONTO AUFGELOEST"),
   ].join("\r\n");
 }

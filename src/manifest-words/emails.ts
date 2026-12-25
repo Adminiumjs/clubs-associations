@@ -107,7 +107,7 @@ export const LAYOUTS: Record<string, Layout> = {
   receipt: { marks: { "{N}": "{{receipt.number_seq}}" }, facts: [["receipt", "{N}"], ["day", "{{receipt.issued_on}}"]], link: page("papers", "papers") },
   office_new: { marks: { "{N}": "{{application.number_seq}}" }, facts: [["application", "{N}"]] },
   office_leaving: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
-  office_returned: { marks: { "{FILE}": "{{file.message_id}}" }, facts: [["file", "{FILE}"]] },
+  office_returned: { marks: { "{FILE}": "{{file.bank_ref}}" }, facts: [["file", "{FILE}"]] },
   office_term_ends: { marks: { "{OFFICE}": "{{term.office.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
   run_look: { marks: { ...OF_RUN, "{PAYERS}": "{{run.payers}}", "{SUM}": "{{run.total.money}}" }, facts: [["run", "{RUN}"], ["bills", "{PAYERS}"], ["amount", "{SUM}"], ["collected", "{DAY}"]] },
   // What is wrong may name a member: it stands on the page of the run, and the mail says so.

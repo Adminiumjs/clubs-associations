@@ -35,7 +35,7 @@ const SPECS: Spec[] = [
   page("runs", "Fee runs", "money", "repeat", 2, "fee_runs", [title("title"), f("term"), day("due_on"), sel("state")]),
   page("bills", "Bills", "money", "receipt", 3, "bills", [ref("payer_id"), sel("way"), day("due_on"), sel("state"), wide("cancel_reason")]),
   page("payments", "Payments", "money", "credit-card", 4, "payments", [ref("bill_id"), sumOf("amount"), sel("method"), f("till_receipt"), when("paid_at"), yes("voided")]),
-  page("files", "Bank files", "money", "landmark", 5, "debit_files", [title("message_id"), ref("run_id"), day("due_on"), sel("state")]),
+  page("files", "Bank files", "money", "landmark", 5, "debit_files", [title("bank_ref"), ref("run_id"), day("due_on"), sel("state")]),
   page("gifts", "Gifts", "money", "gift", 6, "donations", [ref("person_id"), day("day"), sumOf("amount"), sel("way"), f("purpose"), sel("state")]),
   page("book", "Cash book", "money", "book-open", 7, "entries", [day("day"), sumOf("amount"), ref("account_id"), ref("category_id"), f("text"), yes("sorted")]),
   page("years", "Book years", "money", "calendar", 8, "book_years", [title("name"), day("from_on"), day("to_on"), sel("state")]),

@@ -134,7 +134,7 @@ describe("from the file to the money", () => {
     const next = (await readyFor(murat, { due: day }))!;
     expect(next.bills).toHaveLength(132);
     const [second] = await makeFiles(murat, day, next.bills, { lead: "Fees 2027", run, install });
-    expect(second!["message_id"]).not.toBe(file!["message_id"]);
+    expect(second!["bank_ref"]).not.toBe(file!["bank_ref"]);
     const text = await textOf(murat, String(second!["id"]));
     expect(text.ok && text.xml !== one.xml).toBe(true);
   });

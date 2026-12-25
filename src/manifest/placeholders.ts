@@ -91,3 +91,17 @@ export function unfilled({ tables, outbox, templates }: Sent): string[] {
   }
   return [...wrong];
 }
+
+/**
+ * Columns that are called like a link and are none: `message_id` as a plain text beside a table `messages`. Adminium guesses a
+ * link from such a name and follows it for a mail about the row; a database that is strict about types then refuses the mail.
+ */
+export function lookLikeLinks(tables: readonly Table[]): string[] {
+  const names = new Set(tables.map((t) => t.ref));
+  const named = (word: string) => [word, `${word}s`, `${word}es`, word.replace(/y$/, "ies"), word.replace(/person$/, "people")].some((n) => names.has(n));
+  return tables.flatMap((t) => t.columns.filter((c) => {
+    if (c.references !== undefined || !c.ref.endsWith("_id")) return false;
+    const words = c.ref.slice(0, -"_id".length).split("_");
+    return words.some((_, i) => named(words.slice(i).join("_")));
+  }).map((c) => `${t.ref}.${c.ref}`));
+}

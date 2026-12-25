@@ -18,7 +18,7 @@ const MONEY_CAME: Where = [{ column: "way", in: ["bank", "online", "cash_counted
 export const ISSUES = [
   entry("entry-of-payment", "payments", "voided", [false], "payment_id", { day: "paid_on", amount: "amount", text: "till_receipt", account_id: "account_id" }),
   entry("entry-of-voided-payment", "payments", "voided", [true], "voided_id", { day: "paid_on", amount: "back", text: "till_receipt", account_id: "account_id" }),
-  entry("entry-of-file", "debit_files", "state", ["booked"], "file_id", { day: "due_on", amount: "booked_total", text: "message_id" }),
+  entry("entry-of-file", "debit_files", "state", ["booked"], "file_id", { day: "due_on", amount: "booked_total", text: "bank_ref" }),
   entry("entry-of-returned-debit", "debit_lines", "state", ["returned"], "line_id", { day: "returned_on", amount: "back", text: "end_to_end" }),
   entry("entry-of-refund", "refunds", "state", ["paid"], "refund_id", { day: "paid_on", amount: "back", text: "reason" }),
   entry("entry-of-online-refund", "money_events", "kind", ["refund", "refund_undone", "dispute_lost"], "event_id", { day: "day", amount: "into_book", text: "ref", account_id: "online_account_id" }),

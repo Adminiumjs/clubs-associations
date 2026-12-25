@@ -203,7 +203,7 @@ for (const [engine, there] of ENGINES)
       expect(Object.keys(seen!).sort()).toEqual(["balance", "can_pay", "due_on", "id", "in_file", "is_paid", "number_seq", "state", "way"]);
       const tr = co.staff.treasurer.caller;
       const now = await co.row("bills", olafs!["id"], tr);
-      ok(await co.save(tr, "debit_files", { message_id: "DOORS-1", due_on: "2027-02-15" }, { debit_lines: [{ bill_id: now["id"], attempt: 1, mandate_id: now["mandate_id"], end_to_end: "DOORS-1-1" }] }), 201);
+      ok(await co.save(tr, "debit_files", { bank_ref: "DOORS-1", due_on: "2027-02-15" }, { debit_lines: [{ bill_id: now["id"], attempt: 1, mandate_id: now["mandate_id"], end_to_end: "DOORS-1-1" }] }), 201);
       const page = await co.visitor("bill", await link("bills", olafs!["id"]));
       const [held] = await page.list(refOf("bill"));
       expect([Number(held!["in_file"]), Number(held!["can_pay"])]).toEqual([1, 0]);

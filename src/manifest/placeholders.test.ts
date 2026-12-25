@@ -5,7 +5,7 @@ import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
 import { l } from "./labels.ts";
 import { OUTBOX } from "./outbox.ts";
-import { unfilled } from "./placeholders.ts";
+import { lookLikeLinks, unfilled } from "./placeholders.ts";
 import { TABLES } from "./tables.ts";
 
 const about = (key: string, words: unknown) => unfilled({ tables: TABLES, outbox: OUTBOX, templates: [{ key, locales: { "en-US": words } }] });
@@ -39,5 +39,10 @@ describe("the names in a mail", () => {
   });
   it("behind which a paragraph hangs are looked up too", () => {
     expect(about("clubs-training-cancelled", { blocks: [{ block: "email.text", data: { paras: ["x"], onlyWith: "training.reason" } }] })).toHaveLength(1);
+  });
+  it("follow no column that is only called like a link", () => {
+    const [first, ...rest] = TABLES;
+    expect(lookLikeLinks(TABLES)).toEqual([]);
+    expect(lookLikeLinks([{ ...first!, columns: [...first!.columns, { ref: "last_message_id", type: "text", label: { "en-US": "Name" } }] }, ...rest])).toEqual([`${first!.ref}.last_message_id`]);
   });
 });

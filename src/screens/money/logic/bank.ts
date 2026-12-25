@@ -71,7 +71,7 @@ export async function known(port: StaffPort): Promise<Known> {
       dueOn: day(b["due_on"])!, inFile: yes(b["in_file"]) || (num(b["in_file"]) ?? 0) > 0,
     })),
     files: files.map((f) => ({
-      id: id(f["id"]), messageId: id(f["message_id"]), dueOn: day(f["due_on"])!, state: f["state"] as SentFile["state"],
+      id: id(f["id"]), messageId: id(f["bank_ref"]), dueOn: day(f["due_on"])!, state: f["state"] as SentFile["state"],
       lines: (linesOf.get(id(f["id"])) ?? []).map((l) => ({ id: id(l["id"]), endToEnd: id(l["end_to_end"]), mandateRef: str(l["mandate_ref"]) ?? "", iban: str(l["iban"]) ?? "", holder: str(l["holder"]) ?? "", cents: cents(l["amount"]), state: l["state"] as SentFile["state"] })),
     })),
   };

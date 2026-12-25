@@ -13,12 +13,17 @@ import { clubOn, ok, until, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const OPEN = /\{\{|\}\}|\bundefined\b|\bnull\b|\[object/;
-/** Its button is a proof of its own, made for a parent who was just named: `member` sends it. */
-const ELSEWHERE = new Set(["confirm_parent"]);
+/**
+ * `confirm_parent`: its button is a proof of its own, made for a parent who was just named, and `member` sends it.
+ * `helpers_wanted` goes only to whoever agreed to it, and is switched off until a member can.
+ */
+const ELSEWHERE = new Set(["confirm_parent", "helpers_wanted"]);
+/** The day a mail waits for, by the table it is about. */
+const DAY_OF: Record<string, string> = { proofs: "remind_on", guardian_links: "warn_on", office_terms: "warn_on" };
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
-    const co = clubOn(engine, "mails", { bare: true, staff: [] });
+    const co = clubOn(engine, "mails", { bare: true, page: true, staff: [] });
     const all = new Map<string, Row[]>();
     const byId = (ref: string, id: unknown): Row | undefined => all.get(ref)!.find((r) => String(r["id"]) === String(id));
     /** Whom a message about this row goes to. */
@@ -40,6 +45,12 @@ for (const [engine, there] of ENGINES)
         return reply !== null && ["succeeded", "failed"].includes(ok(reply).data.status) ? ok(reply).data : undefined;
       }, "the sample to be added", 600_000, 1_000);
       expect(job.lastError ?? null).toBeNull();
+      // Until the sample has a gift of its own.
+      if ((await co.rows("donations")).length === 0) {
+        const [donor] = await co.rows("people");
+        const gift = await co.make("donations", { person_id: donor!["id"], day: "2027-01-08", amount: "200.00" });
+        ok(await co.save(co.root, "receipts", { person_id: donor!["id"], name: "Dora Lang", address: "Ahornfeld", form: "letter" }, { receipt_lines: [{ donation_id: gift["id"] }] }), 201);
+      }
       for (const ref of new Set(Object.values(ABOUT).map(([, table]) => table as string))) all.set(ref, await co.rows(ref));
       // Adminium sends nothing to an address kept for examples, and a private link only to the address its owner has on file.
       await co.set("settings", (await co.rows("settings"))[0]!["id"], { mails_on: true, email: co.mailbox("club"), board_email: co.mailbox("board"), office_email: co.mailbox("office"), treasurer_email: co.mailbox("money") });
@@ -48,6 +59,7 @@ for (const [engine, there] of ENGINES)
     it("leaves no word open in any of them", async () => {
       const sent: { id: string; kind: string }[] = [];
       const moved = new Set<string>();
+      const yesterday = co.iso(co.now() - 86_400_000).slice(0, 10);
       for (const { kind } of MAIL_KINDS.filter((k) => !ELSEWHERE.has(k.kind))) {
         const producer = OUTBOX.producers.find((p) => p.kind === kind)!;
         const [, table] = Object.values(ABOUT).find(([column]) => column === producer.link)!;
@@ -57,12 +69,17 @@ for (const [engine, there] of ENGINES)
           const person = reader(table, row) ?? String(all.get("people")![0]!["id"]);
           if (!moved.has(person)) await co.set("people", person, { email: co.mailbox(`p${person}`) });
           moved.add(person);
-          sent.push({ kind, id: String((await co.make("messages", { kind, state: "queued", person_id: person, [producer.link]: row["id"], language: "en-US" }))["id"]) });
+          const waits = DAY_OF[table];
+          if (waits !== undefined) await co.set(table, row["id"], { [waits]: yesterday });
+          sent.push({ kind, id: String((await co.make("messages", { kind, state: "queued", person_id: person, [producer.link]: row["id"], language: "en-US", due_at: co.iso(co.now() - 60_000) }))["id"]) });
         }
       }
       const ids = new Set(sent.map((m) => m.id));
       const mine = async () => (await co.rows("messages")).filter((m) => ids.has(String(m["id"])));
-      await co.until(async () => ((await mine()).every((m) => m["state"] !== "queued") ? true : null), "every mail to go", 280_000, 3_000);
+      // Adminium sends fifty a minute; what is still waiting after that is named below, with its reason.
+      const on = (m: Row) => ["queued", "sending"].includes(String(m["state"]));
+      await co.until(async () => ((await mine()).some(on) ? null : true), "every mail to go", 400_000, 3_000).catch(() => undefined);
+      if ((await mine()).some((m) => m["state"] === "failed")) console.warn(engine, co.server().log().split("\n").filter((line) => line.includes("could not be prepared")).slice(0, 3).join("\n").slice(0, 4000));
       expect((await mine()).filter((m) => m["state"] !== "sent").map((m) => `${String(m["kind"])}: ${String(m["state"])}, ${str(m["error"]) ?? str(m["skip_reason"]) ?? ""}`)).toEqual([]);
       const kinds = new Set(sent.map((m) => m.kind));
       expect(MAIL_KINDS.map((k) => k.kind).filter((k) => !ELSEWHERE.has(k) && !kinds.has(k)), "a kind with no row in the sample").toEqual([]);
@@ -84,20 +101,21 @@ for (const [engine, there] of ENGINES)
       await co.set("trainings", training["id"], { state: "cancelled", why: "The hall is closed" });
       expect((await mails("kim", /No training/)).text).toMatch(/The training of Herons on /);
 
-      const parent = await co.make("people", { first_name: "Pat", last_name: "Heron", email: co.mailbox("pat") });
+      const parent = await co.make("people", { first_name: "Pat", last_name: "Heron", email: co.mailbox("pat"), sign_in_email: co.mailbox("pat") });
       const tie = await co.make("guardian_links", { guardian_id: parent["id"], person_id: kim["id"], warn_on: today });
-      await co.set("guardian_links", tie["id"], { state: "active" });
-      expect((await mails("kim", /of age soon/)).text).toMatch(/From (Feb(ruary)? 10, 2027|10 Feb(ruary)? 2027|2027-02-10)/);
+      ok(await (await co.member(co.mailbox("pat"))).ask("POST", `guardians/${String(tie["id"])}/prove`, {}));
+      await co.set("guardian_links", tie["id"], { office_confirmed_at: co.iso(co.now()), state: "active" });
+      expect((await mails("kim", /of age soon/)).text).toMatch(/From [^.\n]*(February 10|10 February)/);
 
       const office = await co.make("offices", { name: "Keeper of the boats" });
       await co.make("office_terms", { office_id: office["id"], person_id: parent["id"], from_on: "2025-01-01", to_on: "2027-04-01", warn_on: today });
       expect((await mails("board", /Keeper of the boats/)).subject).toBe("A term of office ends: Keeper of the boats");
 
-      const bill = all.get("bills")!.find((b) => idOf(b["mandate_id"]) !== null)!;
-      const mandate = byId("mandates", bill["mandate_id"])!;
-      const payer = String(bill["payer_id"]);
-      await co.set("people", payer, { email: co.mailbox("payer") });
-      await co.make("messages", { kind: "notice", state: "queued", person_id: payer, bill_id: bill["id"], language: "en-US" });
-      expect((await mails("payer", /We collect/)).text).toContain(String(mandate["reference"]));
+      const mandate = await co.mandate(parent);
+      const run = await co.make("fee_runs", { title: "Boats", term: "2027", due_on: "2027-03-01", file_from: "2027-02-15", file_until: "2027-02-25", payers_wanted: 1, wanted: "25.00" });
+      const part = await co.make("fee_run_parts", { run_id: run["id"], part_no: 1 });
+      const bill = await co.make("bills", { part_id: part["id"], payer_id: parent["id"], way: "debit", due_on: "2027-03-01" }, { dues: [{ member_id: member["id"], text: "Boats", amount: "25.00" }] });
+      await co.make("messages", { kind: "notice", state: "queued", person_id: parent["id"], bill_id: bill["id"], language: "en-US" });
+      expect((await mails("pat", /We collect/)).text).toContain(String(mandate["reference"]));
     }, 600_000);
   });

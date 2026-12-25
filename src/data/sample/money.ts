@@ -127,7 +127,7 @@ export function moneyLinks(s: Sample): void {
 }
 function file(s: Sample, no: number, due: string, made: string, lines: readonly { name: string; cents: number }[]): void {
   const label = `file:${String(no)}`;
-  s.add("debit_files", { number_seq: no, run_id: link("run:2027"), message_id: `TSV-2027-${String(no)}`, due_on: due, creditor_name: "TSV Ahornfeld 1921 e.V.", creditor_iban: madeUpIban(815), creditor_id: TEST_CREDITOR, state: "booked", created_at: made }, label);
+  s.add("debit_files", { number_seq: no, run_id: link("run:2027"), bank_ref: `TSV-2027-${String(no)}`, due_on: due, creditor_name: "TSV Ahornfeld 1921 e.V.", creditor_iban: madeUpIban(815), creditor_id: TEST_CREDITOR, state: "booked", created_at: made }, label);
   for (const l of lines) s.add("debit_lines", { file_id: link(label), bill_id: link(billOf(l.name)), attempt: 1, mandate_id: s.of(billOf(l.name))["mandate_id"], amount: euros(l.cents), end_to_end: `TSV-2027-${String(s.of(billOf(l.name))["number_seq"])}-1`, text: `Beitrag 2027, ${l.name}`.slice(0, 140), state: "booked", created_at: made }, debitOf(l.name));
 }
 /** The bank's list until 24 February, every line at its place, and the one who paid by card. */

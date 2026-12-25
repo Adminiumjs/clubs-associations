@@ -6,7 +6,7 @@ import { yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import type { World } from "../../data/world.ts";
 import type { StaffPort } from "../../staff/port.ts";
-import { agendaOf, Already, bringUpToDate, callOff, changedSince, close, correct, dropItem, evening, everybody, finish, inForce, invite, lettersOf, lock, minutesOf, missingIn, motionsOf, move, nextSheet, planOf, posted, putInOrder, rulesOf, saveItem, sendPress, startMinutes, takeMotion, TooMany, traceOf, voteByHand, votesNow, writeResult, type Rules, type Typed } from "../../staff/ports/meetings.ts";
+import { agendaOf, Already, bringUpToDate, callOff, changedSince, close, correct, dropItem, evening, everybody, finish, inForce, invite, lettersOf, lock, minutesOf, missingIn, motionsOf, move, nextSheet, planOf, posted, proofsOf, putInOrder, rulesOf, saveItem, sendPress, startMinutes, takeMotion, TooMany, traceOf, voteByHand, votesNow, writeResult, type Rules, type Typed } from "../../staff/ports/meetings.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { comes, gives, leaves, seatOf, type Seat } from "./logic/door.ts";
 
@@ -97,6 +97,14 @@ describe("calling it", () => {
     expect(lettersOf(await listOf(), people, rules.full).map((l) => l.person?.["id"])).toEqual([letters[0]!.person!["id"]]);
     expect(lettersOf(await listOf(), people, rules.full, true)).toHaveLength(letters.length);
   }, 30_000);
+  it("says a mail is sent once the mail server has taken it, and that it failed when it came back", async () => {
+    const mail = (id: number, person_id: number, more: Row) => world.rows.get("messages")!.push({ id, kind: "invitation", meeting_id: meeting["id"], person_id, state: "sent", sent_at: "2027-03-01T09:00:00.000Z", ...more });
+    mail(99_001, 1, { accepted_at: null });
+    mail(99_002, 2, { accepted_at: "2027-03-01T09:00:04.000Z" });
+    mail(99_003, 3, { accepted_at: null, state: "failed" });
+    const proofs = await proofsOf(lena, String(meeting["id"]));
+    expect(["1", "2", "3"].map((id) => [proofs.get(id)!.state, proofs.get(id)!.at])).toEqual([["waiting", null], ["sent", "2027-03-01T09:00:04.000Z"], ["failed", null]]);
+  });
   it("tells everybody again when the day moves, and why it is called off", async () => {
     await invite(lena, String(meeting["id"]));
     const people = new Map((await lena.rows("people")).map((p) => [String(p["id"]), p]));

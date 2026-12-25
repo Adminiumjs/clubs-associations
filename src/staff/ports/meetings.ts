@@ -209,8 +209,10 @@ export async function proofsOf(port: StaffPort, meeting: string): Promise<Map<st
   for (const m of await port.rows("messages", { where: [is("meeting_id", meeting), is("kind", "invitation")] })) {
     const who = idOf(m["person_id"]);
     if (who === null) continue;
-    const state: MailState = m["state"] === "sent" ? "sent" : m["state"] === "failed" || m["state"] === "skipped" ? "failed" : "waiting";
-    if (out.get(who)?.state !== "sent") out.set(who, { state, at: str(m["sent_at"]) });
+    // "Sent" is said once the mail server has taken it, which is a moment after Adminium has handed it over.
+    const taken = str("accepted_at" in m ? m["accepted_at"] : m["sent_at"]);
+    const state: MailState = m["state"] === "sent" ? (taken === null ? "waiting" : "sent") : m["state"] === "failed" || m["state"] === "skipped" ? "failed" : "waiting";
+    if (out.get(who)?.state !== "sent") out.set(who, { state, at: taken });
   }
   return out;
 }

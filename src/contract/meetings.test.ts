@@ -40,7 +40,8 @@ for (const [engine, there] of ENGINES)
     let [lena, petra]: StaffPort[] = [];
     let meeting = "";
     let office: Row = {};
-    let before = 0;
+    /** The mails about the meeting in the post box of one of them. */
+    const told = async (who: string) => (await co.mails(co.mailbox(who))).filter((x) => x.subject.includes("General meeting 2027"));
     const items = () => agendaOf(lena!, meeting);
     const item = async (title: string): Promise<Row> => (await items()).find((i) => i["title"] === title)!;
     const list = () => lena!.rows("meeting_people", is("meeting_id", meeting));
@@ -76,7 +77,6 @@ for (const [engine, there] of ENGINES)
         ok(await mother.ask("POST", `guardians/${String(tie["id"])}/prove`, {}));
         await checkGuardian(lena, (await lena.row("guardian_links", String(tie["id"])))!);
       }
-      before = (await co.mails(co.mailbox("selin"))).length;
     });
 
     it("calls nobody before the board has said who votes, and never too late", async () => {
@@ -119,7 +119,8 @@ for (const [engine, there] of ENGINES)
       // One mail to a mother of two, none to somebody who is gone by then.
       const mailed = await co.until(async () => { const p = await proofsOf(lena!, meeting); return p.size === 8 && [...p.values()].every((x) => x.state === "sent" && x.at !== null) ? p : null; }, "eight invitations are sent", 120_000, 1_000);
       expect([...mailed.keys()].sort()).toEqual(["petra", "lena", "nils", "karim", "selin", "hermann", "sara", "jonas"].map((k) => String(m[k]!.person["id"])).sort());
-      expect([(await co.mails(co.mailbox("selin"))).length - before, (await co.mails(co.mailbox("greta"))).length]).toEqual([1, 0]);
+      // What the list says is so: whoever reads "sent" there finds the mail in the post box.
+      expect([(await told("selin")).length, (await told("greta")).length]).toEqual([1, 0]);
       // Two letters; the day they are posted stands in the list.
       const people = new Map((await lena!.rows("people")).map((p) => [String(p["id"]), p]));
       const letters = lettersOf(await list(), people, true);
@@ -135,7 +136,7 @@ for (const [engine, there] of ENGINES)
 
     it("tells them again when the place moves, and prints the letters once more", async () => {
       await move(lena!, await rulesOf(lena!), (await lena!.row("meetings", meeting))!, { place: "School hall" });
-      await co.until(async () => (await co.mails(co.mailbox("selin"))).length - before === 2 || null, "the mother is told of the new place", 120_000, 1_000);
+      await co.until(async () => (await told("selin")).length === 2 || null, "the mother is told of the new place", 120_000, 1_000);
       const dirk = await rowOf("dirk");
       expect([str(dirk["posted_on"]), String(dirk["invited_on"]).slice(0, 10)]).toEqual([null, "2027-01-12"]);
     });

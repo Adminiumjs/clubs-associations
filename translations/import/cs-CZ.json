@@ -1,1 +1,556 @@
-{}
+{
+  "import.title": "Načíst vaše členy",
+  "import.name": "Import",
+  "import.lead": "Jeden seznam, pro každého člena jeden řádek. Vezměte ho tak, jak ho vypíše váš starý program, nebo jak si ho vedete sami.",
+  "import.field.number": "Členské číslo",
+  "import.field.first": "Jméno",
+  "import.field.last": "Příjmení",
+  "import.field.name": "Celé jméno",
+  "import.field.born": "Datum narození",
+  "import.field.gender": "Pohlaví",
+  "import.field.email": "E-mailová adresa",
+  "import.field.phone": "Telefon",
+  "import.field.street": "Ulice",
+  "import.field.house": "Číslo domu",
+  "import.field.zip": "PSČ",
+  "import.field.town": "Obec",
+  "import.field.country": "Země",
+  "import.field.kind": "Druh členství",
+  "import.field.joined": "Členství od",
+  "import.field.left": "Členství do",
+  "import.field.household": "Domácnost",
+  "import.field.payer": "Plátce",
+  "import.field.department": "Oddíl",
+  "import.field.fee": "Příspěvek",
+  "import.field.proof": "Důvod slevy",
+  "import.field.proofUntil": "Sleva do",
+  "import.field.iban": "IBAN",
+  "import.field.holder": "Majitel účtu",
+  "import.field.reference": "Označení mandátu",
+  "import.field.signed": "Mandát podepsán dne",
+  "import.field.used": "Poslední inkaso dne",
+  "import.field.balance": "Nezaplacená částka",
+  "import.empty.say": "Začínáte z papíru? Vezměte si prázdný seznam a vyplňte ho.",
+  "import.empty.do": "Stáhnout prázdný seznam",
+  "import.empty.file": "členové",
+  "import.pasted": "Zkopírované buňky",
+  "import.take.title": "Sem vložte svůj seznam",
+  "import.take.say": "Soubor z Excelu (.xlsx) nebo soubor CSV. První řádek říká, co je ve kterém sloupci.",
+  "import.take.choose": "Vybrat soubor",
+  "import.take.paste": "Raději vložit buňky",
+  "import.take.cells": "Buňky z vaší tabulky",
+  "import.take.cellsHint": "Zkopírujte je i s nadpisy a vložte je sem.",
+  "import.take.read": "Přečíst",
+  "import.take.stays": "Soubor se čte tady ve vašem prohlížeči a neuchovává se. Dokud neřeknete, nic se neuloží a nikdo nedostane e-mail.",
+  "import.take.back": "Zpět na seznam",
+  "import.no.empty": "V tomto seznamu nejsou žádní členové.",
+  "import.no.emptyDo": "Potřebuje řádek s nadpisy a pod ním aspoň jeden další řádek.",
+  "import.no.no_heads": "Nenašly se žádné nadpisy sloupců.",
+  "import.no.no_headsDo": "První řádek má říkat, co je ve kterém sloupci, například „Příjmení“ a „Datum narození“.",
+  "import.no.too_large": "Tento soubor je příliš velký.",
+  "import.no.too_largeDo": "Nechte v něm jen list se členy, nebo ho uložte jako CSV.",
+  "import.no.too_many": "Počet řádků v seznamu může být nejvýš {n}.",
+  "import.no.too_manyDo": "Rozdělte ho do dvou souborů a načtěte je jeden po druhém.",
+  "import.no.old_excel": "Toto je starý soubor Excelu (.xls).",
+  "import.no.old_excelDo": "Otevřete ho a uložte jako .xlsx nebo CSV.",
+  "import.no.not_a_list": "Toto není seznam.",
+  "import.no.not_a_listDo": "Vezměte soubor Excelu (.xlsx) nebo soubor CSV.",
+  "import.no.broken": "Tento soubor nejde přečíst.",
+  "import.no.brokenDo": "Otevřete ho ve svém tabulkovém programu, znovu ho uložte a vezměte ten nový.",
+  "import.file.title": "Soubor",
+  "import.file.another": "Jiný soubor",
+  "import.file.rows": {
+    "one": "{n} řádek",
+    "few": "{n} řádky, pro každého člena jeden",
+    "other": "{n} řádků, pro každého člena jeden"
+  },
+  "import.col.title": "Sloupce",
+  "import.col.all": {
+    "one": "{n} rozpoznaný",
+    "few": "rozpoznané všechny {n}",
+    "other": "rozpoznáno všech {n}"
+  },
+  "import.col.some": "převzato {n} z {of}",
+  "import.col.noHead": "Sloupec {n}",
+  "import.col.pick": "Co je ve sloupci „{c}“?",
+  "import.col.none": "Nepřevezme se",
+  "import.col.change": "Změnit",
+  "import.col.changeWho": "Změnit „{c}“",
+  "import.col.keepWho": "Nechat „{c}“, jak je",
+  "import.col.fewer": "Zobrazit méně",
+  "import.col.more": {
+    "one": "Zobrazit ještě jeden",
+    "few": "Zobrazit ještě {n}",
+    "other": "Zobrazit ještě {n}"
+  },
+  "import.col.empty": {
+    "one": "Ještě {n} sloupec je prázdný.",
+    "few": "Ještě {n} sloupce jsou prázdné.",
+    "other": "Ještě {n} sloupců je prázdných."
+  },
+  "import.col.health": {
+    "one": "Vynechaný sloupec: {list}",
+    "few": "Vynechané sloupce: {list}",
+    "other": "Vynechané sloupce: {list}"
+  },
+  "import.col.healthSub": "Týká se to něčího zdraví. V seznamu členů spolku to nemá místo a převzít to nejde.",
+  "import.check.title": "Kontrola",
+  "import.check.first": "nejdřív chyby",
+  "import.check.none": "Není co opravovat.",
+  "import.check.fewer": "Zobrazit méně",
+  "import.check.more": {
+    "one": "Zobrazit ještě {n}",
+    "few": "Zobrazit ještě {n}",
+    "other": "Zobrazit ještě {n}"
+  },
+  "import.check.all": "Přijmout všechny návrhy ({n})",
+  "import.check.show": "Zobrazit všechny ({n})",
+  "import.check.hide": "Skrýt",
+  "import.check.rest": {
+    "one": "a {n} další",
+    "few": "a {n} další",
+    "other": "a {n} dalších"
+  },
+  "import.lines": "Řádek v souboru",
+  "import.noName": "(beze jména)",
+  "import.rows": {
+    "one": "{n} řádek",
+    "few": "{n} řádky",
+    "other": "{n} řádků"
+  },
+  "import.cell.empty": "{f}: prázdné",
+  "import.cell.is": "{f}: „{c}“",
+  "import.f.no_name": {
+    "one": "Chybí příjmení. Tento řádek nejde přečíst a vynechá se.",
+    "few": "Chybí příjmení. Tyto řádky nejde přečíst a vynechají se.",
+    "other": "Chybí příjmení. Tyto řádky nejde přečíst a vynechají se."
+  },
+  "import.f.bad_born": {
+    "one": "Takový den neexistuje. Řádek se vynechá.",
+    "few": "Tato data narození v kalendáři nejsou. Řádky se vynechají.",
+    "other": "Tato data narození v kalendáři nejsou. Řádky se vynechají."
+  },
+  "import.f.twice": "Stejný člověk je i na řádku {who}.",
+  "import.f.twiceMany": {
+    "one": "{n} člověk je na seznamu dvakrát.",
+    "few": "{n} lidé jsou na seznamu dvakrát.",
+    "other": "{n} lidí je na seznamu dvakrát."
+  },
+  "import.f.maybe_here": {
+    "one": "Někdo toho jména už tu je a datum narození, které by je odlišilo, chybí.",
+    "few": "Lidé těchto jmen už tu jsou a datum narození, které by je odlišilo, chybí.",
+    "other": "Lidé těchto jmen už tu jsou a datum narození, které by je odlišilo, chybí."
+  },
+  "import.f.no_joined": {
+    "one": "Neví se odkdy. Příspěvek ten den potřebuje.",
+    "few": "Chybí den vstupu. Příspěvek ho potřebuje.",
+    "other": "Chybí den vstupu. Příspěvek ho potřebuje."
+  },
+  "import.f.bad_left": {
+    "one": "Takový poslední den neexistuje. Členství trvá.",
+    "few": "Tyto poslední dny v kalendáři nejsou. Členství trvají.",
+    "other": "Tyto poslední dny v kalendáři nejsou. Členství trvají."
+  },
+  "import.f.too_long": {
+    "one": "Na své místo příliš dlouhé. Konec se uřízne.",
+    "few": "Na svá místa příliš dlouhé. Konce se uříznou.",
+    "other": "Na svá místa příliš dlouhé. Konce se uříznou."
+  },
+  "import.f.bad_mail": {
+    "one": "Toto není e-mailová adresa. Vynechá se.",
+    "few": "Toto nejsou e-mailové adresy. Vynechají se.",
+    "other": "Toto nejsou e-mailové adresy. Vynechají se."
+  },
+  "import.f.mail_shared": {
+    "one": "Jedna e-mailová adresa pro {n} člověka. Přihlašuje se s ní {who}.",
+    "few": "Jedna e-mailová adresa pro {n} lidi. Přihlašuje se s ní {who}, ostatní jsou v seznamu.",
+    "other": "Jedna e-mailová adresa pro {n} lidí. Přihlašuje se s ní {who}, ostatní jsou v seznamu."
+  },
+  "import.f.mail_sharedMany": {
+    "one": "{n} e-mailová adresa je společná. Přihlašuje se s ní plátce, ostatní jsou v seznamu.",
+    "few": "{n} e-mailové adresy jsou společné. V každé domácnosti se s ní přihlašuje plátce, ostatní jsou v seznamu.",
+    "other": "{n} e-mailových adres je společných. V každé domácnosti se s ní přihlašuje plátce, ostatní jsou v seznamu."
+  },
+  "import.f.mail_taken": {
+    "one": "S touto adresou se tu už někdo přihlašuje. Zůstane jen pro posílání zpráv.",
+    "few": "S těmito adresami se tu už lidé přihlašují. Zůstanou jen pro posílání zpráv.",
+    "other": "S těmito adresami se tu už lidé přihlašují. Zůstanou jen pro posílání zpráv."
+  },
+  "import.f.bad_number": {
+    "one": "Toto není členské číslo. Přidělí se nové.",
+    "few": "Toto nejsou členská čísla. Přidělí se nová.",
+    "other": "Toto nejsou členská čísla. Přidělí se nová."
+  },
+  "import.f.number_twice": {
+    "one": "Toto číslo má na seznamu i někdo jiný. Přidělí se nové.",
+    "few": "Tato čísla mají na seznamu i jiní. Přidělí se nová.",
+    "other": "Tato čísla mají na seznamu i jiní. Přidělí se nová."
+  },
+  "import.f.number_taken": {
+    "one": "Toto číslo už tu někdo má. Přidělí se nové.",
+    "few": "Tato čísla už jsou obsazená. Přidělí se nová.",
+    "other": "Tato čísla už jsou obsazená. Přidělí se nová."
+  },
+  "import.f.new_department": {
+    "one": "Takový oddíl tu ještě není.",
+    "few": "Takový oddíl tu ještě není. Jsou v něm {n} lidé.",
+    "other": "Takový oddíl tu ještě není. Je v něm {n} lidí."
+  },
+  "import.f.new_kind": {
+    "one": "Takový druh členství tu ještě není.",
+    "few": "Takový druh členství tu ještě není. Mají ho {n} lidé.",
+    "other": "Takový druh členství tu ještě není. Má ho {n} lidí."
+  },
+  "import.f.home_no_payer": {
+    "one": "V této domácnosti není označený plátce.",
+    "few": "V těchto domácnostech není označený plátce.",
+    "other": "V těchto domácnostech není označený plátce."
+  },
+  "import.f.child_alone": {
+    "one": "Dítě nemůže platit samo za sebe. Dokud nemá plátce, nejde vytvořit výzvu k platbě.",
+    "few": "Děti nemůžou platit samy za sebe. Dokud nemají plátce, nejde vytvořit výzvu k platbě.",
+    "other": "Děti nemůžou platit samy za sebe. Dokud nemají plátce, nejde vytvořit výzvu k platbě."
+  },
+  "import.f.payer_unknown": {
+    "one": "Tento plátce na seznamu není.",
+    "few": "Tito plátci na seznamu nejsou.",
+    "other": "Tito plátci na seznamu nejsou."
+  },
+  "import.f.two_payers": {
+    "one": "Tato domácnost má víc plátců.",
+    "few": "Tyto domácnosti mají víc plátců.",
+    "other": "Tyto domácnosti mají víc plátců."
+  },
+  "import.f.split_home": {
+    "one": "{n} rodina má toto jméno.",
+    "few": "{n} rodiny mají toto jméno, na různých adresách.",
+    "other": "{n} rodin má toto jméno, na různých adresách."
+  },
+  "import.f.split_homeMany": "Některé rodiny mají stejné jméno, na různých adresách.",
+  "import.f.bad_fee": {
+    "one": "Tady má být částka.",
+    "few": "Tady mají být částky.",
+    "other": "Tady mají být částky."
+  },
+  "import.f.free": {
+    "one": "Podle seznamu tento člověk nic neplatí.",
+    "few": "Podle seznamu tito lidé nic neplatí.",
+    "other": "Podle seznamu tito lidé nic neplatí."
+  },
+  "import.f.proof_health": {
+    "one": "Důvod nižšího příspěvku se týká zdraví. Nepřevezme se.",
+    "few": "Důvody nižších příspěvků se týkají zdraví. Nepřevezmou se.",
+    "other": "Důvody nižších příspěvků se týkají zdraví. Nepřevezmou se."
+  },
+  "import.f.proof_ended": {
+    "one": "Nižší příspěvek skončil. Do předložení nového dokladu se platí plný.",
+    "few": "Nižší příspěvky skončily. Do předložení nového dokladu se platí plné.",
+    "other": "Nižší příspěvky skončily. Do předložení nového dokladu se platí plné."
+  },
+  "import.f.bad_iban": {
+    "one": "Toto číslo účtu nemůže být správné. Než budete mít to pravé, platí se převodem.",
+    "few": "Tato čísla účtů nemůžou být správná. Než budete mít ta pravá, platí se převodem.",
+    "other": "Tato čísla účtů nemůžou být správná. Než budete mít ta pravá, platí se převodem."
+  },
+  "import.f.iban_country": {
+    "one": "Z účtu v této zemi nejde strhávat inkasem. Platí se převodem.",
+    "few": "Z účtů v těchto zemích nejde strhávat inkasem. Platí se převodem.",
+    "other": "Z účtů v těchto zemích nejde strhávat inkasem. Platí se převodem."
+  },
+  "import.f.two_accounts": "Dva účty pro jednoho plátce. Použije se ten, který končí na {who}.",
+  "import.f.two_accountsMany": "Plátci se dvěma účty. Použije se plátcův vlastní.",
+  "import.f.mandate_old": {
+    "one": "Naposledy použitý v tento den. Po třech letech bez použití mandát končí, proto se platí převodem, dokud nebude podepsaný nový.",
+    "few": "Tyto mandáty se tři roky nepoužily a skončily. Platí se převodem, dokud nebudou podepsané nové.",
+    "other": "Tyto mandáty se tři roky nepoužily a skončily. Platí se převodem, dokud nebudou podepsané nové."
+  },
+  "import.f.bad_reference": {
+    "one": "Toto označení už je obsazené, nebo by ho banka odmítla. Vytvoří se nové.",
+    "few": "Tato označení už jsou obsazená, nebo by je banka odmítla. Vytvoří se nová.",
+    "other": "Tato označení už jsou obsazená, nebo by je banka odmítla. Vytvoří se nová."
+  },
+  "import.f.bad_balance": {
+    "one": "Tady má být částka. Jako nezaplacené se nic nezapíše.",
+    "few": "Tady mají být částky. Jako nezaplacené se nic nezapíše.",
+    "other": "Tady mají být částky. Jako nezaplacené se nic nezapíše."
+  },
+  "import.f.credit": {
+    "one": "Tuto částku dluží spolek tomuto člověku. První výzva k platbě to neumí zahrnout.",
+    "few": "Těmto lidem spolek něco dluží. První výzva k platbě to neumí zahrnout.",
+    "other": "Těmto lidem spolek něco dluží. První výzva k platbě to neumí zahrnout."
+  },
+  "import.way.noBirthday": "Načíst bez data narození",
+  "import.way.another": "Je to někdo jiný",
+  "import.way.addPayer": "Přidat jako plátce",
+  "import.way.noLess": "Bez nižšího příspěvku",
+  "import.way.without": "Souhlasí",
+  "import.way.merge": "Spojit do jednoho člověka",
+  "import.way.both": "Jsou to dva lidé",
+  "import.way.same": "Je to stejný člověk",
+  "import.way.new": "Souhlasí",
+  "import.way.year": "Od začátku tohoto roku",
+  "import.way.today": "Od dneška",
+  "import.way.stays": "Souhlasí",
+  "import.way.cut": "Souhlasí",
+  "import.way.right": "Souhlasí",
+  "import.way.make": "Vytvořit",
+  "import.way.leave": "Vynechat",
+  "import.way.adult": "Vzít prvního dospělého",
+  "import.way.own": "Souhlasí",
+  "import.way.later": "Vyřešit později",
+  "import.way.self": "Platí za sebe",
+  "import.way.each": "Každý platí za sebe",
+  "import.way.first": "Platí jen první z nich",
+  "import.way.split": "Nechat zvlášť",
+  "import.way.one": "Jedna domácnost",
+  "import.way.sheet": "Použít sazebník příspěvků",
+  "import.way.free": "Nechat bez placení",
+  "import.way.other": "Nižší příspěvek, bez důvodu",
+  "import.way.none": "Souhlasí",
+  "import.way.transfer": "Zatím převodem",
+  "import.way.noOpen": "Bez dluhu",
+  "import.way.noMail": "Bez adresy",
+  "import.way.note": "Nechat jako poznámku",
+  "import.way.since": "Od: {d}",
+  "import.way.sinceDay": "Od jiného dne",
+  "import.way.is": "Je to „{name}“",
+  "import.way.isOne": "Už to tu máme",
+  "import.way.choose": "Vybrat …",
+  "import.way.out": "Vynecháno",
+  "import.retype": "Napsat",
+  "import.retypeWho": "Napsat: {f}, {name}",
+  "import.retypeDo": "Použít",
+  "import.retypePayer": "Jméno, nebo členské číslo ze seznamu.",
+  "import.q.homes": "Tento seznam nemá domácnosti.",
+  "import.q.homesSub": {
+    "one": "Každý pak platí jednotlivou cenu a žádná rodinná cena neplatí. Na jedné adrese bydlí {n} rodina. Pokračovat?",
+    "few": "Každý pak platí jednotlivou cenu a žádná rodinná cena neplatí. Na společné adrese bydlí {n} rodiny. Pokračovat?",
+    "other": "Každý pak platí jednotlivou cenu a žádná rodinná cena neplatí. Na společné adrese bydlí {n} rodin. Pokračovat?"
+  },
+  "import.q.homesMake": "Vytvořit domácnosti podle adresy",
+  "import.q.homesSingle": "Pokračovat s jednotlivými cenami",
+  "import.q.month": "„{e}“ se dá číst dvěma způsoby. Co je v tomto seznamu první?",
+  "import.q.dayFirst": "Den",
+  "import.q.monthFirst": "Měsíc",
+  "import.q.used": "Jedna otázka k celému seznamu: kdy spolek z těchto účtů naposledy strhl inkaso? Po třech letech bez použití mandát končí.",
+  "import.q.usedLabel": "Poslední inkaso dne",
+  "import.q.nobody": "Nikdo neví",
+  "import.q.signed": "Kdy byly tyto mandáty podepsány? Banka se na ten den ptá u každého inkasa. Kdo ho nemá, platí převodem.",
+  "import.q.signedLabel": "Podepsáno dne",
+  "import.q.proofUntil": "Někteří platí nižší příspěvek a seznam neříká, jak dlouho. Do kdy platí?",
+  "import.q.proofUntilLabel": "Sleva do",
+  "import.q.noProof": "Bez dokladu žádný nižší příspěvek",
+  "import.q.minus": "„{e}“: co v tomto seznamu znamená minus?",
+  "import.q.owes": "Dluží to člen",
+  "import.q.credit": "Dluží to spolek",
+  "import.noNames": "V žádném sloupci není příjmení.",
+  "import.noNamesDo": "Vyberte ho v části „Sloupce“. Beze jména nejde nikoho načíst.",
+  "import.say.fine": {
+    "one": "řádek je v pořádku.",
+    "few": "řádky jsou v pořádku.",
+    "other": "řádků je v pořádku."
+  },
+  "import.say.look": {
+    "one": "{n} je potřeba zkontrolovat.",
+    "few": "{n} je potřeba zkontrolovat.",
+    "other": "{n} je potřeba zkontrolovat."
+  },
+  "import.say.out": {
+    "one": "{n} nejde přečíst.",
+    "few": "{n} nejde přečíst.",
+    "other": "{n} nejde přečíst."
+  },
+  "import.say.nothing": "Zatím není nic uložené.",
+  "import.count.fine": "V pořádku",
+  "import.count.look": "Ke kontrole",
+  "import.count.out": "Vynecháno",
+  "import.count.left": "Už nejsou ve spolku",
+  "import.count.here": "Už tu jsou",
+  "import.count.merged": "Na seznamu dvakrát",
+  "import.count.payers": "Platí, ale nejsou členy",
+  "import.go.before": "Před načtením",
+  "import.go.questions": {
+    "one": "zbývá {n} otázka",
+    "few": "zbývají {n} otázky",
+    "other": "zbývá {n} otázek"
+  },
+  "import.go.noMail": "Nikdo nedostane e-mail",
+  "import.go.in": {
+    "one": "Načíst {n} člověka",
+    "few": "Načíst {n} lidi",
+    "other": "Načíst {n} lidí"
+  },
+  "import.go.on": "Pokračovat",
+  "import.go.away": "Do prvního předpisu příspěvků můžete celý import zase zahodit.",
+  "import.loose": "Tento seznam je tak dlouhý, že si ho prohlížeč nezapamatuje. Když stránku načtete znovu, vezměte soubor ještě jednou.",
+  "import.ahead.title": "Váš první předpis příspěvků",
+  "import.ahead.none": "Sazebník příspěvků je zatím prázdný, takže nikdo neví, kolik první předpis vyjde. Zadejte příspěvky před prvním předpisem.",
+  "import.ahead.toFees": "Přejít na sazebník příspěvků",
+  "import.ahead.say": {
+    "one": "Podle dnešního sazebníku vytvoří příští předpis pro tyto lidi {n} výzvu k platbě: {m}.",
+    "few": "Podle dnešního sazebníku vytvoří příští předpis pro tyto lidi {n} výzvy k platbě: {m}.",
+    "other": "Podle dnešního sazebníku vytvoří příští předpis pro tyto lidi {n} výzev k platbě: {m}."
+  },
+  "import.ahead.same": "Totéž říká i seznam: {m}.",
+  "import.ahead.differs": {
+    "one": "U {n} plátce říká seznam něco jiného: {a} na seznamu, {b} podle sazebníku příspěvků.",
+    "few": "U {n} plátců říká seznam něco jiného: {a} na seznamu, {b} podle sazebníku příspěvků.",
+    "other": "U {n} plátců říká seznam něco jiného: {a} na seznamu, {b} podle sazebníku příspěvků."
+  },
+  "import.ahead.line": "Řádek {l}",
+  "import.ahead.list": "Seznam",
+  "import.ahead.sheet": "Sazebník",
+  "import.ahead.which": "Výzvy k platbě se řídí sazebníkem příspěvků. Částky ze seznamu se jen porovnávají.",
+  "import.before": "Dříve načtené seznamy",
+  "import.people": {
+    "one": "{n} člověk",
+    "few": "{n} lidé",
+    "other": "{n} lidí"
+  },
+  "import.wasBack": "Vzato zpět: {d}",
+  "import.back.do": "Vzít tento import zpět",
+  "import.back.title": "Vzít tento import zpět?",
+  "import.back.say": {
+    "one": "Zmizí všechno, co s tímto seznamem přišlo ({d}): {n} člen, jeho domácnost, účet a co nebylo zaplacené.",
+    "few": "Zmizí všechno, co s tímto seznamem přišlo ({d}): {n} členové, jejich domácnosti, účty a co nebylo zaplacené.",
+    "other": "Zmizí všechno, co s tímto seznamem přišlo ({d}): {n} členů, jejich domácnosti, účty a co nebylo zaplacené."
+  },
+  "import.back.stay": "Kdo tu byl už předtím, zůstane beze změny. Oddíly a druhy členství zůstanou také. Co se u těchto lidí od té doby změnilo, zmizí s nimi.",
+  "import.back.go": {
+    "one": "Zahodit {n} člověka",
+    "few": "Zahodit {n} lidi",
+    "other": "Zahodit {n} lidí"
+  },
+  "import.back.keep": "Nechat je tu",
+  "import.late.title": "Tento import už nejde vzít zpět.",
+  "import.late.go": "Přejít na členy",
+  "import.late.since": "{d}:",
+  "import.late.now": "Opravte raději jednotlivé lidi.",
+  "import.late.run": "Pro tyto lidi vznikly výzvy k platbě.",
+  "import.late.announced": "Co bylo nezaplacené z dřívějška, už se oznámilo.",
+  "import.late.paid": "U těchto lidí se zaúčtovaly peníze.",
+  "import.late.file": "Tito lidé jsou v souboru pro banku.",
+  "import.late.training": "Tito lidé jsou v tréninkových skupinách nebo seznamech.",
+  "import.late.meeting": "Tito lidé jsou na seznamu některé schůze.",
+  "import.late.help": "Tito lidé mají služby nebo brigádnické hodiny.",
+  "import.late.paper": "U těchto lidí jsou zapsané dokumenty.",
+  "import.late.gift": "U těchto lidí jsou zapsané dary nebo potvrzení.",
+  "import.late.parents": "K těmto lidem se připojili rodiče.",
+  "import.late.answers": "Tito lidé už na něco odpověděli.",
+  "import.late.decided": "Některá z těchto členství skončila odchodem nebo vyškrtnutím.",
+  "import.late.newer": "K těmto lidem něco přibylo.",
+  "import.late.wrote": "Tito lidé psali, nebo se psalo jim.",
+  "import.gone": {
+    "one": "Vzato zpět: {n} člověk",
+    "few": "Vzato zpět: {n} lidé",
+    "other": "Vzato zpět: {n} lidí"
+  },
+  "import.goneSub": "Spolek je zase ve stavu před tímto seznamem.",
+  "import.other.title": {
+    "one": "{who} právě načítá {n} člověka.",
+    "few": "{who} právě načítá {n} lidi.",
+    "other": "{who} právě načítá {n} lidí."
+  },
+  "import.other.say": "Vždy jen jeden seznam, aby se nikdo nenačetl dvakrát.",
+  "import.other.look": "Podívat se znovu",
+  "import.half.in": {
+    "one": "Načítání {n} člověka se zastavilo v půlce ({d}).",
+    "few": "Načítání {n} lidí se zastavilo v půlce ({d}).",
+    "other": "Načítání {n} lidí se zastavilo v půlce ({d})."
+  },
+  "import.half.same": "Je to stejný seznam. Pokračujte, nikdo se nenačte dvakrát.",
+  "import.half.file": "Vezměte stejný soubor a pokračujte, nebo vezměte zpět, co už je načtené.",
+  "import.half.differs": "Je to jiný seznam, nebo jsou odpovědi jiné. Nejdřív vezměte zpět, co už je načtené.",
+  "import.half.back": "Vzít zpět, co je načtené",
+  "import.half.out": {
+    "one": "Import {n} člověka se nevzal zpět celý ({d}).",
+    "few": "Import {n} lidí se nevzal zpět celý ({d}).",
+    "other": "Import {n} lidí se nevzal zpět celý ({d})."
+  },
+  "import.half.finish": "Vzít zpět zbytek",
+  "import.twice.title": "Tento soubor už jste načetli ({d}).",
+  "import.twice.all": "Všichni z tohoto seznamu už tu jsou.",
+  "import.twice.say": {
+    "one": "{n} člověk už tu je. Nic se nezměnilo.",
+    "few": "Všichni {n} lidé už tu jsou. Nic se nezměnilo.",
+    "other": "Všech {n} lidí už tu je. Nic se nezměnilo."
+  },
+  "import.twice.out": {
+    "one": "{n} řádek nejde přečíst.",
+    "few": "{n} řádky nejde přečíst.",
+    "other": "{n} řádků nejde přečíst."
+  },
+  "import.twice.show": "Zobrazit rozdíly",
+  "import.twice.other": "Vzít jiný soubor",
+  "import.twice.none": "Nic se neliší.",
+  "import.twice.differs": {
+    "one": "{n} člověk se liší",
+    "few": "{n} lidé se liší",
+    "other": "{n} lidí se liší"
+  },
+  "import.twice.one": "{f}: „{a}“ tady, „{b}“ na seznamu",
+  "import.twice.kept": "Nic z toho se nezmění samo: kdo ví, co je správně, změní to na stránce člena.",
+  "import.in.title": {
+    "one": "Načítá se {n} člověk",
+    "few": "Načítají se {n} lidé",
+    "other": "Načítá se {n} lidí"
+  },
+  "import.in.say": "Nikdo nedostane e-mail.",
+  "import.in.steps": "Co se ukládá",
+  "import.in.begins": "Začíná se …",
+  "import.in.of": "{what}: {n} z {of}",
+  "import.in.long": {
+    "one": "Potrvá to asi {n} minutu.",
+    "few": "Potrvá to asi {n} minuty.",
+    "other": "Potrvá to asi {n} minut."
+  },
+  "import.in.leave": "Nechte toto okno otevřené. Když se zavře, načítání se tam zastaví a budete pokračovat později.",
+  "import.in.stop": "Zastavit a vzít všechno zpět",
+  "import.in.stopping": "Ještě jedna část, potom se všechno vezme zpět.",
+  "import.step.people": "Lidé",
+  "import.step.households": "Domácnosti",
+  "import.step.members": "Členové",
+  "import.step.mandates": "Mandáty",
+  "import.step.accounts": "Účty",
+  "import.step.open": "Nezaplacené částky",
+  "import.out.title": "Bere se zpět",
+  "import.out.say": "Zmizí všechno, co se seznamem přišlo.",
+  "import.out.of": "Smazané řádky: {n} z {of}",
+  "import.cut.in": "Zastavilo se to v půlce",
+  "import.cut.say": "Co je načtené, zůstává. Pokračujte, nikdo se nenačte dvakrát.",
+  "import.cut.none": "Zatím se nic neuložilo.",
+  "import.cut.out": "Ještě nezmizelo všechno",
+  "import.cut.sayOut": "Pokračujte, zmizí i zbytek.",
+  "import.done.say": {
+    "one": "člověk je načtený.",
+    "few": "lidé jsou načtení.",
+    "other": "lidí je načtených."
+  },
+  "import.done.noMail": "Nikdo nedostal e-mail.",
+  "import.done.homes": "Domácnosti",
+  "import.done.mandates": "Účty pro inkaso",
+  "import.done.line": "Seznam je načtený",
+  "import.done.setup": "Přejít na první kroky",
+  "import.done.next": "Co bude dál",
+  "import.done.open": {
+    "one": "{n} plátce ještě dluží z dřívějška, celkem {m}. Čeká to jako samostatný předpis „{run}“ a nikdo o tom zatím neví.",
+    "few": "{n} plátci ještě dluží z dřívějška, celkem {m}. Čeká to jako samostatný předpis „{run}“ a nikdo o tom zatím neví.",
+    "other": "{n} plátců ještě dluží z dřívějška, celkem {m}. Čeká to jako samostatný předpis „{run}“ a nikdo o tom zatím neví."
+  },
+  "import.done.credits": {
+    "one": "Spolek něco dluží {n} člověku. Je to u něj v poznámce.",
+    "few": "Spolek něco dluží {n} lidem. Je to u nich v poznámce.",
+    "other": "Spolek něco dluží {n} lidem. Je to u nich v poznámce."
+  },
+  "import.done.alone": {
+    "one": "{n} dítě zatím nemá plátce. Předpis příspěvků ho jmenuje.",
+    "few": "{n} děti zatím nemají plátce. Předpis příspěvků je jmenuje.",
+    "other": "{n} dětí zatím nemá plátce. Předpis příspěvků je jmenuje."
+  },
+  "import.done.fees": "Pokladník teď může připravit první předpis příspěvků.",
+  "import.word.run": "Nezaplaceno z dřívějška",
+  "import.word.open": "Nezaplaceno z dřívějška",
+  "import.word.free": "V dřívějším seznamu bez placení",
+  "import.word.member": "Člen",
+  "import.word.credit": "Přeplatek {m} při načtení seznamu."
+}

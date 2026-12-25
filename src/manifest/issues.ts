@@ -1,6 +1,7 @@
 /**
  * The lines of the cash book Adminium writes by itself, each from one row and only once: money noted twice cannot stand in the
- * book twice. They come a few seconds after the row; `book_years` counts what is still to be sorted.
+ * book twice. They come a few seconds after the row; `book_years` counts what is still to be sorted. Into a month that is closed
+ * none comes: the book names the money as missing, and the treasurer writes its line on the first open day.
  */
 
 type Where = Record<string, unknown>[];
@@ -12,8 +13,8 @@ const entry = (key: string, table: string, column: string, to: (string | boolean
   link,
   values: Object.fromEntries(Object.entries(from).map(([target, source]) => [target, { from: source }])),
 });
-/** Money that moved: a waived expense is a gift, and no money came in. */
-const MONEY_CAME: Where = [{ column: "way", in: ["bank", "online", "cash_counted"] }];
+/** Money that moved, and that the bank's list has not brought already: an expense not claimed is a gift, and no money came in. */
+const moneyBy = (listed: string): Where => [{ column: "way", in: ["bank", "online", "cash_counted"] }, { column: listed, in: [0] }];
 
 export const ISSUES = [
   entry("entry-of-payment", "payments", "voided", [false], "payment_id", { day: "paid_on", amount: "amount", text: "till_receipt", account_id: "account_id" }),
@@ -22,6 +23,6 @@ export const ISSUES = [
   entry("entry-of-returned-debit", "debit_lines", "state", ["returned"], "line_id", { day: "returned_on", amount: "back", text: "end_to_end" }),
   entry("entry-of-refund", "refunds", "state", ["paid"], "refund_id", { day: "paid_on", amount: "back", text: "reason" }),
   entry("entry-of-online-refund", "money_events", "kind", ["refund", "refund_undone", "dispute_lost"], "event_id", { day: "day", amount: "into_book", text: "ref", account_id: "online_account_id" }),
-  entry("entry-of-gift", "donations", "state", ["received"], "donation_id", { day: "day", amount: "amount", text: "purpose" }, MONEY_CAME),
-  entry("entry-of-returned-gift", "donations", "state", ["returned"], "donation_back_id", { day: "returned_on", amount: "back", text: "purpose" }, MONEY_CAME),
+  entry("entry-of-gift", "donations", "state", ["received"], "donation_id", { day: "day", amount: "amount", text: "purpose" }, moneyBy("listed")),
+  entry("entry-of-returned-gift", "donations", "state", ["returned"], "donation_back_id", { day: "returned_on", amount: "back", text: "purpose" }, moneyBy("back_listed")),
 ];

@@ -234,10 +234,11 @@ export function LatePane(props: PaneProps) {
 }
 export function GiftsPane(props: PaneProps) {
   const { t } = useI18n();
+  const { pick } = useOptions();
   const german = props.club.row?.["country"] === "DE";
   return (
     <ClubForm {...props} fields={[
-      { c: "tax_office", half: true }, { c: "tax_number", half: true }, { c: "tax_notice_kind", hint: "office.set.h.tax_notice_kind" }, { c: "tax_notice_on", is: "date", half: true }, { c: "tax_notice_until", is: "date", half: true },
+      { c: "tax_office", half: true }, { c: "tax_number", half: true }, { c: "tax_notice_kind", is: "choice", options: pick("tax_notice_kind", ["exempt", "annex", "statutes"]), hint: "office.set.h.tax_notice_kind" }, { c: "tax_notice_on", is: "date", half: true }, { c: "tax_notice_until", is: "date", half: true },
       { c: "purposes_text", is: "long", hint: "office.set.h.purposes_text" }, { c: "fees_deductible", is: "tick", hint: "office.set.h.fees_deductible" }, { c: "machine_receipts_told_on", is: "date", hint: "office.set.h.machine_receipts_told_on" },
       { c: "receipt_wording_checked_on", is: "date", half: true }, { c: "receipt_wording_checked_by", half: true },
     ]}>

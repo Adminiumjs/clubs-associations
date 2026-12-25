@@ -985,12 +985,31 @@
           },
           {
             "ref": "tax_notice_kind",
-            "type": "text",
-            "maxLength": 60,
+            "type": "enum",
+            "enum": [
+              "exempt",
+              "annex",
+              "statutes"
+            ],
             "label": {
               "en-US": "Kind of tax notice"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "exempt": {
+                    "en-US": "Notice of exemption"
+                  },
+                  "annex": {
+                    "en-US": "Annex to the corporation tax notice"
+                  },
+                  "statutes": {
+                    "en-US": "Finding that the statutes are in order"
+                  }
+                }
+              }
+            }
           },
           {
             "ref": "tax_notice_on",
@@ -11922,6 +11941,7 @@
               "bank",
               "online",
               "cash_counted",
+              "thing",
               "waived_expense"
             ],
             "label": {
@@ -11940,6 +11960,9 @@
                   "cash_counted": {
                     "en-US": "Cash, counted"
                   },
+                  "thing": {
+                    "en-US": "A thing"
+                  },
                   "waived_expense": {
                     "en-US": "Expense not claimed"
                   }
@@ -11955,6 +11978,23 @@
               "en-US": "For"
             },
             "nullable": true
+          },
+          {
+            "ref": "value_source",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Where the value comes from"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "way",
+                "in": [
+                  "thing"
+                ]
+              }
+            }
           },
           {
             "ref": "state",
@@ -12011,6 +12051,83 @@
             "unique": true
           },
           {
+            "ref": "back_line_id",
+            "type": "fk",
+            "references": "bank_lines",
+            "label": {
+              "en-US": "Line of the bank, sent back"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
+            "ref": "listed",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The bank's list has it"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "bank_line_id"
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "back_listed",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The bank's list has it, sent back"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "back_line_id"
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "written_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Written by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
             "ref": "receipted",
             "type": "int",
             "default": 0,
@@ -12045,6 +12162,16 @@
               }
             ],
             "returned": []
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "amount",
+                  "gt": 0
+                }
+              ]
+            }
           }
         }
       },
@@ -12175,6 +12302,23 @@
               "en-US": "Signed by"
             },
             "nullable": true
+          },
+          {
+            "ref": "printed",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "As it was printed"
+            },
+            "rules": {
+              "requiredWhen": {
+                "column": "form",
+                "in": [
+                  "de_single",
+                  "de_yearly"
+                ]
+              }
+            }
           },
           {
             "ref": "state",
@@ -12662,6 +12806,16 @@
             "type": "date",
             "label": {
               "en-US": "From"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "has_months",
+                    "isNull": true
+                  }
+                }
+              ]
             }
           },
           {
@@ -12669,6 +12823,16 @@
             "type": "date",
             "label": {
               "en-US": "Until"
+            },
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "has_months",
+                    "isNull": true
+                  }
+                }
+              ]
             }
           },
           {
@@ -12700,6 +12864,39 @@
                   "open": "info",
                   "checking": "warn",
                   "closed": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "months",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Months"
+            },
+            "rules": {
+              "rollup": {
+                "from": "book_months",
+                "via": "year_id",
+                "count": true
+              }
+            }
+          },
+          {
+            "ref": "has_months",
+            "type": "int",
+            "label": {
+              "en-US": "Has its months"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "ceil": {
+                  "div": [
+                    1,
+                    "months"
+                  ]
                 }
               }
             }
@@ -12836,9 +13033,381 @@
               "via": "year_id",
               "lock": true
             },
+            "entry_slips": {
+              "via": "year_id",
+              "lock": true
+            },
+            "book_months": {
+              "via": "year_id",
+              "lock": true
+            },
             "year_balances": {
               "via": "year_id",
               "lock": true
+            }
+          }
+        }
+      },
+      {
+        "ref": "book_months",
+        "label": {
+          "en-US": "Month of the book"
+        },
+        "labelPlural": {
+          "en-US": "Months of the book"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "year_id",
+            "type": "fk",
+            "references": "book_years",
+            "label": {
+              "en-US": "Book year"
+            },
+            "index": true
+          },
+          {
+            "ref": "year_from",
+            "type": "date",
+            "label": {
+              "en-US": "The year starts"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "year_id",
+                "from": "from_on",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "year_to",
+            "type": "date",
+            "label": {
+              "en-US": "The year ends"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "year_id",
+                "from": "to_on",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "n",
+            "type": "int",
+            "label": {
+              "en-US": "Which of the year"
+            },
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 24
+              }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Month"
+            }
+          },
+          {
+            "ref": "from_on",
+            "type": "date",
+            "label": {
+              "en-US": "From"
+            }
+          },
+          {
+            "ref": "to_on",
+            "type": "date",
+            "label": {
+              "en-US": "Until"
+            }
+          },
+          {
+            "ref": "first_no",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "First day, counted"
+            },
+            "rules": {
+              "formula": {
+                "daysBetween": [
+                  "year_from",
+                  "from_on"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "last_no",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Last day, counted"
+            },
+            "rules": {
+              "formula": {
+                "daysBetween": [
+                  "year_from",
+                  "to_on"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "in_place",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Lies where it should"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gte": [
+                          "first_no",
+                          0
+                        ]
+                      },
+                      {
+                        "gte": [
+                          "last_no",
+                          "first_no"
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              "last_no",
+                              "first_no"
+                            ]
+                          },
+                          30
+                        ]
+                      },
+                      {
+                        "lte": [
+                          "last_no",
+                          {
+                            "daysBetween": [
+                              "year_from",
+                              "year_to"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "label": {
+              "en-US": "State"
+            },
+            "default": "open",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Open"
+                  },
+                  "closed": {
+                    "en-US": "Closed"
+                  }
+                },
+                "tones": {
+                  "open": "info",
+                  "closed": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "unsorted",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Still to sort"
+            },
+            "rules": {
+              "rollup": {
+                "from": "entries",
+                "via": "month_id",
+                "count": true,
+                "where": {
+                  "column": "sorted",
+                  "eq": false
+                }
+              }
+            }
+          },
+          {
+            "ref": "held",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "In the accounts at its end"
+            },
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "state",
+                    "in": [
+                      "open"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "ref": "closed_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Closed by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "closed"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "closed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Closed"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "closed"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "module": "book",
+        "unique": [
+          [
+            "year_id",
+            "n"
+          ],
+          [
+            "year_id",
+            "name"
+          ]
+        ],
+        "belongs": [
+          {
+            "via": "year_id"
+          }
+        ],
+        "occupies": {
+          "resource": "year_id",
+          "day": "from_on",
+          "until": "to_on"
+        },
+        "states": {
+          "column": "state",
+          "initial": "open",
+          "moves": {
+            "open": [
+              {
+                "to": "closed",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "unsorted",
+                      "eq": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "closed": []
+          },
+          "lock": {
+            "when": [
+              "open",
+              "closed"
+            ],
+            "except": [
+              "held"
+            ]
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "in_place",
+                  "eq": 1
+                }
+              ]
+            }
+          },
+          "children": {
+            "entries": {
+              "via": "month_id",
+              "createIn": [
+                "open"
+              ],
+              "changeIn": [
+                "open"
+              ]
             }
           }
         }
@@ -12982,7 +13551,12 @@
             "nullable": true
           }
         ],
-        "module": "book"
+        "module": "book",
+        "belongs": [
+          {
+            "column": "user_id"
+          }
+        ]
       },
       {
         "ref": "entries",
@@ -13170,6 +13744,47 @@
             }
           },
           {
+            "ref": "day_no",
+            "type": "int",
+            "label": {
+              "en-US": "Day, counted"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "daysBetween": [
+                  "year_from",
+                  "day"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "month_id",
+            "type": "fk",
+            "references": "book_months",
+            "label": {
+              "en-US": "Month"
+            },
+            "nullable": true,
+            "rules": {
+              "band": {
+                "table": "book_months",
+                "min": "first_no",
+                "max": "last_no",
+                "value": "day_no",
+                "scope": [
+                  {
+                    "column": "year_id",
+                    "equals": "year_id"
+                  }
+                ],
+                "over": "empty"
+              }
+            },
+            "index": true
+          },
+          {
             "ref": "amount",
             "type": "money",
             "scale": "currency",
@@ -13329,6 +13944,35 @@
             },
             "nullable": true,
             "unique": true
+          },
+          {
+            "ref": "written_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Written by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            },
+            "rules": {
+              "retryKey": true
+            }
           }
         ],
         "keyField": "number_seq",
@@ -13339,6 +13983,96 @@
             "count_day"
           ]
         ],
+        "belongs": [
+          {
+            "via": "year_id"
+          }
+        ]
+      },
+      {
+        "ref": "entry_slips",
+        "label": {
+          "en-US": "Slip found later"
+        },
+        "labelPlural": {
+          "en-US": "Slips found later"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "entry_id",
+            "type": "fk",
+            "references": "entries",
+            "label": {
+              "en-US": "Entry"
+            },
+            "unique": true
+          },
+          {
+            "ref": "year_id",
+            "type": "fk",
+            "references": "book_years",
+            "label": {
+              "en-US": "Book year"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "entry_id",
+                "from": "year_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "photo",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Voucher"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "jpeg",
+                  "png",
+                  "pdf"
+                ],
+                "maxBytes": 5000000
+              }
+            }
+          },
+          {
+            "ref": "written_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Written by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          }
+        ],
+        "module": "book",
         "belongs": [
           {
             "via": "year_id"
@@ -15125,15 +15859,20 @@
         "table:@reminder_rounds:read",
         "table:@reminders:read",
         "table:@mandates:read",
+        "table:@debit_files:read",
+        "table:@debit_lines:read",
+        "table:@money_events:read",
         "table:@donations:read",
         "table:@receipts:read",
         "table:@receipt_lines:read",
         "table:@accounts:read",
         "table:@categories:read",
         "table:@book_years:read",
+        "table:@book_months:read",
         "table:@year_balances:read",
         "table:@auditors:read",
         "table:@entries:read",
+        "table:@entry_slips:read",
         "table:@messages:read",
         "table:@certificate_notes:read",
         "table:@people:read_pii",
@@ -15258,6 +15997,8 @@
         "table:@categories:update",
         "table:@book_years:create",
         "table:@book_years:update",
+        "table:@book_months:create",
+        "table:@book_months:update",
         "table:@year_balances:create",
         "table:@year_balances:update",
         "table:@auditors:create",
@@ -15418,6 +16159,44 @@
             "error",
             "skip_reason",
             "created_at"
+          ]
+        },
+        "debit_files": {
+          "readable": [
+            "id",
+            "state",
+            "due_on",
+            "booked_total"
+          ]
+        },
+        "debit_lines": {
+          "readable": [
+            "id",
+            "file_id",
+            "state",
+            "returned_on",
+            "amount"
+          ]
+        },
+        "money_events": {
+          "readable": [
+            "id",
+            "kind",
+            "day",
+            "into_book"
+          ]
+        },
+        "book_months": {
+          "creatable": [
+            "year_id",
+            "n",
+            "name",
+            "from_on",
+            "to_on"
+          ],
+          "writable": [
+            "state",
+            "held"
           ]
         },
         "settings": {
@@ -16371,6 +17150,7 @@
         "table:@accounts:read",
         "table:@categories:read",
         "table:@book_years:read",
+        "table:@book_months:read",
         "table:@year_balances:read",
         "table:@auditors:read",
         "table:@entries:read",
@@ -16398,6 +17178,7 @@
         "table:@lookers:read",
         "table:@applications:read",
         "table:@application_people:read",
+        "table:@entry_slips:read",
         "table:@fee_rules:read_pii",
         "table:@fee_bands:read_pii",
         "table:@fee_exceptions:read_pii",
@@ -16420,6 +17201,7 @@
         "table:@accounts:read_pii",
         "table:@categories:read_pii",
         "table:@book_years:read_pii",
+        "table:@book_months:read_pii",
         "table:@year_balances:read_pii",
         "table:@auditors:read_pii",
         "table:@entries:read_pii",
@@ -16500,6 +17282,9 @@
         "table:@book_years:create",
         "table:@book_years:update",
         "table:@book_years:export",
+        "table:@book_months:create",
+        "table:@book_months:update",
+        "table:@book_months:export",
         "table:@year_balances:create",
         "table:@year_balances:update",
         "table:@year_balances:export",
@@ -16512,6 +17297,7 @@
         "table:@people:create",
         "table:@people:update",
         "table:@lookers:create",
+        "table:@entry_slips:create",
         "table:@members:update",
         "table:@households:update",
         "table:@settings:update",
@@ -16657,7 +17443,8 @@
             "purpose",
             "state",
             "returned_on",
-            "bank_line_id"
+            "bank_line_id",
+            "back_line_id"
           ],
           "creatable": [
             "person_id",
@@ -16665,9 +17452,12 @@
             "amount",
             "way",
             "purpose",
+            "value_source",
             "state",
             "returned_on",
-            "bank_line_id"
+            "bank_line_id",
+            "back_line_id",
+            "client_key"
           ]
         },
         "entries": {
@@ -16701,7 +17491,8 @@
             "refund_id",
             "event_id",
             "donation_id",
-            "donation_back_id"
+            "donation_back_id",
+            "client_key"
           ]
         },
         "bills": {
@@ -16815,6 +17606,19 @@
             "gifts_category_id",
             "main_account_id",
             "online_account_id"
+          ]
+        },
+        "book_months": {
+          "creatable": [
+            "year_id",
+            "n",
+            "name",
+            "from_on",
+            "to_on"
+          ],
+          "writable": [
+            "state",
+            "held"
           ]
         },
         "book_years": {
@@ -16985,6 +17789,7 @@
             "address",
             "form",
             "signer_id",
+            "printed",
             "state",
             "settings_id",
             "reason",
@@ -16996,6 +17801,7 @@
             "address",
             "form",
             "signer_id",
+            "printed",
             "state",
             "settings_id",
             "reason",
@@ -17074,6 +17880,12 @@
             "user_id",
             "from_on",
             "to_on"
+          ]
+        },
+        "entry_slips": {
+          "creatable": [
+            "entry_id",
+            "photo"
           ]
         }
       }
@@ -18696,8 +19508,11 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@book_years:read",
+        "table:@book_months:read",
+        "table:@auditors:read",
         "table:@year_balances:read",
         "table:@entries:read",
+        "table:@entry_slips:read",
         "table:@bank_lines:read",
         "table:@accounts:read",
         "table:@categories:read"
@@ -18709,10 +19524,18 @@
             "club_name",
             "short_name",
             "logo",
-            "color"
+            "color",
+            "board_email"
           ]
         },
         "book_years": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "auditors": {
           "rows": {
             "read": {
               "reach": "own"
@@ -18727,6 +19550,38 @@
           }
         },
         "entries": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "entry_slips": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "book_months": {
+          "readable": [
+            "id",
+            "created_at",
+            "year_id",
+            "year_from",
+            "year_to",
+            "n",
+            "name",
+            "from_on",
+            "to_on",
+            "first_no",
+            "last_no",
+            "in_place",
+            "state",
+            "held",
+            "closed_by",
+            "closed_at"
+          ],
           "rows": {
             "read": {
               "reach": "own"
@@ -18878,12 +19733,16 @@
         "table:@categories:read_pii",
         "table:@book_years:read",
         "table:@book_years:read_pii",
+        "table:@book_months:read",
+        "table:@book_months:read_pii",
         "table:@year_balances:read",
         "table:@year_balances:read_pii",
         "table:@auditors:read",
         "table:@auditors:read_pii",
         "table:@entries:read",
         "table:@entries:read_pii",
+        "table:@entry_slips:read",
+        "table:@entry_slips:read_pii",
         "table:@messages:read",
         "table:@messages:read_pii",
         "table:@settings:create",
@@ -19057,6 +19916,9 @@
         "table:@book_years:create",
         "table:@book_years:update",
         "table:@book_years:import",
+        "table:@book_months:create",
+        "table:@book_months:update",
+        "table:@book_months:import",
         "table:@year_balances:create",
         "table:@year_balances:update",
         "table:@year_balances:import",
@@ -19066,6 +19928,9 @@
         "table:@entries:create",
         "table:@entries:update",
         "table:@entries:import",
+        "table:@entry_slips:create",
+        "table:@entry_slips:update",
+        "table:@entry_slips:import",
         "page:@clubs-members:view",
         "page:@clubs-people:view",
         "page:@clubs-households:view",
@@ -20452,9 +21317,12 @@
             "amount",
             "way",
             "purpose",
+            "value_source",
             "state",
             "returned_on",
-            "bank_line_id"
+            "bank_line_id",
+            "back_line_id",
+            "client_key"
           ],
           "writable": [
             "person_id",
@@ -20462,9 +21330,12 @@
             "amount",
             "way",
             "purpose",
+            "value_source",
             "state",
             "returned_on",
-            "bank_line_id"
+            "bank_line_id",
+            "back_line_id",
+            "client_key"
           ]
         },
         "receipts": {
@@ -20474,6 +21345,7 @@
             "address",
             "form",
             "signer_id",
+            "printed",
             "state",
             "settings_id",
             "reason",
@@ -20485,6 +21357,7 @@
             "address",
             "form",
             "signer_id",
+            "printed",
             "state",
             "settings_id",
             "reason",
@@ -20549,6 +21422,26 @@
             "state"
           ]
         },
+        "book_months": {
+          "creatable": [
+            "year_id",
+            "n",
+            "name",
+            "from_on",
+            "to_on",
+            "state",
+            "held"
+          ],
+          "writable": [
+            "year_id",
+            "n",
+            "name",
+            "from_on",
+            "to_on",
+            "state",
+            "held"
+          ]
+        },
         "year_balances": {
           "creatable": [
             "year_id",
@@ -20600,7 +21493,8 @@
             "refund_id",
             "event_id",
             "donation_id",
-            "donation_back_id"
+            "donation_back_id",
+            "client_key"
           ],
           "writable": [
             "year_id",
@@ -20622,7 +21516,18 @@
             "refund_id",
             "event_id",
             "donation_id",
-            "donation_back_id"
+            "donation_back_id",
+            "client_key"
+          ]
+        },
+        "entry_slips": {
+          "creatable": [
+            "entry_id",
+            "photo"
+          ],
+          "writable": [
+            "entry_id",
+            "photo"
           ]
         }
       }
@@ -22675,6 +23580,12 @@
             "online",
             "cash_counted"
           ]
+        },
+        {
+          "column": "listed",
+          "in": [
+            0
+          ]
         }
       ],
       "make": "entries",
@@ -22707,6 +23618,12 @@
             "bank",
             "online",
             "cash_counted"
+          ]
+        },
+        {
+          "column": "back_listed",
+          "in": [
+            0
           ]
         }
       ],

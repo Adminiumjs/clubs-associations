@@ -2,9 +2,10 @@
 .jy .mo-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
 .jy .mo-main { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
 .jy .mo-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.jy .mo-head { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 20px 44px; align-items: end; }
+.jy .mo-head { display: flex; flex-wrap: wrap; gap: 20px 44px; align-items: flex-end; }
+.jy .mo-head > :first-child { flex: none; max-width: 100%; }
 .jy .mo-head .say-it { font-size: 25px; line-height: 1.36; }
-.jy .mo-head .beside { display: flex; flex-direction: column; gap: 12px; }
+.jy .mo-head .beside { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .jy .mo-sect > h2 { margin-bottom: 14px; }
 .jy .mo-sect > .sm-h { font-size: 19px; margin-bottom: 10px; }
 .jy .mo-asks > li { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) minmax(0, 372px); gap: 8px 24px; padding: 13px 0 14px; border-top: 1px solid var(--border-strong); align-items: start; }
@@ -55,7 +56,8 @@
   .jy .mo-lines > li > div:first-child > h3 { grid-column: 1; }
   .jy .mo-lines > li > div:first-child > :not(h3) { grid-column: 1 / -1; grid-row: 2; }
   .jy .mo-lines > li:has(> div:first-child > h3) > .sum { grid-column: 2; grid-row: 1; }
-  .jy .mo-head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .jy .mo-head { gap: 14px; }
+  .jy .mo-head .beside { flex-basis: 100%; }
   .jy .mo-head .say-it { font-size: 20px; }
   .jy :is(.mo-asks > li, .mo-asks > li.done, .mo-open, .mo-sheet) { grid-template-columns: minmax(0, 1fr); }
   .jy .mo-asks > li { padding: 13px 0 16px; }

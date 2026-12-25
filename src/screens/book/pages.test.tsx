@@ -26,8 +26,8 @@ describe("to sort", () => {
     expect(textOf(main())).toContain("The bank balance agrees with the list of");
     await press(control(main(), /Close January/));
     await press(control(main(), /Close January/));
-    expect(entries(world).filter((e) => Number(e["amount"]) === 0).map((e) => String(e["count_day"]).slice(0, 10))).toEqual(["2027-01-31"]);
-    expect(textOf(main())).toContain("January 2027");
+    expect(world.rows.get("book_months")!.filter((m) => m["state"] === "closed" && String(m["name"]).startsWith("2027")).map((m) => [m["name"], String(m["held"])])).toEqual([["2027-01", expect.stringMatching(/€/)]]);
+    expect(textOf(main())).toContain("Everything has its place.");
   });
   it("goes elsewhere where the guess is wrong", async () => {
     const { world } = await openStaff("book", { as: "murat" });
@@ -100,7 +100,8 @@ describe("gifts", () => {
     await type(field(main(), "Where does the value come from?"), "bill of the shop");
     await press(control(main(), /Save the gift/));
     const gift = world.rows.get("donations")!.find((g) => Number(g["amount"]) === 120)!;
-    expect([gift["way"], entries(world).some((e) => String(e["donation_id"]) === String(gift["id"]))]).toEqual(["waived_expense", false]);
+    expect([gift["way"], entries(world).some((e) => String(e["donation_id"]) === String(gift["id"]))]).toEqual(["thing", false]);
+    expect(gift["value_source"]).toBe("bill of the shop");
     await openStaff("gifts", { as: "murat", rest: `l-${String(world.rows.get("donations")![0]!["id"])}` });
     expect(has(main(), /Issue it/)).toBe(false);
   });

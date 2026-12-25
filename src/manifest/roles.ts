@@ -38,7 +38,7 @@ const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, ta
 const EVERYTHING = TABLES.map((t) => t.ref);
 
 // ── what nobody types ────────────────────────────────────────────────────────
-const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "sequence", "format", "lookup"]);
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "sequence", "format", "lookup", "band"]);
 /** A copy that only fills a gap may be typed over; one that always wins may not. */
 const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode !== "always"));
 /** Written by Adminium: with what a payment service says, or as the rest of a sum. */
@@ -69,7 +69,7 @@ const SHEET = ["fee_rules", "fee_bands", "fee_exceptions", "proofs"];
 const RUN = ["fee_runs", "fee_run_parts", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders"];
 const BANK = ["mandates", "debit_files", "debit_lines", "bank_lines"];
 const GIVEN = ["donations", "receipts", "receipt_lines"];
-const LEDGER = ["accounts", "categories", "book_years", "year_balances", "auditors", "entries"];
+const LEDGER = ["accounts", "categories", "book_years", "book_months", "year_balances", "auditors", "entries"];
 
 /** An account, whose it is, and the traces of how it was typed. */
 const OF_THE_ACCOUNT = ["iban", "holder", "typed_from"];
@@ -81,8 +81,8 @@ const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(
 
 // ── board ────────────────────────────────────────────────────────────────────
 const OF_THE_BOARD = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
-const BOARD_LEDGER = ["accounts", "categories", "book_years", "year_balances", "auditors"];
-const BOARD_READS = [...OF_THE_BOARD, "settings", ...TRAINING, ...SHEET, "lookers", "fee_runs", "fee_run_parts", "arrears", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders", "mandates", ...GIVEN, ...LEDGER, "messages"];
+const BOARD_LEDGER = ["accounts", "categories", "book_years", "book_months", "year_balances", "auditors"];
+const BOARD_READS = [...OF_THE_BOARD, "settings", ...TRAINING, ...SHEET, "lookers", "fee_runs", "fee_run_parts", "arrears", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders", "mandates", "debit_files", "debit_lines", "money_events", ...GIVEN, ...LEDGER, "entry_slips", "messages"];
 const BOARD_PERMISSIONS = [
   "app:@:staff",
   "privacy:@:people",
@@ -96,6 +96,8 @@ const BOARD_PERMISSIONS = [
   ...grant(["agenda_items"], "delete"),
   ...pagesFor([...OF_THE_BOARD, "settings", ...LEDGER, ...SHEET, "bills", "fee_runs", "messages"]),
 ];
+/** A month is made with its days, and after that only closed. */
+const MONTHS: Limit = { creatable: ["year_id", "n", "name", "from_on", "to_on"], writable: ["state", "held"] };
 const BOARD_LIMITS: Record<string, Limit> = {
   certificate_notes: STANDING,
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
@@ -103,6 +105,11 @@ const BOARD_LIMITS: Record<string, Limit> = {
   bills: { writable: ["state"], writableValues: { state: ["announced"] } },
   fee_runs: { writable: ["state", "looked", "sent_back_note"], writableValues: { state: ["announced", "writing"] } },
   messages: MAIL_LOG,
+  // Enough to see that no money is missing in the book before the board closes a year: no names, no accounts.
+  debit_files: { readable: ["id", "state", "due_on", "booked_total"] },
+  debit_lines: { readable: ["id", "file_id", "state", "returned_on", "amount"] },
+  money_events: { readable: ["id", "kind", "day", "into_book"] },
+  book_months: MONTHS,
 };
 
 // ── treasurer ────────────────────────────────────────────────────────────────
@@ -113,14 +120,15 @@ const TREASURER_SETTINGS = [
   "tax_office", "tax_number", "tax_notice_kind", "tax_notice_on", "tax_notice_until", "purposes_text", "fees_deductible", "machine_receipts_told_on", "receipt_wording_checked_on", "receipt_wording_checked_by",
   "joining_from", "cash_box_on", "open_year_id", "dues_category_id", "gifts_category_id", "main_account_id", "online_account_id",
 ];
-const TREASURER_READS = [...HUMANS, "members", "notices", ...PLACES, ...HELP, "member_kinds", "settings", "messages", "money_events", "arrears", "lookers", "applications", "application_people"];
+const TREASURER_READS = [...HUMANS, "members", "notices", ...PLACES, ...HELP, "member_kinds", "settings", "messages", "money_events", "arrears", "lookers", "applications", "application_people", "entry_slips"];
 const TREASURER_PERMISSIONS = [
   "app:@:staff",
   ...grant([...OF_THE_TREASURER, ...TREASURER_READS], "read"),
   ...grant([...OF_THE_TREASURER, ...HUMANS, "members", "department_members", "applications", "application_people", "settings", "messages"], "read_pii"),
   ...grant(OF_THE_TREASURER, "create", "update", "export"),
   ...grant(["people"], "create", "update"),
-  ...grant(["lookers"], "create"),
+  // A slip found after its month was closed is laid beside its line once, and never taken away.
+  ...grant(["lookers", "entry_slips"], "create"),
   // Who pays, and the price of a household: a member and a household are the office's otherwise.
   ...grant(["members", "households", "settings"], "update"),
   // A run that is not announced can be taken apart, and a step of a fee that is wrong.
@@ -137,7 +145,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   debit_files: { writable: ["state", "fingerprint"] },
   debit_lines: { writable: ["state", "reason", "returned_on", "bank_charge"] },
   bank_lines: { writable: ["state"] },
-  donations: { writable: ["person_id", "purpose", "state", "returned_on", "bank_line_id"] },
+  donations: { writable: ["person_id", "purpose", "state", "returned_on", "bank_line_id", "back_line_id"] },
   entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", "asked_id", "asked_at", "sent_back_note", ...RUN_TYPED] },
@@ -145,6 +153,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   members: { writable: ["payer_id"] },
   households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },
   settings: { writable: TREASURER_SETTINGS },
+  book_months: MONTHS,
   book_years: { writable: ["name", "from_on", "to_on", "state"], writableValues: { state: ["open", "checking"] } },
 };
 
@@ -214,10 +223,12 @@ const CHILD_LIMITS: Record<string, Limit> = {
   groups: { readable: ["id", "name", "active"] },
   group_staff: WHO_TRAINS,
 };
-const AUDITOR_READS = ["settings", "book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
+const AUDITOR_READS = ["settings", "book_years", "book_months", "auditors", "year_balances", "entries", "entry_slips", "bank_lines", "accounts", "categories"];
 const AUDITOR_LIMITS: Record<string, Limit> = {
-  settings: FRAME,
-  ...read("book_years", "year_balances", "entries"),
+  // And whom to write to with a remark.
+  settings: { readable: [...(FRAME["readable"] as string[]), "board_email"] },
+  ...read("book_years", "auditors", "year_balances", "entries", "entry_slips"),
+  book_months: { readable: allBut("book_months", ["unsorted"]), rows: { read: OWN } },
   bank_lines: { readable: allBut("bank_lines", ["name", "text", "details", "mark"]), rows: { read: OWN } },
 };
 const SET_UP_PERMISSIONS = [

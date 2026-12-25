@@ -1,26 +1,14 @@
 /** What has to be true before a month or a year is closed, each as a question with its answer; and what a closed month means for a day. */
-import { yes, type Row } from "../../../data/rows.ts";
-import { firstBelow, halves, lastOf, monthOf, monthsOf, total, type AccountLine, type Entry, type Half } from "./entries.ts";
+import { str, yes, type Row } from "../../../data/rows.ts";
+import { firstBelow, halves, lastOf, monthOf, monthsOf, type AccountLine, type Entry, type Half } from "./entries.ts";
 import type { Beside, Missing } from "./missing.ts";
 
-/**
- * A closed month is a line of the book itself: nought on the bank's account, counted on the month's last day, with what each
- * account held then in its words. There can be one a month, it has a number like every line, and it is shut with its year.
- */
-export function closings(entries: readonly Entry[], main: string | null): Map<string, Entry> {
-  const out = new Map<string, Entry>();
-  if (main === null) return out;
-  for (const e of entries) if (e.accountId === main && e.countDay !== null && e.cents === 0 && e.countDay === lastOf(monthOf(e.countDay))) out.set(monthOf(e.countDay), e);
-  return out;
-}
+/** A month that is closed: on which day, and what the accounts held at its end, in words. Adminium takes nothing into it and lets nothing out. */
+export interface Closing { on: string | null; held: string | null }
+export const closings = (months: readonly Row[]): Map<string, Closing> => new Map(months.filter((m) => m["state"] === "closed").map((m) => [String(m["name"]), { on: str(m["closed_at"])?.slice(0, 10) ?? null, held: str(m["held"]) }]));
 /** The last day that is shut, or null while no month is closed. */
-export const shutUntil = (closed: ReadonlyMap<string, Entry>): string | null => [...closed.keys()].sort().map(lastOf).at(-1) ?? null;
+export const shutUntil = (closed: ReadonlyMap<string, Closing>): string | null => [...closed.keys()].sort().map(lastOf).at(-1) ?? null;
 export const isShut = (day: string, until: string | null): boolean => until !== null && day <= until;
-/** Lines that came into a month after it was closed: the bank's list was read again, or a file was late. They are named, not hidden. */
-export const cameLater = (entries: readonly Entry[], month: string, closing: Entry | undefined): Entry[] => (closing === undefined ? [] : entries.filter((e) => monthOf(e.day) === month && e.no > closing.no));
-
-/** Lines that take each other back in every account: a shut month still holds what its closing line says. */
-export const evenOut = (list: readonly Entry[]): boolean => [...new Set(list.map((e) => e.accountId))].every((a) => total(list.filter((e) => e.accountId === a)) === 0);
 
 export interface MonthChecks {
   month: string;
@@ -44,7 +32,7 @@ export interface CheckInput {
   openings: ReadonlyMap<string, number>;
   accounts: readonly Row[];
   between: ReadonlySet<string>;
-  closed: ReadonlyMap<string, Entry>;
+  closed: ReadonlyMap<string, Closing>;
   missing: readonly Missing[];
   today: string;
   from: string;

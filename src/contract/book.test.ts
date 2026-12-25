@@ -10,9 +10,10 @@ import { refOf } from "../data/public/doors.ts";
 import { str, type Row } from "../data/rows.ts";
 import { KEY } from "../manifest/build.ts";
 import { countOf } from "../screens/book/logic/count.ts";
-import { halves, total, yearSheet } from "../screens/book/logic/entries.ts";
+import { halves, monthRows, total, yearSheet } from "../screens/book/logic/entries.ts";
 import { payoutOf } from "../screens/book/logic/missing.ts";
-import { certifiable, hurdles, numberOf, thingOf, thingText } from "../screens/book/logic/receipts.ts";
+import { certifiable, hurdles, numberOf, thingOf } from "../screens/book/logic/receipts.ts";
+import { GERMAN, printedOf, readPrinted } from "../screens/book/logic/wording.ts";
 import { answerOf } from "../screens/money/logic/answers.ts";
 import { bankAccounts, keep, readFor, readUntil, type Answer, type Found } from "../screens/money/logic/bank.ts";
 import { readyFor } from "../screens/money/logic/file.ts";
@@ -20,7 +21,7 @@ import { losing } from "../screens/money/testing/slow.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import {
-  accountsOf, addPhoto, beside, checksOf, closeMonth, closeYear, heldOn, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, type Book, type Entry,
+  accountsOf, addPhoto, beside, checksOf, closeMonth, closeYear, heldOn, issue, keepCash, lastGift, lastNumber, letRead, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, saveGiver, setCounted, setOpening, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, usualCategories, waitingHalf, withdraw, writeCharge, writeDown, writeMissing, type Book, type Entry,
 } from "../staff/ports/book.ts";
 import { announce, cents, makeFiles, preview, readyForLook, saveRun, textOf, uploaded } from "../staff/ports/money.ts";
 import { clubOn, IBANS, until, why } from "../testing/club.ts";
@@ -38,6 +39,9 @@ const csv = (list: readonly Booked[]): Uint8Array =>
 const refused = async (work: Promise<unknown>): Promise<string> => work.then(() => "taken", (e: unknown) => refusalOf(e)?.code ?? String(e));
 /** The words the pages put into the book. */
 const names = { between: "Between own accounts", text: "Moved between own accounts", payout: "Payout to the bank", fee: "Fee of the payment service" };
+
+/** What a line says that is of a day in a closed month. */
+const later = (day: string) => `of ${day}`;
 
 /** The smallest picture there is. */
 const PIXEL = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
@@ -185,10 +189,10 @@ for (const [engine, there] of ENGINES)
       expect([sheet.result, sheet.now.in, sheet.now.out, sheet.underway, sheet.nowhere]).toEqual([total(b.entries), 219_00, 487_60, 0, []]);
 
       // Both treasurers close it in the same moment.
-      const closed = await Promise.all([murat, second].map((port) => refused(closeMonth(port, b, "2027-01", "January 2027 is closed"))));
+      const closed = await Promise.all([murat, second].map((port) => refused(closeMonth(port, b, "2027-01", "What the accounts held"))));
       expect(closed).toEqual(["taken", "taken"]);
       b = await book();
-      expect([b.shut, b.entries.filter((e) => e.cents === 0).length, holds(b)]).toEqual(["2027-01-31", 1, [746_40, 85_00, 0]]);
+      expect([b.shut, b.closed.get("2027-01")?.held, b.entries.filter((e) => e.cents === 0).length, holds(b)]).toEqual(["2027-01-31", "What the accounts held", 0, [746_40, 85_00, 0]]);
       await expect(writeDown(murat, b, { ...party, day: "2027-01-18", countDay: "2027-01-18" }, await lastNumber(murat))).rejects.toThrow("closed");
     });
 
@@ -210,6 +214,98 @@ for (const [engine, there] of ENGINES)
       expect(yearSheet(now.entries, now.categories).areas.map((a) => [a.area, a.in, a.out])).toContainEqual(["taxable_business", 85_00, 480_00]);
     });
 
+    it("holds a closed month against everybody, by the page, by the API, in a file, by an undo and by Adminium's own hand", async () => {
+      const b = await book();
+      const year = String(co.at.year["id"]);
+      const shut = b.entries.find((e) => e.day === "2027-01-13")!;
+      const january = await co.row("book_months", String((await co.row("entries", shut.id))["month_id"]));
+      const february = await co.find("book_months", (m) => m["name"] === "2027-02");
+      expect([january["name"], january["state"], february["state"]]).toEqual(["2027-01", "closed", "open"]);
+      // What stands in it, by whom and when it was last touched.
+      const inIt = async () => (await co.rows("entries")).filter((e) => String(e["month_id"]) === String(january["id"])).map((e) => JSON.stringify(e)).sort();
+      const before = await inIt();
+      const row = (more: Row = {}): Row => ({ year_id: year, account_id: box, day: "2027-01-10", amount: "5.00", text: "Too late", sorted: true, category_id: cat(b, "Spring party"), ...more });
+      const everybody = [["a treasurer", co.staff.treasurer.caller], ["the Super Admin", co.root]] as const;
+      const free = await co.make("entries", row({ day: "2027-02-01", text: "Of February" }));
+      expect(String(free["month_id"])).toBe(String(february["id"]));
+      for (const [who, caller] of everybody) {
+        const says = async (what: string, reply: Promise<{ status: number }>) => expect([who, what, (await reply).status >= 400]).toEqual([who, what, true]);
+        await says("writes into it", co.save(caller, "entries", row()));
+        await says("names another month for it", co.save(caller, "entries", row({ month_id: february["id"] })));
+        await says("names none", co.save(caller, "entries", row({ month_id: null })));
+        await says("changes the text", co.change(caller, "entries", shut.id, { text: "Another" }));
+        await says("changes the category", co.change(caller, "entries", shut.id, { category_id: cat(b, "Fees") }));
+        await says("changes the sum", co.change(caller, "entries", shut.id, { amount: "-1.00" }));
+        await says("lets one out", co.change(caller, "entries", shut.id, { day: "2027-02-01" }));
+        // The month is worked out from the day: whoever names another one is refused, or not heard.
+        await co.change(caller, "entries", shut.id, { month_id: february["id"] });
+        expect([who, String((await co.row("entries", shut.id))["month_id"])]).toEqual([who, String(january["id"])]);
+        await says("moves one in", co.change(caller, "entries", free["id"], { day: "2027-01-31" }));
+        await says("takes one away", caller.delete(`${co.url("entries")}/${shut.id}`));
+        await says("opens it again", co.change(caller, "book_months", january["id"], { state: "open" }));
+        await says("moves its days", co.change(caller, "book_months", january["id"], { to_on: "2027-01-30" }));
+        await says("moves the next one over it", co.change(caller, "book_months", february["id"], { from_on: "2027-01-02" }));
+        await says("lays a second one over it", co.save(caller, "book_months", { year_id: year, n: 13, name: "again", from_on: "2027-01-01", to_on: "2027-01-31" }));
+        await says("lays a second one over it from its middle on", co.save(caller, "book_months", { year_id: year, n: 14, name: "2027-14", from_on: "2027-01-31", to_on: "2027-01-31" }));
+        await says("removes it", caller.delete(`${co.url("book_months")}/${String(january["id"])}`));
+        await says("moves the year's first day", co.change(caller, "book_years", year, { from_on: "2027-01-02" }));
+        await says("rewrites what the accounts held", co.change(caller, "book_months", january["id"], { held: "Something else" }));
+      }
+      expect(await inIt()).toEqual(before);
+
+      // In a file: the line for February comes in, the ones for January do not, whatever month they name; and none is changed by one.
+      const file = (lines: readonly string[]) => lines.join("\n");
+      const table = co.ids()["entries"]!;
+      const cells = (day: string, text: string, month = "") => [year, box, day, "5.00", text, "true", cat(b, "Spring party"), month].join(",");
+      const head = "year_id,account_id,day,amount,text,sorted,category_id,month_id";
+      const plain = (l: string) => l.replace(/,[^,]*$/, "");
+      expect(await co.root.bringIn(co.connection(), table, file([plain(head), plain(cells("2027-01-10", "In a file")), plain(cells("2027-02-01", "In a file"))]))).toMatchObject({ inserted: 1 });
+      expect(await co.root.bringIn(co.connection(), table, file([head, cells("2027-01-10", "Names February", String(february["id"])), cells("2027-01-10", "Names none")]))).toMatchObject({ inserted: 0 });
+      expect(await co.root.bringIn(co.connection(), table, file(["id,text", `${shut.id},Changed by a file`]), { mode: "upsert", matchColumn: "id" })).toMatchObject({ updated: 0 });
+      expect(await co.root.bringIn(co.connection(), table, file(["id,day", `${String(free["id"])},2027-01-31`]), { mode: "upsert", matchColumn: "id" })).toMatchObject({ updated: 0 });
+      expect(await inIt()).toEqual(before);
+
+      // An undo writes without the rules, so nothing that is tied to a month gives one out: no line, and no closing.
+      type Undone = { data: Row; undoToken?: string | null };
+      const changed = ok(await co.root.patch<Undone>(`${co.url("entries")}/${String(free["id"])}`, { values: { text: "Changed" } }));
+      const held = ok(await co.root.patch<Undone>(`${co.url("book_months")}/${String(february["id"])}`, { values: { held: "x" } }));
+      expect([changed.undoToken ?? null, held.undoToken ?? null]).toEqual([null, null]);
+
+      // A rule somebody makes by hand writes as Adminium does, and is refused as everybody is.
+      const rule = async (name: string, action: Record<string, unknown>) => ok(await co.root.post<{ rule?: { id: string }; data?: { id: string }; id?: string }>("/api/v1/automations", {
+        name, connectionId: co.connection(), enabled: true, trigger: { kind: "record", event: "created", connectionId: co.connection(), table, when: [{ left: { field: "text" }, op: "is", right: name }] },
+        graph: { version: 1, nodes: [{ id: "t", kind: "trigger", title: "When" }, { id: "a", kind: "action", title: "Do", action }] },
+      }), 201);
+      await rule("A rule writes", { kind: "record.create", table, values: { year_id: year, account_id: box, day: "2027-01-11", amount: "5.00", text: "Written by a rule", category_id: cat(b, "Spring party") } });
+      await rule("A rule moves", { kind: "record.update", values: { day: "2027-01-11" } });
+      for (const text of ["A rule writes", "A rule moves"]) await co.make("entries", row({ day: "2027-02-01", text }));
+      // A rule waits out the minute in which its cause could be undone.
+      await co.later(co.now() + 61_000);
+      const ran = await until(async () => {
+        const { runs } = ok(await co.root.get<{ runs: { status: string; ruleName?: string }[] }>("/api/v1/automation-runs"));
+        const done = runs.filter((r) => ["failed", "succeeded"].includes(r.status));
+        return done.length >= 2 ? done : null;
+      }, "the two rules to have run", 90_000, 1_000);
+      expect(ran.map((r) => r.status)).toEqual(["failed", "failed"]);
+
+      // Money noted now for a day in January: Adminium writes no line there. The book names it, and its line goes on the first open day.
+      const gift = await co.make("donations", { person_id: ada["id"], day: "2027-01-15", amount: "12.00", way: "cash_counted" });
+      const late = await until(async () => { const now = await book(); return now.missing.length > 0 ? now : null; }, "the gift to be missing in the book", 60_000, 500);
+      expect(late.missing.map((m) => [m.link, m.id, m.cents, m.day])).toEqual([["donation_id", String(gift["id"]), 12_00, "2027-01-15"]]);
+      expect(await inIt()).toEqual(before);
+      await writeMissing(murat, late, late.missing[0]!, later);
+      const written = (await book()).entries.find((e) => e.from?.link === "donation_id" && e.from.id === String(gift["id"]))!;
+      expect([written.day, written.text, written.cents]).toEqual(["2027-02-01", "of 2027-01-15", 12_00]);
+
+      // Put back as it was, for the months that follow: each line gets one that takes it back.
+      let now = await book();
+      const root = (e: Entry) => e.correctsId === null && !b.entries.some((x) => x.id === e.id);
+      for (const e of now.entries.filter(root)) await putRight(murat, now, e, null, "Only a trial");
+      now = await book();
+      for (const e of now.entries.filter((x) => !x.sorted)) await sort(murat, e.id);
+      expect([holds(await book()), await inIt()]).toEqual([holds(b), before]);
+    });
+
     it("has a bank file, a debit that came back and the bank's charge for it once", async () => {
       await on("2027-02-05");
       const file = await fileOfAll();
@@ -223,11 +319,18 @@ for (const [engine, there] of ENGINES)
       let b = await settled();
       expect([b.entries.filter((e) => e.from?.link === "file_id" || e.from?.link === "line_id").map((e) => e.cents), beside(b)]).toMatchObject([[sum, -sum], { difference: -3_50, agrees: false, onlyBank: [], onlyBook: [], charges: [{ cents: -3_50 }] }]);
       const [charge] = beside(b)!.charges;
-      await writeCharge(murat, b, charge!, cat(b, "Office, post, bank"), "Bank charge for a debit that came back");
-      await writeCharge(second, b, charge!, cat(b, "Office, post, bank"), "Bank charge for a debit that came back");
+      await writeCharge(murat, b, charge!, cat(b, "Office, post, bank"), "Bank charge for a debit that came back", later);
+      await writeCharge(second, b, charge!, cat(b, "Office, post, bank"), "Bank charge for a debit that came back", later);
       for (const e of b.entries.filter((x) => !x.sorted)) await sort(murat, e.id);
       b = await book();
       expect([holds(b), beside(b)!.agrees, b.missing, b.unlike]).toEqual([[742_90, 85_00, 0], true, [], []]);
+      // The board sees of the files and of what came back the sums, for the year sheet, and nobody's name, account or mandate.
+      const seen = { debit_files: ["id", "state", "due_on", "booked_total"], debit_lines: ["id", "file_id", "state", "returned_on", "amount"] };
+      for (const [table, columns] of Object.entries(seen)) {
+        const rows = await petra.rows(table);
+        expect([table, rows.length > 0, rows.flatMap((r) => Object.keys(r).filter((c) => r[c] != null && !columns.includes(c)))]).toEqual([table, true, []]);
+      }
+      expect((await book(petra)).unseen).toBe(false);
     });
 
     it("certifies a gift once, with a number, and takes it back with a trace", async () => {
@@ -237,23 +340,23 @@ for (const [engine, there] of ENGINES)
       const dora = await saveGiver(murat, { name: "Dora Lang", street: "Ahornallee 21", zip: "99999", town: "Ahornfeld", email: "", country: "DE", language: null });
       // The search for a giver, as somebody types it.
       expect((await murat.rows("people", { where: [{ column: "name", op: "ilike", value: "%lang%" }, { column: "name", op: "ilike", value: "%do%" }], limit: 7 })).map((p) => str(p["name"]))).toEqual(["Dora Lang"]);
-      const gift = await nameGiver(murat, b, entry, { person: String(dora["id"]), day: entry.day, cents: entry.cents, way: "bank", purpose: null }, "It stands as a gift of its own");
+      const gift = await nameGiver(murat, entry, { person: String(dora["id"]), day: entry.day, cents: entry.cents, way: "bank", purpose: null });
       let now = await settled();
-      // January was shut: the gift's line and the one that takes the bank's back stand there together, and it holds what it closed with.
+      // January was shut, and nothing in it was touched: the gift names the bank's line, which stands in the book already.
       expect(heldOn(now, "2027-01-31")).toEqual(heldOn(b, "2027-01-31"));
       for (const e of now.entries.filter((x) => !x.sorted)) await sort(murat, e.id);
       now = await book();
-      expect([holds(now), beside(now)!.agrees, now.entries.filter((e) => e.from?.link === "donation_id").map((e) => e.cents)]).toEqual([[742_90, 85_00, 0], true, [50_00]]);
+      expect([holds(now), beside(now)!.agrees, now.entries.filter((e) => e.from?.link === "donation_id" && e.from.id === String(gift["id"])).length]).toEqual([[742_90, 85_00, 0], true, 0]);
       const above = await lastGift(murat);
-      const thing = await noteGift(murat, { person: String(dora["id"]), day: "2027-02-20", cents: 120_00, way: "waived_expense", purpose: thingText("Trumpet", "bill of the shop") }, above);
+      const thing = await noteGift(murat, { person: String(dora["id"]), day: "2027-02-20", cents: 120_00, way: "thing", purpose: "Trumpet", source: "bill of the shop" }, above);
 
       // Without the notice of the tax office Adminium itself takes no receipt.
       const today = "2027-02-23";
-      const paper = (all: { settings: Row }): Row => ({ person_id: dora["id"], name: "Dora Lang", address: "Ahornallee 21, 99999 Ahornfeld", form: "de_single", settings_id: all.settings["id"] });
+      const paper = (all: { settings: Row }): Row => ({ person_id: dora["id"], name: "Dora Lang", address: "Ahornallee 21, 99999 Ahornfeld", form: "de_single", settings_id: all.settings["id"], printed: printedOf(all.settings, "de_single", 50_00, "Murat", GERMAN.office) });
       let all = await readGifts(murat);
       expect(hurdles(all.settings, [gift], "de_single", today).map((h) => h.why)).toEqual(["notice"]);
       expect(await refused(issue(murat, paper(all), [String(gift["id"])]))).not.toBe("taken");
-      await petra.update("settings", String(all.settings["id"]), { tax_office: "Musterstadt", tax_number: "99/999/99999", tax_notice_kind: "Freistellungsbescheid", tax_notice_on: "2025-06-17", purposes_text: "Sport" });
+      await petra.update("settings", String(all.settings["id"]), { tax_office: "Musterstadt", tax_number: "99/999/99999", tax_notice_kind: "exempt", tax_notice_on: "2025-06-17", purposes_text: "Sport" });
       all = await readGifts(murat);
       expect(hurdles(all.settings, [gift], "de_single", today).map((h) => h.why)).toEqual(["wording"]);
       expect(await refused(issue(murat, paper(all), [String(gift["id"])]))).not.toBe("taken");
@@ -267,14 +370,21 @@ for (const [engine, there] of ENGINES)
       const no = String(mine!["id"]);
       for (const patch of [{ name: "Somebody else" }, { number_seq: 7 }, { state: "making" }]) expect(await refused(murat.update("receipts", no, patch))).not.toBe("taken");
       expect(await refused(murat.remove("receipts", no))).not.toBe("taken");
-      expect(await refused(returnGift(murat, null, String(gift["id"]), today, null, "sent back"))).not.toBe("taken");
+      expect(await refused(returnGift(murat, String(gift["id"]), today, null))).not.toBe("taken");
 
+      // What was printed stays as it was printed: a new notice, another address and another tax office change nothing on it.
+      const kept = readPrinted((await murat.row("receipts", no))!["printed"])!;
+      expect([kept.said.join(" "), kept.notice, kept.words]).toEqual([expect.stringMatching(/Freistellungsbescheid.*Musterstadt.*17\. Juni 2025/), "2025-06-17", "fünfzig Euro"]);
+      await petra.update("settings", String(all.settings["id"]), { tax_office: "Anderstadt", tax_notice_kind: "statutes", tax_notice_on: "2027-02-01", street: "Neue Straße 9" });
+      expect(readPrinted((await second.row("receipts", no))!["printed"])).toEqual(kept);
+      for (const port of [murat, petra]) expect(await refused(port.update("receipts", no, { printed: { ...kept, said: ["Something else"] } }))).not.toBe("taken");
+      expect((await co.change(co.root, "receipts", no, { printed: { ...kept, said: ["Something else"] } })).status).toBe(409);
       await withdraw(murat, no, "sent back");
       await withdraw(second, no, "sent back");
       const [line] = await murat.rows("receipt_lines", { where: [{ column: "receipt_id", op: "eq", value: no }] });
       const gone = (await murat.row("receipts", no))!;
       expect([gone["state"], gone["reason"], cents(gone["total"]), str(line!["donation_id"]), String(line!["day"]).slice(0, 10), cents(line!["amount"])]).toEqual(["withdrawn", "sent back", 50_00, null, "2027-01-14", 50_00]);
-      await returnGift(murat, null, String(gift["id"]), today, null, "sent back");
+      await returnGift(murat, String(gift["id"]), today, null);
       now = await settled();
       expect(now.entries.filter((e) => e.from?.link === "donation_back_id").map((e) => e.cents)).toEqual([-50_00]);
       // The bank's list was read to the 22nd: this line is newer, and no difference.
@@ -297,7 +407,11 @@ for (const [engine, there] of ENGINES)
       expect(await openNext(petra, await book(petra))).toMatchObject({ id: next["id"] });
       await letRead(petra, year, co.staff.auditor.id, "2028-01-05", "2028-02-05");
       const hall = b.entries.find((e) => e.cents === -480_00)!;
-      await addPhoto(murat, hall.id, new Blob([PIXEL], { type: "image/png" }), "slip.png");
+      // January is closed: the line takes no slip any more, so one found now lies beside it, once.
+      const png = new Blob([PIXEL], { type: "image/png" });
+      expect(await refused(addPhoto(murat, hall.id, png, "slip.png"))).not.toBe("taken");
+      await addPhoto(murat, hall.id, png, "slip.png", true);
+      expect(await refused(addPhoto(murat, hall.id, png, "slip.png", true))).not.toBe("taken");
       for (const [account, sum] of [[bank(), 692_90], [box, 80_00], [online(), 0]] as const) await setCounted(petra, year, account, sum, account === box ? "5.00 missing, looked for" : null);
       await toAuditors(petra, year);
       b = await book(petra);
@@ -306,6 +420,7 @@ for (const [engine, there] of ENGINES)
       const read = await book(ruth, null);
       expect([String(read.year["id"]), accountsOf(read).map((a) => a.difference).sort((x, y) => x! - y!), total(read.entries), read.people.size, read.sources.payments, read.sources.gifts]).toEqual([year, [-5_00, 0, 0], total(b.entries), 0, null, null]);
       expect((await ruth.rows("book_years")).map((y) => y["name"])).toEqual(["2027"]);
+      expect((await ruth.rows("auditors")).map((a) => [a["user_id"], String(a["to_on"]).slice(0, 10)])).toEqual([[co.staff.auditor.id, "2028-02-05"]]);
       for (const l of await ruth.rows("bank_lines")) expect([l["name"], l["text"], l["details"], l["mark"]].filter((x) => x != null)).toEqual([]);
       for (const table of ["donations", "receipts", "people", "payments", "debit_lines", "mandates", "bills"]) expect([table, await refused(ruth.rows(table))]).not.toEqual([table, "taken"]);
       expect(await refused(ruth.update("entries", read.entries[0]!.id, { text: "x" }))).not.toBe("taken");
@@ -333,5 +448,10 @@ for (const [engine, there] of ENGINES)
       await on("2028-02-10");
       expect(await ruth.rows("book_years").catch(() => [])).toEqual([]);
       expect(await ruth.rows("entries").catch(() => [])).toEqual([]);
+
+      // A club that begins in the middle of a month has a short one first.
+      const young = await co.make("book_years", { name: "2030", from_on: "2030-03-15", to_on: "2030-12-31" });
+      for (const m of monthRows("2030-03-15", "2030-12-31")) await co.make("book_months", { year_id: young["id"], ...m });
+      expect((await co.rows("book_months")).filter((m) => String(m["year_id"]) === String(young["id"])).map((m) => m["name"]).slice(0, 2)).toEqual(["2030-03", "2030-04"]);
     });
   });

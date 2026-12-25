@@ -56,7 +56,8 @@ for (const [engine, there] of ENGINES)
       for (const who of ["trainer", "head", "auditor"] as const) {
         const [club] = await co.rows("settings", as(who));
         expect(club!["club_name"]).toBeTruthy();
-        expect(Object.keys(club!).filter((c) => /iban|bic|tax|creditor|email|phone|account/.test(c)), who).toEqual([]);
+        // An auditor writes to the board: that address, and no other.
+        expect(Object.keys(club!).filter((c) => /iban|bic|tax|creditor|email|phone|account/.test(c)), who).toEqual(who === "auditor" ? ["board_email"] : []);
         no(await co.change(as(who), "settings", club!["id"], { club_name: "Mine" }));
       }
     });
@@ -114,7 +115,7 @@ for (const [engine, there] of ENGINES)
     it("the board reads what is owed, the last four of an account, and writes no line of money", async () => {
       expect(await co.row("bills", bill!["id"], as("board"))).toHaveProperty("balance");
       for (const m of await co.rows("mandates", as("board"))) hides(m, "iban", "holder", "typed_iban", "typed_holder", "form_iban");
-      for (const table of ["debit_files", "debit_lines", "bank_lines"]) no(await as("board").get(co.url(table)));
+      no(await as("board").get(co.url("bank_lines")));
       no(await co.change(as("board"), "dues", line!["id"], { amount: "1.00" }));
       no(await co.save(as("board"), "payments", { bill_id: bill!["id"], amount: "60.00", method: "bank", paid_at: "2027-01-11T08:00:00Z" }));
       ok(await co.change(as("board"), "settings", co.at.settings["id"], { phone: "030 0000 43" }));

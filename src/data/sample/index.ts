@@ -8,7 +8,7 @@
  * Dates in the file count from that Monday, so a sample added on any day keeps each date's weekday. Every address is on
  * example.com, which Adminium never sends to.
  */
-import { instantIn } from "../../i18n/format.ts";
+import { addDays, instantIn } from "../../i18n/format.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import type { SamplePerson } from "../../staff/sample.ts";
 import type { Row } from "../rows.ts";
@@ -32,16 +32,36 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.k
 
 /** Tables in the order their rows can point at each other: whoever is named comes first. */
 const ORDER = [
-  "book_years", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
+  "book_years", "book_months", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
   "people", "households", "household_people", "guardian_links", "consents", "certificate_notes", "applications", "application_people", "mandates", "members", "department_members", "group_members", "pickups", "notices", "proofs", "fee_exceptions",
   "trainings", "attendance", "training_guests", "duties", "duty_people", "hours", "meetings", "agenda_items", "meeting_people", "results", "minutes", "motions", "office_terms", "fee_runs", "fee_run_parts", "bills", "dues", "debit_files", "debit_lines", "bank_lines",
   "payments", "refunds", "reminder_rounds", "reminders", "donations", "receipts", "receipt_lines", "entries",
 ];
 /** Two rows that point at each other: the file names the one that is written first, and this column stays open in it. */
 const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "settings.logo", "dues.reminder_id"];
+/** Days Adminium counts from another day the moment a row is written (the day of a payment, the end of a mandate). It takes made-up rows as they are, so they bring them along. */
+function countedDays(s: Sample): void {
+  const rowOf = new Map([...s.tables.values()].flatMap((list) => list.map(({ label, row }) => [label, row] as const)));
+  for (const [ref, list] of s.tables) {
+    const columns = TABLES.find((t) => t.ref === ref)!.columns;
+    const valueOf = (row: Readonly<Record<string, Value | undefined>>, column: string): Value | undefined => {
+      const copy = columns.find((c) => c.ref === column)?.rules?.["copy"] as { via: string; from: string } | undefined;
+      const above = copy === undefined ? undefined : row[copy.via];
+      return row[column] ?? (above instanceof Link ? rowOf.get(above.to)?.[copy!.from] : undefined);
+    };
+    for (const c of columns) {
+      const counted = (c.rules?.["stamp"] as { set?: { addDays?: { date: string; days: number } } } | undefined)?.set?.addDays;
+      if (counted !== undefined) for (const { label, row } of list) {
+        const from = row[c.ref] === undefined ? valueOf(row, counted.date) : undefined;
+        if (typeof from === "string") s.change(label, { [c.ref]: addDays(from.slice(0, 10), counted.days) });
+      }
+    }
+  }
+}
 export function sampleRows(): Sample {
   const s = new Sample();
   for (const part of [clubRows, officeRows, moneyRows, moneyLinks, meetingsRows, bookRows, sportRows]) part(s);
+  countedDays(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
 }

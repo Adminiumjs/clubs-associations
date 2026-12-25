@@ -81,7 +81,7 @@ export const STATES: Record<string, Word> = {
     { lock: { when: ["signed"] }, children: { agenda_items: { via: "meeting_id", createIn: ["planned", "invited"], changeIn: ["planned"] }, meeting_people: { via: "meeting_id", lock: true }, results: { via: "meeting_id", lock: true } } },
   ),
   minutes: life("draft", { draft: ["signed"], signed: [] }, { lock: { when: ["signed"] } }),
-  donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }),
+  donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }, { create: { requires: { where: [{ column: "amount", gt: 0 }] } } }),
   // Shut once it is issued, with its gifts; only a withdrawn one lets go of them, so that each can stand on a new one.
   receipts: life(
     "making",
@@ -91,6 +91,12 @@ export const STATES: Record<string, Word> = {
   book_years: life(
     "open",
     { open: ["checking"], checking: ["open", { to: "closed", roles: [BOARD], requires: { where: [is("unsorted", 0), is("wrong_year", 0)] } }], closed: [] },
-    { lock: { when: ["closed"] }, children: { entries: { via: "year_id", lock: true }, year_balances: { via: "year_id", lock: true } } },
+    { lock: { when: ["closed"] }, children: { entries: { via: "year_id", lock: true }, entry_slips: { via: "year_id", lock: true }, book_months: { via: "year_id", lock: true }, year_balances: { via: "year_id", lock: true } } },
+  ),
+  // Its days are never moved, open or not: a month pushed over another would take that one's lines.
+  book_months: life(
+    "open",
+    { open: [to("closed", is("unsorted", 0))], closed: [] },
+    { lock: { when: ["open", "closed"], except: ["held"] }, create: { requires: { where: [is("in_place", 1)] } }, children: { entries: { via: "month_id", createIn: ["open"], changeIn: ["open"] } } },
   ),
 };

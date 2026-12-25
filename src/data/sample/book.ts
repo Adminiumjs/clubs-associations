@@ -7,7 +7,9 @@
  */
 import { euros } from "./club.ts";
 import { link, person, type Both, type Link, type Made, type Sample } from "./maker.ts";
-import { num } from "../rows.ts";
+import { num, type Row } from "../rows.ts";
+import { GERMAN, printedOf } from "../../screens/book/logic/wording.ts";
+import { monthRows } from "../../screens/book/logic/entries.ts";
 
 const [BANK, BOX, CARDS] = ["account:bank", "account:box", "account:cards"];
 /** The areas and what stands in them: key, name, area, way. */
@@ -26,6 +28,8 @@ export function bookRows(s: Sample): void {
   s.add("book_years", { name: "2025", from_on: "2025-01-01", to_on: "2025-12-31", state: "closed", closed_by: person("petra"), closed_at: "2026-03-20 20:40", created_at: "2025-01-02 18:00" }, "year:2025");
   s.add("book_years", { name: "2026", from_on: "2026-01-01", to_on: "2026-12-31", state: "checking", created_at: "2026-01-04 18:00" }, "year:2026");
   s.add("book_years", { name: "2027", from_on: "2027-01-01", to_on: "2027-12-31", state: "open", created_at: "2027-01-03 18:00" }, "year:2027");
+  // The other two years have no month yet: their days move with the day somebody adds the sample, and the calendar's months do not. The page makes them before it closes the first.
+  for (const { n, name, from_on, to_on } of monthRows("2025-01-01", "2025-12-31")) s.add("book_months", { year_id: link("year:2025"), n: Number(n), name: String(name), from_on: String(from_on), to_on: String(to_on), state: "closed", closed_by: person("murat"), closed_at: "2026-01-20 19:00", created_at: "2025-01-02 18:00" }, `month:${String(name)}`);
   s.add("accounts", { name: ["Cash box", "Barkasse"], kind: "cash_box" }, BOX);
   s.add("accounts", { name: ["Card payments", "Kartenzahlungen"], kind: "provider" }, CARDS);
   CATEGORIES.forEach(([key, name, area, way], i) => s.add("categories", { name, area, way, position: key === "between" ? 99 : i + 1 }, `category:${key}`));
@@ -39,7 +43,7 @@ export function bookRows(s: Sample): void {
   s.add("auditors", { year_id: link("year:2026"), user_id: person("ruth"), from_on: "2027-02-08", to_on: "2027-03-21" });
   s.change("club", {
     open_year_id: link("year:2027"), dues_category_id: link("category:fees"), gifts_category_id: link("category:gifts"), online_account_id: link(CARDS), cash_box_on: true,
-    tax_office: "Finanzamt Ahornfeld", tax_number: "99/999/99999", tax_notice_kind: "Freistellungsbescheid zur Körperschaftsteuer", tax_notice_on: "2025-06-17", purposes_text: "Sport und Kultur", receipt_wording_checked_on: "2027-01-08", receipt_wording_checked_by: "Kanzlei Beispiel",
+    tax_office: "Finanzamt Ahornfeld", tax_number: "99/999/99999", tax_notice_kind: "exempt", tax_notice_on: "2025-06-17", purposes_text: "Sport und Kultur", receipt_wording_checked_on: "2027-01-08", receipt_wording_checked_by: "Kanzlei Beispiel",
   });
   const cards = s.tables.get("payments")!.filter((p) => p.row["method"] === "online");
   for (const p of cards) p.row["account_id"] = link(CARDS);
@@ -56,9 +60,9 @@ export function bookRows(s: Sample): void {
   const noted = { created_at: "2027-02-24 20:30" };
   gift("butcher", "Metzgerei Grün", "2027-01-09", 200_00, { bank_line_id: link("line:1"), ...noted });
   gift("dora", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:4"), ...noted });
-  gift("dora twice", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:5"), state: "returned", returned_on: "2027-02-02", ...noted });
+  gift("dora twice", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:5"), state: "returned", returned_on: "2027-02-02", back_line_id: link("line:8"), ...noted });
   const receipt = (no: number, name: string, state: "issued" | "withdrawn", reason: string | Both | null) => {
-    s.add("receipts", { number_seq: no, person_id: link("person:Metzgerei Grün"), name, address: "Marktplatz 7, 99999 Ahornfeld", form: "de_single", issued_on: "2027-02-25", signer_id: link("person:Murat Aydin"), state, settings_id: link("club"), ...(reason === null ? {} : { reason }), created_at: "2027-02-25 19:10" }, `receipt:${String(no)}`);
+    s.add("receipts", { number_seq: no, person_id: link("person:Metzgerei Grün"), name, address: "Marktplatz 7, 99999 Ahornfeld", form: "de_single", issued_on: "2027-02-25", signer_id: link("person:Murat Aydin"), state, settings_id: link("club"), printed: { ...printedOf(s.of("club") as Row, "de_single", 200_00, "Murat Aydin", GERMAN.office) }, ...(reason === null ? {} : { reason }), created_at: "2027-02-25 19:10" }, `receipt:${String(no)}`);
     s.add("receipt_lines", { receipt_id: link(`receipt:${String(no)}`), ...(state === "issued" ? { donation_id: link("gift:butcher") } : {}), day: "2027-01-09", amount: euros(200_00), created_at: "2027-02-25 19:10" });
   };
   receipt(1, "Metzgerei Gruen", "withdrawn", ["wrong name", "falscher Name"]);
@@ -111,8 +115,9 @@ export function bookRows(s: Sample): void {
     add({ file_id: link(f.label) }, String(f.row["due_on"]), mine.reduce((n, l) => n + cents(l.row), 0), { text: String(f.row["bank_ref"]), ...(f.label === "file:2" ? wait : {}) });
   }
   for (const l of lines.filter((x) => x.row["state"] === "returned")) add({ line_id: link(l.label) }, String(l.row["returned_on"]), -cents(l.row), { text: String(l.row["end_to_end"]) });
-  for (const label of ["gift:butcher", "gift:dora", "gift:dora twice"]) add({ donation_id: link(label) }, String(s.of(label)["day"]), cents(s.of(label)), { category: "gifts", ...wait });
-  add({ donation_back_id: link("gift:dora twice") }, "2027-02-02", -50_00, { category: "gifts", ...wait });
+  // Gifts that came by the bank's list: the gift names the bank's line, and the book has it from there.
+  for (const label of ["gift:butcher", "gift:dora", "gift:dora twice"]) add({ bank_line_id: s.of(label)["bank_line_id"] as Link }, String(s.of(label)["day"]), cents(s.of(label)), { category: "gifts", ...wait });
+  add({ bank_line_id: link("line:8") }, "2027-02-02", -50_00, { category: "gifts", ...wait });
   // What no row of the club knows came from the bank's list, as a line of its own.
   const known = new Set(["line:1", "line:4", "line:5", "line:8"]);
   for (const l of s.tables.get("bank_lines")!) if (["Entgelt Januar", "Januar", "Auszahlung", "Spiele Januar"].includes(String(l.row["text"])) && !known.has(l.label)) add({ bank_line_id: link(l.label) }, String(l.row["day"]), cents(l.row), { text: [l.row["name"], l.row["text"]].filter((x) => x !== "").join(", "), ...wait });

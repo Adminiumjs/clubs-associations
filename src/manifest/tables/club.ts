@@ -88,7 +88,7 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   // ── gifts ──
   text("tax_office", 120, "Tax office", opt),
   text("tax_number", 30, "Tax number", { ...opt, rules: { personal: false } }),
-  text("tax_notice_kind", 60, "Kind of tax notice", opt),
+  choice("tax_notice_kind", "Kind of tax notice", { exempt: "Notice of exemption", annex: "Annex to the corporation tax notice", statutes: "Finding that the statutes are in order" }, opt),
   date("tax_notice_on", "Notice of", opt),
   date("tax_notice_until", "Notice good until", opt),
   text("purposes_text", 400, "Purposes the notice names", opt),

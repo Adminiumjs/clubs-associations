@@ -13,7 +13,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { bankShows, checksOf, closeMonth, heldOn, type Book } from "../../staff/ports/book.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { MoneyPage, Sect } from "../money/parts.tsx";
-import { cameLater, evenOut, isShut } from "./logic/closing.ts";
+import { isShut } from "./logic/closing.ts";
 import { lastOf, monthOf, monthsOf, total } from "./logic/entries.ts";
 import { Amt, MonthTicks, titleOf, useSums } from "./parts.tsx";
 import { BankBeside, InTheBook } from "./ToSort.tsx";
@@ -34,14 +34,12 @@ export function Month({ port, book, month }: { port: StaffPort; book: Book; mont
             {months.map((m) => {
               const mine = book.entries.filter((e) => monthOf(e.day) === m && !book.between.has(e.categoryId ?? ""));
               const closing = book.closed.get(m);
-              const after = cameLater(book.entries, m, closing);
-              const late = evenOut(after) ? 0 : after.length;
               return (
                 <tr key={m}>
                   <td><Go href={hrefOf("book", `month-${m}`)} onGo={() => goStaff("book", `month-${m}`)}><b>{f.month(`${m}-01`)}</b></Go></td>
                   <td className="end"><Amt of={total(mine.filter((e) => e.cents > 0))} /></td>
                   <td className="end"><Amt of={total(mine.filter((e) => e.cents < 0))} /></td>
-                  <td className="up">{closing === undefined ? <Chip tone="info" icon="book-open">{t("bk.month.isOpen")}</Chip> : late > 0 ? <Chip tone="warn" icon="triangle-alert">{t("bk.month.late", { n: late })}</Chip> : <Chip icon="lock">{t("bk.month.isShut")}</Chip>}</td>
+                  <td className="up">{closing === undefined ? <Chip tone="info" icon="book-open">{t("bk.month.isOpen")}</Chip> : <Chip icon="lock">{t("bk.month.isShut")}</Chip>}</td>
                 </tr>
               );
             })}
@@ -61,11 +59,10 @@ function OneMonth({ port, book, month, months }: { port: StaffPort; book: Book; 
   const closing = book.closed.get(month);
   const shut = closing !== undefined || isShut(lastOf(month), book.shut);
   const held = heldOn(book, lastOf(month));
-  const late = cameLater(book.entries, month, closing);
   const may = port.me().can("entries", "create") && book.year["state"] !== "closed";
   const inUse = book.accounts.filter((a) => yes(a["active"] ?? true));
   const close = () => void saving.run(async () => {
-    const text = t("bk.month.line", { m: name, list: inUse.map((a) => `${str(a["name"]) ?? ""} ${money(held.get(String(a["id"])) ?? 0)}`).join(" · ") });
+    const text = inUse.map((a) => `${str(a["name"]) ?? ""} ${money(held.get(String(a["id"])) ?? 0)}`).join(" · ");
     await closeMonth(port, book, month, text);
     tell(t("bk.month.done", { m: name }));
     changed();
@@ -80,8 +77,7 @@ function OneMonth({ port, book, month, months }: { port: StaffPort; book: Book; 
       {...(shut || !may || !(checks.ok || checks.quiet) ? {} : checks.quiet ? { act: <><Next icon="landmark" busy={saving.busy} line={t("bk.month.showsLine", { d: f.day(dayOf(book.main?.["list_until"])!) })} onPress={seen}>{t("bk.month.shows", { m: money(held.get(String(book.main?.["id"])) ?? 0) })}</Next><p className="sm">{t("bk.month.showsSub", { d: f.date(lastOf(month)) })}</p></> } : { act: <><Next icon="lock" busy={saving.busy} line={t("bk.month.after")} onPress={close}>{t("bk.month.close", { m: name })}</Next><p className="sm">{t("bk.month.closeSub")}</p></> })}>
       <Failed saving={saving} />
       <div className="row bk-pager"><IconBtn icon="arrow-left" label={t("bk.month.prev")} disabled={at <= 0} onClick={() => go(months[at - 1])} /><span className="grow" /><IconBtn icon="arrow-right" label={t("bk.month.next")} disabled={at < 0 || at >= months.length - 1} onClick={() => go(months[at + 1])} /></div>
-      {closing === undefined ? null : <Say tone="info" icon="lock" title={t("bk.month.shutOn", { d: f.date(closing.createdAt.slice(0, 10)), no: closing.no })}>{t("bk.month.shutSub")}</Say>}
-      {late.length === 0 ? null : evenOut(late) ? <p className="sm mut">{t("bk.month.lateEven", { n: late.length })}</p> : <Say tone="warn" icon="triangle-alert" title={t("bk.month.lateTitle", { n: late.length })}>{t("bk.month.lateSub", { list: late.slice(0, 5).map((e) => `${f.date(e.day)} ${titleOf(t, book, e)} ${money(e.cents)}`).join("; ") })}</Say>}
+      {closing === undefined ? null : <Say tone="info" icon="lock" title={closing.on === null ? t("bk.month.isShut") : t("bk.month.shutOn", { d: f.date(closing.on) })}>{t("bk.month.shutSub")}{closing.held === null ? null : <><br /><bdi>{closing.held}</bdi></>}</Say>}
       {!shut && checks.bank !== null && !checks.bank.agrees ? <BankBeside port={port} book={book} busy={saving.busy} write={(work) => void saving.run(async () => { await work(); changed(); })} until={lastOf(month)} /> : null}
       <InTheBook port={port} book={book} month={month} />
       {checks.unsorted.length === 0 || shut ? null : <Sect title={t("bk.month.unsorted", { n: checks.unsorted.length })}><ul className="rule bk-plain">{checks.unsorted.filter((e) => monthOf(e.day) === month).map((e) => <li key={e.id} className="row"><span className="when"><Day>{f.day(e.day)}</Day></span><b className="grow"><bdi>{titleOf(t, book, e)}</bdi></b><Amt of={e.cents} /></li>)}</ul><div style={{ paddingTop: 12 }}><Btn icon="arrow-right" onClick={back}>{t("bk.month.toSort")}</Btn></div></Sect>}

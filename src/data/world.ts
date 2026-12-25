@@ -55,6 +55,7 @@ interface States {
   supersedes?: { by: string; from: string[]; to: string };
   children?: Record<string, Below>;
   lock?: { when: string[]; except?: string[] };
+  create?: { requires: { where: Where[] } };
 }
 interface Through { table: string; link: string; on?: string; user: string; from: string; to: string }
 
@@ -100,7 +101,6 @@ export class World {
     for (const t of TABLES)
       for (const row of this.rows.get(t.ref)!) {
         this.givenOut(t, row, null);
-        for (const c of t.columns) if (empty(row[c.ref]) && typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object") row[c.ref] = this.stamped(ADMINIUM, (c.rules!["stamp"] as { set: unknown }).set, row);
       }
     this.settle();
   }
@@ -167,7 +167,8 @@ export class World {
     const t = table(ref);
     const above = (via: string): Row | undefined => (empty(row[via]) ? undefined : this.find(t.columns.find((c) => c.ref === via)!.references!, row[via]));
     const today = this.today();
-    return ((t.belongs ?? []) as { via?: string; through?: Through }[]).some((way) => {
+    return ((t.belongs ?? []) as { via?: string; column?: string; through?: Through }[]).some((way) => {
+      if (way.column !== undefined) return String(row[way.column] ?? "") === who.id;
       if (way.through !== undefined) {
         const { table: listing, link, on, user, from, to } = way.through;
         return this.rows.get(listing)!.some((r) => alike(r[link], row[on ?? "id"]) && String(r[user] ?? "") === who.id && (empty(r[from]) || String(r[from]) <= today) && (empty(r[to]) || today <= String(r[to])));
@@ -304,6 +305,7 @@ const links = table(child).columns.filter((c) => c.references === parent);
     if (states !== undefined && !system) {
       const state = String(row[states.column]);
       if (state !== states.initial) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not start as ${state}.`, { column: states.column, to: state });
+      for (const w of states.create?.requires.where ?? []) if (!meets(row, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row is made only when ${w.column} allows it.`, { requires: w.column });
     }
     this.complete(t, row);
     this.supersede(t, row);
@@ -326,6 +328,8 @@ const links = table(child).columns.filter((c) => c.references === parent);
     this.stamp(who, t, row, before);
     this.settle();
     if (!timed) this.guarded(who, t, before, row);
+    // Moved under another row, which has its own say.
+    if (!timed) this.belowAllows(t, row, "create", patch, before);
     if (states !== undefined && move !== null) {
       // Asked of the row as it will stand, with its sums worked out again.
       const no = (requires: string): never => refuse(409, "STATE_MOVE_REFUSED", `A ${t.ref} row goes from ${String(before[states.column])} to ${move.to} only when ${requires} allows it.`, { column: states.column, from: before[states.column], to: move.to, requires });
@@ -346,12 +350,12 @@ const links = table(child).columns.filter((c) => c.references === parent);
     for (const other of this.rows.get(t.ref)!) if (other !== row && alike(other[rule.by], row[rule.by]) && rule.from.includes(String(other["state"]))) this.change(ADMINIUM, t, other, { state: rule.to }, undefined, true);
   }
   /** Rows under another one are made and changed only while that one allows it. */
-  private belowAllows(t: Table, row: Row, what: "create" | "change", patch: Row = {}): void {
+  private belowAllows(t: Table, row: Row, what: "create" | "change", patch: Row = {}, was: Row | null = null): void {
     for (const parent of TABLES) {
       const states = statesOf(parent);
       const rule = states?.children?.[t.ref];
       const above = rule === undefined ? undefined : this.find(parent.ref, row[rule.via]);
-      if (states === undefined || rule === undefined || above === undefined) continue;
+      if (states === undefined || rule === undefined || above === undefined || (was !== null && alike(was[rule.via], row[rule.via]))) continue;
       const state = String(above[states.column]);
       const locked = rule.lock === true && states.lock?.when.includes(state) === true && !(what === "change" && Object.keys(patch).length > 0 && Object.entries(patch).every(([c, v]) => empty(v) && rule.release?.columns.includes(c) === true && rule.release.when.includes(state)));
       const allowed = rule.parentIn ?? (what === "create" ? rule.createIn : rule.changeIn);
@@ -468,22 +472,22 @@ const links = table(child).columns.filter((c) => c.references === parent);
   /** A value only one state leads to, or one that the person another column names may not set. */
   private guarded(who: Who, t: Table, before: Row, row: Row): void {
     for (const c of t.columns) {
-      const guards = c.rules?.["changes"] as { to: unknown[]; from?: unknown[]; notBy?: string[] }[] | undefined;
+      const guards = c.rules?.["changes"] as { to?: unknown[]; from?: unknown[]; notBy?: string[]; while?: { column: string; in?: unknown[]; isNull?: boolean } }[] | undefined;
       if (guards === undefined || alike(before[c.ref], row[c.ref])) continue;
-      for (const { to, from, notBy = [] } of guards)
-        if (to.some((v) => alike(v, row[c.ref])) && (from?.some((v) => alike(v, before[c.ref])) === false || notBy.some((column) => who.id !== "" && String(before[column] ?? "") === who.id))) refuse(403, "COLUMN_FORBIDDEN", `You may not change ${c.ref} so.`, { table: t.ref, column: c.ref });
+      for (const { to, from, notBy = [], while: only } of guards)
+        if (to?.some((v) => alike(v, row[c.ref])) !== false && ((only !== undefined && ![before, row].every((r) => (only.in === undefined ? empty(r[only.column]) === only.isNull : only.in.some((v) => alike(v, r[only.column]))))) || from?.some((v) => alike(v, before[c.ref])) === false || notBy.some((column) => who.id !== "" && String(before[column] ?? "") === who.id))) refuse(403, "COLUMN_FORBIDDEN", `You may not change ${c.ref} so.`, { table: t.ref, column: c.ref });
     }
   }
 
   // ── what happens by itself ──
-  /** After a save: the lines of the book it makes, each from one row and only once. */
+  /** After a save: the lines of the book it makes, each from one row and only once. A line its own table refuses is not made, and the save stands. */
   private after(kept: Rows): void {
     this.settle();
     for (const { when, where = [], make, link, values } of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; where?: Where[]; make: string; link: string; values: Record<string, { from: string }> }[])
       for (const row of [...this.rows.get(when.table)!]) {
         const was = kept.get(when.table)!.find((r) => r["id"] === row["id"]);
         const moved = when.to.some((v) => alike(v, row[when.column])) && (was === undefined || !alike(was[when.column], row[when.column]));
-        if (moved && where.every((w) => meets(row, w)) && !this.rows.get(make)!.some((r) => alike(r[link], row["id"]))) this.insert(ADMINIUM, make, { ...Object.fromEntries(Object.entries(values).map(([c, v]) => [c, row[v.from]]).filter(([, v]) => !empty(v))), [link]: row["id"] }, {}, true);
+        if (moved && where.every((w) => meets(row, w)) && !this.rows.get(make)!.some((r) => alike(r[link], row["id"]))) this.tryTo(() => void this.insert(ADMINIUM, make, { ...Object.fromEntries(Object.entries(values).map(([c, v]) => [c, row[v.from]]).filter(([, v]) => !empty(v))), [link]: row["id"] }, {}, true));
       }
     this.settle();
   }

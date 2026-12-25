@@ -128,7 +128,8 @@ for (const [engine, there] of ENGINES)
       const [theirs] = await makeFiles(await co.portOf("treasurer"), days.dueOn, ready.bills, more);
       expect(String(theirs!["id"])).toBe(String(mine!["id"]));
       expect(await openForFile(murat, days.dueOn)).toEqual([]);
-      await expect(petra.rows("debit_files"), "accounts are not the board's to read").rejects.toThrow();
+      expect(Object.keys((await petra.rows("debit_files"))[0]!).sort(), "of a bank file the board reads the sum and the day").toEqual(["booked_total", "due_on", "id", "state"]);
+      await expect(petra.rows("bank_lines"), "accounts are not the board's to read").rejects.toThrow();
 
       // Withdrawn before the bank had it, then pressed by two at the same moment.
       await withdrawFile(murat, String(mine!["id"]));

@@ -177,7 +177,7 @@ async function writtenSince(port: StaffPort, above: number, values: Row): Promis
 }
 /** The last number of the book: held from the first press on, so that a second one can tell what the first has written. */
 export async function lastNumber(port: StaffPort): Promise<number> {
-  return num((await port.rows("entries", { order: "number_seq.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
+  return num((await port.rows("entries", { where: [{ column: "number_seq", op: "gt", value: 0 }], order: "number_seq.desc", limit: 1 }))[0]?.["number_seq"]) ?? 0;
 }
 export interface Typed { day: string; cents: number; accountId: string; categoryId: string; text: string; photo?: string | null; countDay?: string }
 /** One line by hand. `above` is `lastNumber` as it was before the first press. */

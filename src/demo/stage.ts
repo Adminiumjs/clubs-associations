@@ -74,7 +74,11 @@ export async function staffPort(id: StaffKey): Promise<StaffPort> {
   const c = theClub();
   const port = sampleStaff(c, personOf(id));
   /** As a phone without a signal: the page has what it read, and nothing it writes leaves. */
-  const sent = <A extends unknown[], T>(call: (...args: A) => Promise<T>) => (...args: A): Promise<T> => (c.noSignal ? Promise.reject(new TypeError("Failed to fetch")) : call(...args));
+  const sent = <A extends unknown[], T>(call: (...args: A) => Promise<T>) => (...args: A): Promise<T> => {
+    if (!c.noSignal) return call(...args);
+    c.onSaved();
+    return Promise.reject(new TypeError("Failed to fetch"));
+  };
   return {
     ...port,
     save: sent(port.save), update: sent(port.update),
@@ -151,7 +155,7 @@ export async function takeStep(n: number): Promise<void> {
   c.noSignal = false;
   await step.before?.({ ...scene(), as: staffPort });
   if (c !== club) return;
-  if (step.when !== undefined) c.goOn(step.when);
+  if (step.when !== undefined) c.goOn(typeof step.when === "function" ? step.when(scene()) : step.when);
   await step.ready?.({ ...scene(), as: staffPort });
   if (c !== club) return;
   stage.set((s) => ({ at: n, seen: s.seen.includes(n) ? s.seen : [...s.seen, n], open: null, busy: false }));
@@ -209,12 +213,15 @@ async function fresh(season: Season): Promise<void> {
   const next = new DemoClub(languageStore.get().language, { today: asked, season });
   next.rows.get("settings")![0]!["page_look"] = ownLook(stage.get().look);
   let told = false;
+  const heard = () => { if (club === next) stage.set((s) => ({ saved: s.saved + 1 })); };
   next.onSaved = () => {
     if (told || club !== next) return;
     told = true;
     queueMicrotask(() => {
       told = false;
-      stage.set((s) => ({ saved: s.saved + 1 }));
+      heard();
+      // A trainer's phone forgets its list only after the last save went through: look once more when it has.
+      setTimeout(heard, 300);
     });
   };
   club = next;

@@ -7,6 +7,7 @@
  */
 import type { IconName } from "../components/icons.ts";
 import { idOf, num, yes, type Row } from "../data/rows.ts";
+import { addDays } from "../i18n/format.ts";
 import type { MessageKey } from "../i18n/en.ts";
 import type { StaffKey } from "../data/sample/team.ts";
 import type { StaffPort } from "../staff/port.ts";
@@ -32,8 +33,8 @@ export interface Scene { c: DemoClub; marks: Marks }
 export interface Before extends Scene { as: (who: StaffKey) => Promise<StaffPort> }
 export interface Step {
   at: (s: Scene) => Place;
-  /** The clock goes on to this moment, written as the sample writes its days. */
-  when?: string;
+  /** The clock goes on to this moment, written as the sample writes its days, or as the rows have it. */
+  when?: string | ((s: Scene) => number);
   /** What has to have happened before the clock goes on, where the visitor did not do it. */
   before?: (s: Before) => Promise<void>;
   /** What has happened by the time the page opens, once the clock has gone on. */
@@ -56,12 +57,14 @@ const member = (person: Row, view: CustomerView, rest: string | null = null): Pl
 const term = ({ c }: Scene): string => c.on("2027-01-01", "").slice(0, 4);
 const run = (s: Scene): Row | null => made(s, "fee_runs").at(-1) ?? null;
 const isWhole = (s: Scene, r: Row): boolean => all(s, "bills").filter((b) => idOf(b["run_id"]) === id(r)).length === num(r["payers_wanted"]);
+const due = (s: Scene): string => String(run(s)!["due_on"]).slice(0, 10);
 const told = (s: Scene): boolean => { const r = run(s); return r !== null && r["state"] === "announced" && !all(s, "bills").some((b) => idOf(b["run_id"]) === id(r) && b["state"] === "draft"); };
 async function saved(s: Before): Promise<Row> {
   const there = run(s);
   const { answersOf, finishRun, preview, readyForLook, saveRun } = await import("../staff/ports/money.ts");
   const murat = await s.as("murat");
-  const dueOn = s.c.on("2027-02-15", "");
+  // The day the page itself proposes.
+  const dueOn = (await import("../screens/money/CheckRun.tsx")).usualDue(murat, all(s, "settings")[0]!, term(s));
   let row = there;
   if (row === null) row = await saveRun(murat, { title: s.c.said(["Fees 2027", "Beiträge 2027"]), term: term(s), dueOn } as Parameters<typeof saveRun>[1], await preview(murat, { term: term(s), dueOn }));
   else if (!isWhole(s, row)) await finishRun(murat, row, await preview(murat, { term: term(s), dueOn }, answersOf(row) as Parameters<typeof preview>[2]));
@@ -224,7 +227,7 @@ export const STORIES: readonly Story[] = [
       { at: (s) => (run(s) === null ? staff("murat", "run", `new-${term(s)}`) : staff("murat", "run", id(run(s)!))), done: (s) => run(s) !== null && run(s)!["state"] !== "writing" },
       { at: (s) => staff("petra", "run", id(run(s)!)), when: "2027-01-22 19:40", before: async (s) => void (await saved(s)), done: told },
       { at: (s) => member(s.c.person("Selin Brandt"), "owe"), ready: announced },
-      { at: (s) => staff("murat", "bankfile", `due-${s.c.on("2027-02-15", "")}`), when: "2027-02-08 20:40", before: announced, done: (s) => made(s, "debit_files").length > 0 },
+      { at: (s) => staff("murat", "bankfile", `due-${due(s)}`), when: (s) => s.c.momentOf(addDays(due(s), -7), "20:40"), before: announced, done: (s) => made(s, "debit_files").length > 0 },
     ],
   },
   {

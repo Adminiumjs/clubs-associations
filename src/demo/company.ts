@@ -99,13 +99,14 @@ export class DemoClub extends World {
     return this.opened === undefined ? super.now() : Math.min(super.now(), this.opened + STANDS_AFTER);
   }
   /** On to a later moment, written as the sample writes its days; never back. */
-  goOn(moment: string): void {
-    const at = this.at(moment);
+  goOn(moment: string | number): void {
+    const at = typeof moment === "number" ? moment : this.at(moment);
     if (at <= this.now()) return;
     this.opened = at;
     this.setNow(at);
   }
-  at = (moment: string): number => momentOn(this.on(moment.slice(0, 10), ""), moment.slice(11), this.zone);
+  at = (moment: string): number => this.momentOf(this.on(moment.slice(0, 10), ""), moment.slice(11));
+  momentOf = (day: string, time: string): number => momentOn(day, time, this.zone);
 
   private heard<T>(run: () => T): T {
     const out = run();

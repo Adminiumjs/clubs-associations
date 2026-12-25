@@ -16,13 +16,14 @@
 .jy .gm-grip:active { cursor: grabbing; }
 .jy .gm-grip:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
 .jy .gm-motion { gap: 6px; }
-.jy .gm-quote { padding-inline-start: 14px; border-inline-start: 3px solid var(--border-strong); }
+.jy .gm-quote { margin-block: 4px 10px; padding-inline-start: 14px; border-inline-start: 3px solid var(--border-strong); }
 .jy .gm-textof { gap: 8px; padding-top: 16px; }
 
 /* the door */
 .jy .gm-count { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 28px; align-items: end; }
 .jy .gm-count > .of { padding-bottom: 10px; font-size: 25px; }
 .jy .gm-count > p { grid-column: 1 / -1; }
+.jy .gm-count:not(.big) > .of { white-space: nowrap; }
 .jy .gm-find { position: relative; display: block; }
 .jy .gm-find > svg { position: absolute; inset-inline-start: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .jy .gm-find > input { width: 100%; height: 66px; padding-inline-start: 58px; font-size: 21px; }
@@ -78,6 +79,7 @@
 .jy .gm-sheet > section { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 14px; break-inside: avoid; }
 .jy .gm-sheet > section > div { display: flex; flex-direction: column; gap: 4px; }
 .jy .gm-sheet p { white-space: pre-line; }
+.jy .gm-sheet .gm-quote { margin-block: 0; }
 .jy .gm-sheet h3, .jy .gm-sheet .no { font: 800 17px/1.35 var(--font-heading); font-stretch: 115%; }
 .jy .gm-note { padding-top: 2px; }
 .jy .gm-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: auto; padding-top: 88px; break-inside: avoid; }

@@ -10,7 +10,7 @@ import { refOf } from "../data/public/doors.ts";
 import { str, type Row } from "../data/rows.ts";
 import { KEY } from "../manifest/build.ts";
 import { countOf } from "../screens/book/logic/count.ts";
-import { halves, total, yearSheet } from "../screens/book/logic/entries.ts";
+import { halves, monthRows, total, yearSheet } from "../screens/book/logic/entries.ts";
 import { payoutOf } from "../screens/book/logic/missing.ts";
 import { certifiable, hurdles, numberOf, thingOf } from "../screens/book/logic/receipts.ts";
 import { GERMAN, printedOf, readPrinted } from "../screens/book/logic/wording.ts";
@@ -246,6 +246,7 @@ for (const [engine, there] of ENGINES)
         await says("moves its days", co.change(caller, "book_months", january["id"], { to_on: "2027-01-30" }));
         await says("moves the next one over it", co.change(caller, "book_months", february["id"], { from_on: "2027-01-02" }));
         await says("lays a second one over it", co.save(caller, "book_months", { year_id: year, n: 13, name: "again", from_on: "2027-01-01", to_on: "2027-01-31" }));
+        await says("lays a second one over it from its middle on", co.save(caller, "book_months", { year_id: year, n: 14, name: "2027-14", from_on: "2027-01-31", to_on: "2027-01-31" }));
         await says("removes it", caller.delete(`${co.url("book_months")}/${String(january["id"])}`));
         await says("moves the year's first day", co.change(caller, "book_years", year, { from_on: "2027-01-02" }));
         await says("rewrites what the accounts held", co.change(caller, "book_months", january["id"], { held: "Something else" }));
@@ -440,5 +441,10 @@ for (const [engine, there] of ENGINES)
       await on("2028-02-10");
       expect(await ruth.rows("book_years").catch(() => [])).toEqual([]);
       expect(await ruth.rows("entries").catch(() => [])).toEqual([]);
+
+      // A club that begins in the middle of a month has a short one first.
+      const young = await co.make("book_years", { name: "2030", from_on: "2030-03-15", to_on: "2030-12-31" });
+      for (const m of monthRows("2030-03-15", "2030-12-31")) await co.make("book_months", { year_id: young["id"], ...m });
+      expect((await co.rows("book_months")).filter((m) => String(m["year_id"]) === String(young["id"])).map((m) => m["name"]).slice(0, 2)).toEqual(["2030-03", "2030-04"]);
     });
   });

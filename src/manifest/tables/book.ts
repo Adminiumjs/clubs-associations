@@ -103,12 +103,11 @@ export const BOOK_YEARS: Table = table(
 );
 /** The days from the start of the year to another day: a month takes the lines whose number lies between its first and its last. */
 const since = (day: string) => ({ daysBetween: ["year_from", day] });
-/** A month begins where its number says, is as long as a month is, and ends with the year at the latest: so none lies over another. */
+/** A month lies within its year and is no longer than a month is. A year that starts in the middle of one begins with a short one. */
 const IN_PLACE = {
   and: [
-    { gte: ["first_no", { mul: [28, { sub: ["n", 1] }] }] },
-    { lte: ["first_no", { mul: [31, { sub: ["n", 1] }] }] },
-    { gte: [{ sub: ["last_no", "first_no"] }, 27] },
+    { gte: ["first_no", 0] },
+    { gte: ["last_no", "first_no"] },
     { lte: [{ sub: ["last_no", "first_no"] }, 30] },
     { lte: ["last_no", since("year_to")] },
   ],
@@ -128,7 +127,7 @@ export const BOOK_MONTHS: Table = table(
     date("year_from", "The year starts", { ...opt, rules: taken("year_id", "from_on") }),
     date("year_to", "The year ends", { ...opt, rules: taken("year_id", "to_on") }),
     int("n", "Which of the year", { rules: { validation: { min: 1, max: 24 } } }),
-    text("name", 7, "Month", { unique: true }),
+    text("name", 7, "Month"),
     date("from_on", "From"),
     date("to_on", "Until"),
     decided("first_no", "First day, counted", since("from_on")),
@@ -141,7 +140,11 @@ export const BOOK_MONTHS: Table = table(
     staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
     at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
   ],
-  { keyField: "name", module: BOOK, unique: [["year_id", "n"]], belongs: [{ via: "year_id" }] },
+  {
+    module: BOOK, unique: [["year_id", "n"], ["year_id", "name"]], belongs: [{ via: "year_id" }],
+    // No month lies over another: a second one over a closed one would take its lines.
+    occupies: { resource: "year_id", day: "from_on", until: "to_on" },
+  },
 );
 export const YEAR_BALANCES: Table = table(
   "year_balances",

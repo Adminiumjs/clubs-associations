@@ -31,6 +31,8 @@ export interface Table {
   label: Labels;
   labelPlural: Labels;
   keyField?: string;
+  /** Days a row takes of what it names: no other row of the same one may lie on them. */
+  occupies?: { resource: string; day: string; until: string };
   /** Sets of columns that together name one row. */
   unique?: string[][];
   /** The life of a row: the moves its state may make, and the ones Adminium makes by itself. */

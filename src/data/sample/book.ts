@@ -28,8 +28,8 @@ export function bookRows(s: Sample): void {
   s.add("book_years", { name: "2025", from_on: "2025-01-01", to_on: "2025-12-31", state: "closed", closed_by: person("petra"), closed_at: "2026-03-20 20:40", created_at: "2025-01-02 18:00" }, "year:2025");
   s.add("book_years", { name: "2026", from_on: "2026-01-01", to_on: "2026-12-31", state: "checking", created_at: "2026-01-04 18:00" }, "year:2026");
   s.add("book_years", { name: "2027", from_on: "2027-01-01", to_on: "2027-12-31", state: "open", created_at: "2027-01-03 18:00" }, "year:2027");
-  for (const year of ["2025", "2026", "2027"])
-    for (const { n, name, from_on, to_on } of monthRows(`${year}-01-01`, `${year}-12-31`)) s.add("book_months", { year_id: link(`year:${year}`), n: Number(n), name: String(name), from_on: String(from_on), to_on: String(to_on), ...(year === "2025" ? { state: "closed", closed_by: person("murat"), closed_at: "2026-01-20 19:00" } : {}), created_at: `${year}-01-02 18:00` }, `month:${String(name)}`);
+  // The other two years have no month yet: their days move with the day somebody adds the sample, and the calendar's months do not. The page makes them before it closes the first.
+  for (const { n, name, from_on, to_on } of monthRows("2025-01-01", "2025-12-31")) s.add("book_months", { year_id: link("year:2025"), n: Number(n), name: String(name), from_on: String(from_on), to_on: String(to_on), state: "closed", closed_by: person("murat"), closed_at: "2026-01-20 19:00", created_at: "2025-01-02 18:00" }, `month:${String(name)}`);
   s.add("accounts", { name: ["Cash box", "Barkasse"], kind: "cash_box" }, BOX);
   s.add("accounts", { name: ["Card payments", "Kartenzahlungen"], kind: "provider" }, CARDS);
   CATEGORIES.forEach(([key, name, area, way], i) => s.add("categories", { name, area, way, position: key === "between" ? 99 : i + 1 }, `category:${key}`));

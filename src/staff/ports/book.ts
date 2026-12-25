@@ -6,10 +6,11 @@
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents } from "../../fees/index.ts";
 import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type Closing, type MonthChecks } from "../../screens/book/logic/closing.ts";
-import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, monthRows, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
+import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
 import { bankLineOf, besideTheBank, expected, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { cents, day, keyOf } from "./money.ts";
+import { hasAll, makeMonths, makeYear } from "./months.ts";
 
 const id = (v: unknown): string => String(v);
 
@@ -268,22 +269,12 @@ export async function putRight(port: StaffPort, book: Book, wrong: Entry, right:
 }
 /** While its month is open, a line may still get another category or other words; its day and its sum never change. */
 export const changeInPlace = (port: StaffPort, entry: string, patch: { category?: string; text?: string }): Promise<Row> => port.update("entries", entry, { ...(patch.category === undefined ? {} : { category_id: patch.category }), ...(patch.text === undefined ? {} : { text: patch.text.slice(0, 200) }) });
-
-// ── a month ──
-/** The months of a year that was made without them, and its lines each put into its own. */
-async function makeMonths(port: StaffPort, book: Book): Promise<void> {
-  const year = id(book.year["id"]);
-  const there = await port.rows("book_months", { where: [{ column: "year_id", op: "eq", value: year }] });
-  for (const m of monthRows(day(book.year["from_on"])!, day(book.year["to_on"])!)) if (!there.some((x) => x["name"] === m["name"])) await port.save("book_months", { year_id: year, ...m });
-  // Adminium looks for a line's month when its year is written.
-  for (const e of await port.rows("entries", { where: [{ column: "year_id", op: "eq", value: year }] })) if (idOf(e["month_id"]) === null && (num(e["day_fits"]) ?? 1) !== 0) await port.update("entries", id(e["id"]), { year_id: year });
-}
 /** Closed for good: what the accounts held is written down, then Adminium takes no line into the month any more, changes none and lets none out. */
 export async function closeMonth(port: StaffPort, book: Book, month: string, held: string): Promise<void> {
   if (!checksOf(book, month).ok) throw new Error("this month is not ready");
   if (book.closed.has(month)) return;
-  const find = async () => (await port.rows("book_months", { where: [{ column: "name", op: "eq", value: month }] }))[0];
-  if (book.months.length < monthRows(day(book.year["from_on"])!, day(book.year["to_on"])!).length) await makeMonths(port, book);
+  const find = async () => (await port.rows("book_months", { where: [{ column: "year_id", op: "eq", value: book.year["id"] }, { column: "name", op: "eq", value: month }] }))[0];
+  if (!hasAll(book.year, book.months)) await makeMonths(port, book.year);
   const row = await find();
   if (row === undefined || row["state"] === "closed") return;
   try {
@@ -308,7 +299,7 @@ export const setCounted = (port: StaffPort, year: string, account: string, sum: 
 /** The year after this one, open from now on: what comes in next goes there, and it begins with what the accounts hold. */
 export async function openNext(port: StaffPort, book: Book): Promise<Row> {
   const next = yearAfter(book.year);
-  const there = (await port.rows("book_years")).find((y) => day(y["from_on"]) === next.from) ?? (await port.save("book_years", { name: next.name, from_on: next.from, to_on: next.to }, { children: { book_months: monthRows(next.from, next.to) } }));
+  const there = (await port.rows("book_years")).find((y) => day(y["from_on"]) === next.from) ?? (await makeYear(port, next.name, next.from, next.to));
   await carry(port, book, id(there["id"]));
   if (idOf(book.settings["open_year_id"]) !== id(there["id"])) await port.update("settings", id(book.settings["id"]), { open_year_id: there["id"] });
   return there;

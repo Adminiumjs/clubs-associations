@@ -12,7 +12,7 @@ import { addDays } from "../i18n/format.ts";
 import { dueAfterNotice, fileDays, isBankDay } from "../sepa/index.ts";
 import { sort, toSort } from "../staff/ports/book.ts";
 import { call, invite } from "../staff/ports/meetings.ts";
-import { monthRows } from "../screens/book/logic/entries.ts";
+import { makeYear } from "../staff/ports/months.ts";
 import { announce, booked, makeFiles, openForFile, pay, preview, readyForLook, saveRun, textOf, uploaded } from "../staff/ports/money.ts";
 import { accept, addHousehold, addMember, saveClub } from "../staff/ports/office.ts";
 import { listOf, mark, myGroups, trainingsFrom } from "../staff/ports/sport.ts";
@@ -49,7 +49,7 @@ export async function playFirstDays({ as, idOf, stranger, goTo, until, mailbox }
   await nils.save("training_slots", { group_id: dolphins["id"], weekday: "wed", starts: "17:00", minutes: 60, place: "Pool", from_on: morning });
   await nils.save("group_staff", { group_id: dolphins["id"], user_id: idOf("trainer"), from_on: morning });
   const [bank, fees] = [await nils.save("accounts", { name: "Bank", kind: "bank" }), await nils.save("categories", { name: "Fees", area: "purpose", way: "in" })];
-  const year = await nils.save("book_years", { name: morning.slice(0, 4), from_on: `${morning.slice(0, 4)}-01-01`, to_on: `${morning.slice(0, 4)}-12-31` }, { children: { book_months: monthRows(`${morning.slice(0, 4)}-01-01`, `${morning.slice(0, 4)}-12-31`) } });
+  const year = await makeYear(nils, morning.slice(0, 4), `${morning.slice(0, 4)}-01-01`, `${morning.slice(0, 4)}-12-31`);
   await saveClub(nils, { open_year_id: year["id"], dues_category_id: fees["id"], main_account_id: bank["id"] });
 
   // ── the treasurer: a fee, less for the young, one price for a family, and swimming ──

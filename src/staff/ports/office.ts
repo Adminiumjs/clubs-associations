@@ -11,9 +11,9 @@ import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
 import { OBJECT_DAYS } from "../../manifest/states.ts";
 import { PHOTO_PURPOSES } from "../../manifest/tables/people.ts";
-import { monthRows } from "../../screens/book/logic/entries.ts";
 import { today, type StaffPort } from "../port.ts";
 import { preview } from "./money.ts";
+import { makeYear } from "./months.ts";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 const is = (column: string, value: unknown) => ({ column, op: "eq" as const, value });
@@ -527,7 +527,7 @@ export async function makeBook(port: StaffPort, names: { bank: string; fees: str
   const name = start === 1 ? String(first) : `${first}/${String(first + 1).slice(2)}`;
   const from = `${first}-${String(start).padStart(2, "0")}-01`;
   const to = addDays(`${first + 1}-${String(start).padStart(2, "0")}-01`, -1);
-  const year = years.find((y) => y["state"] === "open") ?? (await port.save("book_years", { name, from_on: from, to_on: to }, { children: { book_months: monthRows(from, to) } }));
+  const year = years.find((y) => y["state"] === "open") ?? (await makeYear(port, name, from, to));
   const bank = accounts.find((a) => a["kind"] === "bank") ?? (await port.save("accounts", { name: names.bank, kind: "bank" }));
   const category = async (called: string, way: string, position: number) => categories.find((c) => c["name"] === called) ?? port.save("categories", { name: called, area: "purpose", way, position });
   const fees = await category(names.fees, "in", 1);

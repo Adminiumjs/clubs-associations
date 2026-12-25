@@ -13129,8 +13129,7 @@
             "maxLength": 7,
             "label": {
               "en-US": "Month"
-            },
-            "unique": true
+            }
           },
           {
             "ref": "from_on",
@@ -13193,44 +13192,13 @@
                       {
                         "gte": [
                           "first_no",
-                          {
-                            "mul": [
-                              28,
-                              {
-                                "sub": [
-                                  "n",
-                                  1
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "lte": [
-                          "first_no",
-                          {
-                            "mul": [
-                              31,
-                              {
-                                "sub": [
-                                  "n",
-                                  1
-                                ]
-                              }
-                            ]
-                          }
+                          0
                         ]
                       },
                       {
                         "gte": [
-                          {
-                            "sub": [
-                              "last_no",
-                              "first_no"
-                            ]
-                          },
-                          27
+                          "last_no",
+                          "first_no"
                         ]
                       },
                       {
@@ -13372,12 +13340,15 @@
             }
           }
         ],
-        "keyField": "name",
         "module": "book",
         "unique": [
           [
             "year_id",
             "n"
+          ],
+          [
+            "year_id",
+            "name"
           ]
         ],
         "belongs": [
@@ -13385,6 +13356,11 @@
             "via": "year_id"
           }
         ],
+        "occupies": {
+          "resource": "year_id",
+          "day": "from_on",
+          "until": "to_on"
+        },
         "states": {
           "column": "state",
           "initial": "open",

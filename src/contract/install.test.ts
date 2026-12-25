@@ -14,6 +14,9 @@ import { FILES } from "../testing/files.ts";
 import { ADMIN, NOW, PORT_BASE, why, ZONE, type Row } from "../testing/club.ts";
 
 const NEXT = VERSION.replace(/\d+$/, (n) => String(Number(n) + 1));
+/** Both empty, or so many whole weeks from one to the other: as two days, or as two numbers of days. */
+const daysOf = (v: unknown): number => (/^-?\d+$/.test(String(v)) ? Number(v) : Date.parse(String(v).slice(0, 10)) / 86_400_000);
+const weeksApart = (a: unknown, b: unknown): boolean => (a == null || b == null ? a == b : (daysOf(a) - daysOf(b)) % 7 === 0);
 const PREFIX = `${KEY}_`;
 /** A person names their account and the account its person. The file writes people first, so in the added sample nobody has an account yet. */
 const OPEN_IN_THE_FILE = "people.has_mandate";
@@ -88,13 +91,15 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
       it("works out every copy, formula and total as the sample in memory does", async () => {
         const wrong: string[] = [];
         for (const table of TABLES) {
-          const counted = (c: Column) => typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object";
+          const counted = (c: Column) => typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object" || (c.rules?.["formula"] as { daysBetween?: unknown } | undefined)?.daysBetween !== undefined;
           const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined)) && `${table.ref}.${c.ref}` !== OPEN_IN_THE_FILE);
           const want = said.get(table.ref) ?? [];
           if (worked.length === 0 || want.length === 0) continue;
           const got = (await rows(table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));
           want.forEach((row, n) => {
             for (const c of worked) {
+              // The sample moves by whole weeks to the day it is added on, and a counted day with it.
+              if (counted(c)) { if (weeksApart(row[c.ref], got[n]?.[c.ref])) continue; }
               const [a, b] = [row[c.ref] ?? null, got[n]?.[c.ref] ?? null];
               const asNumber = (v: unknown) => (typeof v === "boolean" ? Number(v) : v === "true" ? 1 : v === "false" ? 0 : Number(v));
               const same = a === null || b === null || a === "" || b === "" ? (a ?? "") === (b ?? "") : c.type === "text" ? a === b : c.type === "timestamptz" || c.type === "date" ? Date.parse(String(a)) === Date.parse(String(b)) : Math.abs(asNumber(a) - asNumber(b)) < 0.005;

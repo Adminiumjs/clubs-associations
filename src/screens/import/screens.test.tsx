@@ -90,6 +90,7 @@ describe("bringing a list in", () => {
     await type(page.querySelector(".im-cols select"), "first");
     expect(desk.get().list!.map).toEqual(["first", "last", null]);
     expect(has(page, "Change “Krankheiten”")).toBe(false);
+    await press(control(page, "Show all 2"));
     expect(textOf(page)).not.toContain("Asthma");
   });
   it("asks which of two things a column is, and shows nothing of one with numbers of the state", async () => {
@@ -107,6 +108,13 @@ describe("bringing a list in", () => {
     expect(textOf(page)).toContain("This says neither yes nor no. They are not put in “Bouldern”.");
     await press(control(page, "In “Bouldern”"));
     expect(has(page, /Import 3 people/)).toBe(true);
+  });
+  it("never shows a cell that speaks of health, also when it stands in another column", async () => {
+    const { page } = await openStaff("import", { as: "nils" });
+    await paste(page, "Vorname;Nachname;Eintritt;Geschlecht\nAnna;Neumannsen;1.1.2020;weiblich\nBo;Friisen;1.1.2020;Asthma\nCi;Lundsen;1.1.2020;blau");
+    expect(textOf(page)).not.toContain("Asthma");
+    expect(textOf(page)).toContain("blau");
+    expect(textOf(page)).toContain("•••");
   });
   it("says so when it is no list, or when somebody else's is on its way", async () => {
     const { page, world } = await openStaff("import", { as: "nils" });

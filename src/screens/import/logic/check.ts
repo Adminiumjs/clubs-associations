@@ -156,6 +156,8 @@ const GOOD_FOR = 1_095;
 /** Until the first debit can be collected a notice and the bank take their time. */
 const UNTIL_FIRST = 30;
 const NONE = "–";
+/** Stands for a cell that speaks of health or holds a number of the state: there is something, and nobody is shown what. */
+const HIDDEN = "•••";
 
 interface Line {
   at: number;
@@ -224,7 +226,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   };
   /** A cell with something in it that nobody understands: its place stays empty, and the page says so. */
   const read = <T,>(row: Line, field: FieldKey, text: string, got: T | null): T | null => {
-    if (got === null && text !== "") tell("not_read", row, secret(text) ? NONE : text.slice(0, 60), { field });
+    if (got === null && text !== "") tell("not_read", row, secret(text) ? HIDDEN : text.slice(0, 60), { field });
     return got;
   };
   /** One line of harmless text, cut where the club's column ends. */
@@ -281,7 +283,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
       const got = readDay(born, daysAs, latest);
       const [day, year] = "day" in got ? [got.day, Number(got.day.slice(0, 4))] : "month" in got ? [null, Number(got.month.slice(0, 4))] : "year" in got ? [null, got.year] : [null, null];
       if (year === null || year < 1900 || (day ?? `${String(year)}-01-01`) > today) {
-        if (tell("bad_born", line, secret(born) ? NONE : born) === "out") line.out = true;
+        if (tell("bad_born", line, secret(born) ? HIDDEN : born) === "out") line.out = true;
       } else [line.born, line.birthYear] = [day, year];
     }
     if (line.out) continue;
@@ -382,7 +384,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     if (edits[`${String(line.line)}/department`] !== undefined) continue;
     for (const [c, tick] of ticks) {
       const text = sheet.rows[line.at]![c]!;
-      if (tick !== null && !saysNothing(text) && yesNo(text, tick.crossed) === null) unclear.set(`${String(line.line)}/${String(c)}`, tell("bad_tick", line, secret(text) ? NONE : text.slice(0, 60), { value: tick.name }) === "is_in");
+      if (tick !== null && !saysNothing(text) && yesNo(text, tick.crossed) === null) unclear.set(`${String(line.line)}/${String(c)}`, tell("bad_tick", line, secret(text) ? HIDDEN : text.slice(0, 60), { value: tick.name }) === "is_in");
     }
   }
   const departmentsOf = (line: Line): string[] => {

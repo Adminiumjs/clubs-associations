@@ -158,5 +158,5 @@ export async function playFirstDays({ as, idOf, stranger, goTo, until, mailbox }
   await invite(lena, String(meeting["id"]));
   const asked = await lena.rows("meeting_people", { where: [{ column: "meeting_id", op: "eq", value: meeting["id"] }] });
   const how = (m: Row) => asked.filter((a) => a["member_id"] === m["id"]).map((a) => [a["invited_how"], yes(a["has_vote"])]);
-  expect([how(anna.member), how(ben.member), how(mia.member), how(nora!)]).toEqual([[["mail", true]], [["post", true]], [["post", false]], [["mail", true]]]);
+  expect([how(anna.member), how(ben.member), how(mia.member), how(nora!)]).toEqual([[["mail", true]], [["post", true]], [["mail", false]], [["mail", true]]]);
 }

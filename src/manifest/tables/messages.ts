@@ -34,6 +34,8 @@ export const MESSAGES: Table = table("messages", "Message", "Messages", [
   text("language", 16, "Language", opt),
   at("due_at", "Due at", opt),
   at("sent_at", "Sent at", opt),
+  // Stamped when the mail server has taken it, emptied again when it comes back: "sent" alone only says that it was handed over.
+  at("accepted_at", "Taken by the mail server", opt),
   text("error", 300, "Why", opt),
   text("skip_reason", 40, "Why not sent", opt),
   text("subject_override", 300, "Subject sent", opt),

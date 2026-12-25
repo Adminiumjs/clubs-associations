@@ -636,6 +636,116 @@
             }
           },
           {
+            "ref": "invite_whole_days",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Neither the day of the invitation nor the day of the meeting counts"
+            }
+          },
+          {
+            "ref": "invite_counts",
+            "type": "enum",
+            "enum": [
+              "arrived",
+              "sent"
+            ],
+            "label": {
+              "en-US": "The time runs from"
+            },
+            "default": "arrived",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "arrived": {
+                    "en-US": "The day it arrives"
+                  },
+                  "sent": {
+                    "en-US": "The day it goes out"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "post_days",
+            "type": "int",
+            "label": {
+              "en-US": "Days a letter takes"
+            },
+            "default": 3,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 10
+              }
+            }
+          },
+          {
+            "ref": "motion_days",
+            "type": "int",
+            "label": {
+              "en-US": "Motions so many days before the meeting"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 120
+              }
+            }
+          },
+          {
+            "ref": "proxies_most",
+            "type": "int",
+            "label": {
+              "en-US": "Other members' votes one person may cast"
+            },
+            "default": 0,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 20
+              }
+            }
+          },
+          {
+            "ref": "vote_lost_after",
+            "type": "int",
+            "label": {
+              "en-US": "No vote for whoever owes longer than so many days"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 730
+              }
+            }
+          },
+          {
+            "ref": "quorum",
+            "type": "int",
+            "label": {
+              "en-US": "So many of a hundred votes have to be there"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 100
+              }
+            }
+          },
+          {
+            "ref": "abstentions_count",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Abstentions count as votes given"
+            }
+          },
+          {
             "ref": "creditor_name",
             "type": "text",
             "maxLength": 70,
@@ -10072,6 +10182,30 @@
             }
           },
           {
+            "ref": "invite_by",
+            "type": "date",
+            "label": {
+              "en-US": "Had to be called by"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "began_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Began"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "ended_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Ended"
+            },
+            "nullable": true
+          },
+          {
             "ref": "invited_at",
             "type": "timestamptz",
             "label": {
@@ -10160,7 +10294,11 @@
           "children": {
             "agenda_items": {
               "via": "meeting_id",
-              "parentIn": [
+              "createIn": [
+                "planned",
+                "invited"
+              ],
+              "changeIn": [
                 "planned"
               ]
             },
@@ -10260,6 +10398,68 @@
                 }
               }
             }
+          },
+          {
+            "ref": "needs",
+            "type": "enum",
+            "enum": [
+              "simple",
+              "two_thirds",
+              "three_quarters"
+            ],
+            "label": {
+              "en-US": "Needs"
+            },
+            "default": "simple",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "simple": {
+                    "en-US": "More yes than no"
+                  },
+                  "two_thirds": {
+                    "en-US": "Two thirds"
+                  },
+                  "three_quarters": {
+                    "en-US": "Three quarters"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "question",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Question to be put"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "office_id",
+            "type": "fk",
+            "references": "offices",
+            "label": {
+              "en-US": "Office to be filled"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "until_on",
+            "type": "date",
+            "label": {
+              "en-US": "Elected until"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "late",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Came in at the meeting"
+            }
           }
         ],
         "keyField": "title",
@@ -10330,11 +10530,21 @@
             "nullable": true
           },
           {
+            "ref": "told_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Told"
+            },
+            "nullable": true
+          },
+          {
             "ref": "invited_how",
             "type": "enum",
             "enum": [
               "mail",
-              "post"
+              "post",
+              "both"
             ],
             "label": {
               "en-US": "Invited by"
@@ -10348,16 +10558,35 @@
                   },
                   "post": {
                     "en-US": "Post"
+                  },
+                  "both": {
+                    "en-US": "Mail and post"
                   }
                 }
               }
             }
           },
           {
+            "ref": "mail_block",
+            "type": "int",
+            "label": {
+              "en-US": "Part of the mails"
+            },
+            "default": 1
+          },
+          {
             "ref": "invited_on",
             "type": "date",
             "label": {
               "en-US": "Invited on"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "posted_on",
+            "type": "date",
+            "label": {
+              "en-US": "Letter posted on"
             },
             "nullable": true
           },
@@ -10370,11 +10599,56 @@
             }
           },
           {
+            "ref": "no_vote_why",
+            "type": "enum",
+            "enum": [
+              "kind",
+              "age",
+              "owes"
+            ],
+            "label": {
+              "en-US": "Why no vote"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "kind": {
+                    "en-US": "A kind of member without a vote"
+                  },
+                  "age": {
+                    "en-US": "Too young"
+                  },
+                  "owes": {
+                    "en-US": "Owes the club"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "vote_note",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Vote set by hand because"
+            },
+            "nullable": true
+          },
+          {
             "ref": "votes_through_id",
             "type": "fk",
             "references": "people",
             "label": {
               "en-US": "Votes through"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "proxy_no",
+            "type": "int",
+            "label": {
+              "en-US": "Vote in this hand"
             },
             "nullable": true
           },
@@ -10415,6 +10689,22 @@
             }
           },
           {
+            "ref": "came_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Came at"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "left_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Left at"
+            },
+            "nullable": true
+          },
+          {
             "ref": "signed",
             "type": "bool",
             "default": false,
@@ -10428,6 +10718,11 @@
           [
             "meeting_id",
             "member_id"
+          ],
+          [
+            "meeting_id",
+            "votes_through_id",
+            "proxy_no"
           ]
         ]
       },
@@ -10557,6 +10852,47 @@
             }
           },
           {
+            "ref": "abstentions",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Abstentions counted"
+            }
+          },
+          {
+            "ref": "votes_here",
+            "type": "int",
+            "label": {
+              "en-US": "Votes in the room"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "by_ballot",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Voted in secret, on paper"
+            }
+          },
+          {
+            "ref": "round",
+            "type": "int",
+            "label": {
+              "en-US": "Round"
+            },
+            "default": 1
+          },
+          {
+            "ref": "slot",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Which count"
+            },
+            "nullable": true
+          },
+          {
             "ref": "passed",
             "type": "int",
             "default": 0,
@@ -10579,7 +10915,23 @@
                           {
                             "gt": [
                               "yes",
-                              "no"
+                              {
+                                "add": [
+                                  "no",
+                                  {
+                                    "if": [
+                                      {
+                                        "eq": [
+                                          "abstentions",
+                                          true
+                                        ]
+                                      },
+                                      "abstained",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
                             ]
                           }
                         ]
@@ -10603,7 +10955,23 @@
                               "yes",
                               {
                                 "mul": [
-                                  "no",
+                                  {
+                                    "add": [
+                                      "no",
+                                      {
+                                        "if": [
+                                          {
+                                            "eq": [
+                                              "abstentions",
+                                              true
+                                            ]
+                                          },
+                                          "abstained",
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  },
                                   2
                                 ]
                               }
@@ -10630,7 +10998,23 @@
                               "yes",
                               {
                                 "mul": [
-                                  "no",
+                                  {
+                                    "add": [
+                                      "no",
+                                      {
+                                        "if": [
+                                          {
+                                            "eq": [
+                                              "abstentions",
+                                              true
+                                            ]
+                                          },
+                                          "abstained",
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  },
                                   3
                                 ]
                               }
@@ -10662,9 +11046,34 @@
               "en-US": "Took the office"
             },
             "nullable": true
+          },
+          {
+            "ref": "corrects_id",
+            "type": "fk",
+            "references": "results",
+            "label": {
+              "en-US": "Corrects"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
+            "ref": "correct_why",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why it was corrected"
+            },
+            "nullable": true
           }
         ],
-        "module": "meetings"
+        "module": "meetings",
+        "unique": [
+          [
+            "agenda_item_id",
+            "slot"
+          ]
+        ]
       },
       {
         "ref": "minutes",
@@ -10776,9 +11185,23 @@
             },
             "nullable": true,
             "unique": true
+          },
+          {
+            "ref": "sheet_no",
+            "type": "int",
+            "label": {
+              "en-US": "Sheet"
+            },
+            "default": 1
           }
         ],
         "module": "meetings",
+        "unique": [
+          [
+            "meeting_id",
+            "sheet_no"
+          ]
+        ],
         "states": {
           "column": "state",
           "initial": "draft",
@@ -10794,6 +11217,137 @@
             ]
           }
         }
+      },
+      {
+        "ref": "motions",
+        "label": {
+          "en-US": "Motion"
+        },
+        "labelPlural": {
+          "en-US": "Motions"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "meeting_id",
+            "type": "fk",
+            "references": "meetings",
+            "label": {
+              "en-US": "Meeting"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "From"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "title",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Title"
+            }
+          },
+          {
+            "ref": "text",
+            "type": "text",
+            "label": {
+              "en-US": "Text"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "received_on",
+            "type": "date",
+            "label": {
+              "en-US": "Received on"
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "new",
+              "on_agenda",
+              "urgent",
+              "not_taken"
+            ],
+            "label": {
+              "en-US": "State"
+            },
+            "default": "new",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "new": {
+                    "en-US": "New"
+                  },
+                  "on_agenda": {
+                    "en-US": "On the agenda"
+                  },
+                  "urgent": {
+                    "en-US": "For the meeting to take in"
+                  },
+                  "not_taken": {
+                    "en-US": "Not taken"
+                  }
+                },
+                "tones": {
+                  "new": "warn",
+                  "on_agenda": "pos",
+                  "urgent": "info",
+                  "not_taken": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "why",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "state",
+                "in": [
+                  "not_taken"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "agenda_item_id",
+            "type": "fk",
+            "references": "agenda_items",
+            "label": {
+              "en-US": "Item of the agenda"
+            },
+            "nullable": true
+          }
+        ],
+        "keyField": "title",
+        "module": "meetings"
       },
       {
         "ref": "donations",
@@ -12722,6 +13276,14 @@
             "nullable": true
           },
           {
+            "ref": "accepted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Taken by the mail server"
+            },
+            "nullable": true
+          },
+          {
             "ref": "error",
             "type": "text",
             "maxLength": 300,
@@ -14035,6 +14597,7 @@
         "table:@meeting_people:read",
         "table:@results:read",
         "table:@minutes:read",
+        "table:@motions:read",
         "table:@offices:read",
         "table:@office_terms:read",
         "table:@member_kinds:read",
@@ -14161,6 +14724,10 @@
         "table:@minutes:create",
         "table:@minutes:update",
         "table:@minutes:export",
+        "table:@motions:read_pii",
+        "table:@motions:create",
+        "table:@motions:update",
+        "table:@motions:export",
         "table:@offices:read_pii",
         "table:@offices:create",
         "table:@offices:update",
@@ -14334,6 +14901,7 @@
             "application_id",
             "meeting_id",
             "sent_at",
+            "accepted_at",
             "due_at",
             "error",
             "skip_reason",
@@ -14369,6 +14937,14 @@
             "guardian_votes",
             "invite_days",
             "invite_way",
+            "invite_whole_days",
+            "invite_counts",
+            "post_days",
+            "motion_days",
+            "proxies_most",
+            "vote_lost_after",
+            "quorum",
+            "abstentions_count",
             "creditor_name",
             "creditor_id",
             "creditor_iban",
@@ -14461,6 +15037,14 @@
             "guardian_votes",
             "invite_days",
             "invite_way",
+            "invite_whole_days",
+            "invite_counts",
+            "post_days",
+            "motion_days",
+            "proxies_most",
+            "vote_lost_after",
+            "quorum",
+            "abstentions_count",
             "creditor_name",
             "creditor_id",
             "creditor_iban",
@@ -14991,7 +15575,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ],
           "writable": [
             "title",
@@ -15002,7 +15589,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ]
         },
         "agenda_items": {
@@ -15011,14 +15601,24 @@
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ],
           "writable": [
             "meeting_id",
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ]
         },
         "meeting_people": {
@@ -15026,24 +15626,40 @@
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ],
           "writable": [
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ]
         },
@@ -15055,8 +15671,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ],
           "writable": [
             "agenda_item_id",
@@ -15065,8 +15688,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ]
         },
         "minutes": {
@@ -15077,7 +15707,8 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
           ],
           "writable": [
             "meeting_id",
@@ -15086,7 +15717,30 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
+          ]
+        },
+        "motions": {
+          "creatable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
+          ],
+          "writable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
           ]
         },
         "accounts": {
@@ -15931,6 +16585,7 @@
         "table:@meeting_people:read",
         "table:@results:read",
         "table:@minutes:read",
+        "table:@motions:read",
         "table:@offices:read",
         "table:@office_terms:read",
         "table:@member_kinds:read",
@@ -16038,6 +16693,10 @@
         "table:@minutes:create",
         "table:@minutes:update",
         "table:@minutes:export",
+        "table:@motions:read_pii",
+        "table:@motions:create",
+        "table:@motions:update",
+        "table:@motions:export",
         "table:@offices:read_pii",
         "table:@offices:create",
         "table:@offices:update",
@@ -16224,6 +16883,7 @@
             "application_id",
             "meeting_id",
             "sent_at",
+            "accepted_at",
             "due_at",
             "error",
             "skip_reason",
@@ -16654,7 +17314,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ],
           "writable": [
             "title",
@@ -16665,7 +17328,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ]
         },
         "agenda_items": {
@@ -16674,14 +17340,24 @@
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ],
           "writable": [
             "meeting_id",
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ]
         },
         "meeting_people": {
@@ -16689,24 +17365,40 @@
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ],
           "writable": [
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ]
         },
@@ -16718,8 +17410,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ],
           "writable": [
             "agenda_item_id",
@@ -16728,8 +17427,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ]
         },
         "minutes": {
@@ -16740,7 +17446,8 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
           ],
           "writable": [
             "meeting_id",
@@ -16749,7 +17456,30 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
+          ]
+        },
+        "motions": {
+          "creatable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
+          ],
+          "writable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
           ]
         }
       }
@@ -17389,6 +18119,8 @@
         "table:@results:read_pii",
         "table:@minutes:read",
         "table:@minutes:read_pii",
+        "table:@motions:read",
+        "table:@motions:read_pii",
         "table:@donations:read",
         "table:@donations:read_pii",
         "table:@receipts:read",
@@ -17556,6 +18288,9 @@
         "table:@minutes:create",
         "table:@minutes:update",
         "table:@minutes:import",
+        "table:@motions:create",
+        "table:@motions:update",
+        "table:@motions:import",
         "table:@donations:create",
         "table:@donations:update",
         "table:@donations:import",
@@ -17637,6 +18372,14 @@
             "guardian_votes",
             "invite_days",
             "invite_way",
+            "invite_whole_days",
+            "invite_counts",
+            "post_days",
+            "motion_days",
+            "proxies_most",
+            "vote_lost_after",
+            "quorum",
+            "abstentions_count",
             "creditor_name",
             "creditor_id",
             "creditor_iban",
@@ -17729,6 +18472,14 @@
             "guardian_votes",
             "invite_days",
             "invite_way",
+            "invite_whole_days",
+            "invite_counts",
+            "post_days",
+            "motion_days",
+            "proxies_most",
+            "vote_lost_after",
+            "quorum",
+            "abstentions_count",
             "creditor_name",
             "creditor_id",
             "creditor_iban",
@@ -18752,7 +19503,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ],
           "writable": [
             "title",
@@ -18763,7 +19517,10 @@
             "online_decided_on",
             "state",
             "settings_id",
-            "why"
+            "why",
+            "invite_by",
+            "began_at",
+            "ended_at"
           ]
         },
         "agenda_items": {
@@ -18772,14 +19529,24 @@
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ],
           "writable": [
             "meeting_id",
             "position",
             "title",
             "text",
-            "kind"
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on",
+            "late"
           ]
         },
         "meeting_people": {
@@ -18787,24 +19554,40 @@
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ],
           "writable": [
             "meeting_id",
             "member_id",
             "member_no",
+            "told_id",
             "invited_how",
+            "mail_block",
             "invited_on",
+            "posted_on",
             "has_vote",
+            "no_vote_why",
+            "vote_note",
             "votes_through_id",
+            "proxy_no",
             "here",
             "votes_here",
+            "came_at",
+            "left_at",
             "signed"
           ]
         },
@@ -18816,8 +19599,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ],
           "writable": [
             "agenda_item_id",
@@ -18826,8 +19616,15 @@
             "no",
             "abstained",
             "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
             "elected_id",
-            "accepted"
+            "accepted",
+            "corrects_id",
+            "correct_why"
           ]
         },
         "minutes": {
@@ -18838,7 +19635,8 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
           ],
           "writable": [
             "meeting_id",
@@ -18847,7 +19645,30 @@
             "writer_id",
             "state",
             "signed_on",
-            "corrects_id"
+            "corrects_id",
+            "sheet_no"
+          ]
+        },
+        "motions": {
+          "creatable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
+          ],
+          "writable": [
+            "meeting_id",
+            "person_id",
+            "title",
+            "text",
+            "received_on",
+            "state",
+            "why",
+            "agenda_item_id"
           ]
         },
         "donations": {
@@ -19591,10 +20412,12 @@
         "en-US": "Lists of a meeting"
       },
       "tables": [
-        "meeting_people"
+        "meeting_people",
+        "motions"
       ],
       "person": {
-        "meeting_people": "person_id"
+        "meeting_people": "person_id",
+        "motions": "person_id"
       },
       "keep": {
         "n": 3,
@@ -21366,6 +22189,7 @@
       "language": "language",
       "due": "due_at",
       "sentAt": "sent_at",
+      "relayAcceptedAt": "accepted_at",
       "error": "error",
       "skipReason": "skip_reason",
       "subjectOverride": "subject_override",
@@ -21962,46 +22786,19 @@
             {
               "table": "meeting_people",
               "from": "meeting_id",
-              "to": "person_id",
+              "to": "told_id",
               "where": [
                 {
                   "column": "invited_how",
                   "in": [
-                    "mail"
+                    "mail",
+                    "both"
                   ]
-                }
-              ]
-            }
-          ]
-        },
-        "onChange": {
-          "table": "meetings",
-          "column": "state",
-          "to": "invited"
-        },
-        "gate": {
-          "setting": {
-            "table": "settings",
-            "column": "invitation_on"
-          }
-        },
-        "module": "meetings"
-      },
-      {
-        "kind": "invitation",
-        "link": "meeting_id",
-        "each": {
-          "from": "id",
-          "through": [
-            {
-              "table": "meeting_people",
-              "from": "meeting_id",
-              "to": "votes_through_id",
-              "where": [
+                },
                 {
-                  "column": "invited_how",
+                  "column": "mail_block",
                   "in": [
-                    "mail"
+                    1
                   ]
                 }
               ]
@@ -22031,12 +22828,19 @@
             {
               "table": "meeting_people",
               "from": "meeting_id",
-              "to": "person_id",
+              "to": "told_id",
               "where": [
                 {
                   "column": "invited_how",
                   "in": [
-                    "mail"
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    1
                   ]
                 }
               ]
@@ -22073,12 +22877,563 @@
             {
               "table": "meeting_people",
               "from": "meeting_id",
-              "to": "person_id",
+              "to": "told_id",
               "where": [
                 {
                   "column": "invited_how",
                   "in": [
-                    "mail"
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "called_off",
+          "where": {
+            "column": "invited_at",
+            "isNull": false
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "invitation",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "invited"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invitation_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "columns": [
+            "starts_at",
+            "place",
+            "how_to_join"
+          ],
+          "changed": true,
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "called_off",
+          "where": {
+            "column": "invited_at",
+            "isNull": false
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "invitation",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    3
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "invited"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invitation_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    3
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "columns": [
+            "starts_at",
+            "place",
+            "how_to_join"
+          ],
+          "changed": true,
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    3
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "called_off",
+          "where": {
+            "column": "invited_at",
+            "isNull": false
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "invitation",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "invited"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invitation_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "columns": [
+            "starts_at",
+            "place",
+            "how_to_join"
+          ],
+          "changed": true,
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "called_off",
+          "where": {
+            "column": "invited_at",
+            "isNull": false
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "invitation",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    5
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "column": "state",
+          "to": "invited"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invitation_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "repeat": true,
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    5
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "meetings",
+          "columns": [
+            "starts_at",
+            "place",
+            "how_to_join"
+          ],
+          "changed": true,
+          "where": {
+            "column": "state",
+            "eq": "invited"
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "meeting_changed_on"
+          }
+        },
+        "module": "meetings"
+      },
+      {
+        "kind": "meeting_changed",
+        "link": "meeting_id",
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "meeting_people",
+              "from": "meeting_id",
+              "to": "told_id",
+              "where": [
+                {
+                  "column": "invited_how",
+                  "in": [
+                    "mail",
+                    "both"
+                  ]
+                },
+                {
+                  "column": "mail_block",
+                  "in": [
+                    5
                   ]
                 }
               ]

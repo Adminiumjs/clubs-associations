@@ -45,6 +45,6 @@ export const RECORD_CLASSES = [
   keep("consents", "Consents", ["consents"], "person_id", 3, "years", ["withdrawn_at"]),
   keep("guardians", "Parents and children", ["guardian_links"], "person_id", 1, "years", ["ended_at"]),
   keep("household-people", "People of households", ["household_people"], "person_id", 1, "years", ["to_on"]),
-  keep("meeting-lists", "Lists of a meeting", ["meeting_people"], "person_id", 3, "years", ["meeting_id", "starts_at"]),
+  keep("meeting-lists", "Lists of a meeting", ["meeting_people", "motions"], "person_id", 3, "years", ["meeting_id", "starts_at"]),
   keep("mail-log", "Messages sent", ["messages"], "person_id", 14, "months", ["created_at"]),
 ];

@@ -77,8 +77,8 @@ export const STATES: Record<string, Word> = {
       signed: [],
       called_off: [],
     },
-    // Once the minutes are signed, who was there and what was decided stay as they are.
-    { lock: { when: ["signed"] }, children: { agenda_items: { via: "meeting_id", parentIn: ["planned"] }, meeting_people: { via: "meeting_id", lock: true }, results: { via: "meeting_id", lock: true } } },
+    // Whoever was invited read the agenda: it stays. What the meeting itself takes in is added below it. Once the minutes are signed, who was there and what was decided stay as they are.
+    { lock: { when: ["signed"] }, children: { agenda_items: { via: "meeting_id", createIn: ["planned", "invited"], changeIn: ["planned"] }, meeting_people: { via: "meeting_id", lock: true }, results: { via: "meeting_id", lock: true } } },
   ),
   minutes: life("draft", { draft: ["signed"], signed: [] }, { lock: { when: ["signed"] } }),
   donations: life("received", { received: [to("returned", is("receipted", 0))], returned: [] }),

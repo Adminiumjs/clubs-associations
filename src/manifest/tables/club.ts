@@ -58,6 +58,15 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   flag("voting_said", "The voting rules are answered", VOTING_SAID),
   int("invite_days", "Days between invitation and meeting", { default: 14, ...from0(120) }),
   choice("invite_way", "Invitations go by", { mail: "Mail", post: "Post", both: "Mail and post" }, { default: "mail" }),
+  // The careful way until the club says otherwise: whole days, from the day the invitation arrives.
+  bool("invite_whole_days", "Neither the day of the invitation nor the day of the meeting counts", true),
+  choice("invite_counts", "The time runs from", { arrived: "The day it arrives", sent: "The day it goes out" }, { default: "arrived" }),
+  int("post_days", "Days a letter takes", { default: 3, ...between(1, 10) }),
+  int("motion_days", "Motions so many days before the meeting", { ...opt, ...from0(120) }),
+  int("proxies_most", "Other members' votes one person may cast", { default: 0, ...from0(20) }),
+  int("vote_lost_after", "No vote for whoever owes longer than so many days", { ...opt, ...from0(730) }),
+  int("quorum", "So many of a hundred votes have to be there", { ...opt, ...between(1, 100) }),
+  bool("abstentions_count", "Abstentions count as votes given", false),
   // ── the bank ──
   text("creditor_name", 70, "Account holder as the bank knows it", opt),
   text("creditor_id", 35, "Creditor number", { ...opt, rules: { personal: false } }),

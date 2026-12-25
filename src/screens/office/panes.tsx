@@ -68,7 +68,7 @@ export interface PaneProps {
 
 // ── fields of the one settings row ──
 /** What a new row starts with, so that a club without one sees what it gets. */
-export const STARTS: Readonly<Row> = { kind: "sport", form_of_address: "sie", year_starts_month: 1, notice_months: 3, only_at_year_end: true, invite_days: 14, invite_way: "mail", parent_check_days: 3, notice_days: 21, upload_days: 3, second_look: 1, first_after_days: 14, charge_1: 0, second_after_days: 28, charge_2: 0, return_charge: "none", return_charge_amount: 0, mails_on: true, fees_deductible: false, cash_box_on: false };
+export const STARTS: Readonly<Row> = { kind: "sport", form_of_address: "sie", year_starts_month: 1, notice_months: 3, only_at_year_end: true, invite_days: 14, invite_way: "mail", invite_whole_days: true, invite_counts: "arrived", post_days: 3, proxies_most: 0, abstentions_count: false, parent_check_days: 3, notice_days: 21, upload_days: 3, second_look: 1, first_after_days: 14, charge_1: 0, second_after_days: 28, charge_2: 0, return_charge: "none", return_charge_amount: 0, mails_on: true, fees_deductible: false, cash_box_on: false };
 type Is = "hidden" | "text" | "email" | "tel" | "long" | "number" | "sum" | "date" | "choice" | "tick" | "yesno";
 export interface F {
   c: string;
@@ -190,6 +190,11 @@ export function YearPane(props: PaneProps) {
       { c: "notice_months", is: "number", min: 0, max: 24, hint: "office.set.h.notice_months" }, { c: "only_at_year_end", is: "tick", hint: "office.set.h.only_at_year_end" },
       { c: "vote_from_age", is: "number", min: 6, max: 30, hint: "office.set.h.vote_from_age" }, { c: "guardian_votes", is: "yesno" },
       { c: "invite_days", is: "number", min: 0, max: 120, half: true }, { c: "invite_way", is: "choice", options: pick("invite_way", ["mail", "post", "both"]), half: true },
+      { c: "invite_whole_days", is: "tick", hint: "office.set.h.invite_whole_days" },
+      { c: "invite_counts", is: "choice", options: pick("invite_counts", ["arrived", "sent"]), half: true }, { c: "post_days", is: "number", min: 1, max: 10, need: true, half: true },
+      { c: "motion_days", is: "number", min: 0, max: 120, hint: "office.set.h.motion_days" },
+      { c: "proxies_most", is: "number", min: 0, max: 20, need: true, hint: "office.set.h.proxies_most" }, { c: "vote_lost_after", is: "number", min: 0, max: 730, hint: "office.set.h.vote_lost_after" },
+      { c: "quorum", is: "number", min: 1, max: 100, hint: "office.set.h.quorum" }, { c: "abstentions_count", is: "tick", hint: "office.set.h.abstentions_count" },
       { c: "parent_check_days", is: "number", min: 1, max: 60, hint: "office.set.h.parent_check_days" },
     ]}>
       {yes(props.club.row?.["voting_said"]) ? null : <Say tone="info" icon="circle-help" title={t("office.set.voting")}>{t("office.set.votingSub")}</Say>}

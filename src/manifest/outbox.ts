@@ -25,10 +25,11 @@ const TO_PARENTS = { each: { from: "person_id", through: [PARENTS] } };
 const GROUP = { table: "group_members", from: "group_id", to: "person_id", where: [{ column: "active", in: [true] }] };
 const TO_GROUP = { each: { from: "group_id", through: [GROUP] } };
 const TO_GROUPS_PARENTS = { each: { from: "group_id", through: [GROUP, PARENTS] } };
-/** Everybody the list of the meeting names, by mail: who gets a letter is on it too, and is printed for. */
-const TO_LISTED = { each: { from: "id", through: [{ table: "meeting_people", from: "meeting_id", to: "person_id", where: [{ column: "invited_how", in: ["mail"] }] }] } };
-/** And whoever votes for a child: the parent the list names. */
-const TO_VOTING_PARENTS = { each: { from: "id", through: [{ table: "meeting_people", from: "meeting_id", to: "votes_through_id", where: [{ column: "invited_how", in: ["mail"] }] }] } };
+/**
+ * Everybody the list of the meeting names, by mail: who gets a letter is on it too, and is printed for. A child is told through
+ * whoever answers for it. One message to each of many reaches two thousand people and past that nobody, so the list is in parts.
+ */
+const TO_LISTED = [1, 2, 3, 4, 5].map((part) => ({ each: { from: "id", through: [{ table: "meeting_people", from: "meeting_id", to: "told_id", where: [{ column: "invited_how", in: ["mail", "both"] }, { column: "mail_block", in: [part] }] }] } }));
 
 const FILE_UP = [{ column: "files_sent", gte: 1, reason: "no-longer-needed" }];
 const MORNING = "08:00";
@@ -60,10 +61,11 @@ const WRITTEN: Producer[] = [
   { kind: "account_changed", ...link("mandate"), holdSeconds: 120, ...onNew("mandates", is("how", "typed")) },
   { kind: "sign_mandate", ...link("person"), repeat: true, ...onMove("people", ["mandate_asked_at"], there("mandate_asked_at")) },
   // ── the club ──
-  { kind: "invitation", ...link("meeting"), ...TO_LISTED, ...onTo("meetings", "state", "invited") },
-  { kind: "invitation", ...link("meeting"), ...TO_VOTING_PARENTS, ...onTo("meetings", "state", "invited") },
-  { kind: "meeting_changed", ...link("meeting"), repeat: true, ...TO_LISTED, ...onMove("meetings", ["starts_at", "place", "how_to_join"], is("state", "invited")) },
-  { kind: "meeting_changed", ...link("meeting"), ...TO_LISTED, ...onTo("meetings", "state", "called_off", there("invited_at")) },
+  ...TO_LISTED.flatMap((listed): Producer[] => [
+    { kind: "invitation", ...link("meeting"), ...listed, ...onTo("meetings", "state", "invited") },
+    { kind: "meeting_changed", ...link("meeting"), repeat: true, ...listed, ...onMove("meetings", ["starts_at", "place", "how_to_join"], is("state", "invited")) },
+    { kind: "meeting_changed", ...link("meeting"), ...listed, ...onTo("meetings", "state", "called_off", there("invited_at")) },
+  ]),
   ...(["training_cancelled", "training_cancelled_text"] as const).flatMap((kind): Producer[] =>
     [TO_GROUP, TO_GROUPS_PARENTS].map((whom) => ({ kind, ...link("training"), ...whom, ...onTo("trainings", "state", "cancelled") })),
   ),
@@ -97,7 +99,7 @@ export const PRODUCERS: Producer[] = WRITTEN.map((producer) => {
 
 export const OUTBOX = {
   table: "messages",
-  columns: { kind: "kind", status: "state", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was", textReason: "text_reason" },
+  columns: { kind: "kind", status: "state", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", relayAcceptedAt: "accepted_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was", textReason: "text_reason" },
   links: Object.fromEntries(Object.entries(ABOUT).map(([name, [column]]) => [name, column])),
   recipient: {
     via: "person_id", table: "people", email: "email", name: "name", language: "language", phone: "phone", bounced: "bounced_at",

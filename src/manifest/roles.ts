@@ -62,7 +62,7 @@ const JOINING = ["members", "applications", "application_people", "notices"];
 const PLACES = ["departments", "department_staff", "department_members", "groups", "group_staff", "group_members"];
 const TRAINING = ["training_slots", "trainings", "trainings_not_made", "attendance"];
 const HELP = ["duties", "duty_people", "hours"];
-const ASSEMBLY = ["meetings", "agenda_items", "meeting_people", "results", "minutes", "offices", "office_terms"];
+const ASSEMBLY = ["meetings", "agenda_items", "meeting_people", "results", "minutes", "motions", "offices", "office_terms"];
 const SHEET = ["fee_rules", "fee_bands", "fee_exceptions", "proofs"];
 const RUN = ["fee_runs", "fee_run_parts", "bills", "dues", "payments", "refunds", "reminder_rounds", "reminders"];
 const BANK = ["mandates", "debit_files", "debit_lines", "bank_lines"];
@@ -71,7 +71,7 @@ const LEDGER = ["accounts", "categories", "book_years", "year_balances", "audito
 
 /** An account, whose it is, and the traces of how it was typed. */
 const OF_THE_ACCOUNT = ["iban", "holder", "typed_from"];
-const MAIL_LOG: Limit = { readable: ["id", "kind", "state", "person_id", "application_id", "meeting_id", "sent_at", "due_at", "error", "skip_reason", "created_at"] };
+const MAIL_LOG: Limit = { readable: ["id", "kind", "state", "person_id", "application_id", "meeting_id", "sent_at", "accepted_at", "due_at", "error", "skip_reason", "created_at"] };
 const OWN = { reach: "own" };
 const theirs = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN, update: OWN } }]));
 const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN } }]));

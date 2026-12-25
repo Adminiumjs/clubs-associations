@@ -10,7 +10,7 @@ import { cents } from "../../staff/ports/money.ts";
 import { evening } from "../money/testing/evening.ts";
 import { losing } from "../money/testing/slow.ts";
 import {
-  accountsOf, bankShows, beside, betweenCategory, checksOf, closeMonth, closeYear, dayOfRight, entriesOf, issue, lastGift, lastNumber, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, setCounted, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, waitingHalf, withdraw, writeBankLine, writeDown, writeMissing, type Book,
+  accountsOf, bankShows, beside, betweenCategory, checksOf, closeMonth, closeYear, dayOfRight, entriesOf, issue, lastGift, lastNumber, moveOver, nameGiver, noteGift, openNext, paidIn, place, putRight, readBook, readGifts, returnGift, setCounted, sort, sortBetween, sortPayout, toAuditors, unnamedGifts, waitingHalf, withdraw, withPlaced, writeBankLine, writeDown, writeMissing, type Book,
 } from "../../staff/ports/book.ts";
 import { halves, total, yearSheet } from "./logic/entries.ts";
 import { payoutOf } from "./logic/missing.ts";
@@ -56,6 +56,18 @@ describe("the book of the evening", () => {
     } };
     const [b, whole] = [await book(late), await book()];
     expect([b.entries.length, b.missing, holds(b), beside(b)!.difference]).toEqual([whole.entries.length, [], holds(whole), 0]);
+  });
+  it("waits when Adminium was asked too often, and gives up after the third time", async () => {
+    const busy = (times: number): StaffPort => { let left = times; return { ...murat, rows: async (table, query) => { if (table === "payments" && left > 0) { left -= 1; throw Object.assign(new Error("too many"), { status: 429, retryAfterMs: 1 }); } return murat.rows(table, query); } }; };
+    expect((await book(busy(2))).entries.length).toBe((await book()).entries.length);
+    await expect(book(busy(3))).rejects.toMatchObject({ status: 429 });
+  });
+  it("needs no second reading to show a line in its place", async () => {
+    const b = await book();
+    const line = b.entries.find((e) => !e.sorted && e.bankLineId !== null && e.cents < 0)!;
+    await place(murat, line, cat(b, "Repairs"));
+    expect(withPlaced(b, new Map([[line.id, cat(b, "Repairs")]])).entries).toEqual((await book()).entries);
+    expect(withPlaced(b, new Map())).toBe(b);
   });
   it("is closed for last year, and agrees with its statements", async () => {
     for (const [name, sums] of [["2025", [2712_40, 192_30, 0]], ["2026", [8412_60, 214_30, 0]]] as const) {

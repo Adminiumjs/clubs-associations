@@ -9,7 +9,7 @@ import { idOf, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { day as dayOf } from "../../staff/ports/money.ts";
-import { addPhoto, beside, checksOf, moveToYear, place, providerAccount, putRight, sortBetween, sortPayout, waitingHalf, writeBankLine, writeCharge, writeMissing, type Book, type Entry } from "../../staff/ports/book.ts";
+import { addPhoto, beside, checksOf, moveToYear, place, providerAccount, putRight, sortBetween, sortPayout, waitingHalf, withPlaced, writeBankLine, writeCharge, writeMissing, type Book, type Entry } from "../../staff/ports/book.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { Head, MoneyPage, Sect } from "../money/parts.tsx";
@@ -28,11 +28,14 @@ function usePayout(book: Book) {
   return (e: Entry) => payoutOf(e.cents, book.sources.payments ?? [], out, fees);
 }
 
-export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
+export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const { m } = useSums();
   const saving = useSaving();
+  // One press a line, one question to Adminium: the whole book is read again when the last one has its place.
+  const [placed, setPlaced] = useState<ReadonlyMap<string, string>>(new Map());
+  const book = useMemo(() => withPlaced(read, placed), [read, placed]);
   const [open, setOpen] = useState<string | null>(null);
   const [asked, setAsked] = useState<Entry | null>(null);
   const [sorted, setSorted] = useState(false);
@@ -49,11 +52,18 @@ export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
     setAsked(null);
     changed();
   });
+  const put = (e: Entry, category: string) => void saving.run(async () => {
+    await place(port, e, category);
+    setOpen(null);
+    setAsked(null);
+    setPlaced((was) => new Map(was).set(e.id, category));
+    if (unsorted.length <= 1) changed();
+  });
   const feeText = (e: Entry) => t("bk.payout.feeText", { d: f.date(e.day) });
   const payOut = (e: Entry, fee: number, category: string) => write(async () => sortPayout(port, book, e, { account: await providerAccount(port, book, t("bk.acc.provider")), fee, feeCategory: category }, { ...names, fee: feeText(e) }));
   const press = (e: Entry, g: Guess) => {
     if (g === null) return setOpen(e.id);
-    if (g.is === "category") return write(async () => void (await place(port, e, g.id)));
+    if (g.is === "category") return put(e, g.id);
     if (g.is === "payout") {
       const [found, charges] = [payout(e), chargesIn(book.categories)];
       return found === null || charges === null ? setAsked(e) : payOut(e, found.fee, charges);
@@ -88,7 +98,7 @@ export function ToSort({ port, book }: { port: StaffPort; book: Book }) {
         <span className="sum"><Amt of={e.cents} /></span>
         <span className="go">{first ? <Next slim icon="check" busy={saving.busy} onPress={() => press(e, g)}>{label(e, g)}</Next> : <Btn wide icon={g === null ? "list" : "check"} disabled={saving.busy} onClick={() => press(e, g)}>{label(e, g)}</Btn>}</span>
         <span className="else">{g === null ? null : <Btn kind="quiet" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{t("bk.sort.else")}</Btn>}</span>
-        {open !== e.id ? null : <Else port={port} book={book} entry={e} busy={saving.busy} onCategory={(c) => write(async () => void (await place(port, e, c)))} onAccount={(a) => write(() => sortBetween(port, book, e, { account: String(a["id"]) }, { between: names.between, text: moveText(e, a) }))} onPayout={() => setAsked(e)} />}
+        {open !== e.id ? null : <Else port={port} book={book} entry={e} busy={saving.busy} onCategory={(c) => put(e, c)} onAccount={(a) => write(() => sortBetween(port, book, e, { account: String(a["id"]) }, { between: names.between, text: moveText(e, a) }))} onPayout={() => setAsked(e)} />}
         {asked?.id !== e.id ? null : <Kept book={book} entry={e} busy={saving.busy} onKept={(fee, category) => payOut(e, fee, category)} onClose={() => setAsked(null)} />}
       </li>
     );

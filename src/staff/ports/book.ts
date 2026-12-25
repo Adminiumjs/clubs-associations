@@ -57,8 +57,24 @@ export const openYear = (settings: Row, years: readonly Row[]): Row | null => ye
 /** The oldest year that is not closed: what somebody who opens the year sheet is at. */
 export const yearAtWork = (years: readonly Row[]): Row | null => [...years].sort((a, b) => id(a["from_on"]).localeCompare(id(b["from_on"]))).find((y) => y["state"] !== "closed") ?? null;
 
+/** Adminium answers only so many questions a minute, and a book asks a good dozen at once: the reading waits as long as it is told to, twice. */
+const patient = (port: StaffPort): StaffPort => ({
+  ...port,
+  rows: async (table, query) => {
+    for (let tries = 0; ; tries += 1) {
+      try {
+        return await port.rows(table, query);
+      } catch (error) {
+        const e = error as { status?: unknown; retryAfterMs?: unknown } | null;
+        if (e?.status !== 429 || tries === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, Math.min(typeof e.retryAfterMs === "number" ? e.retryAfterMs : 5_000, 30_000)));
+      }
+    }
+  },
+});
 /** A year of the book with everything its money is known by; null where the club has no book yet. */
-export async function readBook(port: StaffPort, which: string | null = null): Promise<Book | null> {
+export async function readBook(at: StaffPort, which: string | null = null): Promise<Book | null> {
+  const port = patient(at);
   const me = port.me();
   const may = (table: string) => me.can(table, "read");
   const [[settings = {}], years, accounts, categories, kept] = await Promise.all([may("settings") ? port.rows("settings") : [], port.rows("book_years", { order: "from_on.asc" }), port.rows("accounts"), port.rows("categories"), port.rows("year_balances")]);
@@ -139,6 +155,9 @@ export const sort = (port: StaffPort, line: string, category?: string): Promise<
  * here, so that whoever audits the year never reads it.
  */
 export const place = (port: StaffPort, entry: Entry, category: string): Promise<Row> => port.update("entries", entry.id, { category_id: category, sorted: true, ...(entry.bankLineId !== null && entry.cents > 0 ? { text: null } : {}) });
+/** The book as it is once lines were placed, without asking for all of it again: a line's place moves no money. */
+export const withPlaced = (book: Book, placed: ReadonlyMap<string, string>): Book =>
+  placed.size === 0 ? book : { ...book, entries: book.entries.map((e) => (e.sorted || !placed.has(e.id) ? e : { ...e, sorted: true, categoryId: placed.get(e.id)!, text: e.bankLineId !== null && e.cents > 0 ? null : e.text })) };
 /** The category that no area counts, made when the first move needs it. */
 export async function betweenCategory(port: StaffPort, name: string): Promise<string> {
   const found = (await port.rows("categories")).find((c) => c["area"] === BETWEEN);

@@ -1,6 +1,7 @@
 /* Bringing a list in: three steps under each other, each a line with its own way out. */
 .jy .im-no { display: inline-block; min-width: 42px; }
 .jy .im-file { gap: 8px 16px; padding: 12px 0; }
+.jy .im-file > .grow { flex: 1 1 130px; overflow-wrap: anywhere; }
 .jy .im-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 44px 32px; border: 3px dashed var(--border-control); }
 .jy .im-drop.over { border-color: var(--fg); background: var(--surface-2); }
 .jy .im-drop .next { width: min(100%, 324px); }
@@ -31,6 +32,8 @@
 .jy .im-bar { height: 28px; border: 3px solid var(--border-control); }
 .jy .im-bar > span { display: block; height: 100%; background: var(--fg); }
 @media (max-width: 899px) {
+  .jy .im-way { display: none; }
+  .jy .im-no { min-width: 32px; }
   .jy .im-drop { padding: 24px 18px; }
   .jy .im-cols > li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
   .jy .im-cols .ar { display: none; }

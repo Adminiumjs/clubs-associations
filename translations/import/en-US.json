@@ -464,7 +464,7 @@
   "import.done.homes": "Households",
   "import.done.mandates": "Accounts to debit",
   "import.done.line": "The list is in",
-  "import.done.setup": "Back to the set-up",
+  "import.done.setup": "To the first steps",
   "import.done.next": "What comes next",
   "import.done.open": {
     "one": "{n} payer still owes from before, {m} in all. It waits as a run of its own, “{run}”, and nobody has been told.",

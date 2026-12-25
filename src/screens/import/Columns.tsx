@@ -34,7 +34,7 @@ export function Columns({ list }: { list: List }) {
           return (
             <li key={c}>
               <span className="from"><bdi>{called(c)}</bdi></span>
-              <Icon name="arrow-right" size={19} className="ar" />
+              <span className="ar"><Icon name="arrow-right" size={19} /></span>
               {open === c ? (
                 <select className="to" autoFocus aria-label={t("import.col.pick", { c: called(c) })} value={field ?? ""} onChange={(e) => pick(c, e.target.value === "" ? null : (e.target.value as FieldKey))}>
                   <option value="">{t("import.col.none")}</option>

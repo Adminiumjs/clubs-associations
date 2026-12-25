@@ -241,7 +241,7 @@ function Working({ work }: { work: Extract<Work, { is: "in" | "out" }> }) {
   return (
     <Office title={title} say={t(out ? "import.out.say" : "import.in.say")}>
       <div className="col" style={{ gap: 28, maxWidth: 900 }}>
-        {out ? null : <Way label={t("import.in.steps")} now={no} steps={STEPS.map((s) => ({ name: t(`import.step.${s}`) }))} />}
+        {out ? null : <div className="im-way"><Way label={t("import.in.steps")} now={no} steps={STEPS.map((s) => ({ name: t(`import.step.${s}`) }))} /></div>}
         <div className="im-bar" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={Math.max(1, of)} aria-valuenow={done}><span style={{ inlineSize: `${String(of === 0 ? 2 : Math.max(2, Math.round((done / of) * 100)))}%` }} /></div>
         <p role="status"><b>{of === 0 ? t("import.in.begins") : out ? t("import.out.of", { n: done, of }) : t("import.in.of", { what: t(`import.step.${STEPS[no]!}`), n: done, of })}</b></p>
         <p>{t("import.in.leave")}</p>

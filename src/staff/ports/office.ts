@@ -7,7 +7,7 @@
  */
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { ageOn, termAt, type HouseholdPrice } from "../../fees/index.ts";
-import { finds as findsName, plainOf, wordsOf } from "../../lib/names.ts";
+import { finds as findsName, named, plainOf, wholeName, wordsOf } from "../../lib/names.ts";
 import { ADDRESS_YEARS } from "../../manifest/periods.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
@@ -96,7 +96,7 @@ export function mailOf(all: Pick<Register, "householdOf" | "people">, member: Ro
   const list = [own, all.people.get(payerOf(all, member, on) ?? "")];
   return list.find((p) => p !== undefined && str(p["email"]) !== null && p["no_mail_since"] == null && p["bounced_at"] == null) ?? null;
 }
-export const nameOf = (person: Row | undefined): string => str(person?.["name"]) ?? [str(person?.["first_name"]), str(person?.["last_name"])].filter((x) => x !== null).join(" ");
+export const nameOf = (person: Row | undefined): string => str(person?.["name"]) ?? wholeName(person?.["first_name"], person?.["last_name"]);
 /** What the search box compares: "brandt mila", "1025", "lindenweg". Accents and case say nothing. */
 export const finds = (typed: string, member: Row, person: Row | undefined): boolean => {
   const no = String(member["number_seq"] ?? "");
@@ -117,7 +117,7 @@ const withYear = (person: Row): Row => {
 };
 /** Somebody new and their membership. A person who is known already is given as `person.id` and keeps what stands about them. */
 export async function addMember(port: StaffPort, { person, member = {}, departments = [] }: NewMember): Promise<{ person: Row; member: Row }> {
-  const somebody = person["id"] === undefined ? await port.save("people", withYear(person)) : person;
+  const somebody = person["id"] === undefined ? await port.save("people", named(withYear(person))) : person;
   const joined = member["joined_on"];
   const made = await port.save("members", { person_id: somebody["id"], ...member }, departments.length === 0 ? {} : { children: { department_members: departments.map((id) => ({ department_id: id, from_on: joined })) } });
   return { person: somebody, member: made };
@@ -131,6 +131,7 @@ export async function signInWith(port: StaffPort, mail: unknown): Promise<string
 /** Address, birthday and mail of somebody known. A new address is one mails may go to again, and one they sign in with if nobody else does. */
 export async function savePerson(port: StaffPort, person: Row, typed: Row): Promise<Row> {
   const patch = { ...typed };
+  if ("first_name" in patch || "last_name" in patch) patch["last_first"] = named({ ...person, ...typed }).last_first;
   if ("born_on" in patch) patch["birth_year"] = day(patch["born_on"]) === null ? (person["birth_year"] ?? null) : Number(day(patch["born_on"])!.slice(0, 4));
   const [mail, was, signs] = [str(patch["email"]), str(person["email"]), str(person["sign_in_email"])];
   if ("email" in patch && mail !== was) {
@@ -234,8 +235,8 @@ export async function accept(port: StaffPort, application: Row, kind: string, kn
     members.push(made.member);
   }
   // Whoever filled it in without joining is a person too: they pay, and speak for the children.
-  const filledIn = applicant !== undefined ? people[list.indexOf(applicant)]! : str(application["last_name"]) === null ? people[0]! : (there["applicant"]?.person ?? (await port.save("people", { first_name: application["first_name"], last_name: application["last_name"], ...address, ...(await contact()) })));
-  const payer = application["payer_is"] !== "other" ? filledIn : (there["payer"]?.person ?? (await port.save("people", { last_name: application["payer_name"], email: application["payer_email"], sign_in_email: await signInWith(port, application["payer_email"]), ...address })));
+  const filledIn = applicant !== undefined ? people[list.indexOf(applicant)]! : str(application["last_name"]) === null ? people[0]! : (there["applicant"]?.person ?? (await port.save("people", named({ first_name: application["first_name"], last_name: application["last_name"], ...address, ...(await contact()) }))));
+  const payer = application["payer_is"] !== "other" ? filledIn : (there["payer"]?.person ?? (await port.save("people", named({ last_name: application["payer_name"], email: application["payer_email"], sign_in_email: await signInWith(port, application["payer_email"]), ...address }))));
   const child = (p: Row) => (ageOf(p, now) ?? 99) < 18;
   for (const [i, one] of list.entries()) {
     for (const purpose of listOf(one["consents"]).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, true, String(filledIn["id"]));

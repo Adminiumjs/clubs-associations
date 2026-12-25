@@ -5,6 +5,7 @@
  */
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents } from "../../fees/index.ts";
+import { inTwo, named } from "../../lib/names.ts";
 import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type Closing, type MonthChecks } from "../../screens/book/logic/closing.ts";
 import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
 import { bankLineOf, besideTheBank, expected, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
@@ -340,10 +341,10 @@ export function unnamedGifts(entries: readonly Entry[], gifts: readonly Row[]): 
 }
 /** No more than a receipt and a thank-you need. */
 export const saveGiver = (port: StaffPort, one: { name: string; street: string; zip: string; town: string; email: string; country: string | null; language: string | null }): Promise<Row> => {
-  const parts = one.name.trim().split(/\s+/);
+  const { first, last } = inTwo(one.name);
   const clean = (s: string) => (s.trim() === "" ? null : s.trim());
   // A shop has one name: it stands whole in the last one, and a dash would stand on its receipt.
-  return port.save("people", { first_name: parts.length > 1 ? parts.slice(0, -1).join(" ").slice(0, 80) : null, last_name: (parts.at(-1) ?? "").slice(0, 80), street: clean(one.street), zip: clean(one.zip), town: clean(one.town), email: clean(one.email), country: one.country, language: one.language });
+  return port.save("people", named({ first_name: first?.slice(0, 80) ?? null, last_name: last.slice(0, 80), street: clean(one.street), zip: clean(one.zip), town: clean(one.town), email: clean(one.email), country: one.country, language: one.language }));
 };
 export interface Gift { person: string; day: string; cents: number; way: "bank" | "online" | "cash_counted" | "thing" | "waived_expense"; purpose: string | null; source?: string; bankLine?: string }
 /** A gift written down. Adminium writes its line into the book by itself, if money came and no line of the bank stands for it. */

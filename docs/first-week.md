@@ -15,6 +15,7 @@ tomorrow.
 
 1. **Who the club is.** Name, address, and the mail address members write to.
 2. **Departments and groups.** Football, then its teams with their day, hour and place. A club without departments skips this.
+   A name like “Cardiac sports” tells something about the health of everybody in it; a neutral one, like “Fitness 3”, doesn't.
 3. **Kinds of member.** Member, supporter, honorary member: whatever your statutes know.
 4. **The year, leaving and voting.** When the club's year begins, how long notice is, from which age somebody votes, and how many days
    before a meeting the invitation has to be out. Copy these from your statutes; the app counts by them.

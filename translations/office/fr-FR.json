@@ -1120,6 +1120,7 @@
   "office.set.firstDepartment": "Ajouter la première section",
   "office.set.addDepartment": "Une autre section",
   "office.set.newDepartment": "Nouvelle section",
+  "office.set.nameHealth": "Un nom comme « Sport et cœur » dit quelque chose de la santé de tous ses membres. « Forme 3 » n’en dit rien.",
   "office.set.firstGroup": "Ajouter un groupe",
   "office.set.addGroup": "Un autre groupe",
   "office.set.newGroup": "Nouveau groupe : {department}",

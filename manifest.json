@@ -4269,12 +4269,43 @@
             "semantic": "name",
             "rules": {
               "formula": {
-                "join": [
-                  "first_name",
-                  " ",
-                  "last_name"
+                "if": [
+                  {
+                    "eq": [
+                      "last_first",
+                      true
+                    ]
+                  },
+                  {
+                    "join": [
+                      "last_name",
+                      "first_name"
+                    ]
+                  },
+                  {
+                    "join": [
+                      "first_name",
+                      " ",
+                      "last_name"
+                    ]
+                  }
                 ]
               }
+            }
+          },
+          {
+            "ref": "last_first",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Last name stands first",
+              "de-DE": "Nachname steht vorn",
+              "fr-FR": "Le nom passe avant le prénom",
+              "da-DK": "Efternavnet står først",
+              "cs-CZ": "Příjmení stojí první",
+              "ar-EG": "اسم العائلة يأتي أولًا",
+              "zh-CN": "姓在前",
+              "zh-TW": "姓在前"
             }
           },
           {
@@ -24575,6 +24606,10 @@
                   "column": "last_name"
                 },
                 {
+                  "column": "last_first",
+                  "control": "toggle-row"
+                },
+                {
                   "column": "email",
                   "control": "email"
                 },
@@ -26603,6 +26638,7 @@
           "creatable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -26628,6 +26664,7 @@
           "writable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -27621,6 +27658,7 @@
           "creatable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "street",
             "zip",
@@ -28435,6 +28473,7 @@
           "creatable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -28460,6 +28499,7 @@
           "writable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -30467,6 +30507,7 @@
           "creatable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -30492,6 +30533,7 @@
           "writable": [
             "first_name",
             "last_name",
+            "last_first",
             "email",
             "sign_in_email",
             "phone",

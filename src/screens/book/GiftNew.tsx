@@ -7,7 +7,7 @@ import { Btn, Choose, Empty, Say, TextField } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { askFor, enough } from "../../lib/names.ts";
+import { askFor, enough, inTwo, wholeName } from "../../lib/names.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { cents as centsOf, day as dayOf } from "../../staff/ports/money.ts";
 import { lastGift, nameGiver, noteGift, saveGiver, type Gift, type Gifts } from "../../staff/ports/book.ts";
@@ -124,7 +124,7 @@ export function GiverNew({ port, entry }: { port: StaffPort; entry: string | nul
     if (one.name.trim() === "" || badMail) return;
     void saving.run(async () => {
       if (saved.current === null && !sure) {
-        const [there] = await port.rows("people", { where: [{ column: "name", op: "ilike", value: one.name.trim().replace(/[%_\\]/g, " ") }], limit: 1 });
+        const [there] = await port.rows("people", { where: [{ column: "name", op: "ilike", value: wholeName(inTwo(one.name).first, inTwo(one.name).last).replace(/[%_\\]/g, " ") }], limit: 1 });
         if (there !== undefined) return setSame(there);
       }
       const [club] = await port.rows("settings");

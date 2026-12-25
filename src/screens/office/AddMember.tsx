@@ -13,6 +13,7 @@ import { hrefOf } from "../../app/address.ts";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { named } from "../../lib/names.ts";
 import { carry } from "../../lib/pieces.tsx";
 import { today } from "../../staff/port.ts";
 import { addGuardian, addHousehold, addMember, alike, comeBack, intoHousehold, intoTheirGroups, isHere, nameOf, payerOf, signInWith, type AsWhat } from "../../staff/ports/office.ts";
@@ -85,12 +86,12 @@ export default function AddMember({ port }: ScreenProps) {
         if (Object.keys(patch).length > 0) await port.update("people", String(known["id"]), patch);
         if (made.member === undefined) keep({ person: known, member: await comeBack(port, known, values, form.departments) });
       } else {
-        if (made.person === undefined) keep({ person: await port.save("people", { first_name: form.first.trim() || null, last_name: form.last.trim(), born_on: form.born || null, birth_year: form.born === "" ? null : Number(form.born.slice(0, 4)), ...place, email: mail, sign_in_email: await signInWith(port, mail), phone: form.phone.trim() || null, language: str(housemate?.["language"]) }) });
+        if (made.person === undefined) keep({ person: await port.save("people", named({ first_name: form.first.trim() || null, last_name: form.last.trim(), born_on: form.born || null, birth_year: form.born === "" ? null : Number(form.born.slice(0, 4)), ...place, email: mail, sign_in_email: await signInWith(port, mail), phone: form.phone.trim() || null, language: str(housemate?.["language"]) })) });
         if (made.member === undefined) keep({ member: (await addMember(port, { person: made.person!, member: values, departments: form.departments })).member });
       }
       await intoTheirGroups(port, made.member!, form.departments, all.groups.values(), born);
       const me = String(made.person!["id"]);
-      if (pays === "new" && made.payer === undefined) keep({ payer: await port.save("people", { first_name: form.payerFirst.trim() || null, last_name: form.payerLast.trim(), email: form.payerMail.trim() || null, sign_in_email: await signInWith(port, form.payerMail), ...place }) });
+      if (pays === "new" && made.payer === undefined) keep({ payer: await port.save("people", named({ first_name: form.payerFirst.trim() || null, last_name: form.payerLast.trim(), email: form.payerMail.trim() || null, sign_in_email: await signInWith(port, form.payerMail), ...place })) });
       const payer = pays === "new" ? String(made.payer!["id"]) : pays === "known" ? form.payer! : pays === "home" ? homePayer! : me;
       const as: AsWhat = child ? "child" : "adult";
       if (home !== undefined) {

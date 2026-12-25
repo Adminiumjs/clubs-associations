@@ -1120,6 +1120,7 @@
   "office.set.firstDepartment": "Tilføj den første afdeling",
   "office.set.addDepartment": "En afdeling mere",
   "office.set.newDepartment": "Ny afdeling",
+  "office.set.nameHealth": "Et navn som “Hjertemotion” siger noget om helbredet hos alle, der er med. Det gør “Motion 3” ikke.",
   "office.set.firstGroup": "Tilføj et hold",
   "office.set.addGroup": "Et hold mere",
   "office.set.newGroup": "Nyt hold i {department}",

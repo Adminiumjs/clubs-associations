@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { LANGUAGES } from "../../../i18n/locale.ts";
+import { wholeName } from "../../../lib/names.ts";
 import { BY_HAND, PROGRAMS } from "../testing/languages.ts";
 import { check, NOBODY, type Answers } from "./check.ts";
 import { bareWords, FIELDS, fieldNamed, guess, ownHeadings, speaksOfHealth, yesNo, type FieldKey } from "./fields.ts";
 import { HEADINGS } from "./headings.ts";
-import { countsFrom1912, joinName, listIn, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, readSum, splitName, splitPlace } from "./read.ts";
+import { countsFrom1912, listIn, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, readSum, splitName, splitPlace } from "./read.ts";
 import { readBytes, readText } from "./sheet.ts";
 
 const MONEY: Record<string, string> = { "en-US": "USD", "de-DE": "EUR", "da-DK": "DKK", "fr-FR": "EUR", "cs-CZ": "CZK", "ar-EG": "EGP", "zh-CN": "CNY", "zh-TW": "TWD" };
@@ -173,7 +174,7 @@ describe("a cell in another language", () => {
     expect(["王 小明", "欧阳 娜娜", "小明 王", "王，小明", "诸葛亮", "منى عبد الرحمن", "عبد الله سالم", "نور الدين", "سالم، منى", "DUPONT Marie", "Marie DUPONT", "Anna van der Berg"].map(split)).toEqual([
       ["王", "小明"], ["欧阳", "娜娜"], ["王", "小明"], ["王", "小明"], ["诸葛", "亮"], ["عبد الرحمن", "منى"], ["سالم", "عبد الله"], ["نور الدين", ""], ["سالم", "منى"], ["DUPONT", "Marie"], ["DUPONT", "Marie"], ["van der Berg", "Anna"],
     ]);
-    expect([joinName("小明", "王"), joinName("Mila", "Brandt")]).toEqual(["王小明", "Mila Brandt"]);
+    expect([wholeName("小明", "王"), wholeName("Mila", "Brandt")]).toEqual(["王小明", "Mila Brandt"]);
     expect(bring("Nom et prénom;Date d'adhésion\nRoux Marie Claire;1/1/2020\nde la Tour Luc;13/1/2020").names).toEqual([["Roux", "Marie Claire"], ["de la Tour", "Luc"]]);
   });
   it("holds a name nobody can cut for sure: that is asked, and somebody new may pay", () => {

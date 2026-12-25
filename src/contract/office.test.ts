@@ -7,6 +7,7 @@ import { dueAfterNotice } from "../sepa/index.ts";
 import { readToday, waiting } from "../screens/office/today.ts";
 import { newKey, today, type StaffPort } from "../staff/port.ts";
 import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, canTakeBack, change, checkGuardian, comeBack, confirmNotice, countAgain, died, groupFor, intoGroup, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceByHand, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, takeBack, withdrawNotice } from "../staff/ports/office.ts";
+import { saveGiver } from "../staff/ports/book.ts";
 import { preview } from "../staff/ports/money.ts";
 import { refOf } from "../data/public/doors.ts";
 import { clubOn, DAY, HOUR, IBANS, ok, why, ZONE, type Row } from "../testing/club.ts";
@@ -135,6 +136,18 @@ for (const [engine, there] of ENGINES)
       expect(wife.person["sign_in_email"] ?? null).toBeNull();
       const now = await savePerson(s(), (await s().row("people", String(person["id"])))!, { ...seen, street: "Bachweg 2", phone: "030 0000 03", email: co.mailbox("jonas2") });
       expect(now).toMatchObject({ email: co.mailbox("jonas2"), sign_in_email: co.mailbox("jonas2") });
+    });
+
+    it("puts the family's name first where a name is written in Chinese characters", async () => {
+      const { person, member } = await addMember(s(), { person: { first_name: "小明", last_name: "王", born_on: "1990-04-05", ...home }, member: kind() });
+      const whole = async () => [(await s().row("people", String(person["id"])))!["name"], (await s().row("members", String(member["id"])))!["person_name"]];
+      expect(await whole()).toEqual(["王小明", "王小明"]);
+      await savePerson(s(), (await s().row("people", String(person["id"])))!, { last_name: "陈" });
+      expect(await whole()).toEqual(["陈小明", "陈小明"]);
+      await savePerson(s(), (await s().row("people", String(person["id"])))!, { first_name: "Ming" });
+      expect(await whole()).toEqual(["Ming 陈", "Ming 陈"]);
+      // The treasurer may write down who gave something, and the name comes out the same.
+      expect((await saveGiver(murat!, { name: "李 小红", street: "", zip: "", town: "", email: "", country: null, language: null }))["name"]).toBe("李小红");
     });
 
     it("keeps a household with one price and two payers, and lets one of them move out", async () => {

@@ -8,10 +8,11 @@ import { checkIban } from "../../../sepa/index.ts";
 import { plain, reference as cleanReference } from "../../../bank-list/text.ts";
 import { addDays, daysBetween } from "../../../sepa/days.ts";
 import { ageOn } from "../../../fees/index.ts";
+import { wholeName } from "../../../lib/names.ts";
 import { bareWords, crossesOut, lastComesFirst, secret, speaksOfHealth, ticksOf, western, yesNo, type FieldKey, type Mapping } from "./fields.ts";
 import type { NewHome, NewMandate, NewMember, NewPerson, Open, Plan, Ref } from "./plan.ts";
 import {
-  countsFrom1912, isMail, joinName, listIn, mayBeCutTwice, monthComesFirst, nameKey, paysAlone, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, saysNone, saysNothing, splitName, splitPlace, wasMember,
+  countsFrom1912, isMail, listIn, mayBeCutTwice, monthComesFirst, nameKey, paysAlone, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, saysNone, saysNothing, splitName, splitPlace, wasMember,
 } from "./read.ts";
 import type { Sheet } from "./sheet.ts";
 
@@ -262,7 +263,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
       const typed = edits[`${String(line.line)}/name`] !== undefined;
       whole = splitName(text, { lastFirst: !typed && lastComesFirst(sheet.heads[columnFor(at, "name") ?? -1] ?? ""), signs });
     }
-    line.name = plain(joinName(whole.first, whole.last), 160);
+    line.name = plain(wholeName(whole.first, whole.last), 160);
     line.first = short(line, whole.first, 80) ?? "";
     line.last = short(line, whole.last, 80) ?? "";
     // A company or a name of one word is a last name.
@@ -702,7 +703,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     }
     if (kept !== null) references.add(kept.toUpperCase());
     const who = typeof payer === "number" ? plan.people[payer]! : there.people.find((p) => p.id === payer)!;
-    const holder = plain(of(line, "holder"), 70) || plain(joinName(who.first ?? "", who.last), 70);
+    const holder = plain(of(line, "holder"), 70) || plain(wholeName(who.first ?? "", who.last), 70);
     mandates.set(payer, { line, own, made: { payer, holder, iban: account.iban, last4: account.last4, reference: kept, signed, used: used !== null && used <= today ? used : null } });
   }
   plan.mandates = [...mandates.values()].map((m) => m.made);

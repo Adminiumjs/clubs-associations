@@ -8,6 +8,23 @@ import { languageStore } from "../i18n/locale.ts";
 
 const PACKED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u;
 
+/** From end to end in such characters, and one of them at least no Japanese syllable: those alone write foreign names. */
+const FAMILY_FIRST = /^(?=.*[\p{sc=Han}\p{sc=Hangul}])[\p{sc=Han}\p{sc=Hangul}\p{sc=Hiragana}\p{sc=Katakana}ー]+$/u;
+const typedIn = (part: unknown): string => (typeof part === "string" ? part.trim() : "");
+
+/** Whether the family's name stands first, with nothing between: a name in Chinese characters. The one place that says so. */
+export const familyFirst = (first: unknown, last: unknown): boolean => FAMILY_FIRST.test(typedIn(first) + typedIn(last));
+/** The whole name: "Mila Brandt" and 王小明. */
+export const wholeName = (first: unknown, last: unknown): string => (familyFirst(first, last) ? typedIn(last) + typedIn(first) : `${typedIn(first)} ${typedIn(last)}`.trim());
+/** Somebody to be saved, with the order of their name: Adminium puts the whole name together by it, for every page, mail and paper. */
+export const named = <T extends Record<string, unknown>>(person: T): T & { last_first: boolean } => ({ ...person, last_first: familyFirst(person["first_name"], person["last_name"]) });
+/** A whole name typed in one field. "王 小明" is 王小明; anywhere else the last word is the last name. */
+export function inTwo(typed: string): { first: string | null; last: string } {
+  const words = typed.trim().split(/\s+/);
+  if (FAMILY_FIRST.test(words.join(""))) return { first: null, last: words.join("") };
+  return { first: words.slice(0, -1).join(" ") || null, last: words.at(-1) ?? "" };
+}
+
 /** Accents and case say nothing when two names are compared. */
 export const plainOf = (text: unknown): string => (typeof text === "string" || typeof text === "number" ? String(text) : "").normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss").replace(/ł/gi, "l").replace(/ø/gi, "o").toLowerCase().trim();
 /** The words of what was typed. */
@@ -37,7 +54,7 @@ export function initialsOf(name: string): string {
   return words.map((w) => [...w][0]!).slice(0, 2).join("").toUpperCase();
 }
 /** As a list to be signed has it, family name first: "Brandt, Mila" and 王小明. */
-export const lastFirst = (last: string | null, first: string | null, comma: string): string => [last, first].filter((x) => x !== null).join(last !== null && PACKED.test(last) ? "" : comma);
+export const lastFirst = (last: string | null, first: string | null, comma: string): string => (familyFirst(first, last) ? wholeName(first, last) : [last, first].filter((x) => x !== null).join(comma));
 const orders = new Map<string, Intl.Collator>();
 /** Two names in the order of the language the page speaks. */
 export function byName(a: string, b: string): number {

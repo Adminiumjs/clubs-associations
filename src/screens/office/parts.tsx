@@ -11,7 +11,7 @@ import { Btn, classes, Go, Icon, SelectField, TextArea, TextField, Tick, type Ic
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { enough, finds } from "../../lib/names.ts";
+import { enough, familyFirst, finds, wholeName } from "../../lib/names.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { mailOf, nameOf, register, savePerson, type Register } from "../../staff/ports/office.ts";
@@ -232,7 +232,7 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
         <article key={i} className="paper o-label-sheet" aria-label={t("office.labels.sheet", { n: i + 1 })}>
           {sheet.map((home) => (
             <address key={String(home[0]!["id"])}>
-              <b><bdi>{home.map((p) => str(p["first_name"])).filter((x) => x !== null).join(comma)} {str(home[0]!["last_name"])}</bdi></b>
+              <b><bdi>{home.every((p) => familyFirst(p["first_name"], p["last_name"])) ? home.map(nameOf).join(comma) : wholeName(home.map((p) => str(p["first_name"])).filter((x) => x !== null).join(comma), home[0]!["last_name"])}</bdi></b>
               <bdi>{str(home[0]!["street"])}</bdi>
               <bdi>{[str(home[0]!["zip"]), str(home[0]!["town"])].filter((x) => x !== null).join(" ")}</bdi>
             </address>

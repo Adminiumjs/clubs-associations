@@ -19,7 +19,9 @@ export const PEOPLE: Table = table(
     createdAt,
     text("first_name", 80, "First name", NAME),
     text("last_name", 80, "Last name", { rules: { personal: false } }),
-    text("name", 160, "Name|person", { ...opt, semantic: "name", rules: { formula: { join: ["first_name", " ", "last_name"] } } }),
+    text("name", 160, "Name|person", { ...opt, semantic: "name", rules: { formula: { if: [{ eq: ["last_first", true] }, { join: ["last_name", "first_name"] }, { join: ["first_name", " ", "last_name"] }] } } }),
+    // Set with the name by whoever saves it: a name in Chinese characters.
+    bool("last_first", "Last name stands first", false),
     text("email", 254, "Email for letters", { ...opt, semantic: "email" }),
     text("sign_in_email", 254, "Email to sign in with", { ...opt, unique: true, rules: { normalize: "email" } }),
     text("phone", 32, "Phone", { ...opt, rules: personal }),

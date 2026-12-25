@@ -8,6 +8,7 @@
  */
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents, termAt, type FeeInput, type Run } from "../../fees/index.ts";
+import { named, wholeName } from "../../lib/names.ts";
 import { bareWords } from "../../screens/import/logic/fields.ts";
 import { planPrint, type Plan, type Ref } from "../../screens/import/logic/plan.ts";
 import type { Checked, Here, Said, There } from "../../screens/import/logic/check.ts";
@@ -89,7 +90,7 @@ export async function otherwise(port: StaffPort, here: Checked["here"]): Promise
     const now = (said: string) => (said === "number" ? (member === undefined ? null : String(num(member["number_seq"]))) : str(person[said]));
     // "Am Weg 4" and "Am Weg  4" are one address.
     const what = (Object.entries(h.says) as [Said, string][]).filter(([said, list]) => bareWords(list) !== bareWords(now(said) ?? "")).map(([said, list]) => ({ said, here: now(said), list }));
-    return what.length === 0 ? [] : [{ id: h.id, member: member === undefined ? null : id(member), name: [str(person["first_name"]), str(person["last_name"])].filter((x) => x !== null).join(" "), line: h.line, what }];
+    return what.length === 0 ? [] : [{ id: h.id, member: member === undefined ? null : id(member), name: wholeName(person["first_name"], person["last_name"]), line: h.line, what }];
   });
 }
 
@@ -193,7 +194,7 @@ export async function bringIn(port: StaffPort, plan: Plan, options: BringIn): Pr
     return found;
   };
 
-  const people = await rowsOf("people", await parts("people", "people", plan.people, (p) => ({
+  const people = await rowsOf("people", await parts("people", "people", plan.people, (p) => named({
     first_name: p.first, last_name: p.last, born_on: p.born, birth_year: p.birthYear, gender: p.gender, email: p.email, sign_in_email: p.signIn, phone: p.phone, street: p.street, zip: p.zip, town: p.town, country: p.country, note: p.note,
   })), plan.people.length);
   // Whoever moved is found by the name: an account must never reach somebody else.

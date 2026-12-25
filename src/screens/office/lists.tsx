@@ -118,7 +118,7 @@ function DepartmentSheet({ port, row, all, onClose }: SheetOf) {
   const [active, setActive] = useState(row === null || yes(row["active"]));
   return (
     <Ask title={row === null ? t("office.set.newDepartment") : (str(row["name"]) ?? "")} go={t("common.save")} saving={saving} off={name.trim() === ""} onClose={onClose} onGo={() => keep({ name: name.trim(), strip, sport_code: code.trim() || null, head_note: note.trim() || null, active, ...(row === null ? { position: next(all) } : {}) })}>
-      <TextField label={t("office.set.name")} autoFocus maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+      <TextField label={t("office.set.name")} {...(row === null ? { hint: t("office.set.nameHealth") } : {})} autoFocus maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       <Choose label={t("office.set.strip")} cols={4} value={strip} onPick={setStrip} list={STRIPS.map((value) => ({ value, label: <span className="row" style={{ justifyContent: "center" }}><Strip kind={value} /><span className="vh">{t(`office.set.strip.${value}`)}</span></span> }))} />
       <TextField label={t("office.set.askWho")} hint={t("office.set.askWhoHint")} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       <TextField label={t("office.set.code")} hint={t("office.set.codeHint")} maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />

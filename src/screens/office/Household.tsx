@@ -10,6 +10,7 @@ import { byId, idOf, str, type Row } from "../../data/rows.ts";
 import { ageOn, fromCents, termAt } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { named } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { addHousehold, ageOf, countAgain, holds, intoHousehold, isHere, nameOf, outOfHousehold, payerOf, paysFor, paysForAll, priceByHand, priceOf, signInWith, type AsWhat, type Priced, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -166,7 +167,7 @@ function WhoPays({ port, home, member, onClose }: { port: StaffPort; home: Home;
   const save = () => void saving.run(async () => {
     let payer = who ?? (made === null ? null : String(made["id"]));
     if (payer === null) {
-      const row = await port.save("people", { first_name: form.first.trim() || null, last_name: form.last.trim(), email: form.mail.trim() || null, sign_in_email: await signInWith(port, form.mail), street: form.street.trim() || null, zip: form.zip.trim() || null, town: form.town.trim() || null });
+      const row = await port.save("people", named({ first_name: form.first.trim() || null, last_name: form.last.trim(), email: form.mail.trim() || null, sign_in_email: await signInWith(port, form.mail), street: form.street.trim() || null, zip: form.zip.trim() || null, town: form.town.trim() || null }));
       setMade(row);
       payer = String(row["id"]);
     }

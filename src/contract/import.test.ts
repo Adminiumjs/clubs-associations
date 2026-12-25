@@ -170,6 +170,7 @@ for (const [engine, there] of ENGINES)
       expect(chinese.done.faults.map((f) => f.kind)).toContain("other_money");
       const b = await bringIn(nils, chinese.done.plan, chinese.options);
       expect(await saved("Chinese")).toEqual([["陳", "美玲", "1984-04-05", "female", "2015-12-31", 2], ["陳", "志豪", "2014-06-09", "male", "2020-03-01", 1]]);
+      expect((await co.rows("members")).filter((m) => m["import_part_id"] != null).map((m) => m["person_name"])).toEqual(["陳美玲", "陳志豪"]);
       const again = await look(nils, BY_HAND["zh-TW"].text, { answers: { homes: "address", proofUntil: "none" } });
       expect([again.done.count.members, again.done.count.here]).toEqual([0, 2]);
       await quiet();

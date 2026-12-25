@@ -190,8 +190,6 @@ export function splitPlace(cell: string): { zip: string; town: string } {
 const TWO_SIGNS = /^(欧阳|歐陽|司马|司馬|上官|诸葛|諸葛|东方|東方|皇甫|尉迟|尉遲|公孙|公孫|慕容|令狐|夏侯|司徒|轩辕|軒轅|端木|南宫|南宮|长孙|長孫|宇文|钟离|鍾離|司空|百里|呼延|东郭|東郭|西门|西門|独孤|獨孤|拓跋|赫连|赫連)/;
 /** Four signs in a row and no last name of two: a married name in front, or a first name of three. Nobody can see which. */
 export const mayBeCutTwice = (cell: string): boolean => /^\p{Script=Han}{4}$/u.test(cell.trim()) && !TWO_SIGNS.test(cell.trim());
-/** Both parts in one: the Chinese put the last name first and nothing between. */
-export const joinName = (first: string, last: string): string => (/^\p{Script=Han}+$/u.test(first + last) ? `${last}${first}` : [first, last].filter((x) => x !== "").join(" "));
 /** What a name is found by, whoever wrote its spaces and in whichever order. */
 export const nameKey = (text: string): string => { const key = bareWords(text); return /^[\p{Script=Han} ]+$/u.test(key) ? key.replaceAll(" ", "") : key; };
 export interface NameWays { /** The heading says "Nachname, Vorname". */ lastFirst?: boolean; /** Signs of the last name in a Chinese name of four. */ signs?: 1 | 2 }

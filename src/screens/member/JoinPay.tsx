@@ -14,6 +14,7 @@ import { str } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { wholeName } from "../../lib/names.ts";
 import { goCustomer } from "../../state/customer.ts";
 import { useStore } from "../../state/store.ts";
 import { change, changePerson, finish, joinForm } from "./joinState.ts";
@@ -38,7 +39,7 @@ export function JoinPay({ port, prices }: { port: PublicPort; prices: Prices }) 
   const faults = tried ? all : {};
   const said = (at: string): string | undefined => (faults[at] === undefined ? undefined : t(`mb.fault.${faults[at]}` as MessageKey));
   const { children, others } = speaksFor(draft, day);
-  const payer = `${draft.me.first.trim()} ${draft.me.last.trim()}`.trim();
+  const payer = wholeName(draft.me.first, draft.me.last);
   const lacksYes = draft.who !== "me" && draft.promisedAt === null;
 
   const send = () => {

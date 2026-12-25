@@ -26,7 +26,7 @@ const page = (key: string, name: string, group: string, icon: string, order: num
 
 const SPECS: Spec[] = [
   page("members", "Members", "members", "users", 1, "members", [ref("person_id"), ref("kind_id"), ref("payer_id"), sel("state"), day("joined_on"), day("leaves_on")]),
-  page("people", "People", "members", "contact", 2, "people", [title("first_name"), f("last_name"), mail("email"), mail("sign_in_email"), f("phone"), f("street"), f("zip"), f("town"), day("born_on"), sel("gender"), wide("note")]),
+  page("people", "People", "members", "contact", 2, "people", [title("first_name"), f("last_name"), yes("last_first"), mail("email"), mail("sign_in_email"), f("phone"), f("street"), f("zip"), f("town"), day("born_on"), sel("gender"), wide("note")]),
   page("households", "Households", "members", "house", 3, "households", [title("name"), ref("payer_id"), wide("price_reason"), day("price_until")]),
   page("applications", "Applications", "members", "file-pen", 4, "applications", [f("first_name"), f("last_name"), mail("email"), sel("state"), wide("answer_text")]),
   page("notices", "Notices to leave", "members", "door-open", 5, "notices", [ref("person_id"), ref("member_id"), day("received_on"), sel("from_whom"), day("last_day"), sel("state")]),

@@ -2,6 +2,7 @@
 import { byId, idOf, num, str, type Row } from "../rows.ts";
 import { ageOn, birthday } from "../../fees/days.ts";
 import { dayIn } from "../../i18n/format.ts";
+import { familyFirst } from "../../lib/names.ts";
 import type { FamilyLink, PublicPort } from "./port.ts";
 
 export const today = (port: Pick<PublicPort, "now" | "zone">): string => dayIn(new Date(port.now()).toISOString(), port.zone());
@@ -39,6 +40,7 @@ export function current(members: readonly Row[]): Row | null {
 export function firstOf(name: string, last: string): string {
   const whole = name.trim();
   if (last !== "" && whole.toLowerCase().endsWith(` ${last.toLowerCase()}`)) return whole.slice(0, whole.length - last.length).trim();
+  if (last !== "" && whole !== last && familyFirst("", whole) && whole.startsWith(last)) return whole.slice(last.length);
   return whole.includes(" ") ? whole.slice(0, whole.lastIndexOf(" ")) : whole;
 }
 

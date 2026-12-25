@@ -1120,6 +1120,7 @@
   "office.set.firstDepartment": "Erste Abteilung anlegen",
   "office.set.addDepartment": "Weitere Abteilung",
   "office.set.newDepartment": "Neue Abteilung",
+  "office.set.nameHealth": "Ein Name wie „Herzsport“ sagt etwas über die Gesundheit aller, die dabei sind. „Fitness 3“ sagt nichts.",
   "office.set.firstGroup": "Gruppe anlegen",
   "office.set.addGroup": "Weitere Gruppe",
   "office.set.newGroup": "Neue Gruppe in {department}",

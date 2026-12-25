@@ -149,7 +149,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", "asked_id", "asked_at", "sent_back_note", ...RUN_TYPED] },
-  people: { creatable: ["first_name", "last_name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
+  people: { creatable: ["first_name", "last_name", "last_first", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
   members: { writable: ["payer_id"] },
   households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },
   settings: { writable: TREASURER_SETTINGS },

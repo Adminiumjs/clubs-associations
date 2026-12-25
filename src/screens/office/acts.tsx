@@ -11,6 +11,7 @@ import { str, yes, type Row } from "../../data/rows.ts";
 import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { named } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
@@ -160,7 +161,7 @@ export function Parent({ port, all, person, onClose }: ActProps) {
   const save = () => void saving.run(async () => {
     let parent = known ?? made;
     if (parent === null) {
-      parent = await port.save("people", { first_name: form.first.trim() || null, last_name: form.last.trim(), email: form.mail.trim() || null, sign_in_email: await signInWith(port, form.mail) });
+      parent = await port.save("people", named({ first_name: form.first.trim() || null, last_name: form.last.trim(), email: form.mail.trim() || null, sign_in_email: await signInWith(port, form.mail) }));
       setMade(parent);
     }
     await addGuardian(port, String(parent["id"]), person);

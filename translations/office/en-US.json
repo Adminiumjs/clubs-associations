@@ -1120,6 +1120,7 @@
   "office.set.firstDepartment": "Add the first department",
   "office.set.addDepartment": "Another department",
   "office.set.newDepartment": "New department",
+  "office.set.nameHealth": "A name like “Cardiac sports” tells something about the health of everybody in it. “Fitness 3” doesn't.",
   "office.set.firstGroup": "Add a group",
   "office.set.addGroup": "Another group",
   "office.set.newGroup": "New group in {department}",

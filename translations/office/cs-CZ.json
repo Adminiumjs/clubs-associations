@@ -1182,6 +1182,7 @@
   "office.set.firstDepartment": "Přidat první oddíl",
   "office.set.addDepartment": "Další oddíl",
   "office.set.newDepartment": "Nový oddíl",
+  "office.set.nameHealth": "Název jako „Cvičení pro kardiaky“ prozradí něco o zdraví všech, kdo v něm jsou. „Cvičení 3“ neprozradí nic.",
   "office.set.firstGroup": "Přidat skupinu",
   "office.set.addGroup": "Další skupina",
   "office.set.newGroup": "Nová skupina: {department}",

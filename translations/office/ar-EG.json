@@ -1368,6 +1368,7 @@
   "office.set.firstDepartment": "إضافة أول قسم",
   "office.set.addDepartment": "قسم آخر",
   "office.set.newDepartment": "قسم جديد",
+  "office.set.nameHealth": "اسم مثل «رياضة القلب» يكشف شيئًا عن صحة كل من فيه. أما «لياقة 3» فلا يكشف شيئًا.",
   "office.set.firstGroup": "إضافة مجموعة",
   "office.set.addGroup": "مجموعة أخرى",
   "office.set.newGroup": "مجموعة جديدة في {department}",

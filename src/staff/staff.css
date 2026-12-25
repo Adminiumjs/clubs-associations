@@ -181,6 +181,15 @@
   .jy .p-head > .grow {
     display: none;
   }
+  /* What state it is in goes below the title, which needs the whole line. */
+  .jy .p-head:has(> .chip)::after {
+    order: 4;
+    flex-basis: 100%;
+    content: "";
+  }
+  .jy .p-head > .chip {
+    order: 5;
+  }
   .jy .p-head .narrow {
     display: inline-flex;
   }

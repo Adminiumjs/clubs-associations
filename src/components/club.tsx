@@ -138,7 +138,7 @@ export function BillLines({ lines, total, open }: { lines: readonly BillLine[]; 
       <tbody>
         {lines.map((l) => (
           <tr key={l.key}>
-            {l.who === undefined ? null : <td><b><bdi>{l.who}</bdi></b></td>}
+            {l.who === undefined ? null : <td className="who"><b><bdi>{l.who}</bdi></b></td>}
             <td {...(l.who === undefined && lines.some((x) => x.who !== undefined) ? { colSpan: 2 } : {})}>{l.text}</td>
             <td className="end"><Sum of={l.amount} /></td>
           </tr>

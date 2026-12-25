@@ -11,7 +11,7 @@ export function RunWay({ due, now, run = null }: { due: string; now: number; run
   const { t, rich } = useI18n();
   const steps = useRunSteps(due, now, run);
   const at = steps[now];
-  return <div><Way label={t("mo.way.label")} now={now} steps={steps} />{at === undefined ? null : <p className="mo-way" aria-hidden="true">{rich("mo.way.of", { name: <b>{at.name}</b>, a: now + 1, b: steps.length })}</p>}</div>;
+  return <div className="mo-wayed"><Way label={t("mo.way.label")} now={now} steps={steps} />{at === undefined ? null : <p className="mo-way" aria-hidden="true">{rich("mo.way.of", { name: <b>{at.name}</b>, a: now + 1, b: steps.length })}</p>}</div>;
 }
 function useRunSteps(due: string, now: number, run: Row | null): Step[] {
   const { t } = useI18n();

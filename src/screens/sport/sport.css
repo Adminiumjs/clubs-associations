@@ -403,12 +403,12 @@
   .jy .sp-years table + table {
     border-top: 0;
   }
-  .jy .sp-years table + table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  /* Read out, not seen; it stays in the table, whose columns take their widths from it. */
+  .jy .sp-fig .sp-years table + table th {
+    height: 0;
+    padding-block: 0;
+    font-size: 0;
+    line-height: 0;
   }
   .jy .sp-two {
     grid-template-columns: minmax(0, 1fr);
@@ -433,4 +433,19 @@
   .jy .sp-fig section {
     break-inside: avoid-page;
   }
+}
+/* A phone has no room for six headings of the same width. */
+@media screen and (max-width: 519px) {
+  .jy .sp-fig .sp-years :is(th, td):first-child {
+    width: 19%;
+  }
+  .jy .sp-fig .sp-years :is(th, td):is(:nth-child(2), :nth-child(3)) {
+    width: 21%;
+  }
+  .jy .sp-fig table:not(table + table) th {
+    font-size: 13px;
+  }
+}
+.jy .sp-fig .tbl td:first-child {
+  overflow-wrap: break-word;
 }

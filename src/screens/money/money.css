@@ -66,7 +66,7 @@
   .jy .mo-find { width: 100%; }
   .jy .mo-bar { grid-template-columns: minmax(0, 1fr); }
   .jy .mo-step { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; }
-  .jy .way li > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .jy .mo-wayed .way li > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .jy .mo-way { display: block; padding-top: 8px; }
   .jy .mo-l { display: inline; }
   .jy .mo-rows .when { min-width: 100%; }

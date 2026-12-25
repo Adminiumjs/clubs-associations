@@ -40,7 +40,7 @@
 .jy .gm-talk { margin-top: 18px; font-size: 19px; }
 .jy .gm-ballot { display: flex; flex-direction: column; gap: 26px; }
 .jy .gm-ballot > .gm-q { margin-top: -14px; }
-.jy .gm-digits { display: grid; grid-template-columns: repeat(3, minmax(0, 172px)); gap: 20px; }
+.jy .gm-digits { display: grid; align-items: end; grid-template-columns: repeat(3, minmax(0, 172px)); gap: 20px; }
 .jy input.gm-digit { width: 100%; height: 84px; padding: 0 6px; text-align: center; font: 850 46px/1 var(--font-heading); font-stretch: 115%; }
 .jy .gm-line { font-size: 19px; line-height: 1.45; }
 .jy .gm-count.big { margin-top: 24px; }
@@ -112,7 +112,8 @@
   .jy .gm-items > li.ed { grid-template-columns: 34px 24px minmax(0, 1fr) auto; }
   .jy .gm-items > li.ed > .kind { grid-column: 3 / -1; grid-row: 2; }
   .jy .gm-items > li.ed > .do { grid-column: 4; grid-row: 1; }
-  .jy .gm-count { gap: 8px 20px; }
+  .jy .gm-count { grid-template-columns: fit-content(62%) minmax(0, 1fr); gap: 8px 20px; }
+  .jy .gm-count:not(.big) > .of { white-space: normal; }
   .jy .gm-count > .of { font-size: 21px; }
   .jy .gm-count .shirt { --px: min(var(--want), 172px, calc((100vw - 156px) / var(--wide))); }
   .jy .gm-q { font-size: 30px; }

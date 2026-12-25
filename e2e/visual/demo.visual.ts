@@ -61,7 +61,7 @@ for (const colorScheme of ["light", "dark"] as const)
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await drawn(page);
-        await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.getByRole("main")).toContainText("Your family");
         await sound(page, said);
         await expect.soft(page).toHaveScreenshot(`demo-look-${look.toLowerCase()}-${colorScheme}.png`);
       }

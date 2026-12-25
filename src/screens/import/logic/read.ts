@@ -17,7 +17,7 @@ export type DayRead = { day: string } | { year: number } | { fault: "day" | "any
  * such year that is not after `latest`. `monthFirst` null: nobody knows which figure is the month.
  */
 export function readDay(cell: string, monthFirst: boolean | null, latest: number): DayRead {
-  const text = cell.trim().replace(/[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?Z?$/, "");
+  const text = cell.trim().replace(/^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/, "$1-$2-$3").replace(/[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?Z?$/, "");
   const fault = { fault: "day" } as const;
   const whole = (year: string, month: number | string, day: number | string): DayRead => {
     let y = Number(year);
@@ -61,7 +61,7 @@ export function monthComesFirst(cells: readonly string[]): boolean | null {
 /** A sum in cents. "free" is nothing to pay; a word is none. */
 export function readSum(cell: string): number | null {
   const words = bareWords(cell);
-  if (/^(frei|beitragsfrei|free|kostenlos|none|keine?r?|nichts|nil)$/.test(words)) return 0;
+  if (/^(frei|beitragsfrei|free|kostenlos|none|keine?r?|nichts|nil|gratuit|exonere|gratis|kontingentfri|zdarma|مجاني|معفي|معفى|免费|免費|免缴|免繳)$/.test(words)) return 0;
   return moneyIn(cell.trim().replace(/^(-?)\s*(?:€|EUR|\$|£|CHF|USD|GBP)\s*/i, "$1").replace(/\s*(?:€|EUR|\$|£|CHF|USD|GBP|,-+|,–)\s*$/i, ""));
 }
 /** "0012", "12", "M-0012" or "12.0" (as a spreadsheet writes it): 12. */
@@ -91,18 +91,21 @@ export const isMail = (cell: string): boolean => cell.length <= 254 && /^[^\s@,;
 /** A phone keeps its plus and loses what is no part of one. */
 export const readPhone = (cell: string): string => cell.normalize("NFKC").replace(/[^\d+()/\-. ]/g, "").replace(/\s+/g, " ").trim().slice(0, 32);
 
-/** "Brandt, Mila" and "Mila Brandt". A name of one word is a last name. */
+/** Chinese last names of two signs; all the others have one. */
+const TWO_SIGNS = /^(欧阳|歐陽|司马|司馬|上官|诸葛|諸葛|东方|東方|皇甫|尉迟|尉遲|公孙|公孫|慕容|令狐|夏侯|司徒|轩辕|軒轅|端木|南宫|南宮)/;
+/** "Brandt, Mila", "Mila Brandt" and "陈伟", where the last name comes first. A name of one word is a last name. */
 export function splitName(cell: string): { first: string; last: string } {
   const text = cell.replace(/\s+/g, " ").trim();
   const comma = text.indexOf(",");
   if (comma > 0) return { first: text.slice(comma + 1).trim(), last: text.slice(0, comma).trim() };
+  if (/^\p{Script=Han}{2,4}$/u.test(text)) { const at = text.length > 2 && TWO_SIGNS.test(text) ? 2 : 1; return { first: text.slice(at), last: text.slice(0, at) }; }
   const words = text.split(" ");
   // "von", "de", "van der" belong to the last name.
   let at = words.length - 1;
   while (at > 1 && /^(von|vom|van|de|den|der|del|della|di|da|zu|zur|ter|la|le|el|al|bin|ben|dos)$/i.test(words[at - 1]!)) at -= 1;
   return { first: words.slice(0, at).join(" "), last: words.slice(at).join(" ") };
 }
-const PROOFS = { student: /schuel|schul|student|studi|azubi|auszub|lehrling|trainee|apprentic|pupil|fsj|bfd|freiwillig/, unemployed: /arbeitslos|arbeitssuch|ohne arbeit|buergergeld|alg|hartz|unemploy|without work|jobseek/ };
+const PROOFS = { student: /schuel|schul|student|studi|azubi|auszub|lehrling|trainee|apprentic|pupil|fsj|bfd|freiwillig|etudi|eleve|lyceen|apprenti|studerende|laerling|lærling|zak\b|ucen|طالب|تلميذ|学生|學生|学徒|學徒/, unemployed: /arbeitslos|arbeitssuch|ohne arbeit|buergergeld|alg|hartz|unemploy|without work|jobseek|chom|demandeur d emploi|ledig|arbejdsl|nezamestnan|عاطل|失业|失業/ };
 export type ProofWhat = "student" | "unemployed" | "other";
 /** What a lower fee is given for. Anything the app has no word for is "other", and the word itself is not kept. */
 export function readProof(cell: string): ProofWhat | null {

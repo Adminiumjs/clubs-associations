@@ -8,7 +8,7 @@ import { FIELDS, leftOut, MANY, type FieldKey } from "./logic/fields.ts";
 
 const SHOWN = 5;
 export function Columns({ list }: { list: List }) {
-  const { t, list: listed } = useI18n();
+  const { t, list: listed, quote } = useI18n();
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const { heads, rows } = list.sheet;
@@ -49,7 +49,7 @@ export function Columns({ list }: { list: List }) {
       </ul>
       {known.length > SHOWN ? <p className="li" style={{ paddingTop: 8 }}><Btn kind="quiet" onClick={() => setAll(!all)}>{all ? t("import.col.fewer") : t("import.col.more", { n: known.length - SHOWN })}</Btn></p> : null}
       {empty.length === 0 ? null : <p className="mut" style={{ paddingTop: 8 }}>{t("import.col.empty", { n: empty.length })}</p>}
-      {health.length === 0 ? null : <div style={{ paddingTop: 12 }}><Say tone="info" icon="shield-check" title={t("import.col.health", { n: health.length, list: listed(health.map((c) => `“${called(c)}”`)) })}>{t("import.col.healthSub")}</Say></div>}
+      {health.length === 0 ? null : <div style={{ paddingTop: 12 }}><Say tone="info" icon="shield-check" title={t("import.col.health", { n: health.length, list: listed(health.map((c) => quote(called(c)))) })}>{t("import.col.healthSub")}</Say></div>}
     </>
   );
 }

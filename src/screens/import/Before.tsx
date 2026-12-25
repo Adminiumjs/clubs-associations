@@ -32,11 +32,11 @@ export function Before({ list, onBack }: { list: readonly Import[]; onBack: (one
 }
 /** Why it can't be taken back: what was done with these people, and since when. */
 export function Late({ why, port }: { why: WhyNot; port: StaffPort }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   return (
     <Say tone="danger" icon="circle-x" title={t("import.late.title")} act={mayOpen(port.me(), port, "members") ? <ToBtn view="members">{t("import.late.go")}</ToBtn> : undefined}>
-      {why.on === null ? null : `${t("import.late.since", { d: f.dayYear(why.on) })} `}{t(`import.late.${why.used}`, { n: why.n })} {t("import.late.now")}
+      {why.on === null ? null : `${t("import.late.since", { d: f.dayYear(why.on) })}${gap}`}{t(`import.late.${why.used}`, { n: why.n })}{gap}{t("import.late.now")}
     </Say>
   );
 }

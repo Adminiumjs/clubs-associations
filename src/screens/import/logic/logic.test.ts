@@ -123,6 +123,10 @@ describe("a cell", () => {
     expect(["60", "60,00 €", "1.234,50", "€ 12.50", "120,-", "frei", "0", "-20,00", "Familie", "60/Jahr"].map(readSum)).toEqual([6_000, 6_000, 123_450, 1_250, 12_000, 0, 0, -2_000, null, null]);
     expect(["0012", "M-0012", "12.0", "0", "A", "12a"].map(readNumber)).toEqual([12, 12, 12, null, null, null]);
     expect(["Brandt, Mila", "Mila Brandt", "Anna van der Berg", "Brandt"].map(splitName)).toEqual([{ first: "Mila", last: "Brandt" }, { first: "Mila", last: "Brandt" }, { first: "Anna", last: "van der Berg" }, { first: "", last: "Brandt" }]);
+    expect(["陈伟", "歐陽小明", "王小明"].map(splitName)).toEqual([{ first: "伟", last: "陈" }, { first: "小明", last: "歐陽" }, { first: "小明", last: "王" }]);
+    expect(readDay("2015年3月2日", null, 2027)).toEqual({ day: "2015-03-02" });
+    expect(["étudiante", "طالبة", "學生", "chômage", "失业"].map(readProof)).toEqual(["student", "student", "student", "unemployed", "unemployed"]);
+    expect(["Santé", "Zdravotní stav", "Helbred", "إعاقة", "身心障礙", "Allergies"].filter((x) => !speaksOfHealth(x))).toEqual([]);
     expect(["Schülerin", "Azubi", "arbeitslos", "ja", "nein", ""].map(readProof)).toEqual(["student", "student", "unemployed", "other", null, null]);
   });
 });

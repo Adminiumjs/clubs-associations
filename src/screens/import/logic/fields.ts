@@ -1,6 +1,6 @@
 /**
  * What a list of members can say, and by which headings it is known. The headings are those club programs and hand-made lists
- * use, in German and English. A column that speaks of somebody's health is never taken over, whatever it is called.
+ * use, in German and English, and the app's own in the language of whoever reads the list. A column that speaks of somebody's health is never taken over, whatever it is called.
  */
 export const FIELDS = [
   "number", "first", "last", "name", "born", "gender", "email", "phone", "street", "house", "zip", "town", "country",
@@ -47,9 +47,9 @@ const HEADINGS: Record<FieldKey, string> = {
 };
 const BY_HEADING = new Map(FIELDS.flatMap((field) => HEADINGS[field].split("|").map((words) => [words, field] as const)));
 
-/** Words that say something about somebody's health, in a heading or in a cell. */
+/** Words that say something about somebody's health, in a heading or in a cell; in all languages the app speaks, as `bareWords` writes them. */
 const HEALTH =
-  /allerg|krank|gesundheit|behinder|schwerbeschaed|\bgdb\b|diagnos|medikament|medizin|arznei|attest|impf|blutgruppe|blutdruck|diabet|asthma|epileps|herzfehler|herzleiden|rheuma|pflegegrad|reha\b|schwanger|\bhealth|illness|disease|disab|handicap|medical|medication|medicine|vaccin|blood|pregnan|chronic|chronisch|wheelchair|rollstuhl|autis|\badhs\b|\badhd\b|depress|injur|verletzung/;
+  /allerg|krank|gesundheit|behinder|schwerbeschaed|\bgdb\b|diagnos|medikament|medizin|arznei|attest|impf|blutgruppe|blutdruck|diabet|asthma|epileps|herzfehler|herzleiden|rheuma|pflegegrad|reha\b|schwanger|\bhealth|illness|disease|disab|handicap|medical|medication|medicine|vaccin|blood|pregnan|chronic|chronisch|wheelchair|rollstuhl|autis|\badhs\b|\badhd\b|depress|injur|verletzung|\bmaladi|\bsante\b|groupe sanguin|enceinte|invalidit|\bsygdom|\bhelbred|\bblodtype|\bgravid|zdravot|\bnemoc|alergi|postizen|\bleky\b|ockovan|krevni|tehoten|invalidn|حساسي|مرض|امراض|الصحة|الصحية|صحية|اعاقة|اعاقه|دواء|ادوية|تطعيم|لقاح|فصيلة الدم|السكري|过敏|過敏|健康|疾病|病史|病症|残疾|殘疾|残障|殘障|身心障碍|身心障礙|药物|藥物|用药|用藥|医疗|醫療|疫苗|血型|怀孕|懷孕|糖尿|哮喘|气喘|氣喘|癫痫|癲癇/;
 export const speaksOfHealth = (text: string): boolean => HEALTH.test(bareWords(text));
 
 export type Mapping = (FieldKey | null)[];
@@ -60,11 +60,18 @@ const looksLike: readonly (readonly [FieldKey, RegExp])[] = [
   ["iban", /^[A-Z]{2}\d{2}[A-Z0-9 ]{11,40}$/i],
   ["email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/],
 ];
+/** The headings of the empty list the app gives out, as this language writes them. */
+export type OwnHeadings = ReadonlyMap<string, FieldKey>;
+export const ownHeadings = (named: (field: FieldKey) => string): OwnHeadings => new Map(FIELDS.map((field) => [bareWords(named(field)), field]));
 /** The field a heading names, or null: "Abteilung 2", "E-Mail (privat)" and "Beitrag €" are known too. */
-export function fieldNamed(heading: string): FieldKey | null {
+export function fieldNamed(heading: string, own?: OwnHeadings): FieldKey | null {
   const words = bareWords(heading);
+  const bare = words.replace(/ ?\d{1,2}$/, "");
+  // The app's own come first: an empty list it gave out is known again whatever a column is called.
+  const mine = own?.get(words) ?? own?.get(bare);
+  if (mine !== undefined) return mine;
   if (words === "" || speaksOfHealth(heading)) return null;
-  const known = BY_HEADING.get(words) ?? BY_HEADING.get(words.replace(/ ?\d{1,2}$/, ""));
+  const known = BY_HEADING.get(words) ?? BY_HEADING.get(bare);
   if (known !== undefined) return known;
   const without = bareWords(heading.replace(/[([].*$/, "").replace(/[€$£]/g, " "));
   return without === words ? null : (BY_HEADING.get(without) ?? null);
@@ -72,8 +79,8 @@ export function fieldNamed(heading: string): FieldKey | null {
 /** Yes or no as a list writes it. Null: neither. */
 export function yesNo(cell: string): boolean | null {
   const words = bareWords(cell);
-  if (/^(x|ja|j|yes|y|true|wahr|1)$/.test(words) || /^[✓✔☑]$/u.test(cell.trim())) return true;
-  return words === "" || /^(nein|n|no|false|falsch|0)$/.test(words) ? false : null;
+  if (/^(x|ja|j|yes|y|true|wahr|1|oui|o|vrai|ano|a|نعم|是|对|對|有)$/.test(words) || /^[✓✔☑]$/u.test(cell.trim())) return true;
+  return words === "" || /^(nein|n|no|false|falsch|0|non|faux|nej|ne|لا|否|不|无|無|没有|沒有)$/.test(words) ? false : null;
 }
 
 export interface Columns {
@@ -84,12 +91,12 @@ export interface Columns {
  * Which column is what. Read from the headings; where one says nothing, from what stands under it. A heading that is the name of a
  * department, with crosses under it, says who is in it. `departments` are the names the club has.
  */
-export function guess(heads: readonly string[], rows: readonly (readonly string[])[], departments: readonly string[] = []): Columns {
+export function guess(heads: readonly string[], rows: readonly (readonly string[])[], departments: readonly string[] = [], own?: OwnHeadings): Columns {
   const known = new Set(departments.map(bareWords));
   const cells = heads.map((_, c) => rows.map((r) => (r[c] ?? "").trim()).filter((x) => x !== ""));
   const taken = new Set<FieldKey>();
   const map: Mapping = heads.map(() => null);
-  const health = heads.map((h, c) => isHealth(h, cells[c]!));
+  const health = heads.map((h, c) => isHealth(h, cells[c]!, own));
   const take = (c: number, field: FieldKey | null) => {
     if (field === null || map[c] !== null || health[c] || (taken.has(field) && !MANY.includes(field))) return;
     map[c] = field;
@@ -97,7 +104,7 @@ export function guess(heads: readonly string[], rows: readonly (readonly string[
   };
   heads.forEach((h, c) => cells[c]!.length > 0 && known.has(bareWords(h)) && cells[c]!.every((x) => yesNo(x) !== null) && take(c, "department"));
   heads.forEach((h, c) => {
-    const field = fieldNamed(h);
+    const field = fieldNamed(h, own);
     // "Straße | Nr." : the number of the house, and not the member's.
     take(c, field === "number" && c > 0 && map[c - 1] === "street" && /^(nr|nummer|no|number)$/.test(bareWords(h)) ? "house" : field);
   });
@@ -114,8 +121,9 @@ export function guess(heads: readonly string[], rows: readonly (readonly string[
   return { map, left: leftOut(heads, rows, map) };
 }
 /** A heading that speaks of health, or a column where every tenth cell does. */
-export function isHealth(heading: string, cells: readonly string[]): boolean {
-  return speaksOfHealth(heading) || (fieldNamed(heading) === null && cells.filter(speaksOfHealth).length * 10 > cells.length && cells.length > 0);
+export function isHealth(heading: string, cells: readonly string[], own?: OwnHeadings): boolean {
+  const field = fieldNamed(heading, own);
+  return (field === null && speaksOfHealth(heading)) || (field === null && cells.filter(speaksOfHealth).length * 10 > cells.length && cells.length > 0);
 }
 export function leftOut(heads: readonly string[], rows: readonly (readonly string[])[], map: Mapping): Columns["left"] {
   return heads.flatMap((h, column) => {

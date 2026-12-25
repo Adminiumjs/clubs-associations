@@ -77,6 +77,26 @@ export const change = (patch: Partial<Choices>): void => {
   if (list !== null) put({ ...list, ...patch });
 };
 
+/** While rows are on their way: the window asks before it closes, wherever in the app somebody is, and the computer doesn't fall asleep by itself. */
+function awake(): () => void {
+  let lock: WakeLockSentinel | null = null;
+  let over = false;
+  const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+  const hold = () => {
+    if (over || document.visibilityState !== "visible") return;
+    // Not every browser has it, and one low on battery says no: then the computer sleeps, and the list goes on at a press.
+    void navigator.wakeLock?.request("screen").then((got) => { if (over) void got.release(); else lock = got; }, () => undefined);
+  };
+  window.addEventListener("beforeunload", ask);
+  document.addEventListener("visibilitychange", hold);
+  hold();
+  return () => {
+    over = true;
+    window.removeEventListener("beforeunload", ask);
+    document.removeEventListener("visibilitychange", hold);
+    void lock?.release();
+  };
+}
 const running = (): boolean => ["in", "out"].includes(desk.get().work.is);
 /** Brings the list in, or goes on with it. "Stop" takes back what is in by then, so nothing half is left. */
 export async function start(port: StaffPort, list: List, plan: Plan, after: After, words: BringIn["words"]): Promise<void> {
@@ -85,6 +105,7 @@ export async function start(port: StaffPort, list: List, plan: Plan, after: Afte
   let at: Progress | null = null;
   const now = (): Extract<Work, { is: "in" }> | null => { const { work } = desk.get(); return work.is === "in" ? work : null; };
   desk.set({ work: { is: "in", at, people: plan.members.length, stopping: false, import_ } });
+  const rest = awake();
   try {
     const done = await bringIn(port, plan, {
       sheet: list.print, words,
@@ -98,6 +119,8 @@ export async function start(port: StaffPort, list: List, plan: Plan, after: Afte
   } catch (error) {
     desk.set({ work: { is: "cut", error, way: "in", import_, at, again: { list, plan, after } } });
     if (error instanceof Stopped && import_ !== null) await undo(port, import_, plan.members.length);
+  } finally {
+    rest();
   }
 }
 export function stop(): void {
@@ -107,11 +130,14 @@ export function stop(): void {
 export async function undo(port: StaffPort, import_: string, people: number): Promise<void> {
   if (running()) return;
   desk.set({ work: { is: "out", done: 0, of: 0, import_ } });
+  const rest = awake();
   try {
     await takeBack(port, import_, (done, of) => desk.set({ work: { is: "out", done, of, import_ } }));
     desk.set({ work: { is: "gone", people } });
     changed();
   } catch (error) {
     desk.set({ work: { is: "cut", error, way: "out", import_, people } });
+  } finally {
+    rest();
   }
 }

@@ -12,7 +12,7 @@ import type { Club } from "../../staff/ports/import.ts";
 
 const DAY = /^(19|20)\d\d-\d\d-\d\d$/;
 /** "23–26", "14, 17, 21 …": where to look in the spreadsheet. */
-export function linesText(lines: readonly number[], most = 4): string {
+export function linesText(lines: readonly number[], comma: string, most = 4): string {
   const runs: [number, number][] = [];
   for (const line of [...new Set(lines)].sort((a, b) => a - b)) {
     const last = runs.at(-1);
@@ -20,7 +20,7 @@ export function linesText(lines: readonly number[], most = 4): string {
     else runs.push([line, line]);
   }
   const shown = runs.slice(0, most).map(([a, b]) => (a === b ? String(a) : `${String(a)}–${String(b)}`));
-  return `${shown.join(", ")}${runs.length > most ? " …" : ""}`;
+  return `${shown.join(comma)}${runs.length > most ? " …" : ""}`;
 }
 
 /** A day that counts once it is a whole one: while a year is typed the field holds "0002". */
@@ -80,7 +80,7 @@ export function Faults({ checked, list, club }: { checked: Checked; list: List; 
 }
 
 function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -110,7 +110,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
   const calm = ["mail_shared", "mail_taken", "new_department", "new_kind", "split_home", "free", "credit"].includes(kind);
   return (
     <li className={classes(settled && "done")}>
-      <span className="ln" title={t("import.lines")}><span className="vh">{t("import.lines")} </span>{linesText(cases.flatMap((c) => c.lines), 2)}</span>
+      <span className="ln" title={t("import.lines")}><span className="vh">{t("import.lines")} </span>{linesText(cases.flatMap((c) => c.lines), comma, 2)}</span>
       <b className="who">{one ? <bdi>{first.name === "" ? t("import.noName") : first.name}</bdi> : t("import.rows", { n: cases.length })}</b>
       <div className="what">
         {one || fault.value !== "" ? <span className="cell">{fault.value === "" || fault.value === "?" ? shown(first) : <bdi>{fault.value}</bdi>}</span> : null}
@@ -135,7 +135,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
         <ul className="cases" id={id}>
           {cases.slice(0, CASES).map((c) => (
             <li key={c.lines.join()}>
-              <span className="ln">{linesText(c.lines, 2)}</span><b><bdi>{c.name === "" ? t("import.noName") : c.name}</bdi></b><span className="grow">{shown(c)}</span>
+              <span className="ln">{linesText(c.lines, comma, 2)}</span><b><bdi>{c.name === "" ? t("import.noName") : c.name}</bdi></b><span className="grow">{shown(c)}</span>
               {field === null ? null : <Retype line={c.lines[0]!} fault={fault} list={list} name={c.name} />}
             </li>
           ))}

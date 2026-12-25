@@ -1,5 +1,5 @@
 /** A club's whole list of members, in on one page: the file, its columns, the check, and then all of it at once. */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import "./import.css";
 
@@ -11,6 +11,7 @@ import { Loading, NotRead, Refused } from "../../components/States.tsx";
 import { Btn, Go, Icon, Say } from "../../components/ui.tsx";
 import { fromCents } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { dayIn } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
@@ -23,7 +24,7 @@ import { Ask, Faults, linesText } from "./Check.tsx";
 import { Columns } from "./Columns.tsx";
 import { clear, desk, find, put, start, stop, undo, useDesk, type After, type List, type Work } from "./desk.ts";
 import { check, type Checked } from "./logic/check.ts";
-import { guess, leftOut } from "./logic/fields.ts";
+import { guess, leftOut, ownHeadings } from "./logic/fields.ts";
 import { forecast, type Forecast } from "./logic/forecast.ts";
 import { planPrint } from "./logic/plan.ts";
 import { EmptyOne, Take } from "./Take.tsx";
@@ -44,12 +45,6 @@ export default function Import({ port }: ScreenProps) {
   const now = useKept(useAsync(() => read(port), [port, version]));
   // Somebody else's list: looked at again until it is in.
   useEvery(15_000, () => { if (!busy && now.status === "ready" && now.value.half?.busy === true) changed(); });
-  useEffect(() => {
-    if (!busy) return undefined;
-    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", ask);
-    return () => window.removeEventListener("beforeunload", ask);
-  }, [busy]);
   if (work.is === "in" || work.is === "out") return <Working work={work} />;
   if (work.is === "cut") return <Cut work={work} port={port} />;
   if (now.status === "loading") return <Office title={t("import.title")}><Loading /></Office>;
@@ -63,7 +58,7 @@ function useWords(): BringIn["words"] {
   return { run: t("import.word.run"), open: t("import.word.open"), free: t("import.word.free") };
 }
 function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number | null }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const list = useDesk((d) => d.list);
   const loose = useDesk((d) => d.loose);
@@ -72,11 +67,13 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
   const [back, setBack] = useState<OneImport | null>(null);
   const [differs, setDiffers] = useState(false);
   const sheet = list?.sheet;
-  const checked = useMemo(() => (list === null ? null : check(list.sheet, list, club.there, { today: today(port), yearStart: club.yearStart, words: { credit: (cents) => t("import.word.credit", { m: f.money(cents / 100) }), member: t("import.word.member") } })), [list, club, port, t, f]);
+  // One that stopped is worked out as on the day it began: ages and reminders move on, and it would no longer be the same list.
+  const asOf = half?.state === "writing" ? dayIn(half.at, port.zone()) : today(port);
+  const checked = useMemo(() => (list === null ? null : check(list.sheet, list, club.there, { today: asOf, yearStart: club.yearStart, words: { credit: (cents) => t("import.word.credit", { m: f.money(cents / 100) }), member: t("import.word.member") } })), [list, club, asOf, t, f]);
   const ahead = useMemo(() => (checked === null ? null : forecast(club.fees, checked, club.next, club.kinds, club.departments)), [checked, club]);
   const same = useMemo(() => half?.state === "writing" && checked !== null && planPrint(checked.plan) === half.plan, [half, checked]);
   const take = (name: string, sheet: List["sheet"], print: string) => {
-    put({ of: port.me().id, name, sheet, print, map: guess(sheet.heads, sheet.rows, club.there.departments).map, edits: {}, ways: {}, answers: {} });
+    put({ of: port.me().id, name, sheet, print, map: guess(sheet.heads, sheet.rows, club.there.departments, ownHeadings((x) => t(`import.field.${x}`))).map, edits: {}, ways: {}, answers: {} });
     desk.set({ work: { is: "none" } });
     setDiffers(false);
   };
@@ -112,7 +109,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
       <Office title={t("import.title")}>
         {told}
         <Say tone="pos" icon="check" title={earlier === undefined ? t("import.twice.all") : t("import.twice.title", { d: f.dayYear(earlier.doneAt ?? earlier.at) })} act={<span className="row wrap">{differs ? null : <Btn onClick={() => setDiffers(true)}>{t("import.twice.show")}</Btn>}<Btn onClick={clear}>{t("import.twice.other")}</Btn></span>}>
-          {t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? ` ${t("import.twice.out", { n: count.out })}` : ""}
+          {t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? `${gap}${t("import.twice.out", { n: count.out })}` : ""}
         </Say>
         {differs ? <Otherwise port={port} checked={checked} /> : null}
         {before}
@@ -142,7 +139,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
       className="shirted im"
       form
       title={<Shirt hollow name={t("import.name")} no={new Intl.NumberFormat(undefined, { useGrouping: false }).format(count.fine)} size={190} />}
-      say={<>{t("import.say.fine", { n: count.fine })} {count.look > 0 ? t("import.say.look", { n: count.look }) : null} {count.out > 0 ? t("import.say.out", { n: count.out }) : null}</>}
+      say={<>{t("import.say.fine", { n: count.fine })}{gap}{count.look > 0 ? t("import.say.look", { n: count.look }) : null}{gap}{count.out > 0 ? t("import.say.out", { n: count.out }) : null}</>}
       note={<><Icon name="pencil" size={20} /><span>{t("import.say.nothing")}</span></>}
       side={
         <Facts rows={[
@@ -151,7 +148,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
           ...(count.merged > 0 ? [[t("import.count.merged"), <b key="m">{count.merged}</b>] as const] : []), ...(count.payers > 0 ? [[t("import.count.payers"), <b key="p">{count.payers}</b>] as const] : []),
         ]} />
       }
-      act={go === null ? undefined : <>{go}<p className="sm">{t("import.go.away")}</p></>}
+      act={go === null ? undefined : <>{go}{minutesFor(count.members) > 1 ? <p className="sm">{t("import.in.long", { n: minutesFor(count.members) })}{gap}{t("import.in.leave")}</p> : null}<p className="sm">{t("import.go.away")}</p></>}
     >
       {told}
       {halfway}
@@ -180,7 +177,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
 
 /** What the fee sheet will make of the list, beside what the list says: seen now, not when the bills are out. */
 function Ahead({ ahead, port }: { ahead: Forecast; port: StaffPort }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const [all, setAll] = useState(false);
   const money = (cents: number) => f.money(cents / 100);
@@ -195,7 +192,7 @@ function Ahead({ ahead, port }: { ahead: Forecast; port: StaffPort }) {
               <>
                 <Line icon="circle-alert">{t("import.ahead.differs", { n: ahead.differs.length, a: money(ahead.list), b: money(ahead.same) })}</Line>
                 <ul className="im-differs">
-                  {(all ? ahead.differs : ahead.differs.slice(0, 5)).map((d) => <li key={d.lines.join()}><span className="ln">{t("import.ahead.line", { l: linesText(d.lines) })}</span><span>{t("import.ahead.list")} <Sum of={fromCents(d.list)} /></span><span>{t("import.ahead.sheet")} <Sum of={fromCents(d.sheet)} /></span></li>)}
+                  {(all ? ahead.differs : ahead.differs.slice(0, 5)).map((d) => <li key={d.lines.join()}><span className="ln">{t("import.ahead.line", { l: linesText(d.lines, comma) })}</span><span>{t("import.ahead.list")} <Sum of={fromCents(d.list)} /></span><span>{t("import.ahead.sheet")} <Sum of={fromCents(d.sheet)} /></span></li>)}
                 </ul>
                 {ahead.differs.length > 5 ? <p><Btn kind="quiet" onClick={() => setAll(!all)}>{all ? t("import.check.fewer") : t("import.check.more", { n: ahead.differs.length - 5 })}</Btn></p> : null}
                 <p className="mut">{t("import.ahead.which")}</p>
@@ -231,22 +228,23 @@ function Otherwise({ port, checked }: { port: StaffPort; checked: Checked }) {
   );
 }
 
+/** Adminium takes three hundred requests a minute from one person: that, not the server, sets the pace. Two thousand took 11 to 13 minutes. */
+const minutesFor = (people: number): number => Math.round((people * 0.36) / 60);
 const STEPS: readonly Step[] = ["people", "households", "members", "mandates", "accounts", "open"];
 function Working({ work }: { work: Extract<Work, { is: "in" | "out" }> }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const out = work.is === "out";
   const [done, of] = out ? [work.done, work.of] : [work.at?.done ?? 0, work.at?.of ?? 0];
   const no = out ? 0 : Math.max(0, STEPS.indexOf(work.at?.step ?? "people"));
   const title = out ? t("import.out.title") : t("import.in.title", { n: work.people });
-  // Adminium takes three hundred requests a minute from one person: that, not the server, sets the pace.
-  const minutes = out ? 0 : Math.round((work.people * 0.3) / 60);
+  const minutes = out ? 0 : minutesFor(work.people);
   return (
     <Office title={title} say={t(out ? "import.out.say" : "import.in.say")}>
       <div className="col" style={{ gap: 28, maxWidth: 900 }}>
         {out ? null : <div className="im-way"><Way label={t("import.in.steps")} now={no} steps={STEPS.map((s) => ({ name: t(`import.step.${s}`) }))} /></div>}
         <div className="im-bar" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={Math.max(1, of)} aria-valuenow={done}><span style={{ inlineSize: `${String(of === 0 ? 2 : Math.max(2, Math.round((done / of) * 100)))}%` }} /></div>
         <p role="status"><b>{of === 0 ? t("import.in.begins") : out ? t("import.out.of", { n: done, of }) : t("import.in.of", { what: t(`import.step.${STEPS[no]!}`), n: done, of })}</b></p>
-        <p>{minutes > 1 ? `${t("import.in.long", { n: minutes })} ` : ""}{t("import.in.leave")}</p>
+        <p>{minutes > 1 ? `${t("import.in.long", { n: minutes })}${gap}` : ""}{t("import.in.leave")}</p>
         {out ? null : work.stopping ? <p className="row"><Icon name="hourglass" /><span>{t("import.in.stopping")}</span></p> : <p><Btn icon="x" onClick={stop}>{t("import.in.stop")}</Btn></p>}
       </div>
     </Office>
@@ -271,7 +269,7 @@ function Cut({ work, port }: { work: Extract<Work, { is: "cut" }>; port: StaffPo
   );
 }
 function Done({ work, port }: { work: Extract<Work, { is: "done" }>; port: StaffPort }) {
-  const { t } = useI18n();
+  const { t, gap } = useI18n();
   const f = useFormat();
   const [back, setBack] = useState(false);
   const { import_: one, after } = work;
@@ -287,7 +285,7 @@ function Done({ work, port }: { work: Extract<Work, { is: "done" }>; port: Staff
     >
       <Part title={t("import.done.next")} small>
         <div className="col" style={{ gap: 14, paddingTop: 14 }}>
-          {after.open === 0 ? null : <Line icon="wallet">{t("import.done.open", { n: after.open, m: f.money(after.openSum / 100), run: t("import.word.run") })} {may("runs") ? <Go href={hrefOf("runs", null)} onGo={() => goStaff("runs")}>{t("nav.runs")}</Go> : null}</Line>}
+          {after.open === 0 ? null : <Line icon="wallet">{t("import.done.open", { n: after.open, m: f.money(after.openSum / 100), run: t("import.word.run") })}{gap}{may("runs") ? <Go href={hrefOf("runs", null)} onGo={() => goStaff("runs")}>{t("nav.runs")}</Go> : null}</Line>}
           {after.credits === 0 ? null : <Line icon="sticky-note">{t("import.done.credits", { n: after.credits })}</Line>}
           {after.alone === 0 ? null : <Line icon="circle-alert">{t("import.done.alone", { n: after.alone })}</Line>}
           <Line icon="repeat">{t("import.done.fees")}</Line>

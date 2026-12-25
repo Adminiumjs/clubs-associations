@@ -452,7 +452,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
     // Who lives at one address and shares a last name, a mail address or an account.
     const at = new Map<string, Line[]>();
     for (const line of people) if (of(line, "street") !== "") at.set(addressOf(line), [...(at.get(addressOf(line)) ?? []), line]);
-    const traces = (l: Line) => [...bareWords(l.last).split(" ").filter((w) => w.length > 2).map((w) => `n/${w}`), `m/${of(l, "email").toLowerCase()}`, `i/${of(l, "iban").replace(/\s/g, "")}`].filter((x) => x.length > 2);
+    const traces = (l: Line) => [...bareWords(l.last).split(" ").filter((w) => w.length > 2 || /^\p{Script=Han}/u.test(w)).map((w) => `n/${w}`), `m/${of(l, "email").toLowerCase()}`, `i/${of(l, "iban").replace(/\s/g, "")}`].filter((x) => x.length > 2);
     const found: [string, Line[]][] = [];
     for (const [address, list] of at) {
       let groups: { traces: Set<string>; lines: Line[] }[] = [];

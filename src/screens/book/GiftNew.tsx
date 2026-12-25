@@ -7,6 +7,7 @@ import { Btn, Choose, Empty, Say, TextField } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { askFor, enough } from "../../lib/names.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { cents as centsOf, day as dayOf } from "../../staff/ports/money.ts";
 import { lastGift, nameGiver, noteGift, saveGiver, type Gift, type Gifts } from "../../staff/ports/book.ts";
@@ -23,8 +24,8 @@ export function FindGiver({ port, label, onPick }: { port: StaffPort; label?: st
   const [typed, setTyped] = useState("");
   const [found, setFound] = useState<Row[] | null>(null);
   useEffect(() => {
-    const words = typed.trim().replace(/[%_\\]/g, " ").split(/\s+/).filter((w) => w !== "");
-    if (typed.trim().length < 2) return setFound(null);
+    if (!enough(typed)) return setFound(null);
+    const words = askFor(typed.replace(/[%_\\]/g, " "));
     let here = true;
     const wait = setTimeout(() => void port.rows("people", { where: words.map((w) => ({ column: "name", op: "ilike", value: `%${w}%` })), order: "last_name.asc", limit: 7 }).then((list) => (here ? setFound(list) : undefined), () => (here ? setFound([]) : undefined)), 250);
     return () => {

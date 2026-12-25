@@ -6,6 +6,7 @@ import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts
 import type { FeeInput } from "../../fees/index.ts";
 import { hoursOfShift, minutesOf, outOfDate, owing, seasonOf, type FigureInput, type HoursRow, type Owes, type Shift } from "../../figures/index.ts";
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
+import { byName } from "../../lib/names.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { cents, sheetOf } from "./money.ts";
 
@@ -71,7 +72,7 @@ export async function hallOf(port: StaffPort, training: string): Promise<Hall | 
   const marked = new Map(marks.map((m) => [id(m["group_member_id"]), m]));
   // Whoever left the group since stays on the lists of the days they were marked on.
   const here = list.filter((m) => marked.has(id(m["id"])) || (yes(m["active"]) && (day(m["ends_on"]) ?? "9999") >= on));
-  return { training: row, group, marks: marked, guests, list: here.sort((a, b) => (str(a["name"]) ?? "").localeCompare(str(b["name"]) ?? "") || id(a["id"]).localeCompare(id(b["id"]))) };
+  return { training: row, group, marks: marked, guests, list: here.sort((a, b) => byName(str(a["name"]) ?? "", str(b["name"]) ?? "") || id(a["id"]).localeCompare(id(b["id"]))) };
 }
 /** The training took place: what is on its list counts. Pressed again it stays as it is; one that was called off meanwhile stays called off. */
 export async function held(port: StaffPort, training: string): Promise<Row | null> {
@@ -245,7 +246,7 @@ export async function departmentOf(port: StaffPort, wanted: string | null): Prom
   const group = all.find((g) => id(g["id"]) === wanted);
   const active = departments.filter((d) => yes(d["active"] ?? true));
   const department = active.find((d) => id(d["id"]) === (group === undefined ? wanted : id(group["department_id"]))) ?? active[0] ?? null;
-  const groups = all.filter((g) => department !== null && g["department_id"] === department["id"] && yes(g["active"])).sort((a, b) => (num(b["born_from"]) ?? 0) - (num(a["born_from"]) ?? 0) || id(a["name"]).localeCompare(id(b["name"])));
+  const groups = all.filter((g) => department !== null && g["department_id"] === department["id"] && yes(g["active"])).sort((a, b) => (num(b["born_from"]) ?? 0) - (num(a["born_from"]) ?? 0) || byName(id(a["name"]), id(b["name"])));
   const ids = groups.map((g) => id(g["id"]));
   const [places, list] = await Promise.all([department === null ? [] : port.rows("department_members", { where: [eq("department_id", department["id"])], order: "name.asc" }), among(port, "group_members", "group_id", ids)]);
   const mine = staff.filter((s) => ids.includes(id(s["group_id"])));
@@ -254,7 +255,7 @@ export async function departmentOf(port: StaffPort, wanted: string | null): Prom
   const known = byId(trainings);
   return {
     departments: active, department, groups, staff: mine, slots: slots.filter((s) => ids.includes(id(s["group_id"])) && yes(s["active"]) && (day(s["to_on"]) ?? "9999") >= on),
-    places: places.filter((p) => (day(p["to_on"]) ?? "9999") >= on), list: list.filter((m) => yes(m["active"]) && (day(m["ends_on"]) ?? "9999") >= on).sort((a, b) => id(a["name"]).localeCompare(id(b["name"]))),
+    places: places.filter((p) => (day(p["to_on"]) ?? "9999") >= on), list: list.filter((m) => yes(m["active"]) && (day(m["ends_on"]) ?? "9999") >= on).sort((a, b) => byName(id(a["name"]), id(b["name"]))),
     guests: guests.filter((g) => ids.includes(id(known.get(id(g["training_id"]))?.["group_id"]))), trainings: known,
     names: names ?? new Map(), uncertain: uncertain ?? [], knowsStanding: uncertain !== null, addresses: addresses ?? new Map(),
   };

@@ -10,12 +10,12 @@ import { addDays, workOut, type FeeInput } from "../../fees/index.ts";
 import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { draftSheet, feeInput, saveSheet, sheetProblems } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { centsIn } from "./CheckRun.tsx";
 import { FeeEdit } from "./FeeEdit.tsx";
-import { fold } from "./logic/find.ts";
 import { closeGap, groupOf, nextYear, pricesOf, setPriceOf, sheetOn, withId, yearsOf, type Fee, type Group, type Price } from "./logic/sheet.ts";
 import { firstOf, Head, keepHere, kept, MoneyPage, nameOf, NotYet, Sect, useRows } from "./parts.tsx";
 
@@ -164,9 +164,8 @@ function TryIt({ read: { input, people }, rows, term }: { read: Read; rows: Retu
   const [find, setFind] = useState("");
   const [payer, setPayer] = useState<string | null>(null);
   const result = useMemo(() => workOut({ ...input, sheet: rows, charges: [], run: { term, dueOn: `${term.slice(0, 4)}-12-31` } }), [input, rows, term]);
-  const wanted = fold(find);
   const all = [...result.bills, ...result.nothing];
-  const hits = wanted.length < 2 || payer !== null ? [] : all.filter((b) => [b.payerId, ...b.lines.map((l) => l.personId)].some((p) => fold(nameOf(people, p)).includes(wanted))).map((b) => b.payerId).slice(0, 6);
+  const hits = !enough(find) || payer !== null ? [] : all.filter((b) => [b.payerId, ...b.lines.map((l) => l.personId)].some((p) => finds(find, nameOf(people, p)))).map((b) => b.payerId).slice(0, 6);
   const bill = all.find((b) => b.payerId === payer);
   const rule = byId(rows as unknown as Row[]);
   const lines = (bill?.lines ?? []).filter((l) => l.amount !== 0);
@@ -176,7 +175,7 @@ function TryIt({ read: { input, people }, rows, term }: { read: Read; rows: Retu
       <h2>{t("mo.try.title")}</h2>
       <TextField type="search" label={t("mo.try.who")} value={find} onChange={(e) => { setFind(e.target.value); setPayer(null); }} />
       {hits.length === 0 ? null : <ul className="li">{hits.map((id) => <li key={id}><button type="button" className="bare" style={{ minHeight: 44 }} onClick={() => { setPayer(id); setFind(nameOf(people, id)); }}><b><bdi>{nameOf(people, id)}</bdi></b></button></li>)}</ul>}
-      {wanted.length > 1 && payer === null && hits.length === 0 ? <p className="mut">{t("mo.bills.nobody")}</p> : null}
+      {enough(find) && payer === null && hits.length === 0 ? <p className="mut">{t("mo.bills.nobody")}</p> : null}
       {payer === null ? null : lines.length === 0 ? <p>{t("mo.try.nothing")}</p> : (
         <dl className="facts">{lines.map((l): ReactNode => { const family = l.why.find((w) => w.step === "household"); return <div key={l.key}><dt>{family === undefined ? <><bdi>{firstOf(people, l.personId)}</bdi>{", "}</> : null}<bdi>{str(rule.get(family?.ruleId ?? l.ruleId)?.["name"])}</bdi></dt><dd><Sum of={l.amount / 100} /></dd></div>; })}<div style={{ borderTop: "3px solid var(--fg)" }}><dt><b>{t("bill.total")}</b></dt><dd><Sum of={total / 100} /></dd></div></dl>
       )}

@@ -277,7 +277,7 @@ export function InTheBook({ port, book, month, fixed = true }: { port: StaffPort
   const [most, setMost] = useState(PAGE);
   const byId = useMemo(() => new Map(book.entries.map((e) => [e.id, e])), [book]);
   const all = useMemo(() => inOrder(book.entries).reverse().filter((e) => e.sorted && (month === undefined || monthOf(e.day) === month)), [book, month]);
-  const words = simple(find).split(/\s+/).filter((w) => w !== "");
+  const words = simple(find).split(/[\s，、]+/).filter((w) => w !== "");
   const hits = all.filter((e) => {
     const text = simple([titleOf(t, book, e), nameOfRow(book.categories, e.categoryId), nameOfRow(book.accounts, e.accountId), f.dayYear(e.day), typed(Math.abs(e.cents)), m(e.cents), String(e.no)].join(" "));
     return words.every((w) => text.includes(w));

@@ -5,9 +5,9 @@ import { BillLines, Dep, StateChip, Sum } from "../../components/club.tsx";
 import { Btn, Icon } from "../../components/ui.tsx";
 import { byId, idOf, num, str, type Row } from "../../data/rows.ts";
 import type { Bill, Why } from "../../fees/index.ts";
-import { fold } from "./logic/find.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { byName, finds } from "../../lib/names.ts";
 import { cents, day } from "../../staff/ports/money.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { firstOf, joined, nameOf, Sect } from "./parts.tsx";
@@ -55,8 +55,7 @@ export function BillTable({ bills, names, title, beside, tools = true, start = S
   const [most, setMost] = useState(start);
   const [open, setOpen] = useState<string | null>(opened ?? null);
   const family = (b: Shown) => new Set(b.lines.map((l) => l.person)).size > 1;
-  const wanted = fold(find);
-  const list = [...bills].sort((a, b) => b.total - a.total || nameOf(names.people, a.payer).localeCompare(nameOf(names.people, b.payer))).filter((b) => (wanted === "" || [b.payer, ...b.lines.map((l) => l.person ?? "")].some((p) => fold(nameOf(names.people, p)).includes(wanted))) && (only === null || (only === "family" ? family(b) : isPost(names.people.get(b.payer)))));
+  const list = [...bills].sort((a, b) => b.total - a.total || byName(nameOf(names.people, a.payer), nameOf(names.people, b.payer))).filter((b) => [b.payer, ...b.lines.map((l) => l.person ?? "")].some((p) => finds(find, nameOf(names.people, p))) && (only === null || (only === "family" ? family(b) : isPost(names.people.get(b.payer)))));
   return (
     <Sect title={title} {...(tools ? {
       right: (

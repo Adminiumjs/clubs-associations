@@ -7,6 +7,7 @@
  */
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { ageOn, termAt, type HouseholdPrice } from "../../fees/index.ts";
+import { finds as findsName, plainOf, wordsOf } from "../../lib/names.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
 import { OBJECT_DAYS } from "../../manifest/states.ts";
@@ -94,14 +95,11 @@ export function mailOf(all: Pick<Register, "householdOf" | "people">, member: Ro
   const list = [own, all.people.get(payerOf(all, member, on) ?? "")];
   return list.find((p) => p !== undefined && str(p["email"]) !== null && p["no_mail_since"] == null && p["bounced_at"] == null) ?? null;
 }
-/** Accents and case say nothing when two names are compared. */
-export const plainOf = (text: unknown): string => (str(text) ?? "").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replaceAll("ø", "o").toLowerCase().trim();
 export const nameOf = (person: Row | undefined): string => str(person?.["name"]) ?? [str(person?.["first_name"]), str(person?.["last_name"])].filter((x) => x !== null).join(" ");
 /** What the search box compares: "brandt mila", "1025", "lindenweg". Accents and case say nothing. */
 export const finds = (typed: string, member: Row, person: Row | undefined): boolean => {
-  const text = [plainOf(person?.["first_name"]), plainOf(person?.["last_name"]), plainOf(member["person_name"]), plainOf(person?.["street"])].join(" ");
   const no = String(member["number_seq"] ?? "");
-  return plainOf(typed).split(/[\s,]+/).every((word) => word === "" || text.includes(word) || no === word);
+  return wordsOf(typed).every((word) => no === word || findsName(word, person?.["first_name"], person?.["last_name"], member["person_name"], person?.["street"]));
 };
 /** Somebody of the same name, born in the same year or on no known day: perhaps the same person. */
 export function alike(all: Pick<Register, "people">, who: { first_name?: unknown; last_name?: unknown; born_on?: unknown }): Row[] {

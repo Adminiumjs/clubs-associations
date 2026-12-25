@@ -10,9 +10,10 @@ import { byId, groupBy, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { byName, finds, wordsOf } from "../../lib/names.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { intoGroup, plainOf } from "../../staff/ports/office.ts";
+import { intoGroup } from "../../staff/ports/office.ts";
 import { departmentOf, fits, goesOn, readsPickups, knowsGuest, newTrainer, nobodySince, outOf, standing, trainersOf, type Department as Read } from "../../staff/ports/sport.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -211,8 +212,8 @@ function PutIn({ port, all, onDone }: { port: StaffPort; all: Read; onDone: () =
   const place = all.places.find((p) => String(p["id"]) === who);
   const places = (p: Row) => all.list.filter((m) => m["department_member_id"] === p["id"]);
   if (place === undefined) {
-    const words = plainOf(typed).split(/\s+/).filter((w) => w !== "");
-    const found = words.length === 0 ? all.places.filter((p) => places(p).length === 0) : all.places.filter((p) => words.every((w) => plainOf(p["name"]).includes(w)));
+    const words = wordsOf(typed);
+    const found = words.length === 0 ? all.places.filter((p) => places(p).length === 0) : all.places.filter((p) => finds(typed, p["name"]));
     return (
       <Part title={t("sp.dep.put")} right={<Btn kind="quiet" onClick={onDone}>{t("common.back")}</Btn>}>
         <div className="col" style={{ paddingTop: 14, gap: 12 }}>
@@ -262,7 +263,7 @@ function TrainerSheet({ port, all, group, onClose }: { port: StaffPort; all: Rea
   const [who, setWho] = useState("");
   const [until, setUntil] = useState(`${on.slice(0, 4)}-12-31`);
   const there = new Set(trainersOf(all.staff, group, on).map((s) => String(s["user_id"])));
-  const people = [...all.names].filter(([id]) => !there.has(id)).sort(([, a], [, b]) => a.localeCompare(b));
+  const people = [...all.names].filter(([id]) => !there.has(id)).sort(([, a], [, b]) => byName(a, b));
   const looks = useAsync(() => standing(port), [port]);
   const until_ = looks.status === "ready" && looks.value !== null && who !== "" ? (looks.value.get(who) ?? "") : null;
   const go = () => void saving.run(async () => {
@@ -288,7 +289,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
   const saving = useSaving();
   const [open, setOpen] = useState<{ what: "photos" | "pickup" | "write" | "out"; of: Row } | { what: "trainer" } | { what: "print" } | null>(null);
   const may = { place: port.me().can("group_members", "create"), staff: port.me().can("group_staff", "create") };
-  const rows = all.list.filter((m) => m["group_id"] === group["id"]).sort((a, b) => (str(a["name"]) ?? "").localeCompare(str(b["name"]) ?? ""));
+  const rows = all.list.filter((m) => m["group_id"] === group["id"]).sort((a, b) => byName(str(a["name"]) ?? "", str(b["name"]) ?? ""));
   const trains = trainersOf(all.staff, group, on);
   const name = str(group["name"]) ?? "";
   const nexts = [...all.trainings.values()].filter((x) => x["group_id"] === group["id"] && x["state"] === "planned" && Date.parse(String(x["starts_at"])) >= port.now()).slice(0, 3);

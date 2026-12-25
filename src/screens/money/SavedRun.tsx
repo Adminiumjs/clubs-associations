@@ -13,6 +13,7 @@ import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import type { Run } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { byName } from "../../lib/names.ts";
 import { fileMoment } from "../../sepa/index.ts";
 import { announce, answersOf, askAgain, cents, day, dropRun, finishRun, preview, readyForLook, takeBack } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
@@ -154,7 +155,7 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const wrong = note === null ? null : <Say tone="warn" icon="undo-2" title={t("mo.run.cameBack", { who: who.get(String(run["sent_back_by"])) ?? t("mo.run.somebody") })}>{note}</Say>;
   // A mail goes only where the club sends any, and this one among them.
   const mailed = yes(club["mails_on"] ?? true) && yes(club["run_look_on"] ?? true);
-  const others = [...who].filter(([user]) => user !== me.id).sort((a, b) => a[1].localeCompare(b[1]));
+  const others = [...who].filter(([user]) => user !== me.id).sort((a, b) => byName(a[1], b[1]));
   const side = <><BigDay label={t("mo.check.paidOn")} at={due}>{t("mo.check.bankWorks")}</BigDay><Totals result={{ totals }} /></>;
 
   // ── saving, or stopped half way ──

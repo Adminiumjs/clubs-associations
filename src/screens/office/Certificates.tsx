@@ -9,9 +9,10 @@ import { byId, num, str, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { addMonths } from "../../sepa/index.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { change, plainOf, seenCertificate } from "../../staff/ports/office.ts";
+import { change, seenCertificate } from "../../staff/ports/office.ts";
 import { changed, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Ask, Line, Office, Part, saved } from "./parts.tsx";
@@ -103,8 +104,7 @@ function See({ port, person, people, onClose }: { port: StaffPort; person: Row |
   const [next, setNext] = useState<string | null>(null);
   const most = issued === "" ? addMonths(seen === "" ? on : seen, YEARS * 12) : addMonths(issued, YEARS * 12);
   const due = next ?? most;
-  const words = plainOf(typed).split(/\s+/).filter((w) => w !== "");
-  const found = typed.trim().length < 2 ? null : people.filter((p) => words.every((w) => plainOf(str(p["name"]) ?? "").includes(w)));
+  const found = !enough(typed) ? null : people.filter((p) => finds(typed, p["name"]));
   const wrong = { issued: issued !== "" && issued > seen, seen: seen > on, next: due <= seen || due > most };
   const keep = () => void saving.run(async () => {
     await seenCertificate(port, String(who!["id"]), issued, seen, due);

@@ -10,6 +10,7 @@ import { Btn, classes, Icon, TextField } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { MoneyPage, useWide } from "../money/parts.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { changed } from "../../staff/state.ts";
@@ -26,7 +27,6 @@ export const needsOf = (item: Row): "simple" | "two_thirds" | "three_quarters" =
 export const kindText = (t: T, item: Row): string => (isVote(item) ? t(`gm.kind.${String(item["kind"]) as ItemKind}`, { needs: t(`gm.needs.${needsOf(item)}`) }) : t("gm.kind.report"));
 /** "Seven items": small numbers as words, as a person writes them. */
 export const wordFor = (t: T, n: number): string => (n >= 1 && n <= 12 ? t(`gm.n.${String(n)}` as MessageKey) : String(n));
-export const plain = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replaceAll("Ł", "L").replaceAll("ø", "o").toLowerCase();
 
 /** Where the app says what a rule means: from the club's settings, and never a lawyer's word. */
 export const Rule = ({ children }: { children?: ReactNode }) => {
@@ -58,9 +58,8 @@ const NONE: readonly string[] = [];
 export function FindSomebody({ people, label, hint, not = NONE, first = NONE, onPick }: { people: ReadonlyMap<string, Row>; label: ReactNode; hint?: ReactNode; not?: readonly string[]; /** Shown before anything is typed. */ first?: readonly string[]; onPick: (person: Row) => void }) {
   const { t } = useI18n();
   const [typed, setTyped] = useState("");
-  const words = plain(typed).split(/\s+/).filter((w) => w !== "");
-  const ready = typed.trim().length >= 2;
-  const found: Row[] = ready ? [...people.values()].filter((p) => !not.includes(String(p["id"])) && words.every((w) => plain(str(p["name"]) ?? "").includes(w))) : first.flatMap((id): Row[] => { const p = people.get(id); return p === undefined ? [] : [p]; }).filter((p) => !not.includes(String(p["id"])));
+  const ready = enough(typed);
+  const found: Row[] = ready ? [...people.values()].filter((p) => !not.includes(String(p["id"])) && finds(typed, p["name"])) : first.flatMap((id): Row[] => { const p = people.get(id); return p === undefined ? [] : [p]; }).filter((p) => !not.includes(String(p["id"])));
   return (
     <div className="col" style={{ gap: 8 }}>
       <TextField label={label} hint={hint} type="search" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />

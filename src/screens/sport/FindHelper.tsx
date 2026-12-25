@@ -6,7 +6,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Choose, TextField } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
-import { plainOf } from "../../staff/ports/office.ts";
+import { enough, finds } from "../../lib/names.ts";
 import type { Helping } from "../../staff/ports/sport.ts";
 import { saved, Trouble } from "../office/parts.tsx";
 
@@ -14,8 +14,7 @@ const GONE = ["left", "struck", "excluded", "died"];
 export function FindMember({ all, onPick, busy = false }: { all: Helping; onPick: (member: Row) => void; busy?: boolean }) {
   const { t } = useI18n();
   const [typed, setTyped] = useState("");
-  const words = plainOf(typed).split(/\s+/).filter((w) => w !== "");
-  const found = typed.trim().length < 2 ? null : [...all.members.values()].filter((m) => !GONE.includes(String(m["state"])) && words.every((w) => plainOf(m["name"]).includes(w)));
+  const found = !enough(typed) ? null : [...all.members.values()].filter((m) => !GONE.includes(String(m["state"])) && finds(typed, m["name"]));
   return (
     <div className="col" style={{ gap: 8 }}>
       <TextField label={t("sp.find.who")} type="search" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />

@@ -11,6 +11,7 @@ import { Btn, Chip, Empty, Icon, Say, TextArea, TextField } from "../../componen
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { byName, lastFirst } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { dayOf, evening, finish, inForce, keepDraft, lock, minutesOf, nextSheet, startMinutes, traceOf, type Evening } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
@@ -82,14 +83,14 @@ function SheetPaper({ label, blocks, edit, foot }: { label: string; blocks: read
 const NAMES = 62;
 /** The list that belongs to the first sheet: everybody whose vote was in the room, by their last name. */
 function NamesPaper({ evening: e }: { evening: Evening }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const day = String(e.meeting["starts_at"]);
   const came = cameIn(e.list).map((r) => {
     const p = e.people.get(String(r["person_id"]));
     const last = str(p?.["last_name"]);
-    return { key: String(r["id"]), no: str(r["member_no"]) ?? "–", name: last === null ? (str(p?.["name"]) ?? "–") : [last, str(p?.["first_name"])].filter((x) => x !== null).join(", "), online: r["here"] === "online", by: idOf(r["votes_through_id"]) === null ? null : (str(e.people.get(idOf(r["votes_through_id"])!)?.["name"]) ?? "–") };
-  }).sort((a, b) => a.name.localeCompare(b.name));
+    return { key: String(r["id"]), no: str(r["member_no"]) ?? "–", name: last === null ? (str(p?.["name"]) ?? "–") : lastFirst(last, str(p?.["first_name"]), comma), online: r["here"] === "online", by: idOf(r["votes_through_id"]) === null ? null : (str(e.people.get(idOf(r["votes_through_id"])!)?.["name"]) ?? "–") };
+  }).sort((a, b) => byName(a.name, b.name));
   const sheets = inParts(came, NAMES);
   return sheets.map((part, i) => (
     <Paper key={i} label={t("gm.p.list", { day: f.date(day) })}>

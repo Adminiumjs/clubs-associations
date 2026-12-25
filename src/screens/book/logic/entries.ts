@@ -3,6 +3,7 @@
  * in whole hundredths, everything from the lines themselves: no sum on a page has another source.
  */
 import { idOf, num, str, yes, type Row } from "../../../data/rows.ts";
+import { byName } from "../../../lib/names.ts";
 import { cents, day } from "../../../staff/ports/money.ts";
 
 /** Where a line that Adminium wrote by itself comes from. */
@@ -143,7 +144,7 @@ export function yearSheet(entries: readonly Entry[], categories: readonly Row[],
     return out;
   };
   const [now, then] = [sums(entries), sums(before)];
-  const order = [...categories].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || String(a["name"]).localeCompare(String(b["name"])));
+  const order = [...categories].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || byName(String(a["name"]), String(b["name"])));
   const areas = AREAS.map((area): AreaSheet => {
     const mine = order.filter((c) => c["area"] === area && (now.has(String(c["id"])) || then.has(String(c["id"])))).map((c) => ({ id: String(c["id"]), name: str(c["name"]) ?? "", now: now.get(String(c["id"])) ?? none(), before: then.get(String(c["id"])) ?? none() }));
     const [all, past] = [none(), none()];

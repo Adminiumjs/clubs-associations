@@ -9,6 +9,7 @@ import { byId, num, str, type Row } from "../../data/rows.ts";
 import { daysOf, inHours, seasonOf, twice } from "../../figures/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { byName } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { bringUpToDate, confirmHours, giveHours, helping, hoursRow, refuseHours, season, seesSeason, type Helping, type Season } from "../../staff/ports/sport.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -45,7 +46,7 @@ function Shown({ port, all, now, onBack }: { port: StaffPort; all: Helping; now:
   const span = daysOf(name, all.startsMonth);
   const sum = all.hours.filter((h) => h["state"] === "confirmed" && dayOf(h["day"])! >= span.from && dayOf(h["day"])! <= span.to).reduce((n, h) => n + (num(h["minutes"]) ?? 0), 0);
   const members = byId(now?.members ?? []);
-  const owes = [...(now?.owes.values() ?? [])].filter((o) => o.open > 0).map((o) => ({ ...o, name: str(now!.people.get(String(members.get(o.memberId)?.["person_id"]))?.["name"]) ?? "–" })).sort((a, b) => b.open - a.open || a.name.localeCompare(b.name));
+  const owes = [...(now?.owes.values() ?? [])].filter((o) => o.open > 0).map((o) => ({ ...o, name: str(now!.people.get(String(members.get(o.memberId)?.["person_id"]))?.["name"]) ?? "–" })).sort((a, b) => b.open - a.open || byName(a.name, b.name));
   const stale = [...(now?.stale.values() ?? [])].reduce((n, x) => n + x.length, 0);
   return (
     <Office

@@ -2,6 +2,7 @@
 import { Fragment, useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 import { Mono, useI18n } from "../i18n/index.tsx";
+import { initialsOf } from "../lib/names.ts";
 import { FLIPPED, ICONS, type IconName } from "./icons.ts";
 
 export { Mono };
@@ -77,7 +78,6 @@ export function Say({ tone, icon, title, children, act }: { tone: Exclude<Tone, 
   );
 }
 
-export const initialsOf = (name: string): string => name.split(/\s+/).filter((w) => w !== "").map((w) => w[0]!).slice(0, 2).join("").toUpperCase();
 export const Initials = ({ name, size = 32 }: { name: string; size?: number }) => (
   <span className="ini" title={name} aria-hidden="true" style={{ width: size, height: size }}>
     {initialsOf(name)}

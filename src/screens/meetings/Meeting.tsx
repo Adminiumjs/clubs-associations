@@ -13,6 +13,7 @@ import { byId, num, str, yes, type Row } from "../../data/rows.ts";
 import { instantIn, timeIn } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { finds } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { agendaOf, dayOf, everybody, invite, isPosted, letterInstead, lettersOf, mailsGo, missingIn, motionsOf, move, NotYet as Refusal, planOf, posted, proofsOf, rulesOf, toldId, type Letter, type Plan, type Proof, type Rules } from "../../staff/ports/meetings.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
@@ -23,7 +24,7 @@ import { MeetingLetter } from "./Letters.tsx";
 import { lastCall, lastForMotions, type CallRules } from "./logic/days.ts";
 import { questionsOpen } from "./logic/rights.ts";
 import { Motions } from "./Motions.tsx";
-import { ListPaper, MeetingPage, plain, Printing, Rule, Trouble } from "./parts.tsx";
+import { ListPaper, MeetingPage, Printing, Rule, Trouble } from "./parts.tsx";
 import { MoveSheet } from "./PlanSheet.tsx";
 import { Questions } from "./Questions.tsx";
 
@@ -220,7 +221,7 @@ function Invited({ rows, name, how, when, chip, onPrint }: { rows: readonly Row[
   const { t } = useI18n();
   const [all, setAll] = useState(false);
   const [typed, setTyped] = useState("");
-  const found = typed.trim() === "" ? rows : rows.filter((r) => plain(`${name(r)} ${String(r["member_no"])}`).includes(plain(typed.trim())));
+  const found = typed.trim() === "" ? rows : rows.filter((r) => finds(typed, name(r), r["member_no"]));
   return (
     <Sect title={t("gm.who")} right={<Btn icon="printer" onClick={onPrint}>{t("gm.printList")}</Btn>}>
       {all ? <div style={{ paddingBottom: 14, maxWidth: 420 }}><TextField label={t("gm.d.find")} type="search" value={typed} onChange={(e) => setTyped(e.target.value)} /></div> : null}

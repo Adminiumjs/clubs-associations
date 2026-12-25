@@ -11,12 +11,12 @@ import { Btn, Empty, Go, SelectField, TextField } from "../../components/ui.tsx"
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { addDays, canComeBackUntil, checkIban, inFours } from "../../sepa/index.ts";
 import { cents, day } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { centsIn } from "./CheckRun.tsx";
-import { fold } from "./logic/find.ts";
 import { againOn, chargeOn, comesNext, giveBack, newAccount, type Next } from "./logic/bank.ts";
 import { nextsFor, reasonKey } from "./LineAsk.tsx";
 import { Ends, Head, MoneyPage, nameOf, Note, NotYet, Sect, useRows } from "./parts.tsx";
@@ -177,8 +177,7 @@ function ByHand({ port, onClose }: { port: StaffPort; onClose: () => void }) {
     const lines = await port.rows("debit_lines", { where: [{ column: "state", op: "eq", value: "booked" }, { column: "due_on", op: "gte", value: addDays(today(port), -400) }] });
     return { lines, people: byId(lines.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(lines.map((l) => l["payer_id"]))] }] })) };
   }, [port]);
-  const wanted = fold(find);
-  const list = read.status !== "ready" || wanted.length < 2 ? [] : read.value.lines.filter((l) => fold(nameOf(read.value.people, l["payer_id"])).includes(wanted)).slice(0, 10);
+  const list = read.status !== "ready" || !enough(find) ? [] : read.value.lines.filter((l) => finds(find, nameOf(read.value.people, l["payer_id"]))).slice(0, 10);
   const charge = took.trim() === "" ? 0 : centsIn(took);
   const save = () => {
     if (line === null || charge === null) return;
@@ -193,7 +192,7 @@ function ByHand({ port, onClose }: { port: StaffPort; onClose: () => void }) {
       <Sheet title={t("mo.back.byHand")} onClose={onClose}>
         <TextField type="search" label={t("mo.hand.who")} value={find} onChange={(e) => setFind(e.target.value)} hint={t("mo.hand.whoHint")} />
         <ul className="mo-rows">{list.map((l) => <li key={String(l["id"])}><span className="grow"><b><bdi>{nameOf((read as { value: { people: Map<string, Row> } }).value.people, l["payer_id"])}</bdi></b><br /><span className="mut">{t("mo.hand.debited", { d: f.dayYear(day(l["due_on"])!) })}</span></span><Sum of={l["amount"]} /><Btn onClick={() => setLine(l)}>{t("mo.find.this")}</Btn></li>)}</ul>
-        {wanted.length > 1 && list.length === 0 && read.status === "ready" ? <p className="mut">{t("mo.hand.none")}</p> : null}
+        {enough(find) && list.length === 0 && read.status === "ready" ? <p className="mut">{t("mo.hand.none")}</p> : null}
       </Sheet>
     );
   return (

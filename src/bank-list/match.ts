@@ -93,12 +93,15 @@ const tight = (text: string): string => text.replace(/\s+/g, "").toLowerCase();
 /** The reference itself, and what is left of it up to each space: banks add words behind it or break it in two. */
 function readings(text: string | null): string[] {
   if (text === null) return [];
-  const words = text.split(/\s+/).slice(0, 8);
+  // Where words stand without a space ("会费B-1042"), a reference ends where the script changes.
+  const words = text.split(/\s+|(?<=\p{sc=Han})(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=\p{sc=Han})/u).slice(0, 8);
   return words.map((_, i) => tight(words.slice(0, words.length - i).join("")));
 }
 
 /** A name as a set of plain words, so "Müller, Jörg" is "Joerg MUELLER". */
 function wordsOf(name: string): string[] {
+  // A Chinese name has no letters a bank file takes: its characters are compared, in whatever order the two parts stand.
+  if (/\p{sc=Han}/u.test(name)) return [...name].filter((c) => /[\p{L}\p{N}]/u.test(c)).sort();
   const plain = name.replace(/[äÄ]/g, "ae").replace(/[öÖ]/g, "oe").replace(/[üÜ]/g, "ue").replace(/ß/g, "ss");
   const words = write(plain, 140).text.toLowerCase().split(/[^a-z0-9]+/);
   return [...new Set(words.filter((word) => word.length > 1 && !/^(und|and|herr|frau|dr|prof|ed|od|oder)$/.test(word)))].sort();

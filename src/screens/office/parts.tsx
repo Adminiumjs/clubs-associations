@@ -11,9 +11,10 @@ import { Btn, classes, Go, Icon, SelectField, TextArea, TextField, Tick, type Ic
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { mailOf, nameOf, plainOf, register, savePerson, type Register } from "../../staff/ports/office.ts";
+import { mailOf, nameOf, register, savePerson, type Register } from "../../staff/ports/office.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import type { StaffView } from "../../surface-nav.ts";
@@ -245,8 +246,7 @@ export function Labels({ people, onClose }: { people: readonly Row[]; onClose: (
 export function FindPerson({ all, label, hint, not = [], onPick }: { all: Register; label: ReactNode; hint?: ReactNode; not?: readonly string[]; onPick: (person: Row) => void }) {
   const { t } = useI18n();
   const [typed, setTyped] = useState("");
-  const words = plainOf(typed).split(/\s+/).filter((w) => w !== "");
-  const found = words.length === 0 || typed.trim().length < 2 ? null : [...all.people.values()].filter((p) => !not.includes(String(p["id"])) && words.every((w) => plainOf(nameOf(p)).includes(w)));
+  const found = !enough(typed) ? null : [...all.people.values()].filter((p) => !not.includes(String(p["id"])) && finds(typed, nameOf(p)));
   return (
     <div className="col" style={{ gap: 8 }}>
       <TextField label={label} hint={hint} type="search" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />

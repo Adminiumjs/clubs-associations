@@ -8,6 +8,7 @@ import { Btn, Empty, Go, Icon, Say, TextField, Tick } from "../../components/ui.
 import { byId, idOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { enough, finds } from "../../lib/names.ts";
 import { canComeBackUntil, fileDays, fileMoment } from "../../sepa/index.ts";
 import { booked, cents, day, moveDue, textOf, uploaded, withdrawFile } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
@@ -15,7 +16,6 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { centsIn } from "./CheckRun.tsx";
 import { FileSteps, FileSums } from "./FileSteps.tsx";
 import { nameOfFile, newDay } from "./logic/file.ts";
-import { fold } from "./logic/find.ts";
 import { settleBy } from "./logic/settle.ts";
 import { BigDay, Ends, Going, Head, keepHere, kept, MoneyPage, NotYet, Note, Sect, useRows, useStay, useWide } from "./parts.tsx";
 import { RunWay } from "./steps.tsx";
@@ -185,8 +185,7 @@ function Missing({ lines, total, people, busy, onDone, onBack }: { lines: readon
   const gone = wait.filter((l) => out.includes(String(l["id"]))).reduce((n, l) => n + cents(l["amount"]), 0);
   const name = (l: Row) => str(people.get(String(l["payer_id"]))?.["name"]) ?? str(l["holder"]) ?? "";
   const likely = says?.state === "short" ? (says.refused === null ? says.maybe : [says.refused]) : [];
-  const wanted = fold(find);
-  const list = wait.filter((l) => out.includes(String(l["id"])) || likely.includes(String(l["id"])) || (wanted.length > 1 && fold(name(l)).includes(wanted))).slice(0, 30);
+  const list = wait.filter((l) => out.includes(String(l["id"])) || likely.includes(String(l["id"])) || (enough(find) && finds(find, name(l)))).slice(0, 30);
   const fits = shows !== null && out.length > 0 && total - gone === shows;
   return (
     <Sect title={t("mo.short.title")}>

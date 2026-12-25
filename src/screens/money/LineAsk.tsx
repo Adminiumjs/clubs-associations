@@ -10,10 +10,10 @@ import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { MessageKey } from "../../i18n/en.ts";
+import { finds, plainOf } from "../../lib/names.ts";
 import { cents, day } from "../../staff/ports/money.ts";
 import { goStaff } from "../../staff/state.ts";
 import { chargeOn, type Answer, type Found, type Known, type Next } from "./logic/bank.ts";
-import { fold } from "./logic/find.ts";
 import { Ask } from "./parts.tsx";
 
 /** What the bank's word means, without anybody's fault in it. */
@@ -137,9 +137,9 @@ function FindBill({ know, sum, name, onPick, onClose }: { know: Known; sum: numb
   const { t } = useI18n();
   const f = useFormat();
   const [find, setFind] = useState("");
-  const wanted = fold(find);
+  const wanted = plainOf(find);
   const open = [...know.rows.values()].filter((b) => cents(b["balance"]) > 0);
-  const list = open.filter((b) => (wanted === "" ? cents(b["balance"]) === sum : fold(name(b["payer_id"])).includes(wanted) || String(b["number_seq"]) === wanted)).slice(0, 12);
+  const list = open.filter((b) => (wanted === "" ? cents(b["balance"]) === sum : finds(find, name(b["payer_id"])) || String(b["number_seq"]) === wanted)).slice(0, 12);
   return (
     <Sheet title={t("mo.find.title", { m: f.money(sum / 100) })} onClose={onClose}>
       <TextField type="search" label={t("mo.find.name")} hint={t("mo.find.hint")} value={find} onChange={(e) => setFind(e.target.value)} />

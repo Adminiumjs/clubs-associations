@@ -6,13 +6,13 @@ import { positionOf, type BankLine } from "./missing.ts";
 export type Guess = { is: "category"; id: string } | { is: "payout" } | { is: "between" } | null;
 /** Words of the bank and of its customers for what they mean, and the words a category of it is called by. Small letters, no accents. */
 const TOPICS: readonly { said: RegExp; called: RegExp }[] = [
-  { said: /entgelt|gebuhr|kontofuhrung|abschluss|bank charge|account fee|frais|poplat|gebyr/, called: /bank|gebuhr|charge|frais|poplat|gebyr|office|buro/ },
-  { said: /spende|zuwendung|gift|donation|\bdon\b|\bdar\b|gave\b/, called: /spende|gift|donation|\bdons?\b|\bdary?\b|gaver/ },
-  { said: /schiedsrichter|referee|arbitr|rozhodc|dommer/, called: /schiedsrichter|referee|arbitr|rozhodc|dommer/ },
-  { said: /halle|hall\b|pool|schwimmbad|gymnase|piscine|hala|bazen/, called: /hall|pool|\bbad\b|salle|gymnase|hal[ay]?\b/ },
-  { said: /ubungsleiter|trainer|entraineur|trener|traener/, called: /ubungsleiter|trainer|entraineur|trener|traener/ },
-  { said: /verband|association|federation|landessportbund|\blsb\b|svaz|forbund/, called: /verband|verbande|association|federation|svaz|forbund/ },
-  { said: /stadt|gemeinde|zuschuss|grant|council|subvention|dotace|tilskud/, called: /zuschuss|grant|subvention|dotace|tilskud/ },
+  { said: /entgelt|gebuhr|kontofuhrung|abschluss|bank charge|account fee|frais|poplat|gebyr/, called: /bank|gebuhr|charge|frais|poplat|gebyr|office|buro|银行|銀行|手续费|手續費|办公|辦公|بنك|رسوم|مكتب/ },
+  { said: /spende|zuwendung|gift|donation|\bdon\b|\bdar\b|gave\b/, called: /spende|gift|donation|\bdons?\b|\bdary?\b|gaver|捐|تبرع/ },
+  { said: /schiedsrichter|referee|arbitr|rozhodc|dommer/, called: /schiedsrichter|referee|arbitr|rozhodc|dommer|裁判|حكام|تحكيم/ },
+  { said: /halle|hall\b|pool|schwimmbad|gymnase|piscine|hala|bazen/, called: /hall|pool|\bbad\b|salle|gymnase|hal[ay]?\b|场馆|場館|场地|場地|泳池|قاع|صال|مسبح/ },
+  { said: /ubungsleiter|trainer|entraineur|trener|traener/, called: /ubungsleiter|trainer|entraineur|trener|traener|教练|教練|مدرب/ },
+  { said: /verband|association|federation|landessportbund|\blsb\b|svaz|forbund/, called: /verband|verbande|association|federation|svaz|forbund|协会|協會|اتحاد/ },
+  { said: /stadt|gemeinde|zuschuss|grant|council|subvention|dotace|tilskud/, called: /zuschuss|grant|subvention|dotace|tilskud|补助|補助|资助|資助|منح|اعان/ },
 ];
 const PAYOUT = /auszahlung|payout|settlement|versement|stripe|paypal|mollie|sumup|adyen/;
 const BETWEEN_WORDS = /barkasse|cash ?box|bareinzahlung|cash deposit|umbuchung|ubertrag|own transfer/;

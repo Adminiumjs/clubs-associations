@@ -899,7 +899,7 @@
   "mo.cols.read": "Read it like this",
   "mo.reason.no-money": "There was not enough money in the account.",
   "mo.reason.account-wrong": "The account number is not right.",
-  "mo.reason.account-closed": "The account is closed, so the permission to debit has ended.",
+  "mo.reason.account-closed": "The account is closed. Nothing can be debited from it any more.",
   "mo.reason.account-blocked": "The account is blocked.",
   "mo.reason.not-allowed": "This account can't be debited.",
   "mo.reason.no-mandate": "The bank says there is no valid permission to debit.",

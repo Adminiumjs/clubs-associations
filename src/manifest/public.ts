@@ -133,7 +133,7 @@ const MEMBER_DOORS: Word[] = [
   { table: "hours", methods: ["GET", "POST"], ...mine("person_id"), ...parentWrites("guardian_id", "POST"), module: "hours", select: ["id", "member_id", "department_id", "season", "day", "minutes", "what", "state", "refused_why"], writable: ["member_id", "department_id", "season", "day", "minutes", "what"] },
   // ── money: only of whoever pays ──
   { table: "bills", ...GET, ...mine("payer_id"), select: BILL_OF_MINE, filters: [oneOf("state", "announced", "cancelled")] },
-  { table: "dues", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "member_id", "kind", "text", "amount"] },
+  { table: "dues", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "member_id", "member_name", "kind", "text", "amount"] },
   { table: "payments", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "amount", "method", "paid_on", "voided", "refunded"] },
   { table: "debit_lines", ...GET, ...SIGNED_IN, visibleWith: { table: "bills", via: "bill_id" }, select: ["id", "bill_id", "amount", "state", "due_on", "returned_on", "reason"] },
   // A new account is a new mandate; the number typed is never read back.
@@ -141,7 +141,7 @@ const MEMBER_DOORS: Word[] = [
     table: "mandates",
     methods: ["GET", "POST"],
     ...mine("payer_id"),
-    select: ["id", "reference", "last4", "signed_on", "how", "state"],
+    select: ["id", "reference", "last4", "signed_on", "how", "state", "lapses_on"],
     writable: ["typed_holder", "typed_iban", "typed_last4", "signed_on", "how"],
     writableValues: { how: ["typed"] },
     requires: ["typed_holder", "typed_iban", "typed_last4", "signed_on", "how"],

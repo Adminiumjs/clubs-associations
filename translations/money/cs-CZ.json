@@ -1011,7 +1011,7 @@
   "mo.cols.read": "Načíst takto",
   "mo.reason.no-money": "Na účtu nebylo dost peněz.",
   "mo.reason.account-wrong": "Číslo účtu není správné.",
-  "mo.reason.account-closed": "Účet je zrušený, mandát tím skončil.",
+  "mo.reason.account-closed": "Účet je zrušený. Nic už z něj strhnout nejde.",
   "mo.reason.account-blocked": "Účet je zablokovaný.",
   "mo.reason.not-allowed": "Z tohoto účtu inkaso provést nejde.",
   "mo.reason.no-mandate": "Banka uvádí, že chybí platný mandát.",

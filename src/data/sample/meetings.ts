@@ -16,25 +16,25 @@ const LAST = { day: "2026-03-20", invited: "2026-03-06", present: 45 };
 const NEXT = { day: "2027-03-19" };
 interface Item { title: Both; kind: "report" | "decision" | "election" | "statutes"; text?: Both; question?: Both; needs?: string; office?: string; until?: string }
 const AHEAD: readonly Item[] = [
-  { title: ["Reports of the board and the treasurer", "Berichte des Vorstands und des Schatzmeisters"], kind: "report" },
-  { title: ["Report of the auditors", "Bericht der Kassenprüfer"], kind: "report" },
+  { title: ["Reports of the board and the treasurer", "Berichte des Vorstands und der Kasse"], kind: "report" },
+  { title: ["Report of the auditors", "Bericht der Kassenprüfung"], kind: "report" },
   { title: ["Discharge of the board for 2026", "Entlastung des Vorstands für 2026"], kind: "decision", question: ["Shall the board be discharged for 2026?", "Soll der Vorstand für 2026 entlastet werden?"] },
-  { title: ["Election of a treasurer", "Wahl eines Schatzmeisters"], kind: "election", text: ["Nils Roth stands", "Nils Roth tritt an"], office: "treasurer", until: "2029-03-31" },
+  { title: ["Election of a treasurer", "Wahl der Kassenwartin oder des Kassenwarts"], kind: "election", text: ["Nils Roth stands", "Nils Roth tritt an"], office: "treasurer", until: "2029-03-31" },
   {
     title: ["Change of the statutes, § 8", "Änderung der Satzung, § 8"], kind: "statutes", needs: "three_quarters", question: ["Shall the head of youth belong to the board?", "Soll die Jugendleitung zum Vorstand gehören?"],
     text: [
       "Today:\n> “The board consists of the chair, the deputy chair, the treasurer and the secretary.”\nProposed:\n> “The board consists of the chair, the deputy chair, the treasurer, the secretary and the head of youth.”",
-      "Heute:\n> „Der Vorstand besteht aus der oder dem Vorsitzenden, der Stellvertretung, der Schatzmeisterei und der Schriftführung.“\nVorschlag:\n> „Der Vorstand besteht aus der oder dem Vorsitzenden, der Stellvertretung, der Schatzmeisterei, der Schriftführung und der Jugendleitung.“",
+      "Heute:\n> „Der Vorstand besteht aus der oder dem Vorsitzenden, der Stellvertretung, der Kassenführung und der Schriftführung.“\nVorschlag:\n> „Der Vorstand besteht aus der oder dem Vorsitzenden, der Stellvertretung, der Kassenführung, der Schriftführung und der Jugendleitung.“",
     ],
   },
   { title: ["Fees for 2028", "Beiträge 2028"], kind: "decision", text: ["About 3% more, to full euros", "Etwa 3 % mehr, auf volle Euro"], question: ["Shall the fees rise by about 3% from 2028?", "Sollen die Beiträge ab 2028 um etwa 3 % steigen?"] },
   { title: ["Any other business", "Verschiedenes"], kind: "report" },
 ];
 const BEFORE: readonly (Item & { result?: readonly [number, number, number]; elected?: string })[] = [
-  { title: ["Reports of the board and the treasurer", "Berichte des Vorstands und des Schatzmeisters"], kind: "report" },
-  { title: ["Report of the auditors", "Bericht der Kassenprüfer"], kind: "report" },
+  { title: ["Reports of the board and the treasurer", "Berichte des Vorstands und der Kasse"], kind: "report" },
+  { title: ["Report of the auditors", "Bericht der Kassenprüfung"], kind: "report" },
   { title: ["Discharge of the board for 2025", "Entlastung des Vorstands für 2025"], kind: "decision", question: ["Shall the board be discharged for 2025?", "Soll der Vorstand für 2025 entlastet werden?"], result: [38, 0, 7] },
-  { title: ["Election of the auditors", "Wahl der Kassenprüfer"], kind: "election", question: ["Shall Ruth Seidel and Goran Ilic check the books of 2026?", "Sollen Ruth Seidel und Goran Ilic die Kasse 2026 prüfen?"], result: [43, 0, 2] },
+  { title: ["Election of the auditors", "Wahl der Kassenprüfung"], kind: "election", question: ["Shall Ruth Seidel and Goran Ilic check the books of 2026?", "Sollen Ruth Seidel und Goran Ilic die Kasse 2026 prüfen?"], result: [43, 0, 2] },
   { title: ["Election of the secretary", "Wahl der Schriftführung"], kind: "election", office: "secretary", until: "2029-03-31", question: ["Shall Lena Hoffmann become secretary until 2029?", "Soll Lena Hoffmann bis 2029 die Schriftführung übernehmen?"], result: [44, 0, 1], elected: "Lena Hoffmann" },
   { title: ["Any other business", "Verschiedenes"], kind: "report" },
 ];
@@ -61,13 +61,13 @@ Karim Haddad thanks everybody who painted the club house.
 # Protokoll der Mitgliederversammlung
 Fr., 20. März 2026, 19:00 bis 20:40, Vereinsheim, Am Sportplatz 1. Leitung: Petra Winkler. Protokoll: Lena Hoffmann.
 Eingeladen am 6. März 2026 per Mail und per Post, 14 Tage vorher, mit allen sechs Punkten. Von 179 Stimmberechtigten sind 45 da. Die Namensliste liegt bei.
-## 1 Berichte des Vorstands und des Schatzmeisters
+## 1 Berichte des Vorstands und der Kasse
 Petra Winkler und Murat Aydin berichten über 2025.
-## 2 Bericht der Kassenprüfer
-Die Kassenprüfer haben das Kassenbuch 2025 gelesen und schlagen die Entlastung vor.
+## 2 Bericht der Kassenprüfung
+Die Kassenprüfung hat das Kassenbuch 2025 gelesen und schlägt die Entlastung vor.
 ## 3 Entlastung des Vorstands für 2025
 Ja 38, Nein 0, enthalten 7. Der Vorstand ist entlastet.
-## 4 Wahl der Kassenprüfer
+## 4 Wahl der Kassenprüfung
 Ruth Seidel und Goran Illic treten an. Ja 43, Nein 0, enthalten 2. Sie sind gewählt und nehmen an.
 ## 5 Wahl der Schriftführung
 Lena Hoffmann tritt an. Ja 44, Nein 0, enthalten 1. Sie ist bis 2029 gewählt und nimmt an.
@@ -85,7 +85,7 @@ The first sheet stays as it was signed. Written on Tue 14 Apr 2026.
 ~ Lena Hoffmann | minutes`,
   `TSV Ahornfeld 1921 e.V.
 # Zweites Blatt zum Protokoll vom 20. März 2026
-Punkt 4 des Protokolls nennt als Kassenprüfer „Ruth Seidel und Goran Illic“. Richtig ist: Ruth Seidel und Goran Ilic.
+Punkt 4 des Protokolls nennt für die Kassenprüfung „Ruth Seidel und Goran Illic“. Richtig ist: Ruth Seidel und Goran Ilic.
 Das erste Blatt bleibt, wie es unterschrieben wurde. Geschrieben am Di., 14. April 2026.
 ~ Petra Winkler | Leitung
 ~ Lena Hoffmann | Protokoll`,

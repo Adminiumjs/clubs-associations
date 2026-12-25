@@ -899,7 +899,7 @@
   "mo.cols.read": "Læs den sådan",
   "mo.reason.no-money": "Der var ikke penge nok på kontoen.",
   "mo.reason.account-wrong": "Kontonummeret er ikke rigtigt.",
-  "mo.reason.account-closed": "Kontoen er lukket, så mandatet er ophørt.",
+  "mo.reason.account-closed": "Kontoen er lukket. Der kan ikke længere hæves på den.",
   "mo.reason.account-blocked": "Kontoen er spærret.",
   "mo.reason.not-allowed": "Der kan ikke hæves på denne konto.",
   "mo.reason.no-mandate": "Banken siger, at der ikke er et gyldigt mandat.",

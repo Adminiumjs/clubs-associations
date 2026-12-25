@@ -118,7 +118,7 @@ function Bill({ port, family, owing, bill, reload, onWrong }: { port: PublicPort
 }
 const mailto = (port: PublicPort, subject: string): string => `mailto:${clubMail(port) ?? ""}?subject=${encodeURIComponent(subject)}`;
 
-/** The lines under the name they are for. Somebody this page does not know is told as "another member". */
+/** The lines under the name they are for. Somebody whose name was taken off the bill is "another member". */
 function ForWhom({ family, bill }: { family: Family; bill: BillOf }) {
   const { t } = useI18n();
   const groups = groupBy(bill.lines, "member_id");
@@ -133,7 +133,7 @@ function ForWhom({ family, bill }: { family: Family; bill: BillOf }) {
         {none.length === 0 ? null : <dl>{none.map(line)}</dl>}
         {named.map(([id, lines]) => {
           const who = known(id);
-          return <div key={id}><h3><bdi>{who?.name ?? t("mb.owe.another")}</bdi></h3>{who === undefined || who.departments.length === 0 ? null : <p className="row wrap sm" style={{ gap: "2px 16px" }}>{who.departments.map((d) => <Dep key={String(d["id"])} department={d} />)}</p>}<dl>{lines.map(line)}</dl></div>;
+          return <div key={id}><h3><bdi>{who?.name ?? str(lines[0]!["member_name"]) ?? t("mb.owe.another")}</bdi></h3>{who === undefined || who.departments.length === 0 ? null : <p className="row wrap sm" style={{ gap: "2px 16px" }}>{who.departments.map((d) => <Dep key={String(d["id"])} department={d} />)}</p>}<dl>{lines.map(line)}</dl></div>;
         })}
         <dl className="all"><div className="mb-line"><dt>{t("bill.total")}</dt><dd><Sum of={bill.row["total"]} /></dd></div>
         {isOpen(bill) && num(bill.row["total"]) !== bill.open ? <div className="mb-line"><dt>{t("bill.open")}</dt><dd><Sum of={bill.open} /></dd></div> : null}</dl>

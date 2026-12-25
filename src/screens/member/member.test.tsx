@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ADMINIUM, type World } from "../../data/world.ts";
 import { clean, control, field, has, openMember, press, textOf, type } from "../../testing/render.tsx";
-import { byTransfer, cameBack, duties, hours, inFile, meeting, memberOf, ofAge, oneOf, owing, paid, papers, person, twoInOneGroup, waiting } from "./worlds.ts";
+import { bill, byTransfer, cameBack, club, duties, hours, inFile, meeting, memberOf, ofAge, oneOf, owing, paid, papers, person, twoInOneGroup, waiting } from "./worlds.ts";
 
 afterEach(clean);
 const SELIN = { as: "Selin Brandt" };
@@ -24,6 +24,11 @@ describe("what is owed", () => {
       expect(page.querySelectorAll(".next").length).toBeLessThanOrEqual(1);
       expect(said(page)).toContain("€264.00");
     }
+  });
+  it("whoever pays reads for whom it is, also for a grown-up of the household", async () => {
+    const { page } = await openMember("owe", { ...SELIN, prepare: (w) => { club(w); bill(w, "Selin Brandt", [["Football 2027", "Jonas Brandt", 48]], "2027-03-26", "transfer"); } });
+    expect(said(page)).toContain("Jonas Brandt");
+    expect(said(page)).not.toContain("Another member");
   });
   it("a debit that came back can be paid otherwise, and nobody is blamed", async () => {
     const { page } = await openMember("owe", { ...SELIN, prepare: cameBack });
@@ -46,6 +51,12 @@ describe("the account", () => {
     expect(said(page)).toMatch(/Your €264.00 come from it on Fri 26 Mar/);
     expect(said(page)).toMatch(/Until today: … 3000, mandate TSV-1-1. It has ended/);
     expect(ofSelin(world).map((m) => [m["typed_last4"] ?? m["last4"], m["state"]])).toEqual([["3000", "ended"], ["2051", "active"]]);
+  });
+  it("ends by itself three years after the last debit, not after the signature, and never on a day that is over", async () => {
+    const used = (on: string | null, signed = "2020-05-04") => (w: World) => { owing(w); Object.assign(w.rows.get("mandates")!.at(-1)!, { signed_on: signed, last_used_on: on, lapses_on: on === null ? null : "2030-02-14" }); };
+    expect(said((await openMember("account", { ...SELIN, prepare: used("2027-02-15") })).page)).toContain("ends by itself: on 14 Feb 2030");
+    await clean();
+    expect(said((await openMember("account", { ...SELIN, prepare: used(null) })).page)).not.toContain("ends by itself");
   });
   it("a debit too soon for the new account comes later, and the day is said", async () => {
     const { page } = await openMember("account", { ...SELIN, prepare: (w) => owing(w, "2027-03-12") });

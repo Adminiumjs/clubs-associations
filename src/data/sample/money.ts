@@ -111,8 +111,8 @@ function bringOver(s: Sample): void {
   s.add("bills", { number_seq: 1, payer_id: link("person:Kurt Behrens"), way: "transfer", state: "announced", due_on: "2026-02-16", noticed_on: "2026-01-23", created_at: "2026-01-23 19:10" }, "bill:Kurt Behrens 2026");
   const line = (kind: string, text: Both, cents: number, at: string, label?: string) => s.add("dues", { bill_id: link("bill:Kurt Behrens 2026"), kind, text, amount: euros(cents), created_at: at, ...(kind === "fee" ? { member_id: link("member:Kurt Behrens") } : {}) }, label);
   line("fee", ["Member: Kurt, 2026", "Mitglied: Kurt, 2026"], FEES.base.adult, "2026-01-23 19:10");
-  line("reminder", ["First reminder", "Erste Mahnung"], 2_50, "2026-03-09 20:00", "charge:first");
-  line("reminder", ["Last reminder", "Letzte Mahnung"], 5_00, "2026-04-13 20:00", "charge:last");
+  line("reminder", ["First reminder", "Erste Erinnerung"], 2_50, "2026-03-09 20:00", "charge:first");
+  line("reminder", ["Last reminder", "Letzte Erinnerung"], 5_00, "2026-04-13 20:00", "charge:last");
 }
 /**
  * The two reminders themselves, and which debit each charge of the bank belongs to. For the sample as soon as its order has

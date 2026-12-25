@@ -37,7 +37,7 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
             <div className="mb-col">
               {changed === null ? null : <Noted changed={changed} />}
               <InFile owing={owing} changed={changed !== null} />
-              <Now owing={owing} old={changed?.old ?? null} />
+              <Now port={port} owing={owing} old={changed?.old ?? null} />
               {changed === null ? <NewOne port={port} family={family} owing={owing} onDone={(what) => { setChanged(what); read.reload(); again(); }} /> : <div><Btn onClick={() => setChanged(null)}>{t("mb.me.another")}</Btn></div>}
             </div>
             <div className="mb-col">
@@ -51,18 +51,20 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
     </MemberPage>
   );
 }
-function Now({ owing, old }: { owing: Owing; old: Row | null }) {
+function Now({ port, owing, old }: { port: PublicPort; owing: Owing; old: Row | null }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const m = owing.mandate;
   const signed = dayOf(m?.["signed_on"]);
+  // Three years after the last debit; from the signature where there was none yet. A day that is over says nothing.
+  const lapses = dayOf(m?.["lapses_on"]) ?? (signed === null ? null : mandateLapsesOn(signed));
   return (
     <Sect title={t("mb.me.from")}>
       <div style={{ paddingTop: 14 }}>
         <AccountLine last={m?.["last4"]}>
           {m === null ? t("mb.me.fromNone") : <>{t("mb.owe.mandate")} <Ref>{str(m["reference"]) ?? ""}</Ref>{signed === null ? null : <><br />{t("mb.me.since", { d: f.date(signed) })}</>}</>}
         </AccountLine>
-        {signed === null ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{t("mb.me.lapses", { d: f.date(mandateLapsesOn(signed)) })}</p>}
+        {lapses === null || lapses <= today(port) ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{t("mb.me.lapses", { d: f.date(lapses) })}</p>}
         {old === null ? null : <p className="sm mut" style={{ paddingTop: 10 }}>{rich("mb.me.until", { a: <bdi dir="ltr">… {str(old["last4"]) ?? ""}</bdi>, r: <Ref>{str(old["reference"]) ?? ""}</Ref> })}</p>}
       </div>
     </Sect>

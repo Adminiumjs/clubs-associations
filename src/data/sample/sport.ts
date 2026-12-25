@@ -1,9 +1,8 @@
 /** Training, helping and hours of the made-up club: who came on the last Tuesdays, the spring party, and what members have done this season. */
-import { HOUSEHOLDS } from "./ahornfeld.ts";
+import { HOUSEHOLDS, POOL } from "./ahornfeld.ts";
 import { member, named, somebody } from "./club.ts";
 import { dayOf, later, link, person, type Both, type Made, type Sample } from "./maker.ts";
 
-const POOL: Both = ["Ahornfeld pool", "Hallenbad Ahornfeld"];
 /** The Tuesdays with a list, and who was missing on each; the last one is still open. */
 const DOLPHINS: readonly (readonly [day: string, away: readonly string[], excused: readonly string[]] | readonly [day: string])[] = [
   ["2027-02-09", ["Zoe Klein"], ["Nora Berg", "Arda Moretti"]],

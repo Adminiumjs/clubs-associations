@@ -563,7 +563,7 @@
   "mo.cols.read": "按此读取",
   "mo.reason.no-money": "账户余额不足。",
   "mo.reason.account-wrong": "账号不对。",
-  "mo.reason.account-closed": "账户已关闭，所以扣款授权已终止。",
+  "mo.reason.account-closed": "账户已关闭，不能再从中扣款。",
   "mo.reason.account-blocked": "账户被冻结。",
   "mo.reason.not-allowed": "这个账户不能扣款。",
   "mo.reason.no-mandate": "银行表示没有有效的扣款授权。",

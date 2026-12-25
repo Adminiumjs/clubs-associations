@@ -563,7 +563,7 @@
   "mo.cols.read": "依此讀取",
   "mo.reason.no-money": "帳戶餘額不足。",
   "mo.reason.account-wrong": "帳號不對。",
-  "mo.reason.account-closed": "帳戶已關閉，所以扣款授權已終止。",
+  "mo.reason.account-closed": "帳戶已關閉，不能再從中扣款。",
   "mo.reason.account-blocked": "帳戶遭凍結。",
   "mo.reason.not-allowed": "這個帳戶不能扣款。",
   "mo.reason.no-mandate": "銀行表示沒有有效的扣款授權。",

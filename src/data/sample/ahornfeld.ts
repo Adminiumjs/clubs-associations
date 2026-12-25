@@ -12,16 +12,20 @@ export const DEPTS: readonly { id: DeptId; fee: number; strip: string; name: rea
   { id: "swim", fee: 2400, strip: "steps", name: ["Swimming", "Schwimmen"] },
   { id: "brass", fee: 3000, strip: "hoops", name: ["Brass band", "Blaskapelle"] },
 ];
-export interface SampleGroup { id: string; dept: DeptId; name: readonly [string, string]; from: number; to: number; weekday: string; time: string; place: string }
-const group = (id: string, dept: DeptId, name: readonly [string, string], from: number, to: number, weekday: string, time: string, place: string): SampleGroup => ({ id, dept, name, from, to, weekday, time, place });
+type Both = readonly [string, string];
+export const POOL: Both = ["Ahornfeld pool", "Hallenbad Ahornfeld"];
+const GROUND: Both = ["Ahornfeld ground", "Sportplatz Ahornfeld"];
+const SCHOOL: Both = ["School hall", "Turnhalle der Schule"];
+export interface SampleGroup { id: string; dept: DeptId; name: readonly [string, string]; from: number; to: number; weekday: string; time: string; place: Both }
+const group = (id: string, dept: DeptId, name: readonly [string, string], from: number, to: number, weekday: string, time: string, place: Both): SampleGroup => ({ id, dept, name, from, to, weekday, time, place });
 export const GROUPS: readonly SampleGroup[] = [
-  group("kickers", "football", ["Little kickers", "Bambini"], 2019, 2021, "wed", "16:30", "Ahornfeld ground"),
-  group("under13", "football", ["Under 13", "D-Jugend"], 2015, 2018, "wed", "17:30", "Ahornfeld ground"),
-  group("tumblers", "gym", ["Tumblers", "Purzelturnen"], 2018, 2021, "thu", "16:00", "School hall"),
-  group("beam", "gym", ["Floor and beam", "Geräteturnen"], 2012, 2017, "thu", "17:15", "School hall"),
-  group("dolphins", "swim", ["Dolphins", "Delfine"], 2015, 2018, "tue", "17:00", "Ahornfeld pool"),
-  group("seahorses", "swim", ["Seahorses", "Seepferdchen"], 2019, 2021, "tue", "16:00", "Ahornfeld pool"),
-  group("notes", "brass", ["First notes", "Erste Töne"], 2012, 2018, "fri", "16:00", "Band room"),
+  group("kickers", "football", ["Little kickers", "Bambini"], 2019, 2021, "wed", "16:30", GROUND),
+  group("under13", "football", ["Under 13", "D-Jugend"], 2015, 2018, "wed", "17:30", GROUND),
+  group("tumblers", "gym", ["Tumblers", "Purzelturnen"], 2018, 2021, "thu", "16:00", SCHOOL),
+  group("beam", "gym", ["Floor and beam", "Geräteturnen"], 2012, 2017, "thu", "17:15", SCHOOL),
+  group("dolphins", "swim", ["Dolphins", "Delfine"], 2015, 2018, "tue", "17:00", POOL),
+  group("seahorses", "swim", ["Seahorses", "Seepferdchen"], 2019, 2021, "tue", "16:00", POOL),
+  group("notes", "brass", ["First notes", "Erste Töne"], 2012, 2018, "fri", "16:00", ["Band room", "Probenraum"]),
 ];
 
 export interface Somebody {

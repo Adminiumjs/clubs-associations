@@ -1347,7 +1347,7 @@
   "mo.cols.read": "قراءته هكذا",
   "mo.reason.no-money": "لم يكن في الحساب مال كافٍ.",
   "mo.reason.account-wrong": "رقم الحساب غير صحيح.",
-  "mo.reason.account-closed": "الحساب مغلق، لذلك انتهى تفويض الخصم.",
+  "mo.reason.account-closed": "الحساب مغلق، ولم يعد الخصم منه ممكنًا.",
   "mo.reason.account-blocked": "الحساب موقوف.",
   "mo.reason.not-allowed": "لا يمكن الخصم من هذا الحساب.",
   "mo.reason.no-mandate": "يقول البنك إنه لا يوجد تفويض خصم سارٍ.",

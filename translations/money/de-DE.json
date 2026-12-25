@@ -899,7 +899,7 @@
   "mo.cols.read": "So lesen",
   "mo.reason.no-money": "Auf dem Konto war nicht genug Geld.",
   "mo.reason.account-wrong": "Die Kontonummer stimmt nicht.",
-  "mo.reason.account-closed": "Das Konto ist aufgelöst, das Mandat ist damit beendet.",
+  "mo.reason.account-closed": "Das Konto ist aufgelöst. Davon kann nichts mehr abgebucht werden.",
   "mo.reason.account-blocked": "Das Konto ist gesperrt.",
   "mo.reason.not-allowed": "Von diesem Konto kann nicht abgebucht werden.",
   "mo.reason.no-mandate": "Die Bank sagt, es gibt kein gültiges Mandat.",

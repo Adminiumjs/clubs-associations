@@ -899,7 +899,7 @@
   "mo.cols.read": "Lire de cette façon",
   "mo.reason.no-money": "Il n’y avait pas assez d’argent sur le compte.",
   "mo.reason.account-wrong": "Le numéro de compte n’est pas juste.",
-  "mo.reason.account-closed": "Le compte est fermé, le mandat a donc pris fin.",
+  "mo.reason.account-closed": "Le compte est fermé. Il ne peut plus être prélevé.",
   "mo.reason.account-blocked": "Le compte est bloqué.",
   "mo.reason.not-allowed": "Ce compte ne peut pas être prélevé.",
   "mo.reason.no-mandate": "La banque dit qu’il n’y a pas de mandat valable.",

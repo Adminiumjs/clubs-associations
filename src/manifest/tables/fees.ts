@@ -149,6 +149,8 @@ export const DUES: Table = table("dues", "Line of a bill", "Lines of bills", [
   fk("run_id", "fee_runs", "Run", true, { rules: taken("bill_id", "run_id") }),
   fk("payer_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }),
   fk("member_id", "members", "Member", true),
+  // Whoever pays reads for whom it is, also where that person's own page is not theirs to see.
+  text("member_name", 160, "Name|person", { ...opt, rules: { ...taken("member_id", "person_name"), personal: false } }),
   fk("rule_id", "fee_rules", "Fee", true),
   text("charge_key", 80, "Billed once as", { ...opt, unique: true, rules: { personal: false } }),
   choice("kind", "Kind", { fee: "Fee", joining: "Joining", hours: "Hours not done", returned: "Returned debit", reminder: "Reminder", correction: "Correction" }, { default: "fee" }),

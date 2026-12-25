@@ -214,6 +214,10 @@ describe("its words", () => {
     const words = written(tag);
     for (const [key, text] of Object.entries(words)) expect([key, keys.includes(key), marks(text), text.trim() !== ""]).toEqual([key, true, marks(written("en-US")[key] ?? ""), true]);
   });
+  it.each([...LANGUAGES])("name no two things of the club alike, or a change of the language mixes them up: %s", (tag) => {
+    const club = Object.entries(written(tag)).flatMap(([key, text]) => (key.startsWith("club.") ? [text] : []));
+    expect(club.filter((text, i) => club.indexOf(text) !== i)).toEqual([]);
+  });
   it("are all said somewhere, and every step has its own", () => {
     const sources = readdirSync(import.meta.dirname).filter((f) => /^(Bar|card)\.tsx?$/.test(f)).map((f) => readFileSync(join(import.meta.dirname, f), "utf8")).join("\n");
     const said = new Set([

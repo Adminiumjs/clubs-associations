@@ -23,7 +23,7 @@ const TAX = { law: "tax" };
 /** Ten years from the end of the year: eleven from the day cover ten whole ones, whenever the club's year ends. */
 export const RECORD_CLASSES = [
   keep("bills", "Bills", ["bills"], "payer_id", 11, "years", ["due_on"], { ...but("payer_email", "payer_id", "mandate_id"), ...TAX }),
-  keep("bill-lines", "Lines of bills", ["dues"], "payer_id", 11, "years", ["bill_id", "due_on"], { ...but("text", "member_id", "payer_id"), ...TAX }),
+  keep("bill-lines", "Lines of bills", ["dues"], "payer_id", 11, "years", ["bill_id", "due_on"], { ...but("text", "member_name", "member_id", "payer_id"), ...TAX }),
   keep("reminders", "Reminders", ["reminders"], "person_id", 11, "years", ["bill_id", "due_on"], { ...but("person_id"), ...TAX }),
   keep("payments", "Payments", ["payments"], "payer_id", 11, "years", ["paid_on"], { ...but("payment_ref", "payer_id"), ...TAX }),
   keep("refunds", "Money given back", ["refunds"], "payer_id", 11, "years", ["paid_on"], { ...but("payer_id"), ...TAX }),

@@ -11858,6 +11858,30 @@
             "nullable": true
           },
           {
+            "ref": "member_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "person_name",
+                "mode": "always"
+              },
+              "personal": false
+            }
+          },
+          {
             "ref": "rule_id",
             "type": "fk",
             "references": "fee_rules",
@@ -31717,6 +31741,7 @@
       "then": "empty",
       "empties": [
         "text",
+        "member_name",
         "member_id",
         "payer_id"
       ],
@@ -33293,6 +33318,7 @@
         "id",
         "bill_id",
         "member_id",
+        "member_name",
         "kind",
         "text",
         "amount"
@@ -33355,7 +33381,8 @@
         "last4",
         "signed_on",
         "how",
-        "state"
+        "state",
+        "lapses_on"
       ],
       "writable": [
         "typed_holder",

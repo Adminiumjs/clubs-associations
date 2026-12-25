@@ -63,3 +63,11 @@ describe("a run on the made-up club", () => {
     expect([(await murat.rows("fee_runs")).filter((r) => r["term"] === "2028").length, (await murat.rows("bills")).filter((b) => b["run_id"] === run["id"]).length]).toEqual([0, 0]);
   });
 });
+it("a mandate brought along keeps its own reference, and one typed where Adminium makes them is lost, as on a real server", () => {
+  const world = sampleWorld();
+  const boss = { id: "", name: "", roles: [] };
+  const payer = world.rows.get("mandates")![0]!["payer_id"];
+  const make = (more: Record<string, unknown>) => world.save(boss, "mandates", { payer_id: payer, typed_holder: "Selin Brandt", typed_iban: "DE89370400440532013000", typed_last4: "3000", signed_on: "2020-01-01", how: "paper", ...more });
+  expect(make({ old_reference: "SV-77" })["reference"]).toBe("SV-77");
+  expect(make({ made_reference: "M-MINE" })["reference"]).toMatch(/^M-(?!MINE$)/);
+});

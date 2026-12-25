@@ -462,7 +462,7 @@
   },
   "mo.letter.back": "Tilbage til kørslen",
   "mo.letter.of": "Brev til {who}",
-  "mo.letter.dear": "Hej {who},",
+  "mo.letter.dear": "Kære {who},",
   "mo.letter.debitTitle": "Regning {n}: {m}, hæves {d}",
   "mo.letter.transferTitle": "Regning {n}: {m}, betal senest {d}",
   "mo.letter.debit": "Vi hæver {m} den {d} på din konto, der ender på {last}. Du skal ikke gøre noget. Vores kreditor-id er {id}.",

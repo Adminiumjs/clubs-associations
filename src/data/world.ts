@@ -12,7 +12,7 @@ import { ISSUES } from "../manifest/issues.ts";
 import { ROLES } from "../manifest/roles.ts";
 import { TABLES } from "../manifest/tables.ts";
 import { yes, type Row } from "./rows.ts";
-import { fillsGap, takenOnce, workOut, type Rows } from "./worked.ts";
+import { fillsGap, takenOnce, workOut, type Rows, type Touched } from "./worked.ts";
 
 export type Action = "read" | "create" | "update" | "delete";
 /** The rows a save writes below its row, by their table's short name. */
@@ -80,6 +80,8 @@ const meets = (row: Row, w: Where): boolean => {
   const n = Number(v ?? Number.NaN);
   return (w.gte === undefined || n >= w.gte) && (w.lte === undefined || n <= w.lte) && (w.gt === undefined || n > w.gt) && (w.lt === undefined || n < w.lt);
 };
+/** How the rows stood when a save began: each list as it was, and each row as it was before it was first written. */
+interface Kept { lists: Map<string, { list: Row[]; was: Row[] }>; rows: Map<Row, Row> }
 const iso = (at: number): string => new Date(at).toISOString();
 
 export class World {
@@ -88,6 +90,8 @@ export class World {
   private offset: number;
   private ticked: number;
   private readonly keys = new Map<string, string>();
+  /** The saves that are under way: a row is noted in each before it is written. */
+  private readonly open: Kept[] = [];
   /** The rows each table had when it was last filled: an id is never given twice. */
   private readonly last = new Map<string, number>();
 
@@ -185,6 +189,12 @@ export class World {
     return (this.rows.get(ref) ?? []).filter((row) => this.reaches(who, ref, "read", row)).map((row) => (kept === null ? { ...row } : Object.fromEntries(Object.entries(row).filter(([k]) => k === "id" || kept.has(k)))));
   }
 
+  /** Whoever may not read a column may not ask by it either: a server refuses the whole question. */
+  asksBy(who: Who, ref: string, columns: readonly string[]): void {
+    const kept = this.limited(who, ref, "read", "readable");
+    if (kept !== null && columns.some((c) => c !== "id" && !kept.has(c))) refuse(403, "TABLE_FORBIDDEN", "Your role may not do this.", { table: ref, action: "read" });
+  }
+
   // ── a save ──
   save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
     if (clientKey !== undefined && !table(ref).columns.some((c) => c.rules?.["retryKey"] === true)) throw new Error("This table keeps no retry key.");
@@ -198,14 +208,14 @@ export class World {
   }
   /** What a save would write, and nothing kept of it. */
   dryRun(who: Who, ref: string, values: Row, children: Children = {}): { row: Row; children: Record<string, Row[]> } {
-    const kept = this.copy();
+    const kept = this.keep();
     try {
       const row = this.insert(who, ref, values, children);
-      this.settle();
       const below = Object.fromEntries(Object.keys(children).map((child) => [child, this.rows.get(child)!.filter((r) => alike(r[this.linkOf(child, ref)], row["id"])).map((r) => ({ ...r }))]));
       return { row: { ...row }, children: below };
     } finally {
       this.back(kept);
+      this.open.splice(this.open.indexOf(kept), 1);
     }
   }
   /** `seen` is what the screen showed of the row: moved on since, the change is refused. */
@@ -231,27 +241,43 @@ export class World {
     if (states?.lock?.when.includes(String(row[states.column])) === true) refuse(409, "RECORD_LOCKED", `This ${ref} row is ${String(row[states.column])}, so it cannot be deleted.`);
     if (TABLES.some((t) => t.columns.some((c) => c.references === ref && this.rows.get(t.ref)!.some((r) => alike(r[c.ref], id))))) refuse(409, "CONFLICT", "Other rows need this one.", { table: ref, id });
     this.rows.set(ref, this.rows.get(ref)!.filter((r) => r !== row));
-    this.settle();
+    this.settle({ ref, row, before: null });
   }
 
   /** All of a save, or none of it. */
-  private whole<T>(run: (kept: Rows) => T): T {
-    const kept = this.copy();
+  private whole<T>(run: (kept: Kept) => T): T {
+    const kept = this.keep();
     try {
       return run(kept);
     } catch (error) {
       this.back(kept);
       throw error;
+    } finally {
+      this.open.splice(this.open.indexOf(kept), 1);
     }
   }
-  private copy(): Rows {
-    return new Map([...this.rows].map(([ref, list]) => [ref, list.map((r) => ({ ...r }))]));
+  private keep(): Kept {
+    const kept: Kept = { lists: new Map([...this.rows].map(([ref, list]) => [ref, { list, was: [...list] }])), rows: new Map() };
+    this.open.push(kept);
+    return kept;
   }
-  private back(kept: Rows): void {
-    for (const [ref, list] of kept) this.rows.set(ref, list);
+  private readonly note = (row: Row): void => {
+    for (const { rows } of this.open) if (!rows.has(row)) rows.set(row, { ...row });
+  };
+  /** The very same lists and rows as before, so whoever walks one goes on with it. */
+  private back(kept: Kept): void {
+    for (const [ref, { list, was }] of kept.lists) {
+      list.splice(0, list.length, ...was);
+      this.rows.set(ref, list);
+    }
+    for (const [row, was] of kept.rows) {
+      for (const column of Object.keys(row)) if (!(column in was)) delete row[column];
+      Object.assign(row, was);
+    }
   }
-  private settle(): void {
-    workOut(TABLES, this.rows);
+  /** Everything worked out: from the rows that were written, or, not knowing which, from all of them. */
+  private settle(...written: Touched[]): void {
+    workOut(TABLES, this.rows, written.length === 0 ? undefined : written, this.note);
   }
   private find(ref: string, id: unknown): Row | undefined {
     return this.rows.get(ref)?.find((r) => String(r["id"]) === String(id));
@@ -294,7 +320,8 @@ const links = table(child).columns.filter((c) => c.references === parent);
     // Adminium makes a code for every new row, and what somebody typed there is lost: only a later change takes a typed one.
     for (const c of t.columns) if (c.rules?.["code"] !== undefined) row[c.ref] = null;
     this.givenOut(t, row, null);
-    this.settle();
+    this.settle({ ref, row, before: null });
+    const plain = { ...row };
     this.stamp(who, t, row, null);
     this.links(t, row, null, (c) => !typed(c));
     this.belowAllows(t, row, "create");
@@ -302,7 +329,7 @@ const links = table(child).columns.filter((c) => c.references === parent);
       const via = this.linkOf(child, ref);
       for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
     }
-    this.settle();
+    this.settle({ ref, row, before: plain });
     const states = statesOf(t);
     if (states !== undefined && !system) {
       const state = String(row[states.column]);
@@ -319,6 +346,7 @@ const links = table(child).columns.filter((c) => c.references === parent);
     const states = statesOf(t);
     const move = states === undefined ? null : this.move(who, t.ref, states, before, patch, from, timed);
     if (!timed) this.belowAllows(t, before, "change", patch);
+    this.note(row);
     Object.assign(row, patch, Object.fromEntries((move?.clears ?? []).map((c) => [c, null])));
     // Another row linked: what is copied from it is taken again, unless the save says it itself.
     for (const c of t.columns) {
@@ -326,9 +354,9 @@ const links = table(child).columns.filter((c) => c.references === parent);
       if (via !== undefined && (fillsGap(c) || takenOnce(c)) && !(c.ref in patch) && !empty(row[via]) && !alike(row[via], before[via])) row[c.ref] = undefined;
     }
     this.givenOut(t, row, before);
-    this.settle();
+    this.settle({ ref: t.ref, row, before });
     this.stamp(who, t, row, before);
-    this.settle();
+    this.settle({ ref: t.ref, row, before });
     if (!timed) this.guarded(who, t, before, row);
     // Moved under another row, which has its own say.
     if (!timed) this.belowAllows(t, row, "create", patch, before);
@@ -483,30 +511,24 @@ const links = table(child).columns.filter((c) => c.references === parent);
 
   // ── what happens by itself ──
   /** After a save: the lines of the book it makes, each from one row and only once. A line its own table refuses is not made, and the save stands. */
-  private after(kept: Rows): void {
-    this.settle();
-    for (const { when, where = [], make, link, values } of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; where?: Where[]; make: string; link: string; values: Record<string, { from: string }> }[])
+  private after(kept: Kept): void {
+    for (const { when, where = [], make, link, values } of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; where?: Where[]; make: string; link: string; values: Record<string, { from: string }> }[]) {
+      const there = new Set(kept.lists.get(when.table)!.was);
       for (const row of [...this.rows.get(when.table)!]) {
-        const was = kept.get(when.table)!.find((r) => r["id"] === row["id"]);
+        // A row nobody wrote has not moved.
+        const was = there.has(row) ? (kept.rows.get(row) ?? row) : undefined;
         const moved = when.to.some((v) => alike(v, row[when.column])) && (was === undefined || !alike(was[when.column], row[when.column]));
         if (moved && where.every((w) => meets(row, w)) && !this.rows.get(make)!.some((r) => alike(r[link], row["id"]))) this.tryTo(() => void this.insert(ADMINIUM, make, { ...Object.fromEntries(Object.entries(values).map(([c, v]) => [c, row[v.from]]).filter(([, v]) => !empty(v))), [link]: row["id"] }, {}, true));
       }
-    this.settle();
+    }
   }
   /** One row that cannot move holds nobody else up. */
   private tryTo(run: () => void): boolean {
-    const kept = this.copy();
     try {
-      run();
+      this.whole(run);
       return true;
     } catch (error) {
       if (!(error instanceof SessionPortError)) throw error;
-      // The rows stay the very same objects, so a list being walked is still the world's.
-      for (const [ref, list] of kept) {
-        const now = this.rows.get(ref)!;
-        now.length = list.length;
-        list.forEach((r, i) => (now[i] === undefined ? (now[i] = r) : Object.assign(now[i], r)));
-      }
       return false;
     }
   }
@@ -514,14 +536,15 @@ const links = table(child).columns.filter((c) => c.references === parent);
   tick(): void {
     this.ticked = this.now();
     this.fillWeeks();
-    const kept = this.copy();
-    for (const t of TABLES)
-      for (const { from, to, at } of statesOf(t)?.timed ?? [])
-        for (const row of [...this.rows.get(t.ref)!]) {
-          const when = row["state"] === from ? this.moment(at, row) : null;
-          if (when !== null && when <= this.now()) this.tryTo(() => this.change(ADMINIUM, t, row, { state: to }, undefined, true));
-        }
-    this.after(kept);
+    this.whole((kept) => {
+      for (const t of TABLES)
+        for (const { from, to, at } of statesOf(t)?.timed ?? [])
+          for (const row of [...this.rows.get(t.ref)!]) {
+            const when = row["state"] === from ? this.moment(at, row) : null;
+            if (when !== null && when <= this.now()) this.tryTo(() => this.change(ADMINIUM, t, row, { state: to }, undefined, true));
+          }
+      this.after(kept);
+    });
   }
   /** The dated rows of each weekly one, as many weeks ahead as the settings say. */
   private fillWeeks(): void {

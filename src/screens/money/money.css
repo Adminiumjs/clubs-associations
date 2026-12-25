@@ -86,3 +86,11 @@
 @media print {
   .jy:has(.mo-print) .page > .p-body > :not(.mo-print) { display: none; }
 }
+/* On a phone a line that is a link is as high as a finger. */
+@media (max-width: 899px) {
+  .jy :is(.mo-rows a.grow, .row > a:not(.btn)) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

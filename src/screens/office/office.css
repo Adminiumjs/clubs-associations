@@ -708,3 +708,19 @@
   align-items: center;
   justify-content: space-between;
 }
+/* ── the way of a run on Today: on a phone only the step it stands at is named, below all five ── */
+.jy .o-way {
+  display: none;
+}
+@media (max-width: 899px) {
+  .jy .way li > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .jy .o-way {
+    display: block;
+  }
+}

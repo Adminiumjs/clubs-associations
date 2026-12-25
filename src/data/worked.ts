@@ -70,7 +70,11 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
 interface Rollup { from: string; via: string; sum?: string; count?: true; where?: { column: string; eq: Cell }; balance?: { column: string; of: string; minus?: string[] } }
 
 /** The columns nobody types, in the order a table names them. */
-const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined || c.rules?.["band"] !== undefined);
+const WORKED = new WeakMap<Table, Column[]>();
+const workedOut = (table: Table): Column[] => {
+  if (!WORKED.has(table)) WORKED.set(table, table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined || c.rules?.["band"] !== undefined));
+  return WORKED.get(table)!;
+};
 
 /** A link to the row whose span a number of this one falls in: the one that begins last before it, if it does not end before. */
 interface Band { table: string; min: string; max: string; value: string; scope: { column: string; equals: string }[]; over: "empty" }
@@ -81,58 +85,115 @@ export const fillsGap = (c: Column): boolean => copyOf(c) !== undefined && copyO
 /** A copy taken when the link was set: what held at that moment, and never again. */
 export const takenOnce = (c: Column): boolean => copyOf(c)?.mode === "always" && copyOf(c)!.follow !== true;
 
-/** Fill every worked-out column of every row, until nothing moves. */
-export function workOut(tables: readonly Table[], rows: Rows): void {
-  const index = new Map([...rows].map(([ref, list]) => [ref, new Map(list.map((row) => [String(row["id"]), row]))]));
+/** Who reads a row of each table: those that copy from it through a link, those whose total it is in, and those that look for it by a number. */
+interface Readers { copies: { ref: string; via: string }[]; sums: { ref: string; via: string }[]; bands: Set<string> }
+const READERS = new WeakMap<readonly Table[], Map<string, Readers>>();
+function readersOf(tables: readonly Table[]): Map<string, Readers> {
+  const known = READERS.get(tables);
+  if (known !== undefined) return known;
+  const out = new Map(tables.map((t): [string, Readers] => [t.ref, { copies: [], sums: [], bands: new Set() }]));
+  for (const table of tables)
+    for (const c of workedOut(table)) {
+      const [copy, sum, band] = [copyOf(c), c.rules!["rollup"] as Rollup | undefined, c.rules!["band"] as Band | undefined];
+      const from = copy === undefined ? undefined : table.columns.find((x) => x.ref === copy.via)?.references;
+      if (from !== undefined && !out.get(from)!.copies.some((r) => r.ref === table.ref && r.via === copy!.via)) out.get(from)!.copies.push({ ref: table.ref, via: copy!.via });
+      if (sum !== undefined && !out.get(sum.from)!.sums.some((r) => r.ref === table.ref && r.via === sum.via)) out.get(sum.from)!.sums.push({ ref: table.ref, via: sum.via });
+      if (band !== undefined) out.get(band.table)!.bands.add(table.ref);
+    }
+  READERS.set(tables, out);
+  return out;
+}
+/** A row that was written, and how it stood before (null for a new one): the parents it had then are worked out again too. */
+export interface Touched { ref: string; row: Row; before: Row | null }
+
+/**
+ * Fill every worked-out column until nothing moves: every row once, or, where everything else stands already, the rows that
+ * were written; after that only those that read one that moved. `note` hears of a row before a value of it is written.
+ */
+export function workOut(tables: readonly Table[], rows: Rows, written?: readonly Touched[], note: (row: Row) => void = () => undefined): void {
+  const reading = readersOf(tables);
+  const indexed = new Map<string, Map<string, Row>>();
+  const index = { get: (ref: string) => {
+    if (!indexed.has(ref)) indexed.set(ref, new Map((rows.get(ref) ?? []).map((row) => [String(row["id"]), row])));
+    return indexed.get(ref);
+  } };
   const under = new Map<string, Map<string, Row[]>>();
   const childrenOf = (ref: string, via: string, key: string): readonly Row[] => {
     const at = `${ref}.${via}`;
     if (!under.has(at)) under.set(at, groupBy(rows.get(ref) ?? [], via));
     return under.get(at)!.get(key) ?? [];
   };
-  for (let pass = 0; pass < 14; pass += 1) {
-    let moved = false;
+  let next = new Map<string, Set<Row>>();
+  const again = (ref: string, row: Row | undefined): void => {
+    if (row === undefined) return;
+    if (!next.has(ref)) next.set(ref, new Set());
+    next.get(ref)!.add(row);
+  };
+  /** Everybody who reads this row; `were`: the parents it had. */
+  const tell = (ref: string, row: Row, were: readonly unknown[]): void => {
+    const { copies, sums, bands } = reading.get(ref)!;
+    again(ref, row);
+    for (const { ref: child, via } of copies) for (const one of childrenOf(child, via, String(row["id"]))) again(child, one);
+    sums.forEach(({ ref: parent, via }, i) => {
+      for (const id of new Set([were[i], row[via]])) if (id != null) again(parent, index.get(parent)?.get(String(id)));
+    });
+    for (const reader of bands) for (const one of rows.get(reader) ?? []) again(reader, one);
+  };
+  for (const { ref, row, before } of written ?? []) tell(ref, row, reading.get(ref)!.sums.map(({ via }) => before?.[via]));
+  for (let pass = 0; pass < 24; pass += 1) {
+    const now = next;
+    next = new Map();
+    const all = pass === 0 && written === undefined;
     for (const table of tables) {
+      const list = all ? (rows.get(table.ref) ?? []) : (now.get(table.ref) ?? []);
       const columns = workedOut(table);
       if (columns.length === 0) continue;
-      for (const row of rows.get(table.ref) ?? []) {
+      const { sums } = reading.get(table.ref)!;
+      for (const row of list) {
+        let moved = false;
+        const were = sums.map(({ via }) => row[via]);
         for (const column of columns) {
           const rules = column.rules!;
-          let next: unknown = row[column.ref] ?? null;
+          let v: unknown = row[column.ref] ?? null;
           if ((fillsGap(column) || takenOnce(column)) && row[column.ref] !== undefined) continue;
           if (rules["copy"] !== undefined) {
             const { via, from } = rules["copy"] as { via: string; from: string };
             const to = table.columns.find((c) => c.ref === via)?.references;
             const parent = row[via] == null || to === undefined ? undefined : index.get(to)?.get(String(row[via]));
-            if (parent !== undefined) next = parent[from] ?? null;
+            if (parent !== undefined) v = parent[from] ?? null;
           } else if (rules["rollup"] !== undefined) {
             const rule = rules["rollup"] as Rollup;
             const mine = childrenOf(rule.from, rule.via, String(row["id"])).filter((child) => rule.where === undefined || same(child[rule.where.column], rule.where.eq));
-            next = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
+            v = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
           } else if (rules["band"] !== undefined) {
             const band = rules["band"] as Band;
             const at = row[band.value];
             const beside = at == null ? [] : (rows.get(band.table) ?? []).filter((r) => band.scope.every((s) => row[s.equals] != null && String(r[s.column]) === String(row[s.equals])) && r[band.min] != null && Number(r[band.min]) <= Number(at));
             const last = beside.reduce<Row | null>((best, r) => (best === null || Number(r[band.min]) > Number(best[band.min]) ? r : best), null);
-            next = last === null || Number(last[band.max]) < Number(at) ? null : last["id"];
-          } else next = value(rules["formula"] as Expr, row);
+            v = last === null || Number(last[band.max]) < Number(at) ? null : last["id"];
+          } else v = value(rules["formula"] as Expr, row);
           const left = (rules["rollup"] as Rollup | undefined)?.balance;
           if (left !== undefined) {
-            const rest = near(Number(row[left.of] ?? 0) - Number(next) - (left.minus ?? []).reduce((sum, c) => sum + Number(row[c] ?? 0), 0));
-            if (row[left.column] !== rest) moved = true;
-            row[left.column] = rest;
+            const rest = near(Number(row[left.of] ?? 0) - Number(v) - (left.minus ?? []).reduce((sum, c) => sum + Number(row[c] ?? 0), 0));
+            if (row[left.column] !== rest) {
+              note(row);
+              row[left.column] = rest;
+              moved = true;
+            }
           }
-          if (row[column.ref] === undefined && next === null) row[column.ref] = null;
-          if ((row[column.ref] ?? null) !== next) {
-            row[column.ref] = next;
+          if (row[column.ref] === undefined && v === null) row[column.ref] = null;
+          if ((row[column.ref] ?? null) !== v) {
+            note(row);
+            row[column.ref] = v;
             moved = true;
             // A link that is itself a copy moves its row under another parent.
-            if (column.type === "fk") for (const at of [...under.keys()]) if (at === `${table.ref}.${column.ref}`) under.delete(at);
+            if (column.type === "fk") under.delete(`${table.ref}.${column.ref}`);
           }
         }
+        if (moved) tell(table.ref, row, were);
       }
     }
-    if (!moved) return;
+    if (next.size === 0) return;
   }
   throw new Error("the sample's worked-out columns never settle");
 }

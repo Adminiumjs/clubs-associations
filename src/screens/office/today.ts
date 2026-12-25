@@ -245,7 +245,9 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list, gap }: Pick
     if (r["state"] === "checked" && (!mine || num(r["second_look"]) === 0)) out.push({ key: `run-${id}`, at: String(r["created_at"]), since: since(String(r["created_at"])), title: t("office.today.secondLook", { title }), sub: t("office.today.secondLookSub", { n: num(r["payers"]) ?? 0, sum: f.money(num(r["total"]) ?? 0) }), act: look("run", id) });
   }
   if (treasurer) {
-    const by = groupBy(rows.ready, "due_on");
+    // A debit that came back waits for an answer, on its own line below: it goes into no file before the bill has a new day.
+    const waits = (b: Row) => rows.returned.some((l) => String(l["bill_id"]) === String(b["id"]) && day(l["due_on"])! >= day(b["due_on"])!);
+    const by = groupBy(rows.ready.filter((b) => !waits(b)), "due_on");
     for (const [due, bills] of by) {
       const run = rows.runs.find((r) => day(r["due_on"]) === due.slice(0, 10));
       if (run === undefined) continue;
@@ -279,9 +281,9 @@ export function nextDay(port: StaffPort, rows: TodayRows): { at: string; what: s
   return all.sort((a, b) => a.at.localeCompare(b.at))[0] ?? null;
 }
 /** Where the newest run stands on its way: checked, looked at, announced, in the bank's file, booked. */
-export function runWay(rows: Pick<TodayRows, "runs" | "files">): { run: Row; now: number } | null {
+export function runWay(rows: Pick<TodayRows, "runs" | "files">, on: string): { run: Row; now: number } | null {
   const run = [...rows.runs].sort((a, b) => Number(b["id"]) - Number(a["id"]))[0];
   if (run === undefined) return null;
   const files = rows.files.filter((x) => x["run_id"] === run["id"]);
-  return { run, now: run["state"] === "writing" ? 0 : run["state"] === "checked" ? 1 : files.some((x) => x["state"] === "sent") ? 4 : 3 };
+  return { run, now: run["state"] === "writing" ? 0 : run["state"] === "checked" ? 1 : files.some((x) => x["state"] === "sent") ? 4 : files.length === 0 && day(run["due_on"])! < on ? 5 : 3 };
 }

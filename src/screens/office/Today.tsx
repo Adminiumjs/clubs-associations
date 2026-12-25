@@ -1,6 +1,6 @@
 /** Today: what waits, the oldest first, each thing with its one step. Nothing is kept here: what is done is gone by itself. */
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Next, NextTo, Way } from "../../components/club.tsx";
+import { Next, NextTo, Way, type Step } from "../../components/club.tsx";
 import { useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Icon } from "../../components/ui.tsx";
@@ -33,7 +33,7 @@ export default function Today({ port }: ScreenProps) {
   const list = waiting(port, rows, words, f);
   const office = me.roles.includes("board") || me.roles.includes("secretary");
   const both = office && me.roles.includes("treasurer");
-  const way = me.roles.includes("treasurer") ? runWay(rows) : null;
+  const stands = me.roles.includes("treasurer") ? runWay(rows, on) : null;
   const passes = me.roles.includes("board") ? passing(rows.terms, rows.offices, rows.all, on) : [];
   const next = nextDay(port, rows);
   const empty = rows.all.members.length === 0;
@@ -55,15 +55,19 @@ export default function Today({ port }: ScreenProps) {
     if (go !== undefined) return red ? <NextTo slim icon={icon} href={hrefOf(go[0], go[1] ?? null)} onGo={() => goStaff(go[0], go[1] ?? null)}>{label}</NextTo> : <ToBtn wide icon={icon} view={go[0]} rest={go[1] ?? null}>{label}</ToBtn>;
     return red ? <Next slim icon={icon} busy={saving.busy} onPress={() => void does(item)}>{label}</Next> : <Btn wide icon={icon} disabled={saving.busy} onClick={() => void does(item)}>{label}</Btn>;
   };
+  const steps: Step[] = stands === null ? [] : [
+    { name: t("office.today.wayChecked") }, { name: t("office.today.waySecond") },
+    { name: t("run.announce"), ...(stands.run["announced_at"] == null ? {} : { under: f.day(String(stands.run["announced_at"])) }) },
+    { name: t("run.file"), under: t("office.today.until", { day: f.day(String(stands.run["file_until"])) }) }, { name: t("run.booked"), under: f.day(String(stands.run["due_on"])) },
+  ];
+  const way = stands === null ? null : { ...stands, steps, at: steps[Math.min(stands.now, steps.length - 1)]! };
   return (
     <Office title={title} say={list.length === 0 ? undefined : both ? t("office.today.both") : t("office.today.count", { n: list.length })}>
       {way === null ? null : (
         <div className="col" style={{ gap: 6 }}>
-          <Way label={str(way.run["title"]) ?? t("nav.run")} now={way.now} steps={[
-            { name: t("office.today.wayChecked") }, { name: t("office.today.waySecond") },
-            { name: t("run.announce"), ...(way.run["announced_at"] == null ? {} : { under: f.day(String(way.run["announced_at"])) }) },
-            { name: t("run.file"), under: t("office.today.until", { day: f.day(String(way.run["file_until"])) }) }, { name: t("run.booked"), under: f.day(String(way.run["due_on"])) },
-          ]} />
+          <Way label={str(way.run["title"]) ?? t("nav.run")} now={way.now} steps={way.steps} />
+          {/* A phone has no room for five names: only the one the run stands at is written out. */}
+          <p className="o-way" aria-hidden="true"><b>{way.at.name}</b> <span className="mut">{way.at.under}</span></p>
         </div>
       )}
       {passes.map((p) => <Handover key={String(p.term["id"])} port={port} of={p} />)}

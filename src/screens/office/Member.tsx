@@ -32,7 +32,7 @@ async function readMore(port: StaffPort, all: Register, member: Row): Promise<Mo
   const payer = payerOf(all, member, today(port));
   const [notices, consents, mine, over, slots, staff, bills, notes, terms, mails, proofs] = await Promise.all([
     read("notices", [["member_id", member["id"]]]), read("consents", [["person_id", id]]), read("guardian_links", [["person_id", id]]), read("guardian_links", [["guardian_id", id]]),
-    inGroups("training_slots"), inGroups("group_staff"), payer === null ? [] : read("bills", [["payer_id", payer]]), read("certificate_notes", [["person_id", id]]), read("office_terms", [["person_id", id]]), read("messages", [["person_id", id]]), read("proofs", [["member_id", member["id"]]]),
+    inGroups("training_slots"), inGroups("group_staff"), payer === null ? [] : read("bills", [["payer_id", payer]]), port.me().can("certificate_notes", "create") ? read("certificate_notes", [["person_id", id]]) : [], read("office_terms", [["person_id", id]]), read("messages", [["person_id", id]]), read("proofs", [["member_id", member["id"]]]),
   ]);
   return { notices, consents, ties: [...mine, ...over], slots, staff, bills, notes, terms, mails, proofs };
 }

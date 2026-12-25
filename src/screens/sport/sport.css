@@ -291,6 +291,9 @@
 }
 
 @media (max-width: 899px) {
+  .jy :is(.sp-name-btn, .sp-honours li a) {
+    min-height: 44px;
+  }
   .jy .sp-member > .row {
     flex: 1 1 100%;
     justify-content: flex-start;

@@ -168,7 +168,8 @@ body {
 .jy button {
   font-family: inherit;
 }
-.jy a {
+/* A link that a skin draws has the skin's colours. */
+.jy a:where(:not([class*="sk-"])) {
   color: var(--fg);
   font-weight: 600;
   text-decoration-thickness: 2px;

@@ -50,6 +50,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
   const rows = (table: string, query: RowsQuery = {}) =>
     later(() => {
       const [column = "id", way = "asc"] = (query.order ?? "id.asc").split(",")[0]!.split(".");
+      if (!table.includes("/")) world.asksBy(person, table, [...(query.where ?? []).map((w) => w.column), column]);
       const found = (table.includes("/") ? [] : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
       return query.limit === undefined ? found : found.slice(0, query.limit);
     });

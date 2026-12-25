@@ -17,6 +17,7 @@
     "test": "vitest run",
     "visual": "tsc -p tsconfig.e2e.json && playwright test -c e2e/visual/playwright.config.ts",
     "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots",
+    "e2e": "tsc -p tsconfig.e2e.json && ADMINIUM_REQUIRE_CONTRACT=1 vitest run -c vitest.e2e.ts --no-file-parallelism",
     "contract": "ADMINIUM_REQUIRE_CONTRACT=1 vitest run -c vitest.contract.ts",
     "manifest": "vite-node scripts/write-manifest.ts",
     "manifest:labels": "vite-node scripts/collect-labels.ts",

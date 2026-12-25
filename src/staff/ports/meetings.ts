@@ -181,7 +181,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
   ];
   let since = Date.now();
   for (const [i, one] of work.entries()) {
-    if (i > 0 && i % A_MINUTE === 0) {
+    if (port.source === "live" && i > 0 && i % A_MINUTE === 0) {
       await wait(Math.max(0, 60_000 - (Date.now() - since)));
       since = Date.now();
     }

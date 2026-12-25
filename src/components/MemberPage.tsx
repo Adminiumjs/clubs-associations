@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import type { MessageKey } from "../i18n/en.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { isOwnScreen } from "../skin/kit.tsx";
 import { useCustomer } from "../state/customer.ts";
 import { Empty, IconBtn } from "./ui.tsx";
 
@@ -22,7 +23,7 @@ export function MemberPage({ title, onBack, children }: { title: ReactNode; onBa
     landed = here;
   }, [view, rest]);
   return (
-    <main id="main" className="m-main" tabIndex={-1}>
+    <main id="main" className="m-main" tabIndex={-1} {...(isOwnScreen(view) ? { "data-kit-rules-main": "" } : {})}>
       <header className="m-head">
         {onBack === undefined ? null : <IconBtn icon="arrow-left" size={24} quiet label={t("common.back")} onClick={onBack} />}
         <h1 ref={head} tabIndex={-1}>{title}</h1>

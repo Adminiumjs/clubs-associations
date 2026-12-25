@@ -57,7 +57,8 @@ async function readRun(port: StaffPort, id: string): Promise<Read | null> {
   const early = ["writing", "checked"].includes(String(run["state"]));
   const [rows, dues, names, who, exceptions, files, mandates, lookers] = await Promise.all([
     port.rows("bills", { where: mine }), port.rows("dues", { where: mine }), readNames(port), namesOf(port), port.rows("fee_exceptions", { where: [{ column: "term", op: "eq", value: run["term"] }] }),
-    port.me().can("debit_files", "read") ? port.rows("debit_files", { where: mine }) : [], port.rows("mandates"),
+    // Of a bank file the board reads its day and its sum, not the run behind it: a file of that day is this run's.
+    port.me().can("debit_files", "update") ? port.rows("debit_files", { where: mine }) : port.me().can("debit_files", "read") ? port.rows("debit_files", { where: [{ column: "due_on", op: "eq", value: day(run["due_on"]) }] }) : [], port.rows("mandates"),
     idOf(run["asked_id"]) === null ? [] : port.rows("lookers", { where: [{ column: "id", op: "eq", value: run["asked_id"] }] }),
   ]);
   const bills = shownRows(rows, groupBy(dues, "bill_id"), names);
@@ -283,7 +284,7 @@ function happened({ run, who, files }: Read, t: ReturnType<typeof useI18n>["t"],
   const name = (id: unknown) => who.get(String(id)) ?? null;
   const events: Happened[] = [{ key: "saved", at: String(run["created_at"]), what: t("mo.past.saved", { n: num(run["payers"]) ?? 0 }), who: name(run["made_by"]) }];
   if (str(run["announced_at"]) !== null) events.push({ key: "told", at: String(run["announced_at"]), what: t("mo.past.told", { n: num(run["payers"]) ?? 0 }), who: name(run["announced_by"]) });
-  for (const x of files) events.push({ key: `file-${String(x["id"])}`, at: String(x["created_at"]), what: t("mo.past.file", { n: num(x["count"]) ?? 0, m: f.money(num(x["total"]) ?? 0) }) });
+  for (const x of files) if (str(x["created_at"]) !== null) events.push({ key: `file-${String(x["id"])}`, at: String(x["created_at"]), what: t("mo.past.file", { n: num(x["count"]) ?? 0, m: f.money(num(x["total"]) ?? 0) }) });
   return events.reverse();
 }
 /** The run goes back with a word about what is wrong: it stands on the run until it is given on again. */

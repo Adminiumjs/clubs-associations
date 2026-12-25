@@ -29,7 +29,7 @@ describe("who is behind", () => {
     const now = await whoIsBehind(murat, club);
     expect(names(now.remind)).toEqual(["Anke Weiss", "Irina Petrov", "Rita Olsen", "Sven Lüders"]);
     expect(names(now.board)).toEqual(["Kurt Behrens"]);
-    expect([now.payers, now.bills, now.open]).toEqual([5, 6, 650_50]);
+    expect([now.payers, now.bills, now.open]).toEqual([5, 6, 643_50]);
     expect(now.credits.map((c) => [c.payer["name"], c.sum])).toEqual([["Ulla Haas", 24_00]]);
     // The board sees the same people, with less about them.
     const board = await whoIsBehind(as(world, "petra"), club);

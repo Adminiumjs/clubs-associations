@@ -38,7 +38,7 @@ const ORDER = [
   "payments", "refunds", "reminder_rounds", "reminders", "donations", "receipts", "receipt_lines", "entries",
 ];
 /** Two rows that point at each other: the file names the one that is written first, and this column stays open in it. */
-const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "settings.logo", "dues.returned_line_id", "dues.reminder_id"];
+const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "settings.logo", "dues.reminder_id"];
 export function sampleRows(): Sample {
   const s = new Sample();
   for (const part of [clubRows, officeRows, moneyRows, moneyLinks, meetingsRows, bookRows, sportRows]) part(s);

@@ -210,7 +210,7 @@ describe("the bank's list", () => {
 describe("who is behind", () => {
   it("shows the text first, then sends one reminder each", async () => {
     const { page, world } = await at("march", "murat", "behind");
-    expect(textOf(page)).toContain("5 payers owe €650.50 from 6 bills.");
+    expect(textOf(page)).toContain("5 payers owe €643.50 from 6 bills.");
     expect(textOf(next(page)), "the list is older than three days").toContain("Read a new one");
     await press(control(page, "Remind 4 payers"));
     expect(textOf(page)).toContain("Perhaps you only forgot.");

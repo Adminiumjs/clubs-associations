@@ -50,10 +50,8 @@ export function moneyRows(s: Sample): void {
   const due = bills.filter((b) => debits.has(b.payerId));
   file(s, 1, DUE, "2027-02-08 20:40", due.filter((b) => b.payerId !== NADIA.name).map((b) => ({ name: b.payerId, cents: b.total })));
   file(s, 2, NADIA.due, "2027-02-16 20:05", due.filter((b) => b.payerId === NADIA.name).map((b) => ({ name: b.payerId, cents: b.total })));
-  for (const one of BACK) {
-    s.change(debitOf(one.name), { state: "returned", reason: one.reason, returned_on: "2027-02-18", bank_charge: euros(RETURN) });
-    s.add("dues", { bill_id: link(billOf(one.name)), kind: "returned", text: ["Charge of the bank: debit returned", "Gebühr der Bank: Lastschrift zurück"], amount: euros(RETURN), created_at: "2027-02-18 20:15" }, `charge:${one.name}`);
-  }
+  // The club did not ask these two for the bank's charge: on the bill before the debit, as a sample has to write it, it would stand in the debit.
+  for (const one of BACK) s.change(debitOf(one.name), { state: "returned", reason: one.reason, returned_on: "2027-02-18", bank_charge: euros(RETURN) });
   list(s, new Map(bills.map((b) => [b.payerId, b.total])));
 }
 
@@ -126,7 +124,6 @@ export function moneyLinks(s: Sample): void {
     s.add("reminders", { round_id: link(`round:${which}`), bill_id: link("bill:Kurt Behrens 2026"), level, open_then: euros(open), created_at: `${day} 20:00` }, `reminder:${which}`);
     s.change(`charge:${which}`, { reminder_id: link(`reminder:${which}`) });
   });
-  for (const one of BACK) s.change(`charge:${one.name}`, { returned_line_id: link(debitOf(one.name)) });
 }
 function file(s: Sample, no: number, due: string, made: string, lines: readonly { name: string; cents: number }[]): void {
   const label = `file:${String(no)}`;

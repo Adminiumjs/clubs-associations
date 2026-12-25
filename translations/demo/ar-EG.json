@@ -1,1 +1,21 @@
-{}
+{
+  "demo.note": "نادٍ رياضي خيالي. لا يُرسل من هنا شيء ولا يُحفظ شيء.",
+  "demo.persona.member": "عضو",
+  "demo.persona.member.who": "أم لطفلين تدفع اشتراكات الأسرة",
+  "demo.persona.treasurer": "أمانة الصندوق",
+  "demo.persona.treasurer.who": "⁨Murat Aydin⁩: الاشتراكات ودفتر الحسابات",
+  "demo.persona.secretary": "السكرتارية",
+  "demo.persona.secretary.who": "⁨Lena Hoffmann⁩: الأعضاء والاجتماعات",
+  "demo.persona.trainer": "المدرب",
+  "demo.persona.trainer.who": "⁨Tobias Renk⁩: مجموعة واحدة، بلا عناوين",
+  "demo.screen.home": "صفحة الأسرة",
+  "demo.screen.today": "اليوم",
+  "demo.screen.runs": "دورة الاشتراكات",
+  "demo.screen.members": "الأعضاء",
+  "demo.screen.training": "التدريب",
+  "demo.owe.title": "عرض المستحق على الأسرة",
+  "demo.run.title": "إعلان اشتراكات السنة",
+  "demo.join.title": "قبول عضو جديد",
+  "demo.marks.title": "تسجيل من حضر",
+  "demo.again": "البدء من جديد"
+}

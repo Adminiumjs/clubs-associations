@@ -189,7 +189,7 @@
   },
   "gm.unknownSay": "Counted as old enough to vote: {names}",
   "gm.items": {
-    "one": "One item",
+    "one": "{word} item",
     "other": "{word} items"
   },
   "gm.addItem": "Add an item",

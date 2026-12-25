@@ -107,6 +107,9 @@
 .dm-bar .dm-name > span {
   font-weight: 400;
   font-size: 13px;
+  line-height: 1.15;
+  /* A role is as long as the language needs: two lines, and nothing cut off. */
+  white-space: normal;
 }
 
 /* ── the story ── */

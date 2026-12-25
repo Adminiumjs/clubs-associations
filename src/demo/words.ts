@@ -21,13 +21,15 @@ export const demoWord = (locale: string, key: DemoWord, values: Record<string, s
 const CLUB = new Map(Object.entries(en).flatMap(([key, text]) => (key.startsWith("club.") ? [[text, key as DemoWord] as const] : [])));
 export const isClubWord = (text: string): boolean => CLUB.has(text);
 const COMMA: Record<string, string> = { "ar-EG": "، ", "zh-CN": "，", "zh-TW": "，" };
+const COLON: Record<string, string> = { "fr-FR": "\u00a0: ", "zh-CN": "：", "zh-TW": "：" };
+const aside = (locale: string, text: string): string => (locale.startsWith("zh") ? `（${text}）` : ` (${text})`);
 /** One word, a line of a bill ("Member: Zofia (Family)"), or two words with a comma ("Hall, January to March"); null for what has no word. */
 function inWords(locale: string, text: string): string | null {
   const one = CLUB.get(text);
   if (one !== undefined) return demoWord(locale, one);
   const [, head, rest] = /^([^:]+): (.+)$/.exec(text) ?? [];
   const about = head === undefined ? undefined : CLUB.get(head);
-  if (about !== undefined) return `${demoWord(locale, about)}: ${rest!.replace(/ \((\w+)\)$/, (all, inside: string) => (CLUB.has(inside) ? ` (${demoWord(locale, CLUB.get(inside)!)})` : all))}`;
+  if (about !== undefined) return `${demoWord(locale, about)}${COLON[locale] ?? ": "}${rest!.replace(/ \((\w+)\)$/, (all, inside: string) => (CLUB.has(inside) ? aside(locale, demoWord(locale, CLUB.get(inside)!)) : all))}`;
   const parts = text.split(", ").map((part) => CLUB.get(part));
   return parts.length > 1 && parts.every((p) => p !== undefined) ? parts.map((p) => demoWord(locale, p)).join(COMMA[locale] ?? ", ") : null;
 }

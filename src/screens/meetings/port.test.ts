@@ -132,7 +132,8 @@ describe("the agenda", () => {
     const [motion] = await motionsOf(lena, rules, String(meeting["id"]));
     const item = await takeMotion(lena, rules, motion!);
     expect(await motionsOf(lena, rules, String(meeting["id"]))).toMatchObject([{ state: "on_agenda", agenda_item_id: item["id"] }]);
-    expect(await code(takeMotion(as(world, "petra"), rules, motion!))).toBe("ROW_CHANGED");
+    // The other one had it open too: one item, not two.
+    expect((await takeMotion(as(world, "petra"), rules, motion!))["id"]).toBe(item["id"]);
     await dropItem(lena, rules, String(meeting["id"]), String((await agendaOf(lena, String(meeting["id"]))).at(-1)!["id"]));
     await dropItem(lena, rules, String(meeting["id"]), String(item["id"]));
     expect(await motionsOf(lena, rules, String(meeting["id"]))).toMatchObject([{ state: "new", agenda_item_id: null }]);

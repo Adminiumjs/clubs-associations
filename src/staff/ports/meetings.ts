@@ -100,9 +100,13 @@ export const missingIn = (items: readonly Row[]): Row[] => items.filter((i) => i
 
 // ── motions ──
 export const motionsOf = (port: StaffPort, rules: Rules, meeting: string): Promise<Row[]> => (rules.full ? port.rows("motions", { where: [is("meeting_id", meeting)] }) : Promise.resolve([]));
-export async function takeMotion(port: StaffPort, rules: Rules, motion: Row, kind = "decision", late = false): Promise<Row> {
-  const item = await saveItem(port, rules, String(motion["meeting_id"]), null, { title: motion["title"], text: motion["text"], kind, late });
-  await port.update("motions", String(motion["id"]), { state: "on_agenda", agenda_item_id: item["id"] }, undefined, { state: motion["state"] });
+/** Onto the agenda, in the words it is given there. The motion names its item, so it is seen what became of it. */
+export async function takeMotion(port: StaffPort, rules: Rules, motion: Row, typed: Row = { title: motion["title"], text: motion["text"], kind: "decision" }): Promise<Row> {
+  // Asked again first: somebody else may have put it there while this one was typing.
+  const now = await port.row("motions", String(motion["id"]));
+  if (idOf(now?.["agenda_item_id"]) !== null) return (await port.row("agenda_items", String(now!["agenda_item_id"])))!;
+  const item = await saveItem(port, rules, String(motion["meeting_id"]), null, typed);
+  await port.update("motions", String(motion["id"]), { state: "on_agenda", agenda_item_id: item["id"] });
   return item;
 }
 
@@ -176,10 +180,16 @@ export function lettersOf(list: readonly Row[], people: ReadonlyMap<string, Row>
 /** The letters are in the post box: the day stands in the list from now on. */
 export async function posted(port: StaffPort, rules: Rules, letters: readonly Letter[], day: string): Promise<void> {
   const rows = letters.flatMap((l) => l.rows);
-  const only = rows.filter((r) => r["invited_how"] === "post").map((r) => String(r["id"]));
-  const beside = rows.filter((r) => r["invited_how"] === "both").map((r) => String(r["id"]));
-  if (only.length > 0) await port.updateMany("meeting_people", only, rules.full ? { invited_on: day, posted_on: day } : { invited_on: day });
-  if (beside.length > 0) await port.updateMany("meeting_people", beside, { posted_on: day });
+  const ids = (list: readonly Row[]) => list.map((r) => String(r["id"]));
+  // Whoever was called before, and is only told of another place now, was called on the day that stands there.
+  const [first, more] = [rows.filter((r) => str(r["invited_on"]) === null), rows.filter((r) => str(r["invited_on"]) !== null)];
+  if (first.length > 0) await port.updateMany("meeting_people", ids(first), rules.full ? { invited_on: day, posted_on: day } : { invited_on: day });
+  if (more.length > 0 && rules.full) await port.updateMany("meeting_people", ids(more), { posted_on: day });
+}
+/** The letters that went out say something else now: they are printed once more. */
+async function lettersAgain(port: StaffPort, rules: Rules, list: readonly Row[], calledAgain: boolean): Promise<void> {
+  const post = list.filter(byPost).map((r) => String(r["id"]));
+  if (post.length > 0) await port.updateMany("meeting_people", post, rules.full ? { posted_on: null, ...(calledAgain ? { invited_on: null } : {}) } : { invited_on: null });
 }
 export type MailState = "waiting" | "sent" | "failed";
 export interface Proof { state: MailState; at: string | null }
@@ -198,21 +208,31 @@ export const toldId = (r: Row): string => idOf(r["told_id"]) ?? String(r["person
 /** Mails that did not go: these members get a letter instead. */
 export const letterInstead = (port: StaffPort, rows: readonly Row[]): Promise<void> => port.updateMany("meeting_people", rows.map((r) => String(r["id"])), { invited_how: "post", invited_on: null });
 
-/** Another day, time or place. Whoever was told is told again: by mail at once, by letter once more, and the time runs from now. */
+const peopleOf = (port: StaffPort, meeting: string): Promise<Row[]> => port.rows("meeting_people", { where: [is("meeting_id", meeting)] });
+/** Another day, time or place. Whoever was told is told again: by mail at once, by letter once more. A new day is a new call: its time runs from now. */
 export async function move(port: StaffPort, rules: Rules, meeting: Row, patch: Row): Promise<Row> {
   const id = String(meeting["id"]);
+  const newDay = patch["starts_at"] !== undefined && dayIn(String(patch["starts_at"]), port.zone()) !== dayOf(port, meeting);
+  let last: Row = {};
   if (meeting["state"] === "invited") {
-    const list = await port.rows("meeting_people", { where: [is("meeting_id", id)] });
+    const list = await peopleOf(port, id);
     const on = today(port);
-    const post = list.filter(byPost).map((r) => String(r["id"]));
-    const mail = list.filter((r) => r["invited_how"] === "mail" && String(r["invited_on"]).slice(0, 10) !== on).map((r) => String(r["id"]));
+    if (newDay) {
+      const plan = planOf(await everybody(port, rules), rules, dayIn(String(patch["starts_at"]), port.zone()), on);
+      if (plan.move !== null) throw new NotYet("late");
+      last = { invite_by: plan.last.last };
+    }
     // The letters first: were the second save lost, they would only be printed once more.
-    if (post.length > 0) await port.updateMany("meeting_people", post, rules.full ? { posted_on: null } : { invited_on: null });
+    await lettersAgain(port, rules, list, newDay);
+    const mail = newDay ? list.filter((r) => (r["invited_how"] === "mail" || r["invited_how"] === "both") && String(r["invited_on"] ?? "").slice(0, 10) !== on).map((r) => String(r["id"])) : [];
     if (mail.length > 0) await port.updateMany("meeting_people", mail, { invited_on: on });
   }
-  return port.update("meetings", id, patch, undefined, { state: meeting["state"], starts_at: meeting["starts_at"] });
+  return port.update("meetings", id, fit(rules.full, "meetings", { ...patch, ...last }), undefined, { state: meeting["state"], starts_at: meeting["starts_at"] });
 }
-export const callOff = (port: StaffPort, meeting: Row, why: string): Promise<Row> => port.update("meetings", String(meeting["id"]), { state: "called_off", why }, undefined, { state: meeting["state"] });
+export async function callOff(port: StaffPort, meeting: Row, why: string): Promise<Row> {
+  if (meeting["state"] === "invited") await lettersAgain(port, await rulesOf(port), await peopleOf(port, String(meeting["id"])), false);
+  return port.update("meetings", String(meeting["id"]), { state: "called_off", why }, undefined, { state: meeting["state"] });
+}
 
 // ── the list on the day ──
 export interface Changed { row: Row | null; member: Row; patch: Row; what: "joined" | "left" | "gained" | "lost"; why: string | null }

@@ -18,14 +18,15 @@ const needsIn = (r: Row): Needs => (r["needs"] === "two_thirds" || r["needs"] ==
 /** Whose vote was in the room at any time of the evening, whether they stayed or not. */
 export const cameIn = (list: readonly Row[]): Row[] => list.filter((r) => yes(r["has_vote"]) && (yes(r["votes_here"]) || str(r["left_at"]) !== null));
 
-export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<string, Row>, before: readonly Row[]): string {
+export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<string, Row>, before: readonly Row[], several = false): string {
   const { t } = w;
   const c = countIn(r);
   const cast = castOf(c, yes(r["abstentions"]));
   const needs = needsIn(r);
   const passed = isPassed(needs, c, yes(r["abstentions"]));
   const who = idOf(r["elected_id"]) === null ? null : str(people.get(idOf(r["elected_id"])!)?.["name"]);
-  const parts = [t("gm.p.numbers", { yes: c.yes, no: c.no, abstained: c.abstained })];
+  // Several on one ballot: a vote for another one is no "no".
+  const parts = [several && who !== null ? t("gm.p.numbersFor", { name: who, yes: c.yes, cast, abstained: c.abstained }) : t("gm.p.numbers", { yes: c.yes, no: c.no, abstained: c.abstained })];
   if (needs !== "simple") parts.push(t(`gm.p.share.${needs}`, { cast, n: neededOf(needs, cast) }));
   if (who === null) parts.push(t(item["kind"] === "statutes" ? (passed ? "gm.p.statutes" : "gm.p.statutesNot") : passed ? "gm.p.passed" : "gm.p.notPassed"));
   else if (!passed) parts.push(t("gm.p.notElected", { name: who }));
@@ -35,7 +36,7 @@ export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<st
   }
   if (yes(r["secret"])) parts.push(t("gm.p.secret"));
   // Every correction stands in the minutes, with what was read out first.
-  for (const was of before) { const b = countIn(was); parts.push(t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
+  for (const was of before) { const b = countIn(was); parts.push(several ? t("gm.p.beforeFor", { yes: b.yes }) : t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
   if (before.length > 0 && str(r["correct_why"]) !== null) parts.push(t("gm.p.why", { why: str(r["correct_why"])! }));
   return parts.join(" ");
 }
@@ -91,7 +92,7 @@ export function write(w: Writing, e: Evening, draft: string | null, who: { leade
       if (question !== null && question !== asked && idOf(r["elected_id"]) === null) blocks.push({ kind: "text", text: question });
       asked = question;
       const office = (num(r["round"]) ?? 1) > 1 ? `${t("gm.v.ballot", { n: num(r["round"]) ?? 1 })} ` : "";
-      blocks.push({ kind: "text", text: office + resultLine(w, item, r, people, traceOf(e.results, r)) });
+      blocks.push({ kind: "text", text: office + resultLine(w, item, r, people, traceOf(e.results, r), results.filter((x) => (num(x["round"]) ?? 1) === (num(r["round"]) ?? 1) && idOf(x["elected_id"]) !== null).length > 1) });
     }
     const won = results.find((r) => idOf(r["elected_id"]) !== null && yes(r["accepted"]));
     const until = str(item["until_on"])?.slice(0, 10);

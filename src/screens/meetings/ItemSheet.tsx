@@ -62,7 +62,7 @@ export function ItemSheet({ port, rules, meeting, item, motion = null, offices, 
           <TextArea label={t("gm.i.old")} value={old} rows={3} onChange={(e) => setOld(e.target.value)} />
           <TextArea label={t("gm.i.new")} hint={t("gm.i.newHint")} value={now} rows={3} onChange={(e) => setNow(e.target.value)} />
         </>
-      ) : <TextArea label={t(kind === "election" ? "gm.i.who" : "gm.i.text")} hint={t(kind === "election" ? "gm.i.whoHint" : "gm.i.textHint")} value={text} rows={3} onChange={(e) => setText(e.target.value)} />}
+      ) : <TextArea label={t(kind === "election" ? "gm.i.who" : "gm.i.text")} {...(late && kind !== "election" ? {} : { hint: t(kind === "election" ? "gm.i.whoHint" : "gm.i.textHint") })} value={text} rows={3} onChange={(e) => setText(e.target.value)} />}
       {kind === "report" || kind === "election" || !rules.full ? null : <TextField label={t("gm.i.question")} hint={t("gm.i.questionHint")} maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)} />}
       {kind === "report" || !rules.full ? null : <Choose label={t("gm.i.needs")} value={wants} onPick={setNeeds} list={NEEDS.map((value) => ({ value, label: t(`gm.i.needs.${value}`) }))} />}
       {kind === "statutes" ? <Rule>{t("gm.i.statutesRule")}</Rule> : null}

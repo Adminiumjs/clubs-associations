@@ -109,7 +109,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
     : !read.mails && plan.mails > 0 ? (settings ? <NextTo href={hrefOf("settings", "mails")} onGo={() => goStaff("settings", "mails")} line={t("gm.act.noMail")}>{t("gm.act.toMails")}</NextTo> : undefined)
     : <Next busy={saving.busy} line={rich("gm.act.by", { day, days: rules.call.days })} onPress={go}>{t("gm.act.invite", { n: all })}</Next>;
   const minutes = Math.ceil(all / 240);
-  const under = open > 0 || items.length === 0 || missing.length > 0 || plan.move !== null || !may ? null : (
+  const under = open > 0 || (!read.mails && plan.mails > 0) || items.length === 0 || missing.length > 0 || plan.move !== null || !may ? null : (
     <>
       {plan.last.mail !== null && plan.last.post !== null && plan.last.mail !== plan.last.post ? <p>{rich("gm.act.twoDays", { post: <b><Day>{f.day(plan.last.post)}</Day></b>, mail: <b><Day>{f.day(plan.last.mail)}</Day></b> })}</p> : null}
       <p>{t(plan.mails > 0 ? "gm.act.locked" : "gm.act.lockedPost")}</p>
@@ -119,7 +119,7 @@ function Planned({ port, read, plan }: { port: StaffPort; read: Read; plan: Plan
   return (
     <MeetingPage title={t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{may ? <Btn wide icon="pencil" disabled={saving.busy} onClick={() => setMoving(true)}>{t("gm.change")}</Btn> : null}</>} next={act} more={under}>
       <Head name={str(meeting["title"])} no={all} hollow note={t("gm.nobodyYet")}>
-        {open > 0 ? t("gm.head.open", { n: all }) : rich("gm.head.plan", { n: all, mails: t("gm.head.mails", { n: plan.mails }), letters: t("gm.head.letters", { n: plan.letters }), votes: t("gm.head.votes", { n: plan.votes }) })}
+        {open > 0 ? t("gm.head.open", { n: all }) : rich("gm.head.plan", { n: all, ways: list([...(plan.mails > 0 ? [t("gm.head.mails", { n: plan.mails })] : []), ...(plan.letters > 0 ? [t(plan.mails > 0 ? "gm.head.letters" : "gm.head.getLetters", { n: plan.letters })] : [])]), votes: t("gm.head.votes", { n: plan.votes }) })}
       </Head>
       <Trouble saving={saving}>{saving.error instanceof Refusal ? t(`gm.refused.${saving.error.why}`) : undefined}</Trouble>
       {read.list.length > 0 && !saving.busy ? <Say tone="warn" icon="hourglass">{t("gm.half", { done: read.list.length, of: all })}</Say> : null}
@@ -196,7 +196,7 @@ function Called({ port, read }: { port: StaffPort; read: Read }) {
     <MeetingPage title={t("nav.meeting")} onBack={() => goStaff("meetings")} side={<><MeetingFacts port={port} meeting={meeting} />{invited ? null : <p><StateChip of="meetings" state={state} /></p>}</>}
       next={act} more={more}>
       <Head name={str(meeting["title"])} no={list.length} icon="mail-check" note={t("gm.kept")}>
-        {rich("gm.head.called", { n: list.length, day: firsts[0] === undefined ? t("gm.toPrint") : <Day>{f.day(firsts[0])}</Day>, mails: mail, letters: letters.length > 0 && invited ? t("gm.head.getLetters", { n: post.length }) : t("gm.head.gotLetters", { n: post.length }) })}
+        {rich("gm.head.called", { n: list.length, day: firsts[0] === undefined ? t("gm.toPrint") : <Day>{f.day(firsts[0])}</Day>, ways: join([...(mail > 0 ? [t("gm.head.gotMails", { n: mail })] : []), ...(post.length > 0 ? [t(letters.length > 0 && invited ? "gm.head.getLetters" : "gm.head.gotLetters", { n: post.length })] : [])]) })}
       </Head>
       <Trouble saving={saving} />
       {off ? <Say tone="danger" icon="ban" title={t("gm.offTitle")}>{str(meeting["why"])}</Say> : null}

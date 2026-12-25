@@ -204,7 +204,7 @@ describe("the evening", () => {
     expect(page.querySelectorAll(".gm-cands li")).toHaveLength(4);
     await count(page, 7, 4, 0, 1);
     await press(nextIn(page));
-    expect(textOf(page)).toMatch(/Elected.*7.*of 11 said yes/);
+    expect(textOf(page)).toMatch(/Elected.*7.*of 11 votes/);
     await press(control(page, "Accepts"));
     expect(textOf(page)).toMatch(/Nils Roth accepts\./);
   });

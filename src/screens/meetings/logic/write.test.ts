@@ -43,6 +43,10 @@ const evening = (more: Partial<Evening> = {}, vote: Row = {}): Evening => ({
 const signers = { leader: "1", writer: "2" };
 const said = (e: Evening, draft: string | null = null) => write(w, e, draft, signers, inForce, traceOf);
 
+it("names the votes of each, where several stood: a vote for another is no no", () => {
+  expect(resultLine(w, { kind: "election" }, count(25, 30, 4, { elected_id: 7 }), people, [count(26, 29, 4)], true)).toBe("p.numbersFor Nils Roth 25 55 4 p.notElected Nils Roth p.beforeFor 26");
+});
+
 describe("the sheet", () => {
   it("counts who was in the room at any time, by the vote and not by the head", () => {
     expect(cameIn(list)).toHaveLength(4);

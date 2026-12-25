@@ -131,7 +131,7 @@ export function Door({ port, desk, state, evening, id, top, early }: DayProps & 
             <Say tone="info" icon="log-out" act={<Btn onClick={() => { desk.press(comes(seats, left, "hall", now())); setGone(null); }}>{t("gm.d.isBack")}</Btn>}>{rich("gm.d.leftSay", { name: <b>{left.name}</b>, time: <Day>{f.time(gone!.at)}</Day>, n: here })}</Say>
           )}
           {looking ? (
-            <Sect title={t("gm.d.found", { n: found.length })}><ul className="gm-seats rule">{found.slice(0, 8).map((s) => row(s, found.length === 1))}</ul>{found.length === 0 ? <p className="mut" style={{ paddingTop: 12 }} role="status">{t("gm.d.nobody")}</p> : found.length > 8 ? <p className="mut" style={{ paddingTop: 10 }}>{t("gm.andMore", { n: found.length - 8 })}</p> : null}</Sect>
+            <Sect title={found.length === 0 ? t("gm.d.foundNone") : t("gm.d.found", { n: found.length })}><ul className="gm-seats rule">{found.slice(0, 8).map((s) => row(s, found.length === 1))}</ul>{found.length === 0 ? <p className="mut" style={{ paddingTop: 12 }} role="status">{t("gm.d.nobody")}</p> : found.length > 8 ? <p className="mut" style={{ paddingTop: 10 }}>{t("gm.andMore", { n: found.length - 8 })}</p> : null}</Sect>
           ) : there.length > 0 ? (
             <Sect title={t(all ? "gm.d.allHere" : "gm.d.last")} right={there.length > 5 ? <Btn kind="quiet" onClick={() => setAll(!all)}>{t(all ? "gm.d.fewer" : "gm.showAll", { n: there.length })}</Btn> : undefined}><ul className="gm-seats rule">{(all ? there : there.slice(0, 5)).map((s) => row(s, false))}</ul></Sect>
           ) : null}

@@ -28,15 +28,18 @@ export const needsIn = (r: Row): Needs => (r["needs"] === "two_thirds" || r["nee
 export const castIn = (r: Row): number => castOf(countIn(r), yes(r["abstentions"]));
 /** Worked out here from the three numbers, as Adminium works it out from the same: the page does not wait for it. */
 export const passedIn = (r: Row): boolean => isPassed(needsIn(r), countIn(r), yes(r["abstentions"]));
+const nameIn = (people: ReadonlyMap<string, Row>, r: Row): string => str(people.get(idOf(r["elected_id"]) ?? "")?.["name"]) ?? "–";
 export const roundOf = (r: Row): number => num(r["round"]) ?? 1;
 export const resultsOf = (results: readonly Row[], item: Row): Row[] => inForce(results).filter((r) => String(r["agenda_item_id"]) === String(item["id"])).sort((a, b) => roundOf(a) - roundOf(b) || (num(b["yes"]) ?? 0) - (num(a["yes"]) ?? 0));
+/** Several stood on one ballot: the votes against one of them are votes for the others, and nobody said no. */
+export const rivals = (r: Row, results: readonly Row[]): boolean => idOf(r["elected_id"]) !== null && results.some((x) => x !== r && idOf(x["elected_id"]) !== null && String(x["elected_id"]) !== String(r["elected_id"]) && String(x["agenda_item_id"]) === String(r["agenda_item_id"]) && roundOf(x) === roundOf(r));
 /** What an item came to, for the list beside it. */
 export function shortOf(t: T, item: Row, results: readonly Row[], heard: boolean): string | null {
   const own = resultsOf(results, item);
   if (own.length === 0) return !isVote(item) && heard ? t("gm.v.heard") : null;
   const last = own.filter((r) => roundOf(r) === roundOf(own.at(-1)!));
   const best = last[0]!;
-  return t("gm.v.short", { yes: num(best["yes"]) ?? 0, cast: castIn(best) });
+  return t(last.length > 1 ? "gm.v.shortOf" : "gm.v.short", { yes: num(best["yes"]) ?? 0, cast: castIn(best) });
 }
 
 export function Hall({ port, desk, state, evening, id, item, top }: DayProps & { item: Row; top: ReactNode }) {
@@ -101,7 +104,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
       {adding ? <ItemSheet port={port} rules={rules} meeting={id} item={null} offices={[]} late onClose={() => setAdding(false)} /> : null}
       {motion === null ? null : <ItemSheet port={port} rules={rules} meeting={id} item={null} motion={motion} offices={[]} late onClose={() => setMotion(null)} />}
       {ending ? <EndSheet evening={evening} onClose={() => setEnding(false)} onEnd={async () => { if (!(await desk.settled())) throw new TypeError("offline"); await close(port, rules, meeting); changed(); goStaff("minutes", id); }} /> : null}
-      {fix === null ? null : <Correct port={port} rules={rules} item={item} result={fix} onClose={() => setFix(null)} />}
+      {fix === null ? null : <Correct port={port} rules={rules} item={item} result={fix} rival={rivals(fix, own) ? nameIn(people, fix) : null} onClose={() => setFix(null)} />}
     </>
   );
   if (voting) return <Ballot port={port} desk={desk} evening={evening} item={item} offices={offices.status === "ready" ? offices.value : []} here={here} round={last + 1} before={own} head={head} side={side} more={more} top={top} extra={extra} onBack={back} onDone={() => { setAgain(false); void desk.refresh(); changed(); }} />;
@@ -126,7 +129,8 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
   const main = won ?? best;
   const c = countIn(main);
   const cast = castIn(main);
-  const nameOf = (r: Row) => str(people.get(idOf(r["elected_id"]) ?? "")?.["name"]) ?? "–";
+  const several = shown.length > 1;
+  const nameOf = (r: Row) => nameIn(people, r);
   const old = shown.flatMap((r) => traceOf(results, r).map((was) => ({ was, r })));
   return (
     <MeetingPage title={t("gm.itemNo", { n: String(at) })} onBack={back} top={top} side={side} next={election && won === undefined ? <Next line={t("gm.v.nobody")} onPress={() => setAgain(true)}>{t("gm.v.runoff")}</Next> : onward} more={<>{shown.length === 1 && !(election && won === undefined) ? <Btn wide onClick={() => setFix(main)}>{t("gm.v.correct")}</Btn> : null}{more}</>}>
@@ -136,20 +140,20 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
         {head}
         <div className="gm-count big">
           <Shirt name={t(won !== undefined ? (election ? "gm.v.elected" : "gm.v.passed") : election ? "gm.v.notElected" : "gm.v.notPassed")} no={String(c.yes)} size={270} hollow={won === undefined} />
-          <span className="of">{t("gm.v.ofYes", { n: cast })}</span>
+          <span className="of">{t(several ? "gm.v.ofVotes" : "gm.v.ofYes", { n: cast })}</span>
         </div>
-        <p className="gm-line">{election ? <b><bdi>{nameOf(main)}</bdi>. </b> : null}{t(`gm.v.share.${needsIn(main)}`, { n: neededOf(needsIn(main), cast) })} {t("gm.v.others", { no: c.no, abstained: c.abstained })} {t(yes(main["abstentions"]) ? "gm.v.absCount" : "gm.v.absNot")}</p>
+        <p className="gm-line">{election ? <b><bdi>{nameOf(main)}</bdi>. </b> : null}{t(`gm.v.share.${needsIn(main)}`, { n: neededOf(needsIn(main), cast) })} {t(several ? "gm.v.onlyAbs" : "gm.v.others", { no: c.no, abstained: c.abstained })} {t(yes(main["abstentions"]) ? "gm.v.absCount" : "gm.v.absNot")}</p>
       </div>
       <div className="rule" style={{ paddingTop: 16 }}>
-        {shown.length > 1 ? (
+        {several ? (
           <ul className="rows">{shown.map((r) => <li key={String(r["id"])} className="row wrap"><b className="grow"><bdi>{nameOf(r)}</bdi></b><span>{t("gm.v.votes", { n: num(r["yes"]) ?? 0 })}</span><Btn kind="quiet" aria-label={t("gm.v.correctOf", { name: nameOf(r) })} onClick={() => setFix(r)}>{t("gm.v.correct")}</Btn></li>)}</ul>
         ) : <p className="gm-asked"><bdi>{str(main["question"])}</bdi></p>}
         {item["kind"] === "statutes" ? <><Quotes item={item} />{won === undefined ? null : <p className="mut">{t("gm.v.register")}</p>}</> : null}
         {yes(main["secret"]) ? <p className="mut">{t("gm.v.wasSecret")}</p> : null}
-        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : ` ${str(r["correct_why"])!}`}</li>; })}</ul>}
+        {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), yes: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : ` ${str(r["correct_why"])!}`}</li>; })}</ul>}
       </div>
       {election && won !== undefined ? <Accepts row={won} name={nameOf(won)} busy={saving.busy} onSay={(v) => accept(won, v)} /> : null}
-      {own.some((r) => roundOf(r) < last) ? <Sect small title={t("gm.v.earlier")}><ul className="rows rule">{own.filter((r) => roundOf(r) < last).map((r) => <li key={String(r["id"])} className="row wrap"><span className="grow"><bdi>{str(r["question"])}</bdi></span><b>{lineOf(t, countIn(r))}</b></li>)}</ul></Sect> : null}
+      {own.some((r) => roundOf(r) < last) ? <Sect small title={t("gm.v.earlier")}><ul className="rows rule">{own.filter((r) => roundOf(r) < last).map((r) => <li key={String(r["id"])} className="row wrap"><span className="grow"><bdi>{str(r["question"])}</bdi></span><b>{rivals(r, own) ? t("gm.v.votes", { n: countIn(r).yes }) : lineOf(t, countIn(r))}</b></li>)}</ul></Sect> : null}
       {election && won === undefined ? null : <p><Btn kind="quiet" icon="rotate-ccw" onClick={() => setAgain(true)}>{t("gm.v.again")}</Btn></p>}
       <p className="mut">{t("gm.v.written", { time: f.time(String(main["created_at"] ?? new Date(port.now()).toISOString())) })}</p>
     </MeetingPage>
@@ -176,7 +180,7 @@ function EndSheet({ evening, onEnd, onClose }: { evening: DayProps["evening"]; o
   );
 }
 /** The wrong number stays readable under the right one, with the reason. */
-export function Correct({ port, rules, item, result, onClose }: { port: DayProps["port"]; rules: DayProps["evening"]["rules"]; item: Row; result: Row; onClose: () => void }) {
+export function Correct({ port, rules, item, result, rival, onClose }: { port: DayProps["port"]; rules: DayProps["evening"]["rules"]; item: Row; result: Row; /** Whose votes these are, where others stood too. */ rival: string | null; onClose: () => void }) {
   const { t } = useI18n();
   const saving = useSaving();
   const was = countIn(result);
@@ -196,8 +200,8 @@ export function Correct({ port, rules, item, result, onClose }: { port: DayProps
   return (
     <Ask title={t("gm.v.correct")} go={t("gm.v.correctGo")} saving={saving} off={fault !== null || same || (rules.full && why.trim() === "")} onGo={go} onClose={onClose}>
       {saving.error instanceof TooMany ? <Say tone="danger" icon="circle-x">{t("gm.v.over", { all: (typed.yes ?? 0) + (typed.no ?? 0) + (typed.abstained ?? 0), n: saving.error.here })}</Say> : saving.error instanceof Already ? <Say tone="warn" icon="users-round">{t("gm.v.already", { count: lineOf(t, countIn(saving.error.row)) })}</Say> : null}
-      <p>{t("gm.v.correctSay", { yes: was.yes, no: was.no, abstained: was.abstained })}</p>
-      <div className="gm-digits">{(["yes", "no", "abstained"] as const).map((k) => <DigitField key={k} label={t(`gm.v.${k}`)} value={v[k]} onChange={(x) => setV((old) => ({ ...old, [k]: x }))} />)}</div>
+      <p>{rival === null ? t("gm.v.correctSay", { yes: was.yes, no: was.no, abstained: was.abstained }) : t("gm.v.correctSayOf", { name: rival, yes: was.yes })}</p>
+      <div className="gm-digits">{(["yes", "no", "abstained"] as const).map((k) => <DigitField key={k} label={rival === null || k === "abstained" ? t(`gm.v.${k}`) : k === "yes" ? rival : t("gm.v.notFor")} value={v[k]} onChange={(x) => setV((old) => ({ ...old, [k]: x }))} />)}</div>
       {fault === "over" ? <p className="bad">{t("gm.v.over", { all: typed.yes! + typed.no! + typed.abstained!, n: here ?? 0 })}</p> : fault === null ? <p>{t(isPassed(needsIn(result), typed as Count, yes(result["abstentions"])) ? "gm.v.isPassed" : "gm.v.isNot")}</p> : null}
       {rules.full ? <TextArea label={t("gm.v.correctWhy")} maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} /> : null}
       <Rule>{t("gm.v.correctRule")}</Rule>

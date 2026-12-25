@@ -101,8 +101,8 @@
     "other": "people are members. How many of them have a vote, your statutes say."
   },
   "gm.head.plan": {
-    "one": "person is to be invited: {mails}, {letters}. {votes}",
-    "other": "people are to be invited: {mails}, {letters}. {votes}"
+    "one": "person is to be invited: {ways}. {votes}",
+    "other": "people are to be invited: {ways}. {votes}"
   },
   "gm.head.mails": {
     "one": "one gets a mail",
@@ -117,14 +117,15 @@
     "other": "{n} of them have a vote."
   },
   "gm.head.called": {
-    "one": "person was invited on {day}: {mails} by mail, {letters}.",
-    "other": "people were invited on {day}: {mails} by mail, {letters}."
+    "one": "person was invited on {day}: {ways}.",
+    "other": "people were invited on {day}: {ways}."
   },
   "gm.head.getLetters": {
     "one": "one gets a letter",
     "other": "{n} get a letter"
   },
   "gm.head.gotLetters": "{n} by letter",
+  "gm.head.gotMails": "{n} by mail",
   "gm.act.questions": "Nobody can be invited before that",
   "gm.act.left": {
     "one": "1 question left",
@@ -334,6 +335,7 @@
     "one": "One person found",
     "other": "{n} people found"
   },
+  "gm.d.foundNone": "Nobody found",
   "gm.d.nobody": "Nobody on the list by that name. Look at the members first.",
   "gm.d.last": "Came last",
   "gm.d.allHere": "Who is here",
@@ -485,6 +487,12 @@
     "one": "One vote",
     "other": "{n} votes"
   },
+  "gm.v.ofVotes": "of {n} votes",
+  "gm.v.shortOf": "{yes} of {cast}",
+  "gm.v.onlyAbs": "{abstained} abstained.",
+  "gm.v.notFor": "For others, or nobody",
+  "gm.v.correctSayOf": "Written down were {yes} votes for {name}. They stay readable below the right count.",
+  "gm.v.beforeOf": "{name}, before: {yes} votes.",
   "gm.v.hasMore": "*{name}* has more than half. *{n}* of *{cast}* are needed.",
   "gm.v.needRunoff": "Nobody has more than half: *{n}* of *{cast}* are needed. These stand again: {names}",
   "gm.v.nameAccepts": "{name} accepts",
@@ -555,6 +563,8 @@
   "gm.p.numbers": "Yes {yes}, no {no}, abstained {abstained}.",
   "gm.p.share.two_thirds": "Two thirds of {cast} are {n}.",
   "gm.p.share.three_quarters": "Three quarters of {cast} are {n}.",
+  "gm.p.numbersFor": "{name}: {yes} of {cast} votes, {abstained} abstained.",
+  "gm.p.beforeFor": "Corrected; first written down were {yes} votes.",
   "gm.p.passed": "Passed.",
   "gm.p.notPassed": "Not passed.",
   "gm.p.statutes": "The change is passed.",

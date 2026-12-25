@@ -14,6 +14,7 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `keeping` | What the night deletes, and what it leaves alone |
 | `large` | A year's fees for two thousand members. Only with `CONTRACT_LARGE=1` |
 | `large-meeting` | Two thousand four hundred members invited to one meeting, with a stop in the middle. Only with `CONTRACT_LARGE=1` |
+| `mails` | Every mail the app can send, sent once by Adminium about real rows, with no word of it left open |
 | `office`, `money`, `meetings`, `book`, `sport`, `member`, `import` | One a part of the app, with its screens |
 
 | Variable | |

@@ -2845,6 +2845,30 @@
               "en-US": "Told from"
             },
             "nullable": true
+          },
+          {
+            "ref": "of_age_on",
+            "type": "date",
+            "label": {
+              "en-US": "Of age on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "warn_on",
+                    "days": 30
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "warn_on"
+                  ]
+                }
+              },
+              "personal": false
+            }
           }
         ],
         "unique": [
@@ -24401,7 +24425,7 @@
       "locales": {
         "en-US": {
           "subject": "Your own page at {{appName}}",
-          "preheader": "From {{guardian.person_id.born_on}} you speak for yourself.",
+          "preheader": "From {{guardian.of_age_on}} you speak for yourself.",
           "blocks": [
             {
               "block": "email.heading",
@@ -24415,7 +24439,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "From {{guardian.person_id.born_on}} your parents no longer see your page. If you have no address of your own on file yet, please tell the office."
+                  "From {{guardian.of_age_on}} your parents no longer see your page. If you have no address of your own on file yet, please tell the office."
                 ]
               }
             },
@@ -24477,7 +24501,7 @@
                   },
                   {
                     "label": "Mandate",
-                    "amount": "{{bill.mandate_id.reference|}}"
+                    "amount": "{{bill.mandate.reference|}}"
                   }
                 ]
               }
@@ -25323,7 +25347,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "No training: {{training.group_id.name}}, {{training.starts_at.date}}, {{training.starts_at.time}}",
+          "subject": "No training: {{training.group.name}}, {{training.starts_at.date}}, {{training.starts_at.time}}",
           "preheader": "The training is called off.",
           "blocks": [
             {
@@ -25338,7 +25362,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The training of {{training.group_id.name}} on {{training.starts_at.date}}, {{training.starts_at.time}} is called off."
+                  "The training of {{training.group.name}} on {{training.starts_at.date}}, {{training.starts_at.time}} is called off."
                 ]
               }
             },
@@ -25349,7 +25373,7 @@
                 "lines": [
                   {
                     "label": "Group",
-                    "amount": "{{training.group_id.name}}"
+                    "amount": "{{training.group.name}}"
                   },
                   {
                     "label": "When",
@@ -25719,7 +25743,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "A term of office ends: {{term.office_id.name}}",
+          "subject": "A term of office ends: {{term.office.name}}",
           "preheader": "On {{term.to_on}}.",
           "blocks": [
             {
@@ -25734,7 +25758,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{term.office_id.name}}: the term ends on {{term.to_on}}. Under \"Today\" you find the list for handing over."
+                  "{{term.office.name}}: the term ends on {{term.to_on}}. Under \"Today\" you find the list for handing over."
                 ]
               }
             },
@@ -25745,7 +25769,7 @@
                 "lines": [
                   {
                     "label": "Office",
-                    "amount": "{{term.office_id.name}}"
+                    "amount": "{{term.office.name}}"
                   },
                   {
                     "label": "Until",
@@ -25976,7 +26000,7 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: no training of {{training.group_id.name}} on {{training.starts_at.date}}, {{training.starts_at.time}}. {{training.why|}}"
+          "body": "{{appName}}: no training of {{training.group.name}} on {{training.starts_at.date}}, {{training.starts_at.time}}. {{training.why|}}"
         }
       }
     }

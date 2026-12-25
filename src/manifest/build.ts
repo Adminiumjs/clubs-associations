@@ -14,6 +14,7 @@ import { OUTBOX } from "./outbox.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { MODULES } from "./parts.ts";
 import { PAYMENTS } from "./payments.ts";
+import { unfilled } from "./placeholders.ts";
 import { POINTS } from "./points.ts";
 import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
@@ -82,9 +83,13 @@ export function buildManifest(): Record<string, unknown> {
   };
 }
 
+type Mails = Parameters<typeof unfilled>[0]["templates"][number][];
 /** The manifest as it is checked in: every label in the languages that are written; one still open is left out, and Adminium shows English. */
 export function manifestText(): string {
-  const text = `${JSON.stringify(buildManifest(), null, 2)}\n`;
+  const manifest = buildManifest();
+  const text = `${JSON.stringify(manifest, null, 2)}\n`;
+  const dead = unfilled({ tables: TABLES, outbox: OUTBOX, templates: [...(manifest["emailTemplates"] as Mails), ...(manifest["textTemplates"] as Mails)] });
+  if (dead.length > 0) throw new Error(`these mails would never be sent:\n  ${dead.join("\n  ")}`);
   const missing = unwritten();
   if (missing.length > 0) throw new Error(`these labels are not in translations/manifest:\n  ${missing.join("\n  ")}`);
   return text;

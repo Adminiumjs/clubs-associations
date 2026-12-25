@@ -76,10 +76,10 @@ export const LAYOUTS: Record<string, Layout> = {
   struck_back: { marks: {} },
   struck_child: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]] },
   proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
-  turn_18: { marks: { "{DAY}": "{{guardian.person_id.born_on}}" }, link: page("", "myPage") },
+  turn_18: { marks: { "{DAY}": "{{guardian.of_age_on}}" }, link: page("", "myPage") },
   notice: {
     marks: OF_BILL,
-    facts: [["amount", "{AMOUNT}"], ["collected", "{DAY}"], ["creditor", "{{practice.creditor_id|}}"], ["mandate", "{{bill.mandate_id.reference|}}"]],
+    facts: [["amount", "{AMOUNT}"], ["collected", "{DAY}"], ["creditor", "{{practice.creditor_id|}}"], ["mandate", "{{bill.mandate.reference|}}"]],
     more: (w) => [LINES, total(w)],
     link: page("owe", "open"),
   },
@@ -99,7 +99,7 @@ export const LAYOUTS: Record<string, Layout> = {
   // Another day is a new call, so it says everything again.
   meeting_changed: { marks: OF_MEETING, facts: MEETING_FACTS, more: (w) => [children(w), AGENDA, JOIN], must: ["agenda"], link: page("meeting", "open") },
   meeting_off: { marks: OF_MEETING, facts: [["meeting", "{MEETING}"], ["when", "{WHEN}"]], more: (w) => [children(w), text("why", "{{meeting.why}}", "meeting.why")] },
-  training_cancelled: { marks: { "{GROUP}": "{{training.group_id.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
+  training_cancelled: { marks: { "{GROUP}": "{{training.group.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
   helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
   hours_half: { marks: { "{MINUTES}": "{{member.hours_open|0}}" }, facts: [["minutes", "{MINUTES}"]], link: page("hours", "open") },
   gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },
@@ -107,7 +107,7 @@ export const LAYOUTS: Record<string, Layout> = {
   office_new: { marks: { "{N}": "{{application.number_seq}}" }, facts: [["application", "{N}"]] },
   office_leaving: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   office_returned: { marks: { "{FILE}": "{{file.message_id}}" }, facts: [["file", "{FILE}"]] },
-  office_term_ends: { marks: { "{OFFICE}": "{{term.office_id.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
+  office_term_ends: { marks: { "{OFFICE}": "{{term.office.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },
   run_look: { marks: { ...OF_RUN, "{PAYERS}": "{{run.payers}}", "{SUM}": "{{run.total.money}}" }, facts: [["run", "{RUN}"], ["bills", "{PAYERS}"], ["amount", "{SUM}"], ["collected", "{DAY}"]] },
   // What is wrong may name a member: it stands on the page of the run, and the mail says so.
   run_back: { marks: OF_RUN, facts: [["run", "{RUN}"]] },

@@ -3,7 +3,7 @@
  * membership are people too. Letters go to `email`, which a family may share; `sign_in_email` opens the member's page and is
  * one person's alone, so it is unique and only the office changes it.
  */
-import { at, bool, choice, createdAt, date, decided, fk, followed, id, int, opt, personal, staffUser, stampNow, table, text, who, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, createdAt, date, daysAfter, decided, fk, followed, id, int, opt, personal, staffUser, stampNow, table, text, who, type Column, type Table } from "../columns.ts";
 
 const NAME = { ...opt, rules: { personal: false } };
 export const GENDERS = { female: "Female", male: "Male", diverse: "Diverse", no_answer: "No answer" };
@@ -93,6 +93,8 @@ export const GUARDIAN_LINKS: Table = table(
     at("of_age_asked_at", "Asked on coming of age", opt),
     // Thirty days before the birthday: the mail that says what changes.
     date("warn_on", "Told from", opt),
+    // Named in that mail: no mail carries a birthday of the person's own row.
+    date("of_age_on", "Of age on", { ...opt, rules: { ...daysAfter("warn_on", 30), personal: false } }),
   ],
   { unique: [["guardian_id", "person_id"]] },
 );

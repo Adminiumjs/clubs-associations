@@ -75,9 +75,10 @@ export async function readBook(port: StaffPort, which: string | null = null): Pr
     list("donations", within("day"), gifts), list("donations", within("returned_on"), gifts),
   ]);
   const sources: Sources = { payments, files, returned, refunds, events, gifts: given === null ? null : [...byId([...given, ...(sentBack ?? [])]).values()] };
-  const entries = rows.map(entryOf);
   const want = expected(sources, from, to);
-  const missing = await notElsewhere(port, without(want, entries));
+  const { missing, found } = await notElsewhere(port, without(want, rows.map(entryOf)));
+  // Adminium may have written a line between the two reads: it belongs to the picture that names nothing missing.
+  const entries = [...rows, ...found.filter((r) => idOf(r["year_id"]) === id(year["id"]) && !rows.some((x) => x["id"] === r["id"]))].map(entryOf);
   const balances = await livingOpenings(port, year, years, accounts, kept);
   const openings = openingsOf(balances, id(year["id"]));
   const main = accounts.find((a) => id(a["id"]) === idOf(settings["main_account_id"])) ?? accounts.find((a) => a["kind"] === "bank") ?? null;
@@ -102,13 +103,17 @@ async function livingOpenings(port: StaffPort, year: Row, years: readonly Row[],
   return [...kept.filter((b) => idOf(b["year_id"]) !== to || !sums.some((c) => c.account === idOf(b["account_id"]))), ...sums.map((c) => ({ ...mine(c.account), opening: fromCents(c.cents) }))];
 }
 /** A line may stand in another year than its day says: what is really missing is in none. */
-async function notElsewhere(port: StaffPort, list: readonly Missing[]): Promise<Missing[]> {
-  const out: Missing[] = [];
+async function notElsewhere(port: StaffPort, list: readonly Missing[]): Promise<{ missing: Missing[]; found: Row[] }> {
+  const missing: Missing[] = [];
+  const found: Row[] = [];
   for (const link of LINKS) {
     const mine = list.filter((m) => m.link === link);
-    if (mine.length > 0) out.push(...without(mine, (await byIds(port, "entries", link, mine.map((m) => m.id))).map(entryOf)));
+    if (mine.length === 0) continue;
+    const there = await byIds(port, "entries", link, mine.map((m) => m.id));
+    missing.push(...without(mine, there.map(entryOf)));
+    found.push(...there);
   }
-  return out.sort((a, b) => a.day.localeCompare(b.day));
+  return { missing: missing.sort((a, b) => a.day.localeCompare(b.day)), found };
 }
 /** The bank account beside the bank's own list, up to a day; null where there is no list, or this person may not read it. */
 export function beside(book: Book, until = "9999"): Beside | null {

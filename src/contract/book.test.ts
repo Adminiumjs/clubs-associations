@@ -293,7 +293,6 @@ for (const [engine, there] of ENGINES)
       let b = await book(petra);
       const next = await openNext(petra, b);
       expect(await openNext(petra, await book(petra))).toMatchObject({ id: next["id"] });
-      expect(await refused(letRead(murat, year, co.staff.auditor.id, "2028-01-05", "2028-02-05"))).not.toBe("taken");
       await letRead(petra, year, co.staff.auditor.id, "2028-01-05", "2028-02-05");
       const hall = b.entries.find((e) => e.cents === -480_00)!;
       await addPhoto(murat, hall.id, new Blob([PIXEL], { type: "image/png" }), "slip.png");

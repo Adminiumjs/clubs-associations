@@ -45,6 +45,18 @@ describe("the book of the evening", () => {
     expect([holds(b), b.entries.filter((e) => !e.sorted).length, b.missing, b.unlike, b.unseen]).toEqual([[30_325_95, 214_30, 96_00], 9, [], [], false]);
     expect(beside(b)).toMatchObject({ from: "2027-01-09", to: "2027-02-24", difference: 0, onlyBank: [], onlyBook: [] });
   });
+  it("has a line that Adminium writes while the book is read", async () => {
+    // The first look at the entries comes a moment too early for the line of the bank file.
+    let first = true;
+    const late: StaffPort = { ...murat, rows: async (table, query) => {
+      const got = await murat.rows(table, query);
+      if (table !== "entries" || !first) return got;
+      first = false;
+      return got.filter((r) => r["file_id"] == null);
+    } };
+    const [b, whole] = [await book(late), await book()];
+    expect([b.entries.length, b.missing, holds(b), beside(b)!.difference]).toEqual([whole.entries.length, [], holds(whole), 0]);
+  });
   it("is closed for last year, and agrees with its statements", async () => {
     for (const [name, sums] of [["2025", [2712_40, 192_30, 0]], ["2026", [8412_60, 214_30, 0]]] as const) {
       const b = await book(murat, await yearNamed(name));

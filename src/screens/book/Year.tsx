@@ -146,7 +146,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
   const than = sheet.resultBefore === 0 && before.length === 0 ? null : t(sheet.result > sheet.resultBefore ? "yr.more" : sheet.result < sheet.resultBefore ? "yr.less" : "yr.same");
   return (
     <MoneyPage title={t("yr.of", { year: name })} actions={<StateChip of="years" state={state} />} side={<>{ticks}{readers}</>} {...(act === undefined ? {} : { act })} {...(pager === null ? {} : { top: pager })}>
-      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
+      <Head name={t("yr.of", { year: name })} no={m(sheet.result)} size={sized(m(sheet.result), 124)}>{t(sheet.result < 0 ? "yr.minus" : sheet.result === 0 ? "yr.even" : "yr.plus")}{than === null ? null : <>, {than}</>}</Head>
       <Failed saving={saving} />
       {hasOpenings && !starting ? null : <Openings port={port} book={book} busy={saving.busy} write={write} {...(starting ? { onClose: () => setStarting(false) } : {})} />}
       <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} /><p className="sm mut" style={{ paddingTop: 10 }}>{t("yr.noAdvice")}</p></Sect>

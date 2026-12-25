@@ -120,8 +120,9 @@
     "one": "There is no such day. Left out.",
     "other": "These birthdays are no days in the calendar. Left out."
   },
-  "import.f.twice": {
-    "one": "The same person is on line {who} too.",
+  "import.f.twice": "The same person is on line {who} too.",
+  "import.f.twiceMany": {
+    "one": "{n} person is on the list twice.",
     "other": "{n} people are on the list twice."
   },
   "import.f.maybe_here": {
@@ -145,7 +146,11 @@
     "other": "These are no mail addresses. They are left out."
   },
   "import.f.mail_shared": {
-    "one": "One mail address for {k} people. {who} signs in with it; the others are listed.",
+    "one": "One mail address for {n} person. {who} signs in with it.",
+    "other": "One mail address for {n} people. {who} signs in with it; the others are listed."
+  },
+  "import.f.mail_sharedMany": {
+    "one": "{n} mail address is shared. The payer signs in with it; the others are listed.",
     "other": "{n} mail addresses are shared. In each household the payer signs in with it; the others are listed."
   },
   "import.f.mail_taken": {
@@ -189,9 +194,10 @@
     "other": "These households have several payers."
   },
   "import.f.split_home": {
-    "one": "{who} families share this name, at different addresses.",
-    "other": "Families share these names, at different addresses."
+    "one": "{n} family has this name.",
+    "other": "{n} families share this name, at different addresses."
   },
+  "import.f.split_homeMany": "Families share these names, at different addresses.",
   "import.f.bad_fee": {
     "one": "This should be a sum.",
     "other": "These should be sums."
@@ -216,10 +222,8 @@
     "one": "No debits can be made from an account in this country. They pay by transfer.",
     "other": "No debits can be made from accounts in these countries. They pay by transfer."
   },
-  "import.f.two_accounts": {
-    "one": "Two accounts for one payer. The one ending in {who} is used.",
-    "other": "Payers with two accounts. The payer's own is used."
-  },
+  "import.f.two_accounts": "Two accounts for one payer. The one ending in {who} is used.",
+  "import.f.two_accountsMany": "Payers with two accounts. The payer's own is used.",
   "import.f.mandate_old": {
     "one": "Last used on this day. A mandate ends after three years without use, so they pay by transfer until they sign a new one.",
     "other": "These mandates were not used for three years and have ended. They pay by transfer until they sign new ones."

@@ -99,7 +99,10 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
     if (cell === null) return label === null || kind === "no_name" ? "—" : t("import.cell.empty", { f: label });
     return label === null || kind === "bad_born" || kind === "mail_taken" ? <bdi>{cell}</bdi> : t("import.cell.is", { f: label, c: cell });
   };
-  const params = { n: cases.length, k: first.lines.length, who: first.who ?? "", v: fault.value, d: DAY.test(first.cell) ? f.dayYear(first.cell) : first.cell };
+  // One case of these names somebody, or counts something of its own.
+  const named = ["twice", "mail_shared", "split_home", "two_accounts"].includes(kind);
+  const sentence = (named && !one ? `import.f.${kind}Many` : `import.f.${kind}`) as MessageKey;
+  const params = { n: !one ? cases.length : kind === "mail_shared" ? first.lines.length : kind === "split_home" ? Number(first.who) : 1, who: first.who ?? "", v: fault.value, d: DAY.test(first.cell) ? f.dayYear(first.cell) : first.cell };
   const settled = fault.settled && !again;
   // Told, not asked: a red sentence is for what is wrong, not for what is so.
   const calm = ["mail_shared", "mail_taken", "new_department", "new_kind", "split_home", "free", "credit"].includes(kind);
@@ -109,7 +112,7 @@ function OneFault({ fault, list, club }: { fault: Fault; list: List; club: Club 
       <b className="who">{one ? <bdi>{first.name === "" ? t("import.noName") : first.name}</bdi> : t("import.rows", { n: cases.length })}</b>
       <div className="what">
         {one || fault.value !== "" ? <span className="cell">{fault.value === "" || fault.value === "?" ? shown(first) : <bdi>{fault.value}</bdi>}</span> : null}
-        <b className={classes("said", !calm && !settled && "bad")}>{t(`import.f.${kind}`, params)}</b>
+        <b className={classes("said", !calm && !settled && "bad")}>{t(sentence, params)}</b>
         {one ? null : <Btn kind="quiet" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{t(open ? "import.check.hide" : "import.check.show", { n: cases.length })}</Btn>}
       </div>
       <div className="do">

@@ -59,7 +59,7 @@ export const OFFICE_MAILS: Kind[] = [
   on("file_last", "Office: last days for the bank file"),
 ];
 export const MAIL_KINDS: Kind[] = [...MEMBER_MAILS, ...MONEY_MAILS, ...CLUB_MAILS, ...OFFICE_MAILS];
-export const TEXT_KINDS: Kind[] = [off("training_cancelled_text", "Text: training called off", "sport")];
+export const TEXT_KINDS: Kind[] = [off("training_cancelled_text", "Text message: training called off", "sport")];
 export const ALL_KINDS: Kind[] = [...MAIL_KINDS, ...TEXT_KINDS];
 /** The ones a club turns on and off, one box each in its settings. */
 export const SWITCHED: Kind[] = ALL_KINDS.filter((kind) => kind.always !== true);

@@ -75,7 +75,7 @@ export const ATTENDANCE: Table = table(
     // Theirs: a mark on somebody else's place in the group is refused.
     fk("group_member_id", "group_members", "Member of the group", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     fk("guardian_id", "people", "Said by the parent", true),
-    choice("mark", "Mark", { here: "Here", away: "Away", excused: "Can't come" }, { tones: { here: "pos", away: "neutral", excused: "info" } }),
+    choice("mark", "Attendance", { here: "Here", away: "Away", excused: "Can't come" }, { tones: { here: "pos", away: "neutral", excused: "info" } }),
     choice("said_by", "Said by", { member: "The member", trainer: "The trainer" }, { default: "trainer" }),
   ],
   { module: SPORT, unique: [["training_id", "group_member_id"]], belongs: [{ via: "training_id" }] },
@@ -121,7 +121,7 @@ export const DUTY_PEOPLE: Table = table(
     fk("person_id", "people", "Person"),
     fk("member_id", "members", "Member", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     // Their name goes with the row: a head of department reads no people, and helpers come from everywhere in the club.
-    text("name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
+    text("name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     fk("guardian_id", "people", "Said by the parent", true),
     choice("state", "State", { asked: "Asked", coming: "Coming", done: "Done", not_come: "Did not come" }, { default: "asked", tones: { asked: "info", coming: "pos", done: "pos", not_come: "neutral" } }),
   ],
@@ -137,11 +137,11 @@ export const HOURS_DONE: Table = table(
     fk("person_id", "people", "Person"),
     fk("member_id", "members", "Member", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     // Their name goes with the row: a head of department reads no people, and helpers come from everywhere in the club.
-    text("name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
+    text("name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     fk("department_id", "departments", "For the department", true),
     text("season", 12, "Season"),
     date("day", "Day"),
-    int("minutes", "Minutes", { rules: { validation: { min: 1, max: 1_440 } } }),
+    int("minutes", "Length in minutes", { rules: { validation: { min: 1, max: 1_440 } } }),
     text("what", 160, "What", opt),
     fk("duty_id", "duties", "Help wanted", true),
     fk("guardian_id", "people", "Noted by the parent", true),

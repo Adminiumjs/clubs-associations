@@ -21,7 +21,7 @@ export const FEE_RULES: Table = table(
     // Small letters, digits, "-" and "_" only, as the sheet's check asks: "Swim" and "swim" are one key on MySQL and two elsewhere.
     text("code", 20, "Code"),
     text("name", 80, "Name"),
-    choice("for_what", "For", { club: "Membership", department: "A department", joining: "Joining", hours: "Hours not done", household: "A household" }),
+    choice("for_what", "What for", { club: "Membership", department: "A department", joining: "Joining", hours: "Hours not done", household: "A household" }),
     text("replaces_code", 20, "Stands in for", opt),
     fk("department_id", "departments", "Department", true),
     fk("kind_id", "member_kinds", "Kind of member", true),
@@ -63,7 +63,7 @@ export const LOOKERS: Table = table("lookers", "Somebody who looks at runs", "Pe
 
 /** Count and sum are the ones expected, to the cent. */
 const COMPLETE = [{ gte: ["payers", "payers_wanted"] }, { lte: ["payers", "payers_wanted"] }, { gte: ["total", "wanted"] }, { lte: ["total", "wanted"] }];
-export const FEE_RUN_STATES = { writing: "Being saved", checked: "Waits for a second look", announced: "Announced", closed: "Closed" };
+export const FEE_RUN_STATES = { writing: "Being saved", checked: "Waits for a second look", announced: "Announced", closed: "Closed|fee run" };
 export const FEE_RUNS: Table = table(
   "fee_runs",
   "Fee run",
@@ -83,7 +83,7 @@ export const FEE_RUNS: Table = table(
     int("looked", "Looked at", { default: 0, rules: { changes: [{ to: [1], notBy: ["made_by"] }], validation: { min: 0, max: 1 } } }),
     staffUser("made_by", "Made by", { ...opt, maxLength: 36, rules: who("create") }),
     staffUser("announced_by", "Announced by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["announced"] }) }),
-    at("announced_at", "Announced", { ...opt, rules: stampNow("state", ["announced"]) }),
+    at("announced_at", "Announced on", { ...opt, rules: stampNow("state", ["announced"]) }),
     // What was answered before saving, by the numbers of payers and lines: on another device the run goes on with the same bills.
     json("answers", "Answered before saving"),
     fk("asked_id", "lookers", "Asked for a second look", true),
@@ -116,7 +116,7 @@ export const BILLS: Table = table(
     fk("run_id", "fee_runs", "Run", true, { rules: taken("part_id", "run_id") }),
     fk("payer_id", "people", "Payer", true, asked()),
     text("payer_email", 254, "Email of the payer", { ...opt, rules: followed("payer_id", "email") }),
-    choice("way", "Paid by", { debit: "Debit", transfer: "Transfer" }),
+    choice("way", "How it is paid", { debit: "Debit", transfer: "Transfer" }),
     fk("mandate_id", "mandates", "Mandate", true, { rules: followed("payer_id", "mandate_id") }),
     date("due_on", "Due on"),
     date("noticed_on", "Told on", { ...opt, rules: { stamp: { set: "today", on: { columns: ["state", "due_on"] } } } }),
@@ -131,7 +131,7 @@ export const BILLS: Table = table(
     sum("debited", "Debited", "debit_lines", "bill_id", "amount", { where: { column: "state", eq: "booked" } }),
     count("in_file", "In a bank file", "debit_lines", "bill_id", { where: { column: "state", eq: "sent" } }),
     count("tries", "Debits tried", "debit_lines", "bill_id"),
-    sum("paid", "Paid", "payments", "bill_id", "amount", { where: { column: "voided", eq: false }, balance: { column: "balance", of: "owed", minus: ["debited"] } }),
+    sum("paid", "Paid so far", "payments", "bill_id", "amount", { where: { column: "voided", eq: false }, balance: { column: "balance", of: "owed", minus: ["debited"] } }),
     money("balance", "Still open", { default: 0 }),
     flag("is_paid", "Paid in full", { lte: ["balance", 0] }),
     flag("has_credit", "Paid too much", { lt: ["balance", 0] }),
@@ -164,8 +164,8 @@ export const PAYMENTS: Table = table("payments", "Payment", "Payments", [
   fk("payer_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }),
   money("amount", "Amount"),
   text("currency", 3, "Currency", { ...opt, rules: fromSettings("currency") }),
-  choice("method", "Paid by", { online: "Online", bank: "Transfer", till: "Cash box" }),
-  at("paid_at", "Paid", {}),
+  choice("method", "How it is paid", { online: "Online", bank: "Transfer", till: "Cash box" }),
+  at("paid_at", "Paid on", {}),
   date("paid_on", "Day", { ...opt, rules: daysAfter("paid_at", 0) }),
   fk("account_id", "accounts", "Into account", true, { rules: { copy: { via: "bill_id", from: "online_account_id", mode: "default" } } }),
   text("till_receipt", 40, "Receipt number", { ...opt, rules: { personal: false } }),
@@ -199,7 +199,7 @@ export const REMINDERS: Table = table(
   "reminders",
   "Reminder",
   "Reminders",
-  [id, createdAt, fk("round_id", "reminder_rounds", "Round"), fk("bill_id", "bills", "Bill"), fk("person_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }), int("level", "First or last", { rules: { validation: { min: 1, max: 2 } } }), money("open_then", "Open on that day", { default: 0 })],
+  [id, createdAt, fk("round_id", "reminder_rounds", "Round of reminders"), fk("bill_id", "bills", "Bill"), fk("person_id", "people", "Payer", true, { rules: taken("bill_id", "payer_id") }), int("level", "First or last", { rules: { validation: { min: 1, max: 2 } } }), money("open_then", "Open on that day", { default: 0 })],
   { unique: [["bill_id", "level"]] },
 );
 /** What the board decided about somebody who still owes after two reminders. The last one counts, until its day. */
@@ -225,7 +225,7 @@ export const MONEY_EVENTS: Table = table("money_events", "Word of the payment se
   at("at", "When"),
   date("day", "Day", { ...opt, rules: daysAfter("at", 0) }),
   text("currency", 3, "Currency", opt),
-  choice("source", "Said by", { staff: "Staff", member: "The member", app: "The app", auto: "By itself", provider: "The service", dispute: "A dispute" }, opt),
+  choice("source", "Where it came from", { staff: "Staff", member: "The member", app: "The app", auto: "By itself", provider: "The service", dispute: "A dispute" }, opt),
   fk("bill_id", "bills", "Bill", true, { rules: taken("payment_id", "bill_id") }),
   fk("online_account_id", "accounts", "Account of online payments", true, { rules: taken("bill_id", "online_account_id") }),
 ]);

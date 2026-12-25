@@ -39,7 +39,6 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   photo("logo", "Logo"),
   text("color", 7, "The club's colour", opt),
   choice("page_look", "Look of the members' page", { jersey: "Jersey", soft: "Soft", poster: "Poster" }, { default: "jersey" }),
-  choice("form_of_address", "German addresses members with", { sie: "Sie", du: "du" }, { default: "sie", rules: { personal: false } }),
   text("currency", 3, "Currency", { default: "EUR" }),
   int("year_starts_month", "The club's year starts in month", { default: 1, ...between(1, 12) }),
   date("joining_from", "Joining fee for whoever joined from", opt),
@@ -106,7 +105,7 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   fk("online_account_id", "accounts", "Account of online payments", true),
   // ── mails ──
   bool("mails_on", "Mails go out", true),
-  ...SWITCHED.map(({ kind, name, starts }) => bool(switchOf(kind), `Mail: ${name}`, starts)),
+  ...SWITCHED.map(({ kind, name, starts }) => bool(switchOf(kind), name.startsWith("Text") ? name : `Mail: ${name}`, starts)),
 ]);
 
 const STRIPS = { bars: "Bars", diagonal: "Diagonal", steps: "Steps", hoops: "Hoops" };

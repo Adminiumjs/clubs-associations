@@ -25,12 +25,15 @@ const WORDS: Readonly<Record<Tag, Words>> = { "en-US": en, "de-DE": de, "fr-FR":
 const missing = new Set<string>();
 const all = new Set<string>();
 
+/** An English word that means two things is asked for with what it is about, "Withdrawn|receipt": a key of its own, and nobody sees what stands behind the bar. */
+export const englishOf = (label: string): string => label.split("|")[0]!;
 export function l(label: string): Labels {
-  const out: Labels = { "en-US": label };
+  const out: Labels = { "en-US": englishOf(label) };
   // Only values and marks, such as a number: the same in every language.
   if (!/\p{L}/u.test(label.replace(/\{\{.*?\}\}/g, ""))) return out;
   all.add(label);
   for (const tag of LOCALES) {
+    if (tag === "en-US") continue;
     const word = WORDS[tag][label];
     if (word !== undefined) out[tag] = word;
     else if (WRITTEN.includes(tag)) missing.add(`${label} (${tag})`);

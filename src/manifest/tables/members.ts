@@ -7,7 +7,7 @@ export const MEMBER_KINDS: Table = table(
   "member_kinds",
   "Kind of member",
   "Kinds of member",
-  [id, createdAt, text("name", 60, "Name"), bool("votes", "Votes", true), bool("pays", "Pays", true), bool("counts_for_association", "Counts for the association", true), int("position", "Order", { default: 0 }), bool("active", "In use", true)],
+  [id, createdAt, text("name", 60, "Name"), bool("votes", "May vote", true), bool("pays", "Pays", true), bool("counts_for_association", "Counts for the association", true), int("position", "Order", { default: 0 }), bool("active", "In use", true)],
   { keyField: "name" },
 );
 
@@ -21,9 +21,9 @@ export const MEMBERS: Table = table(
     createdAt,
     running("Number"),
     fk("person_id", "people", "Person"),
-    fk("kind_id", "member_kinds", "Kind"),
+    fk("kind_id", "member_kinds", "Kind of member"),
     // Pays for this one member; else the household's payer does, else the member.
-    fk("payer_id", "people", "Paid by", true),
+    fk("payer_id", "people", "Who pays", true),
     choice("state", "State", MEMBER_STATES, { default: "active", tones: { active: "pos", leaving: "warn", left: "neutral", struck: "danger", excluded: "danger", died: "neutral" } }),
     date("joined_on", "Joined on"),
     date("leaves_on", "Last day", { ...opt, rules: askedWhen("state", "leaving", "left", "struck", "excluded") }),
@@ -40,7 +40,7 @@ export const MEMBERS: Table = table(
     fk("changed_by_id", "people", "Changed by the parent", true),
     int("hours_open", "Minutes still to do", opt),
     at("hours_told_at", "Told of the hours still to do", opt),
-    text("person_name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
+    text("person_name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     int("birth_year", "Year of birth", { ...opt, rules: followed("person_id", "birth_year") }),
     // What the board decided stands behind this link, and the link goes only to the address the mail goes to.
     text("person_email", 254, "Email of the member", { ...opt, rules: { ...followed("person_id", "email"), ...personal } }),
@@ -147,7 +147,7 @@ export const APPLICATION_PEOPLE: Table = table("application_people", "Person on 
   text("last_name", 80, "Last name", P),
   date("born_on", "Birthday", P),
   choice("gender", "Gender", GENDERS, opt),
-  fk("kind_id", "member_kinds", "Kind", true),
+  fk("kind_id", "member_kinds", "Kind of member", true),
   json("departments_wanted", "Departments wanted"),
   json("consents", "Said yes to"),
 ]);
@@ -159,7 +159,7 @@ export const NOTICES: Table = table("notices", "Notice to leave", "Notices to le
   fk("person_id", "people", "Person"),
   fk("member_id", "members", "Member", false, { rules: { linkable: { where: [{ column: "state", in: ["active", "leaving"] }], same: [{ column: "person_id", as: "person_id" }] } } }),
   date("received_on", "Received on"),
-  choice("from_whom", "From", { member: "The member", guardian: "A parent", office: "The office" }, { default: "member" }),
+  choice("from_whom", "From whom", { member: "The member", guardian: "A parent", office: "The office" }, { default: "member" }),
   fk("guardian_id", "people", "Given by the parent", true),
   date("wanted_on", "Wanted for", opt),
   date("last_day", "Last day"),

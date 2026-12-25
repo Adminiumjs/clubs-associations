@@ -18,7 +18,7 @@ export const PEOPLE: Table = table(
     createdAt,
     text("first_name", 80, "First name", NAME),
     text("last_name", 80, "Last name", { rules: { personal: false } }),
-    text("name", 160, "Name", { ...opt, semantic: "name", rules: { formula: { join: ["first_name", " ", "last_name"] } } }),
+    text("name", 160, "Name|person", { ...opt, semantic: "name", rules: { formula: { join: ["first_name", " ", "last_name"] } } }),
     text("email", 254, "Email for letters", { ...opt, semantic: "email" }),
     text("sign_in_email", 254, "Email to sign in with", { ...opt, unique: true, rules: { normalize: "email" } }),
     text("phone", 32, "Phone", { ...opt, rules: personal }),
@@ -88,7 +88,7 @@ export const GUARDIAN_LINKS: Table = table(
     at("child_accepted_at", "Child said yes", opt),
     at("office_confirmed_at", "Checked by the office", opt),
     staffUser("checked_by", "Checked by", { ...opt, maxLength: 36, rules: who({ columns: ["office_confirmed_at"] }) }),
-    at("ended_at", "Ended", opt),
+    at("ended_at", "Ended on", opt),
     choice("ended_by", "Ended by", { guardian: "The parent", student: "The child", office: "The office", age: "Of age" }, opt),
     at("of_age_asked_at", "Asked on coming of age", opt),
     // Thirty days before the birthday: the mail that says what changes.
@@ -107,12 +107,12 @@ export const CONSENTS: Table = table(
     id,
     createdAt,
     fk("person_id", "people", "Person"),
-    choice("purpose", "For", PHOTO_PURPOSES),
+    choice("purpose", "What for", PHOTO_PURPOSES),
     choice("state", "State", { given: "Given", withdrawn: "Taken back" }, { default: "given", tones: { given: "pos", withdrawn: "neutral" } }),
-    at("given_at", "Given", { default: "now" }),
+    at("given_at", "Given on", { default: "now" }),
     fk("given_by_id", "people", "Given by", true),
     text("text_version", 20, "Wording", opt),
-    at("withdrawn_at", "Taken back", { ...opt, rules: stampNow("state", ["withdrawn"]) }),
+    at("withdrawn_at", "Taken back on", { ...opt, rules: stampNow("state", ["withdrawn"]) }),
   ],
   { unique: [["person_id", "purpose"]] },
 );
@@ -134,7 +134,7 @@ export const CERTIFICATE_NOTES: Table = table("certificate_notes", "Certificate 
 const kept = (via: string, from: string) => ({ copy: { via, from, mode: "always", follow: true } });
 /** What a trainer's list shows of a person, kept in step: heads and trainers need no right on people or members at all. */
 export const FROM_PERSON: Column[] = [
-  text("name", 160, "Name", { ...opt, rules: { ...kept("person_id", "name"), personal: false } }),
+  text("name", 160, "Name|person", { ...opt, rules: { ...kept("person_id", "name"), personal: false } }),
   int("birth_year", "Year of birth", { ...opt, rules: kept("person_id", "birth_year") }),
   text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: { ...kept("member_id", "trainer_phone"), ...personal } }),
   ...Object.entries(PHOTO_PURPOSES).map(([ref, label]) => bool(ref, label, null, { ...opt, rules: kept("member_id", ref) })),

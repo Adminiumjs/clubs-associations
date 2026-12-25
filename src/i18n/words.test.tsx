@@ -36,8 +36,8 @@ function faultOf(word: Word, english: Word, tag: string): string | null {
   return null;
 }
 
-/** The other languages are written once the screens are; until then a word that is missing reads English, and one that is there is right. */
-const WHOLE = false;
+/** A part whose screens are still being built: a word that is missing there reads English, and one that is there is right. */
+const GROWING: readonly string[] = ["import"];
 for (const [tag, words] of Object.entries(MESSAGES)) addWords(tag, words);
 describe("the words", () => {
   for (const tag of LANGUAGES)
@@ -47,7 +47,7 @@ describe("the words", () => {
         const en = WORDS["en-US"]![part];
         const words = WORDS[tag]![part];
         for (const key of new Set([...Object.keys(en), ...Object.keys(words)])) {
-          const fault = en[key] === undefined ? "not in English" : words[key] === undefined ? (WHOLE ? "missing" : null) : faultOf(words[key], en[key], tag);
+          const fault = en[key] === undefined ? "not in English" : words[key] === undefined ? (GROWING.includes(part) ? null : "missing") : faultOf(words[key], en[key], tag);
           if (fault !== null) wrong.push(`${key}: ${fault}`);
         }
       }
@@ -67,7 +67,7 @@ describe("the words", () => {
     const en = wordsOf(part, "en-US");
     for (const tag of LANGUAGES) {
       const words = wordsOf(part, tag);
-      expect(Object.keys(en).filter((k) => (words[k] === undefined ? WHOLE : !words[k].trim() || marks(words[k]) !== marks(en[k]!))), tag).toEqual([]);
+      expect(Object.keys(en).filter((k) => words[k] === undefined || !words[k].trim() || marks(words[k]) !== marks(en[k]!)), tag).toEqual([]);
       expect(Object.keys(words).filter((k) => !(k in en)), tag).toEqual([]);
     }
   });

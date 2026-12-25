@@ -630,52 +630,6 @@
             }
           },
           {
-            "ref": "form_of_address",
-            "type": "enum",
-            "enum": [
-              "sie",
-              "du"
-            ],
-            "label": {
-              "en-US": "German addresses members with",
-              "de-DE": "Anrede der Mitglieder",
-              "fr-FR": "L’allemand s’adresse aux adhérents avec",
-              "da-DK": "Tysk tiltaleform til medlemmer",
-              "cs-CZ": "Němčina oslovuje členy",
-              "ar-EG": "صيغة مخاطبة الأعضاء بالألمانية",
-              "zh-CN": "德语中对会员的称呼",
-              "zh-TW": "德語中對會員的稱呼"
-            },
-            "default": "sie",
-            "rules": {
-              "personal": false,
-              "enumLabels": {
-                "labels": {
-                  "sie": {
-                    "en-US": "Sie",
-                    "de-DE": "Sie",
-                    "fr-FR": "Sie",
-                    "da-DK": "Sie",
-                    "cs-CZ": "Sie",
-                    "ar-EG": "Sie (رسمية)",
-                    "zh-CN": "Sie（您）",
-                    "zh-TW": "Sie（您）"
-                  },
-                  "du": {
-                    "en-US": "du",
-                    "de-DE": "du",
-                    "fr-FR": "du",
-                    "da-DK": "du",
-                    "cs-CZ": "du",
-                    "ar-EG": "du (ودّية)",
-                    "zh-CN": "du（你）",
-                    "zh-TW": "du（你）"
-                  }
-                }
-              }
-            }
-          },
-          {
             "ref": "currency",
             "type": "text",
             "maxLength": 3,
@@ -2440,14 +2394,14 @@
             "type": "bool",
             "default": false,
             "label": {
-              "en-US": "Mail: Text: training called off",
-              "de-DE": "Mail: SMS: Training fällt aus",
-              "fr-FR": "E-mail : SMS : entraînement annulé",
-              "da-DK": "Mail: SMS: træning aflyst",
-              "cs-CZ": "E-mail: SMS: trénink zrušen",
-              "ar-EG": "بريد إلكتروني: رسالة نصية: إلغاء تدريب",
-              "zh-CN": "邮件：短信：训练取消",
-              "zh-TW": "郵件：簡訊：訓練取消"
+              "en-US": "Text message: training called off",
+              "de-DE": "SMS: Training fällt aus",
+              "fr-FR": "SMS : entraînement annulé",
+              "da-DK": "SMS: træning aflyst",
+              "cs-CZ": "SMS: trénink zrušen",
+              "ar-EG": "رسالة نصية: إلغاء تدريب",
+              "zh-CN": "短信：训练取消",
+              "zh-TW": "簡訊：訓練取消"
             }
           }
         ]
@@ -3815,10 +3769,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "semantic": "name",
@@ -4895,14 +4849,14 @@
             "ref": "ended_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Ended",
-              "de-DE": "Beendet",
-              "fr-FR": "Terminé",
-              "da-DK": "Ophørt",
-              "cs-CZ": "Skončilo",
-              "ar-EG": "منتهٍ",
-              "zh-CN": "已结束",
-              "zh-TW": "已結束"
+              "en-US": "Ended on",
+              "de-DE": "Beendet am",
+              "fr-FR": "Terminé le",
+              "da-DK": "Ophørt den",
+              "cs-CZ": "Skončilo dne",
+              "ar-EG": "تاريخ الانتهاء",
+              "zh-CN": "结束日期",
+              "zh-TW": "結束日期"
             },
             "nullable": true
           },
@@ -5127,14 +5081,14 @@
               "photo_social"
             ],
             "label": {
-              "en-US": "For",
-              "de-DE": "Für",
-              "fr-FR": "Pour",
-              "da-DK": "Til",
-              "cs-CZ": "Pro",
-              "ar-EG": "مخصّص لـ",
-              "zh-CN": "用途／对象",
-              "zh-TW": "用途／對象"
+              "en-US": "What for",
+              "de-DE": "Wofür",
+              "fr-FR": "Objet",
+              "da-DK": "Formål",
+              "cs-CZ": "Účel",
+              "ar-EG": "الغرض",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
             },
             "rules": {
               "enumLabels": {
@@ -5226,14 +5180,14 @@
             "ref": "given_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Given",
-              "de-DE": "Erteilt",
-              "fr-FR": "Donné",
-              "da-DK": "Givet",
-              "cs-CZ": "Uděleno",
-              "ar-EG": "مُعطاة",
-              "zh-CN": "已同意",
-              "zh-TW": "已同意"
+              "en-US": "Given on",
+              "de-DE": "Erteilt am",
+              "fr-FR": "Donné le",
+              "da-DK": "Givet den",
+              "cs-CZ": "Uděleno dne",
+              "ar-EG": "تاريخ الموافقة",
+              "zh-CN": "同意日期",
+              "zh-TW": "同意日期"
             },
             "default": "now"
           },
@@ -5273,14 +5227,14 @@
             "ref": "withdrawn_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Taken back",
-              "de-DE": "Widerrufen",
-              "fr-FR": "Retiré",
-              "da-DK": "Trukket tilbage",
-              "cs-CZ": "Odvoláno",
-              "ar-EG": "مسحوبة",
-              "zh-CN": "已撤回",
-              "zh-TW": "已撤回"
+              "en-US": "Taken back on",
+              "de-DE": "Widerrufen am",
+              "fr-FR": "Retiré le",
+              "da-DK": "Trukket tilbage den",
+              "cs-CZ": "Odvoláno dne",
+              "ar-EG": "تاريخ السحب",
+              "zh-CN": "撤回日期",
+              "zh-TW": "撤回日期"
             },
             "nullable": true,
             "rules": {
@@ -5545,12 +5499,12 @@
             "type": "bool",
             "default": true,
             "label": {
-              "en-US": "Votes",
-              "de-DE": "Stimmen",
-              "fr-FR": "Voix",
-              "da-DK": "Stemmer",
-              "cs-CZ": "Hlasy",
-              "ar-EG": "التصويت",
+              "en-US": "May vote",
+              "de-DE": "Stimmberechtigt",
+              "fr-FR": "Droit de vote",
+              "da-DK": "Har stemmeret",
+              "cs-CZ": "Má hlasovací právo",
+              "ar-EG": "له حق التصويت",
               "zh-CN": "有表决权",
               "zh-TW": "有表決權"
             }
@@ -5702,14 +5656,14 @@
             "type": "fk",
             "references": "member_kinds",
             "label": {
-              "en-US": "Kind",
-              "de-DE": "Art",
-              "fr-FR": "Type",
-              "da-DK": "Type",
-              "cs-CZ": "Druh",
-              "ar-EG": "النوع",
-              "zh-CN": "类型",
-              "zh-TW": "類別"
+              "en-US": "Kind of member",
+              "de-DE": "Mitgliedsart",
+              "fr-FR": "Type d’adhésion",
+              "da-DK": "Medlemstype",
+              "cs-CZ": "Druh členství",
+              "ar-EG": "نوع العضوية",
+              "zh-CN": "会员类型",
+              "zh-TW": "會員類別"
             }
           },
           {
@@ -5717,14 +5671,14 @@
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "Paid by",
-              "de-DE": "Bezahlt von",
-              "fr-FR": "Payé par",
-              "da-DK": "Betalt af",
-              "cs-CZ": "Zaplatil",
-              "ar-EG": "طريقة الدفع",
-              "zh-CN": "缴费人／方式",
-              "zh-TW": "繳費人／方式"
+              "en-US": "Who pays",
+              "de-DE": "Wer zahlt",
+              "fr-FR": "Qui paie",
+              "da-DK": "Hvem betaler",
+              "cs-CZ": "Kdo platí",
+              "ar-EG": "من يدفع",
+              "zh-CN": "缴费人",
+              "zh-TW": "繳費人"
             },
             "nullable": true
           },
@@ -6085,10 +6039,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -6414,10 +6368,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -6793,10 +6747,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -7313,8 +7267,8 @@
                     "da-DK": "Godkendt",
                     "cs-CZ": "Přijato",
                     "ar-EG": "مقبول",
-                    "zh-CN": "已通过",
-                    "zh-TW": "已通過"
+                    "zh-CN": "已接受",
+                    "zh-TW": "已接受"
                   },
                   "refused": {
                     "en-US": "Refused",
@@ -7495,11 +7449,11 @@
               "en-US": "Who pays",
               "de-DE": "Wer zahlt",
               "fr-FR": "Qui paie",
-              "da-DK": "Hvem der betaler",
+              "da-DK": "Hvem betaler",
               "cs-CZ": "Kdo platí",
               "ar-EG": "من يدفع",
-              "zh-CN": "谁缴费",
-              "zh-TW": "誰繳費"
+              "zh-CN": "缴费人",
+              "zh-TW": "繳費人"
             },
             "default": "applicant",
             "rules": {
@@ -7999,14 +7953,14 @@
             "type": "fk",
             "references": "member_kinds",
             "label": {
-              "en-US": "Kind",
-              "de-DE": "Art",
-              "fr-FR": "Type",
-              "da-DK": "Type",
-              "cs-CZ": "Druh",
-              "ar-EG": "النوع",
-              "zh-CN": "类型",
-              "zh-TW": "類別"
+              "en-US": "Kind of member",
+              "de-DE": "Mitgliedsart",
+              "fr-FR": "Type d’adhésion",
+              "da-DK": "Medlemstype",
+              "cs-CZ": "Druh členství",
+              "ar-EG": "نوع العضوية",
+              "zh-CN": "会员类型",
+              "zh-TW": "會員類別"
             },
             "nullable": true
           },
@@ -8158,14 +8112,14 @@
               "office"
             ],
             "label": {
-              "en-US": "From",
-              "de-DE": "Von",
-              "fr-FR": "Du",
-              "da-DK": "Fra",
-              "cs-CZ": "Od",
-              "ar-EG": "من",
-              "zh-CN": "开始",
-              "zh-TW": "開始"
+              "en-US": "From whom",
+              "de-DE": "Von wem",
+              "fr-FR": "De qui",
+              "da-DK": "Fra hvem",
+              "cs-CZ": "Od koho",
+              "ar-EG": "مقدَّم من",
+              "zh-CN": "来自",
+              "zh-TW": "來自"
             },
             "default": "member",
             "rules": {
@@ -8431,14 +8385,14 @@
               "household"
             ],
             "label": {
-              "en-US": "For",
-              "de-DE": "Für",
-              "fr-FR": "Pour",
-              "da-DK": "Til",
-              "cs-CZ": "Pro",
-              "ar-EG": "مخصّص لـ",
-              "zh-CN": "用途／对象",
-              "zh-TW": "用途／對象"
+              "en-US": "What for",
+              "de-DE": "Wofür",
+              "fr-FR": "Objet",
+              "da-DK": "Formål",
+              "cs-CZ": "Účel",
+              "ar-EG": "الغرض",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
             },
             "rules": {
               "enumLabels": {
@@ -9763,10 +9717,10 @@
                   "closed": {
                     "en-US": "Closed",
                     "de-DE": "Abgeschlossen",
-                    "fr-FR": "Clos",
+                    "fr-FR": "Terminé",
                     "da-DK": "Afsluttet",
                     "cs-CZ": "Uzavřeno",
-                    "ar-EG": "مُقفل",
+                    "ar-EG": "منتهية",
                     "zh-CN": "已结束",
                     "zh-TW": "已結束"
                   }
@@ -9889,14 +9843,14 @@
             "ref": "announced_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Announced",
-              "de-DE": "Angekündigt",
-              "fr-FR": "Annoncé",
-              "da-DK": "Meldt ud",
-              "cs-CZ": "Oznámeno",
-              "ar-EG": "أُعلن",
-              "zh-CN": "已通知",
-              "zh-TW": "已通知"
+              "en-US": "Announced on",
+              "de-DE": "Angekündigt am",
+              "fr-FR": "Annoncé le",
+              "da-DK": "Meldt ud den",
+              "cs-CZ": "Oznámeno dne",
+              "ar-EG": "تاريخ الإعلان",
+              "zh-CN": "通知日期",
+              "zh-TW": "通知日期"
             },
             "nullable": true,
             "rules": {
@@ -10596,14 +10550,14 @@
               "transfer"
             ],
             "label": {
-              "en-US": "Paid by",
-              "de-DE": "Bezahlt von",
-              "fr-FR": "Payé par",
-              "da-DK": "Betalt af",
-              "cs-CZ": "Zaplatil",
+              "en-US": "How it is paid",
+              "de-DE": "Zahlungsart",
+              "fr-FR": "Mode de paiement",
+              "da-DK": "Betalingsmåde",
+              "cs-CZ": "Způsob platby",
               "ar-EG": "طريقة الدفع",
-              "zh-CN": "缴费人／方式",
-              "zh-TW": "繳費人／方式"
+              "zh-CN": "付款方式",
+              "zh-TW": "付款方式"
             },
             "rules": {
               "enumLabels": {
@@ -11010,14 +10964,14 @@
             "scale": "currency",
             "default": 0,
             "label": {
-              "en-US": "Paid",
-              "de-DE": "Bezahlt",
-              "fr-FR": "Payé",
-              "da-DK": "Betalt",
-              "cs-CZ": "Zaplaceno",
-              "ar-EG": "مدفوع",
-              "zh-CN": "已付",
-              "zh-TW": "已付"
+              "en-US": "Paid so far",
+              "de-DE": "Bisher bezahlt",
+              "fr-FR": "Déjà payé",
+              "da-DK": "Betalt indtil nu",
+              "cs-CZ": "Dosud zaplaceno",
+              "ar-EG": "المدفوع حتى الآن",
+              "zh-CN": "已付金额",
+              "zh-TW": "已付金額"
             },
             "rules": {
               "rollup": {
@@ -11704,14 +11658,14 @@
               "till"
             ],
             "label": {
-              "en-US": "Paid by",
-              "de-DE": "Bezahlt von",
-              "fr-FR": "Payé par",
-              "da-DK": "Betalt af",
-              "cs-CZ": "Zaplatil",
+              "en-US": "How it is paid",
+              "de-DE": "Zahlungsart",
+              "fr-FR": "Mode de paiement",
+              "da-DK": "Betalingsmåde",
+              "cs-CZ": "Způsob platby",
               "ar-EG": "طريقة الدفع",
-              "zh-CN": "缴费人／方式",
-              "zh-TW": "繳費人／方式"
+              "zh-CN": "付款方式",
+              "zh-TW": "付款方式"
             },
             "rules": {
               "enumLabels": {
@@ -11754,14 +11708,14 @@
             "ref": "paid_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Paid",
-              "de-DE": "Bezahlt",
-              "fr-FR": "Payé",
-              "da-DK": "Betalt",
-              "cs-CZ": "Zaplaceno",
-              "ar-EG": "مدفوع",
-              "zh-CN": "已付",
-              "zh-TW": "已付"
+              "en-US": "Paid on",
+              "de-DE": "Bezahlt am",
+              "fr-FR": "Payé le",
+              "da-DK": "Betalt den",
+              "cs-CZ": "Zaplaceno dne",
+              "ar-EG": "تاريخ الدفع",
+              "zh-CN": "付款时间",
+              "zh-TW": "付款時間"
             }
           },
           {
@@ -12423,14 +12377,14 @@
             "type": "fk",
             "references": "reminder_rounds",
             "label": {
-              "en-US": "Round",
-              "de-DE": "Runde",
-              "fr-FR": "Tour",
-              "da-DK": "Runde",
-              "cs-CZ": "Kolo",
-              "ar-EG": "الجولة",
-              "zh-CN": "轮次",
-              "zh-TW": "輪次"
+              "en-US": "Round of reminders",
+              "de-DE": "Erinnerungsrunde",
+              "fr-FR": "Tour de rappels",
+              "da-DK": "Påmindelsesrunde",
+              "cs-CZ": "Kolo upomínek",
+              "ar-EG": "جولة تذكير",
+              "zh-CN": "一轮提醒",
+              "zh-TW": "一輪提醒"
             }
           },
           {
@@ -12981,14 +12935,14 @@
               "dispute"
             ],
             "label": {
-              "en-US": "Said by",
-              "de-DE": "Gesagt von",
-              "fr-FR": "Dit par",
-              "da-DK": "Oplyst af",
-              "cs-CZ": "Uvedl",
-              "ar-EG": "القائل",
-              "zh-CN": "告知人",
-              "zh-TW": "告知人"
+              "en-US": "Where it came from",
+              "de-DE": "Ausgelöst durch",
+              "fr-FR": "Origine",
+              "da-DK": "Udløst af",
+              "cs-CZ": "Odkud to přišlo",
+              "ar-EG": "المصدر",
+              "zh-CN": "来源",
+              "zh-TW": "來源"
             },
             "nullable": true,
             "rules": {
@@ -13483,14 +13437,14 @@
               "imported"
             ],
             "label": {
-              "en-US": "Signed",
-              "de-DE": "Unterschrieben",
-              "fr-FR": "Signé",
-              "da-DK": "Underskrevet",
-              "cs-CZ": "Podepsáno",
-              "ar-EG": "موقَّع",
-              "zh-CN": "签名",
-              "zh-TW": "簽名"
+              "en-US": "How it was signed",
+              "de-DE": "Wie unterschrieben",
+              "fr-FR": "Mode de signature",
+              "da-DK": "Hvordan underskrevet",
+              "cs-CZ": "Způsob podpisu",
+              "ar-EG": "طريقة التوقيع",
+              "zh-CN": "签名方式",
+              "zh-TW": "簽名方式"
             },
             "rules": {
               "enumLabels": {
@@ -13891,13 +13845,13 @@
             "maxLength": 35,
             "label": {
               "en-US": "Name at the bank",
-              "de-DE": "Name bei der Bank",
-              "fr-FR": "Nom à la banque",
-              "da-DK": "Navn hos banken",
-              "cs-CZ": "Jméno v bance",
+              "de-DE": "Name laut Bank",
+              "fr-FR": "Nom selon la banque",
+              "da-DK": "Navn i banken",
+              "cs-CZ": "Jméno podle banky",
               "ar-EG": "الاسم لدى البنك",
-              "zh-CN": "银行方编号",
-              "zh-TW": "銀行方編號"
+              "zh-CN": "银行所示户名",
+              "zh-TW": "銀行所示戶名"
             },
             "unique": true
           },
@@ -14139,14 +14093,14 @@
             "scale": "currency",
             "default": 0,
             "label": {
-              "en-US": "Booked",
-              "de-DE": "Gebucht",
-              "fr-FR": "Comptabilisé",
-              "da-DK": "Bogført",
-              "cs-CZ": "Zaúčtováno",
-              "ar-EG": "مُقيَّد في البنك",
-              "zh-CN": "已入账",
-              "zh-TW": "已入帳"
+              "en-US": "Sum booked",
+              "de-DE": "Gebuchte Summe",
+              "fr-FR": "Montant comptabilisé",
+              "da-DK": "Bogført beløb",
+              "cs-CZ": "Zaúčtovaná částka",
+              "ar-EG": "المبلغ المُقيَّد",
+              "zh-CN": "入账金额",
+              "zh-TW": "入帳金額"
             },
             "rules": {
               "rollup": {
@@ -14723,14 +14677,14 @@
             "type": "money",
             "scale": "currency",
             "label": {
-              "en-US": "Booked",
-              "de-DE": "Gebucht",
-              "fr-FR": "Comptabilisé",
-              "da-DK": "Bogført",
-              "cs-CZ": "Zaúčtováno",
-              "ar-EG": "مُقيَّد في البنك",
-              "zh-CN": "已入账",
-              "zh-TW": "已入帳"
+              "en-US": "Sum booked",
+              "de-DE": "Gebuchte Summe",
+              "fr-FR": "Montant comptabilisé",
+              "da-DK": "Bogført beløb",
+              "cs-CZ": "Zaúčtovaná částka",
+              "ar-EG": "المبلغ المُقيَّد",
+              "zh-CN": "入账金额",
+              "zh-TW": "入帳金額"
             },
             "nullable": true,
             "rules": {
@@ -14969,14 +14923,14 @@
             "type": "text",
             "maxLength": 140,
             "label": {
-              "en-US": "Name",
-              "de-DE": "Name",
-              "fr-FR": "Nom",
-              "da-DK": "Navn",
-              "cs-CZ": "Název",
-              "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "en-US": "Name at the bank",
+              "de-DE": "Name laut Bank",
+              "fr-FR": "Nom selon la banque",
+              "da-DK": "Navn i banken",
+              "cs-CZ": "Jméno podle banky",
+              "ar-EG": "الاسم لدى البنك",
+              "zh-CN": "银行所示户名",
+              "zh-TW": "銀行所示戶名"
             },
             "nullable": true,
             "rules": {
@@ -15026,9 +14980,9 @@
             "maxLength": 64,
             "label": {
               "en-US": "Mark",
-              "de-DE": "Eintrag",
+              "de-DE": "Kennzeichen",
               "fr-FR": "Repère",
-              "da-DK": "Mærke",
+              "da-DK": "Kendemærke",
               "cs-CZ": "Značka",
               "ar-EG": "العلامة",
               "zh-CN": "标记",
@@ -16131,14 +16085,14 @@
               "excused"
             ],
             "label": {
-              "en-US": "Mark",
-              "de-DE": "Eintrag",
-              "fr-FR": "Repère",
-              "da-DK": "Mærke",
-              "cs-CZ": "Značka",
-              "ar-EG": "العلامة",
-              "zh-CN": "标记",
-              "zh-TW": "標記"
+              "en-US": "Attendance",
+              "de-DE": "Anwesenheit",
+              "fr-FR": "Présence",
+              "da-DK": "Fremmøde",
+              "cs-CZ": "Účast",
+              "ar-EG": "الحضور",
+              "zh-CN": "出勤",
+              "zh-TW": "出勤"
             },
             "rules": {
               "enumLabels": {
@@ -16692,10 +16646,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -16904,10 +16858,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -16969,14 +16923,14 @@
             "ref": "minutes",
             "type": "int",
             "label": {
-              "en-US": "Minutes",
-              "de-DE": "Protokoll",
-              "fr-FR": "Procès-verbal",
-              "da-DK": "Referat",
-              "cs-CZ": "Zápis ze schůze",
-              "ar-EG": "محضر / دقائق",
-              "zh-CN": "会议纪要",
-              "zh-TW": "會議紀錄"
+              "en-US": "Length in minutes",
+              "de-DE": "Dauer in Minuten",
+              "fr-FR": "Durée en minutes",
+              "da-DK": "Varighed i minutter",
+              "cs-CZ": "Délka v minutách",
+              "ar-EG": "المدة بالدقائق",
+              "zh-CN": "时长（分钟）",
+              "zh-TW": "時間長度（分鐘）"
             },
             "rules": {
               "validation": {
@@ -17253,14 +17207,14 @@
               "online"
             ],
             "label": {
-              "en-US": "Held",
-              "de-DE": "Stattgefunden",
-              "fr-FR": "A eu lieu",
-              "da-DK": "Afholdt",
-              "cs-CZ": "Proběhlo",
-              "ar-EG": "أُقيم",
-              "zh-CN": "已举行",
-              "zh-TW": "已舉行"
+              "en-US": "How it is held",
+              "de-DE": "Form der Versammlung",
+              "fr-FR": "Forme de la réunion",
+              "da-DK": "Mødeform",
+              "cs-CZ": "Způsob konání",
+              "ar-EG": "طريقة الانعقاد",
+              "zh-CN": "开会方式",
+              "zh-TW": "開會方式"
             },
             "default": "hall",
             "rules": {
@@ -17525,14 +17479,14 @@
             "ref": "ended_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Ended",
-              "de-DE": "Beendet",
-              "fr-FR": "Terminé",
-              "da-DK": "Ophørt",
-              "cs-CZ": "Skončilo",
-              "ar-EG": "منتهٍ",
-              "zh-CN": "已结束",
-              "zh-TW": "已結束"
+              "en-US": "Ended at",
+              "de-DE": "Ende",
+              "fr-FR": "Fin",
+              "da-DK": "Slut",
+              "cs-CZ": "Konec",
+              "ar-EG": "وقت الانتهاء",
+              "zh-CN": "结束时间",
+              "zh-TW": "結束時間"
             },
             "nullable": true
           },
@@ -17540,14 +17494,14 @@
             "ref": "invited_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Invited",
-              "de-DE": "Eingeladen",
-              "fr-FR": "Convoqué",
-              "da-DK": "Indkaldt",
-              "cs-CZ": "Pozváno",
-              "ar-EG": "تمت الدعوة",
-              "zh-CN": "已通知",
-              "zh-TW": "已通知"
+              "en-US": "Invited on",
+              "de-DE": "Eingeladen am",
+              "fr-FR": "Convoqué le",
+              "da-DK": "Indkaldt den",
+              "cs-CZ": "Pozváno dne",
+              "ar-EG": "تاريخ الدعوة",
+              "zh-CN": "通知日期",
+              "zh-TW": "通知日期"
             },
             "nullable": true,
             "rules": {
@@ -18536,14 +18490,14 @@
             "ref": "yes",
             "type": "int",
             "label": {
-              "en-US": "Yes",
-              "de-DE": "Ja",
-              "fr-FR": "Oui",
-              "da-DK": "Ja",
-              "cs-CZ": "Ano",
-              "ar-EG": "نعم",
-              "zh-CN": "是",
-              "zh-TW": "是"
+              "en-US": "Votes for",
+              "de-DE": "Ja-Stimmen",
+              "fr-FR": "Voix pour",
+              "da-DK": "Stemmer for",
+              "cs-CZ": "Hlasy pro",
+              "ar-EG": "أصوات الموافقة",
+              "zh-CN": "赞成票",
+              "zh-TW": "贊成票"
             },
             "default": 0,
             "rules": {
@@ -18557,14 +18511,14 @@
             "ref": "no",
             "type": "int",
             "label": {
-              "en-US": "No",
-              "de-DE": "Nein",
-              "fr-FR": "Non",
-              "da-DK": "Nej",
-              "cs-CZ": "Ne",
-              "ar-EG": "لا",
-              "zh-CN": "否",
-              "zh-TW": "否"
+              "en-US": "Votes against",
+              "de-DE": "Nein-Stimmen",
+              "fr-FR": "Voix contre",
+              "da-DK": "Stemmer imod",
+              "cs-CZ": "Hlasy proti",
+              "ar-EG": "أصوات الرفض",
+              "zh-CN": "反对票",
+              "zh-TW": "反對票"
             },
             "default": 0,
             "rules": {
@@ -18734,10 +18688,10 @@
             "label": {
               "en-US": "Accepted",
               "de-DE": "Angenommen",
-              "fr-FR": "Accepté",
-              "da-DK": "Godkendt",
+              "fr-FR": "Adopté",
+              "da-DK": "Vedtaget",
               "cs-CZ": "Přijato",
-              "ar-EG": "مقبول",
+              "ar-EG": "مُعتمد",
               "zh-CN": "已通过",
               "zh-TW": "已通過"
             },
@@ -18953,7 +18907,7 @@
           "fr-FR": "Procès-verbal",
           "da-DK": "Referat",
           "cs-CZ": "Zápis ze schůze",
-          "ar-EG": "محضر / دقائق",
+          "ar-EG": "المحضر",
           "zh-CN": "会议纪要",
           "zh-TW": "會議紀錄"
         },
@@ -18963,7 +18917,7 @@
           "fr-FR": "Procès-verbal",
           "da-DK": "Referat",
           "cs-CZ": "Zápis ze schůze",
-          "ar-EG": "محضر / دقائق",
+          "ar-EG": "المحضر",
           "zh-CN": "会议纪要",
           "zh-TW": "會議紀錄"
         },
@@ -19089,8 +19043,8 @@
                     "da-DK": "Underskrevet",
                     "cs-CZ": "Podepsáno",
                     "ar-EG": "موقَّع",
-                    "zh-CN": "签名",
-                    "zh-TW": "簽名"
+                    "zh-CN": "已签名",
+                    "zh-TW": "已簽名"
                   }
                 },
                 "tones": {
@@ -19243,14 +19197,14 @@
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "From",
-              "de-DE": "Von",
-              "fr-FR": "Du",
-              "da-DK": "Fra",
-              "cs-CZ": "Od",
-              "ar-EG": "من",
-              "zh-CN": "开始",
-              "zh-TW": "開始"
+              "en-US": "From whom",
+              "de-DE": "Von wem",
+              "fr-FR": "De qui",
+              "da-DK": "Fra hvem",
+              "cs-CZ": "Od koho",
+              "ar-EG": "مقدَّم من",
+              "zh-CN": "来自",
+              "zh-TW": "來自"
             },
             "nullable": true
           },
@@ -19464,14 +19418,14 @@
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "From",
-              "de-DE": "Von",
-              "fr-FR": "Du",
-              "da-DK": "Fra",
-              "cs-CZ": "Od",
-              "ar-EG": "من",
-              "zh-CN": "开始",
-              "zh-TW": "開始"
+              "en-US": "From whom",
+              "de-DE": "Von wem",
+              "fr-FR": "De qui",
+              "da-DK": "Fra hvem",
+              "cs-CZ": "Od koho",
+              "ar-EG": "مقدَّم من",
+              "zh-CN": "来自",
+              "zh-TW": "來自"
             },
             "nullable": true,
             "rules": {
@@ -19619,14 +19573,14 @@
             "type": "text",
             "maxLength": 160,
             "label": {
-              "en-US": "For",
-              "de-DE": "Für",
-              "fr-FR": "Pour",
-              "da-DK": "Til",
-              "cs-CZ": "Pro",
-              "ar-EG": "مخصّص لـ",
-              "zh-CN": "用途／对象",
-              "zh-TW": "用途／對象"
+              "en-US": "What for",
+              "de-DE": "Wofür",
+              "fr-FR": "Objet",
+              "da-DK": "Formål",
+              "cs-CZ": "Účel",
+              "ar-EG": "الغرض",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
             },
             "nullable": true
           },
@@ -19980,14 +19934,14 @@
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "For",
-              "de-DE": "Für",
-              "fr-FR": "Pour",
-              "da-DK": "Til",
-              "cs-CZ": "Pro",
-              "ar-EG": "مخصّص لـ",
-              "zh-CN": "用途／对象",
-              "zh-TW": "用途／對象"
+              "en-US": "Made out to",
+              "de-DE": "Ausgestellt für",
+              "fr-FR": "Établi au nom de",
+              "da-DK": "Udstedt til",
+              "cs-CZ": "Vystaveno pro",
+              "ar-EG": "صادر باسم",
+              "zh-CN": "开具给",
+              "zh-TW": "開立給"
             },
             "nullable": true,
             "rules": {
@@ -20003,10 +19957,10 @@
               "de-DE": "Name",
               "fr-FR": "Nom",
               "da-DK": "Navn",
-              "cs-CZ": "Název",
+              "cs-CZ": "Jméno",
               "ar-EG": "الاسم",
-              "zh-CN": "名称",
-              "zh-TW": "名稱"
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
             },
             "nullable": true,
             "rules": {
@@ -20200,10 +20154,10 @@
                     "de-DE": "Zurückgezogen",
                     "fr-FR": "Retiré",
                     "da-DK": "Trukket tilbage",
-                    "cs-CZ": "Vzato zpět",
+                    "cs-CZ": "Zrušeno",
                     "ar-EG": "مسحوب",
-                    "zh-CN": "已撤回",
-                    "zh-TW": "已撤回"
+                    "zh-CN": "已收回",
+                    "zh-TW": "已收回"
                   }
                 },
                 "tones": {
@@ -21060,8 +21014,8 @@
                     "da-DK": "Afsluttet",
                     "cs-CZ": "Uzavřeno",
                     "ar-EG": "مُقفل",
-                    "zh-CN": "已结束",
-                    "zh-TW": "已結束"
+                    "zh-CN": "已结账",
+                    "zh-TW": "已結帳"
                   }
                 },
                 "tones": {
@@ -21203,14 +21157,14 @@
             "ref": "closed_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Closed",
-              "de-DE": "Abgeschlossen",
-              "fr-FR": "Clos",
-              "da-DK": "Afsluttet",
-              "cs-CZ": "Uzavřeno",
-              "ar-EG": "مُقفل",
-              "zh-CN": "已结束",
-              "zh-TW": "已結束"
+              "en-US": "Closed on",
+              "de-DE": "Abgeschlossen am",
+              "fr-FR": "Clos le",
+              "da-DK": "Afsluttet den",
+              "cs-CZ": "Uzavřeno dne",
+              "ar-EG": "تاريخ الإقفال",
+              "zh-CN": "结账日期",
+              "zh-TW": "結帳日期"
             },
             "nullable": true,
             "rules": {
@@ -21606,8 +21560,8 @@
                     "da-DK": "Afsluttet",
                     "cs-CZ": "Uzavřeno",
                     "ar-EG": "مُقفل",
-                    "zh-CN": "已结束",
-                    "zh-TW": "已結束"
+                    "zh-CN": "已结账",
+                    "zh-TW": "已結帳"
                   }
                 },
                 "tones": {
@@ -21703,14 +21657,14 @@
             "ref": "closed_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Closed",
-              "de-DE": "Abgeschlossen",
-              "fr-FR": "Clos",
-              "da-DK": "Afsluttet",
-              "cs-CZ": "Uzavřeno",
-              "ar-EG": "مُقفل",
-              "zh-CN": "已结束",
-              "zh-TW": "已結束"
+              "en-US": "Closed on",
+              "de-DE": "Abgeschlossen am",
+              "fr-FR": "Clos le",
+              "da-DK": "Afsluttet den",
+              "cs-CZ": "Uzavřeno dne",
+              "ar-EG": "تاريخ الإقفال",
+              "zh-CN": "结账日期",
+              "zh-TW": "結帳日期"
             },
             "nullable": true,
             "rules": {
@@ -23307,7 +23261,7 @@
                     "zh-TW": "辦公室：扣款檔案的最後幾天"
                   },
                   "training_cancelled_text": {
-                    "en-US": "Text: training called off",
+                    "en-US": "Text message: training called off",
                     "de-DE": "SMS: Training fällt aus",
                     "fr-FR": "SMS : entraînement annulé",
                     "da-DK": "SMS: træning aflyst",
@@ -23355,14 +23309,14 @@
                     "zh-TW": "等待寄出"
                   },
                   "held": {
-                    "en-US": "Held",
-                    "de-DE": "Stattgefunden",
-                    "fr-FR": "A eu lieu",
-                    "da-DK": "Afholdt",
-                    "cs-CZ": "Proběhlo",
-                    "ar-EG": "أُقيم",
-                    "zh-CN": "已举行",
-                    "zh-TW": "已舉行"
+                    "en-US": "Kept back",
+                    "de-DE": "Zurückgehalten",
+                    "fr-FR": "Retenu",
+                    "da-DK": "Holdt tilbage",
+                    "cs-CZ": "Pozdrženo",
+                    "ar-EG": "مُعلَّق",
+                    "zh-CN": "暂缓发送",
+                    "zh-TW": "暫緩發送"
                   },
                   "sent": {
                     "en-US": "Sent",
@@ -25700,7 +25654,6 @@
             "logo",
             "color",
             "page_look",
-            "form_of_address",
             "currency",
             "year_starts_month",
             "joining_from",
@@ -25802,7 +25755,6 @@
             "logo",
             "color",
             "page_look",
-            "form_of_address",
             "currency",
             "year_starts_month",
             "joining_from",
@@ -29457,7 +29409,6 @@
             "logo",
             "color",
             "page_look",
-            "form_of_address",
             "currency",
             "year_starts_month",
             "joining_from",
@@ -29559,7 +29510,6 @@
             "logo",
             "color",
             "page_look",
-            "form_of_address",
             "currency",
             "year_starts_month",
             "joining_from",
@@ -31869,7 +31819,6 @@
         "logo",
         "color",
         "page_look",
-        "form_of_address",
         "currency",
         "year_starts_month",
         "joining_from",
@@ -32909,7 +32858,6 @@
         "logo",
         "color",
         "page_look",
-        "form_of_address",
         "currency",
         "email",
         "phone",
@@ -32968,7 +32916,6 @@
         "logo",
         "color",
         "page_look",
-        "form_of_address",
         "email",
         "phone",
         "country"
@@ -33017,7 +32964,6 @@
         "logo",
         "color",
         "page_look",
-        "form_of_address",
         "email",
         "phone",
         "country"
@@ -50242,7 +50188,7 @@
     {
       "key": "clubs-training-cancelled-text",
       "name": {
-        "en-US": "Text: training called off",
+        "en-US": "Text message: training called off",
         "de-DE": "SMS: Training fällt aus",
         "fr-FR": "SMS : entraînement annulé",
         "da-DK": "SMS: træning aflyst",
@@ -50872,7 +50818,7 @@
                 "zh-TW": "社團的 IBAN 已變更"
               },
               "body": {
-                "en-US": "{{record.club_name|-}}",
+                "en-US": "{{record.club_name",
                 "de-DE": "{{record.club_name|-}}",
                 "fr-FR": "{{record.club_name|-}}",
                 "da-DK": "{{record.club_name|-}}",
@@ -51248,7 +51194,7 @@
                 "zh-TW": "有一次訓練無法安排"
               },
               "body": {
-                "en-US": "{{record.detail|-}}",
+                "en-US": "{{record.detail",
                 "de-DE": "{{record.detail|-}}",
                 "fr-FR": "{{record.detail|-}}",
                 "da-DK": "{{record.detail|-}}",

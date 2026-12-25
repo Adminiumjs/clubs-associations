@@ -9,12 +9,12 @@ export const DONATIONS: Table = table(
   [
     id,
     createdAt,
-    fk("person_id", "people", "From", true, asked()),
+    fk("person_id", "people", "From whom", true, asked()),
     date("day", "Day"),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     turned("Out of the book"),
     choice("way", "Came by", { bank: "Transfer", online: "Online", cash_counted: "Cash, counted", thing: "A thing", waived_expense: "Expense not claimed" }, { default: "bank" }),
-    text("purpose", 160, "For", opt),
+    text("purpose", 160, "What for", opt),
     // Without it nobody can check what a thing was worth.
     text("value_source", 80, "Where the value comes from", { ...opt, rules: askedWhen("way", "thing") }),
     choice("state", "State", { received: "Received", returned: "Sent back" }, { default: "received", tones: { received: "pos", returned: "neutral" } }),
@@ -42,15 +42,15 @@ export const RECEIPTS: Table = table(
     id,
     createdAt,
     running("Number", true),
-    fk("person_id", "people", "For", true, asked()),
-    text("name", 160, "Name", { ...opt, rules: personal }),
+    fk("person_id", "people", "Made out to", true, asked()),
+    text("name", 160, "Name|person", { ...opt, rules: personal }),
     text("address", 300, "Address", { ...opt, rules: personal }),
     choice("form", "Form", RECEIPT_FORMS),
     date("issued_on", "Issued on", { ...opt, rules: stampDay("state", "issued") }),
     fk("signer_id", "people", "Signed by", true),
     // Everything that stood on the paper beside the gifts and the giver: its words, the notice, who signed and as what. A copy is drawn from this.
     json("printed", "As it was printed", { rules: askedWhen("form", "de_single", "de_yearly") }),
-    choice("state", "State", { making: "Being made", issued: "Issued", withdrawn: "Withdrawn" }, { default: "making", tones: { making: "info", issued: "pos", withdrawn: "neutral" } }),
+    choice("state", "State", { making: "Being made", issued: "Issued", withdrawn: "Withdrawn|receipt" }, { default: "making", tones: { making: "info", issued: "pos", withdrawn: "neutral" } }),
     fk("settings_id", "settings", "Tax notice", true, { rules: { linkable: { where: [{ column: "receipts_ok", eq: 1 }] }, ...askedWhen("form", "de_single", "de_yearly") } }),
     text("reason", 300, "Why withdrawn", { ...opt, rules: askedWhen("state", "withdrawn") }),
     sum("total", "Sum", "receipt_lines", "receipt_id", "amount"),
@@ -97,7 +97,7 @@ export const BOOK_YEARS: Table = table(
     count("unsorted", "Still to sort", "entries", "year_id", { where: { column: "sorted", eq: false } }),
     count("wrong_year", "In the wrong year", "entries", "year_id", { where: { column: "day_fits", eq: 0 } }),
     staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
-    at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
+    at("closed_at", "Closed on", { ...opt, rules: stampNow("state", ["closed"]) }),
   ],
   { keyField: "name", module: BOOK, belongs: [listed("auditors", "year_id")] },
 );
@@ -138,7 +138,7 @@ export const BOOK_MONTHS: Table = table(
     // What each account held at its end, written down before it is closed and never after.
     text("held", 400, "In the accounts at its end", { ...opt, rules: { changes: [{ while: { column: "state", in: ["open"] } }] } }),
     staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),
-    at("closed_at", "Closed", { ...opt, rules: stampNow("state", ["closed"]) }),
+    at("closed_at", "Closed on", { ...opt, rules: stampNow("state", ["closed"]) }),
   ],
   {
     module: BOOK, unique: [["year_id", "n"], ["year_id", "name"]], belongs: [{ via: "year_id" }],

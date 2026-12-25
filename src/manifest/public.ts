@@ -25,7 +25,7 @@ const FAMILY = { guardian: true };
 const parentWrites = (stamp: string, ...writes: string[]) => ({ guardian: { writes, stamp } });
 
 // ── what a stranger reads ──
-const CLUB = ["id", "club_name", "short_name", "kind", "street", "zip", "town", "country", "email", "phone", "logo", "color", "page_look", "form_of_address", "currency", "year_starts_month", "joining_from", "parent_check_days", "notice_months", "only_at_year_end"];
+const CLUB = ["id", "club_name", "short_name", "kind", "street", "zip", "town", "country", "email", "phone", "logo", "color", "page_look", "currency", "year_starts_month", "joining_from", "parent_check_days", "notice_months", "only_at_year_end"];
 const OPEN: Word[] = [
   { table: "settings", ...GET, everySurface: true, select: CLUB, pictures: ["logo"] },
   { table: "departments", ...GET, select: ["id", "name", "strip", "position"], filters: [only("active", true)] },
@@ -160,13 +160,13 @@ const MEMBER_DOORS: Word[] = [
 const LINKED: Word[] = [
   // ── one bill by the link in its mail: number, day and sum, no name and no line, since a mail is passed on ──
   { table: "bills", key: BILL, ...GET, claim: { by: "token", column: "link_token", own: true, address: "payer_email" }, select: ["id", "number_seq", "due_on", "way", "state", "balance", "is_paid", "can_pay", "in_file"] },
-  { table: "settings", key: BILL, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "form_of_address", "currency", "email", "phone", "country", "creditor_name", "creditor_iban", "creditor_bic", "bank_name"] },
+  { table: "settings", key: BILL, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "currency", "email", "phone", "country", "creditor_name", "creditor_iban", "creditor_bic", "bank_name"] },
   // ── "that was not me": stops a mandate, and can do nothing else ──
   { table: "mandates", key: MANDATE, methods: ["GET", "PATCH"], claim: { by: "token", column: "link_token", own: true, address: "payer_email" }, select: ["id", "reference", "last4", "signed_on", "state"], writable: ["state"], writableValues: { state: ["ended"] }, writableWhen: { state: ["active"] } },
-  { table: "settings", key: MANDATE, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "form_of_address", "email", "phone", "country"] },
+  { table: "settings", key: MANDATE, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "email", "phone", "country"] },
   // ── why the board ended a membership: Adminium puts no personal detail of a row into a mail, so the reason stands here, for them alone ──
   { table: "members", key: DECISION, ...GET, claim: { by: "token", column: "link_token", own: true, address: "person_email" }, select: ["id", "state", "leaves_on", "left_reason"], filters: [oneOf("state", "struck", "excluded")] },
-  { table: "settings", key: DECISION, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "form_of_address", "email", "phone", "country"] },
+  { table: "settings", key: DECISION, ...GET, ...SIGNED_IN, select: ["id", "club_name", "short_name", "logo", "color", "page_look", "email", "phone", "country"] },
 ];
 
 export const PUBLIC_ACCESS: Word[] = [...OPEN, JOIN, ...MEMBER_DOORS, ...LINKED];

@@ -68,7 +68,7 @@ export interface PaneProps {
 
 // ── fields of the one settings row ──
 /** What a new row starts with, so that a club without one sees what it gets. */
-export const STARTS: Readonly<Row> = { kind: "sport", form_of_address: "sie", year_starts_month: 1, notice_months: 3, only_at_year_end: true, invite_days: 14, invite_way: "mail", invite_whole_days: true, invite_counts: "arrived", post_days: 3, proxies_most: 0, abstentions_count: false, parent_check_days: 3, notice_days: 21, upload_days: 3, second_look: 1, first_after_days: 14, charge_1: 0, second_after_days: 28, charge_2: 0, return_charge: "none", return_charge_amount: 0, mails_on: true, fees_deductible: false, cash_box_on: false };
+export const STARTS: Readonly<Row> = { kind: "sport", year_starts_month: 1, notice_months: 3, only_at_year_end: true, invite_days: 14, invite_way: "mail", invite_whole_days: true, invite_counts: "arrived", post_days: 3, proxies_most: 0, abstentions_count: false, parent_check_days: 3, notice_days: 21, upload_days: 3, second_look: 1, first_after_days: 14, charge_1: 0, second_after_days: 28, charge_2: 0, return_charge: "none", return_charge_amount: 0, mails_on: true, fees_deductible: false, cash_box_on: false };
 type Is = "hidden" | "text" | "email" | "tel" | "long" | "number" | "sum" | "date" | "choice" | "tick" | "yesno";
 export interface F {
   c: string;
@@ -175,7 +175,6 @@ export function WhoPane(props: PaneProps) {
       { c: "club_name", need: true }, { c: "short_name", hint: "office.set.h.short_name" }, { c: "kind", is: "choice", options: pick("kind", ["sport", "music", "support", "other"]) },
       { c: "street" }, { c: "zip", half: true }, { c: "town", half: true }, { c: "country", is: "choice", options: countries, need: true, hint: "office.set.h.country" },
       { c: "email", is: "email", need: true, half: true, hint: "office.set.h.email" }, { c: "phone", is: "tel", half: true },
-      { c: "form_of_address", is: "choice", options: pick("form_of_address", ["sie", "du"]) },
     ]}>
       <p className="mut">{t("office.set.whoSay")}</p>
     </ClubForm>

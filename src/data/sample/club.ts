@@ -26,7 +26,7 @@ const YEAR = { from_on: "2027-01-01", every: "year", part_year: "months" };
 
 export function clubRows(s: Sample): void {
   s.add("settings", {
-    club_name: "TSV Ahornfeld 1921 e.V.", short_name: "TSV Ahornfeld", kind: "sport", street: "Am Sportplatz 1", ...PLACE, email: "buero@tsv-ahornfeld.example.com", phone: "+49 40 5550 1921", color: "#c2410c", page_look: "jersey", form_of_address: "sie",
+    club_name: "TSV Ahornfeld 1921 e.V.", short_name: "TSV Ahornfeld", kind: "sport", street: "Am Sportplatz 1", ...PLACE, email: "buero@tsv-ahornfeld.example.com", phone: "+49 40 5550 1921", color: "#c2410c", page_look: "jersey",
     currency: "EUR", year_starts_month: 1, notice_months: 3, only_at_year_end: true, vote_from_age: 16, guardian_votes: false, invite_days: 14, invite_way: "mail",
     office_email: "buero@tsv-ahornfeld.example.com", treasurer_email: "beitrag@tsv-ahornfeld.example.com", board_email: "vorstand@tsv-ahornfeld.example.com", charge_1: "2.50", charge_2: "5.00", return_charge: "bank",
   }, "club");

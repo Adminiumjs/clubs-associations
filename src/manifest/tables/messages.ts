@@ -28,7 +28,7 @@ export const MESSAGES: Table = table("messages", "Message", "Messages", [
   id,
   createdAt,
   choice("kind", "Kind", Object.fromEntries(ALL_KINDS.map((k) => [k.kind, k.name]))),
-  choice("state", "State", { queued: "Waiting to go", held: "Held", sent: "Sent", failed: "Couldn't send", skipped: "Not sent" }, { default: "queued", tones: { queued: "info", held: "warn", sent: "pos", failed: "danger", skipped: "neutral" } }),
+  choice("state", "State", { queued: "Waiting to go", held: "Kept back", sent: "Sent", failed: "Couldn't send", skipped: "Not sent" }, { default: "queued", tones: { queued: "info", held: "warn", sent: "pos", failed: "danger", skipped: "neutral" } }),
   ...Object.values(ABOUT).map(([ref, to, label]): Column => fk(ref, to, label, true)),
   text("to_address", 254, "Sent to", { ...opt, rules: personal }),
   text("language", 16, "Language", opt),

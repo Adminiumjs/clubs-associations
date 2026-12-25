@@ -45,6 +45,7 @@ The address it prints opens the members' page. `/today?side=staff` is the office
 npm run build        # the manifest, the types and the pages
 npm test             # without a server; the contract tests skip themselves
 npm run visual       # the pages in a real browser: nothing wider than the screen, nothing axe finds
+npm run e2e          # whole days of a club in real browsers on a real Adminium; `npm run build:surface` first
 npm run contract     # with an Adminium: see src/contract/README.md
 ```
 

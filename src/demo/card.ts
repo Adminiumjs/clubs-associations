@@ -23,11 +23,12 @@ export const DEMO_CARD = {
   note: { labelKey: "demo.note" },
   personas: [who("member", "user-round"), who("trainer", "calendar-days"), who("secretary", "users"), who("treasurer", "landmark")],
   screens: [
-    screen("member", "home", "house", [story("owe", "receipt")]),
+    screen("member", "home", "house", [story("join", "file-pen")]),
     screen("trainer", "training", "calendar-days", [story("marks", "circle-check")]),
     screen("secretary", "today", "house"),
-    screen("secretary", "members", "users", [story("join", "file-pen")]),
-    screen("treasurer", "runs", "repeat", [story("run", "send")]),
+    screen("secretary", "meetings", "gavel", [story("meeting", "gavel")]),
+    screen("treasurer", "runs", "repeat", [story("run", "send"), story("back", "undo-2"), story("late", "clock-alert")]),
+    screen("treasurer", "book", "book-open", [story("month", "calendar-check"), story("gift", "gift"), story("audit", "eye")]),
   ],
   clock: { advance: [], reset: { labelKey: "demo.again" } },
 };

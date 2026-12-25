@@ -1,1 +1,493 @@
-{}
+{
+  "import.title": "Mitglieder übernehmen",
+  "import.name": "Import",
+  "import.lead": "Eine Liste, eine Zeile für jedes Mitglied. Nimm sie so, wie dein altes Programm sie ausgibt oder wie du sie selbst führst.",
+  "import.field.number": "Mitgliedsnummer",
+  "import.field.first": "Vorname",
+  "import.field.last": "Nachname",
+  "import.field.name": "Vor- und Nachname",
+  "import.field.born": "Geburtstag",
+  "import.field.gender": "Geschlecht",
+  "import.field.email": "Mailadresse",
+  "import.field.phone": "Telefon",
+  "import.field.street": "Straße",
+  "import.field.house": "Hausnummer",
+  "import.field.zip": "Postleitzahl",
+  "import.field.town": "Ort",
+  "import.field.country": "Land",
+  "import.field.kind": "Mitgliedsart",
+  "import.field.joined": "Eingetreten am",
+  "import.field.left": "Ausgetreten am",
+  "import.field.household": "Haushalt",
+  "import.field.payer": "Zahlt",
+  "import.field.department": "Abteilung",
+  "import.field.fee": "Beitrag",
+  "import.field.proof": "Ermäßigungsgrund",
+  "import.field.proofUntil": "Ermäßigt bis",
+  "import.field.iban": "IBAN",
+  "import.field.holder": "Kontoinhaber",
+  "import.field.reference": "Mandatsreferenz",
+  "import.field.signed": "Mandat unterschrieben",
+  "import.field.used": "Letzte Lastschrift",
+  "import.field.balance": "Offener Betrag",
+  "import.empty.say": "Bisher alles auf Papier? Nimm die leere Liste und füll sie aus.",
+  "import.empty.do": "Leere Liste herunterladen",
+  "import.empty.file": "mitglieder",
+  "import.pasted": "Kopierte Zellen",
+  "import.take.title": "Leg deine Liste hier ab",
+  "import.take.say": "Eine Datei aus Excel (.xlsx) oder eine CSV-Datei. In der ersten Zeile steht, was in jeder Spalte ist.",
+  "import.take.choose": "Datei auswählen",
+  "import.take.paste": "Stattdessen Zellen einfügen",
+  "import.take.cells": "Zellen aus deiner Tabelle",
+  "import.take.cellsHint": "Kopiere sie mit den Überschriften und füge sie hier ein.",
+  "import.take.read": "Einlesen",
+  "import.take.stays": "Die Datei wird hier in deinem Browser gelesen und nicht aufbewahrt. Gespeichert wird erst, wenn du es sagst, und niemand bekommt eine Mail.",
+  "import.take.back": "Zurück zur Liste",
+  "import.no.empty": "In dieser Liste stehen keine Mitglieder.",
+  "import.no.emptyDo": "Sie braucht eine Zeile mit Überschriften und mindestens eine Zeile darunter.",
+  "import.no.no_heads": "Es wurden keine Überschriften gefunden.",
+  "import.no.no_headsDo": "In der ersten Zeile soll stehen, was in jeder Spalte ist, zum Beispiel „Nachname“ und „Geburtstag“.",
+  "import.no.too_large": "Diese Datei ist zu groß.",
+  "import.no.too_largeDo": "Behalte nur das Blatt mit den Mitgliedern, oder speichere es als CSV.",
+  "import.no.too_many": "Eine Liste darf höchstens {n} Zeilen haben.",
+  "import.no.too_manyDo": "Teile sie in zwei Dateien und übernimm sie nacheinander.",
+  "import.no.old_excel": "Das ist eine alte Excel-Datei (.xls).",
+  "import.no.old_excelDo": "Öffne sie und speichere sie als .xlsx oder CSV.",
+  "import.no.not_a_list": "Das ist keine Liste.",
+  "import.no.not_a_listDo": "Nimm eine Excel-Datei (.xlsx) oder eine CSV-Datei.",
+  "import.no.broken": "Diese Datei lässt sich nicht lesen.",
+  "import.no.brokenDo": "Öffne sie in deiner Tabellenkalkulation, speichere sie neu und nimm die neue Datei.",
+  "import.file.title": "Die Datei",
+  "import.file.another": "Andere Datei",
+  "import.file.rows": {
+    "one": "{n} Zeile",
+    "other": "{n} Zeilen, eine für jedes Mitglied"
+  },
+  "import.col.title": "Die Spalten",
+  "import.col.all": {
+    "one": "{n} erkannt",
+    "other": "alle {n} erkannt"
+  },
+  "import.col.some": "{n} von {of} übernommen",
+  "import.col.noHead": "Spalte {n}",
+  "import.col.pick": "Was steht in „{c}“?",
+  "import.col.none": "Nicht übernommen",
+  "import.col.change": "Ändern",
+  "import.col.changeWho": "„{c}“ ändern",
+  "import.col.keepWho": "„{c}“ so lassen",
+  "import.col.fewer": "Weniger zeigen",
+  "import.col.more": {
+    "one": "Die andere zeigen",
+    "other": "Die anderen {n} zeigen"
+  },
+  "import.col.empty": {
+    "one": "{n} weitere Spalte ist leer.",
+    "other": "{n} weitere Spalten sind leer."
+  },
+  "import.col.health": {
+    "one": "{list} wird ausgelassen.",
+    "other": "{list} werden ausgelassen."
+  },
+  "import.col.healthSub": "Hier geht es um die Gesundheit von jemandem. Dafür hat die Mitgliederliste eines Vereins keinen Platz, und übernehmen lässt es sich nicht.",
+  "import.check.title": "Prüfen",
+  "import.check.first": "Fehler zuerst",
+  "import.check.none": "Nichts zu berichtigen.",
+  "import.check.fewer": "Weniger zeigen",
+  "import.check.more": {
+    "one": "{n} weitere zeigen",
+    "other": "Die anderen {n} zeigen"
+  },
+  "import.check.all": "Alle {n} Vorschläge annehmen",
+  "import.check.show": "Alle {n} zeigen",
+  "import.check.hide": "Ausblenden",
+  "import.check.rest": {
+    "one": "und {n} weitere",
+    "other": "und {n} weitere"
+  },
+  "import.lines": "Zeile in der Datei",
+  "import.noName": "(ohne Namen)",
+  "import.rows": {
+    "one": "{n} Zeile",
+    "other": "{n} Zeilen"
+  },
+  "import.cell.empty": "{f}: leer",
+  "import.cell.is": "{f}: „{c}“",
+  "import.f.no_name": {
+    "one": "Kein Nachname. Diese Zeile lässt sich nicht lesen und wird ausgelassen.",
+    "other": "Kein Nachname. Diese Zeilen lassen sich nicht lesen und werden ausgelassen."
+  },
+  "import.f.bad_born": {
+    "one": "Diesen Geburtstag kann es nicht geben. Die Zeile wird ausgelassen.",
+    "other": "Diese Geburtstage kann es nicht geben. Die Zeilen werden ausgelassen."
+  },
+  "import.f.twice": "Dieselbe Person steht auch in Zeile {who}.",
+  "import.f.twiceMany": {
+    "one": "{n} Person steht doppelt auf der Liste.",
+    "other": "{n} Personen stehen doppelt auf der Liste."
+  },
+  "import.f.maybe_here": {
+    "one": "Jemand mit diesem Namen ist schon da, und kein Geburtstag unterscheidet die beiden.",
+    "other": "Personen mit diesen Namen sind schon da, und kein Geburtstag unterscheidet sie."
+  },
+  "import.f.no_joined": {
+    "one": "Niemand weiß, seit wann. Für den Beitrag braucht es einen Tag.",
+    "other": "Der Tag des Eintritts fehlt. Für den Beitrag braucht es einen."
+  },
+  "import.f.bad_left": {
+    "one": "Diesen letzten Tag gibt es nicht. Die Mitgliedschaft läuft weiter.",
+    "other": "Diese letzten Tage gibt es nicht. Die Mitgliedschaften laufen weiter."
+  },
+  "import.f.too_long": {
+    "one": "Zu lang für das Feld. Das Ende wird abgeschnitten.",
+    "other": "Zu lang für das Feld. Das Ende wird jeweils abgeschnitten."
+  },
+  "import.f.bad_mail": {
+    "one": "Das ist keine Mailadresse. Sie wird ausgelassen.",
+    "other": "Das sind keine Mailadressen. Sie werden ausgelassen."
+  },
+  "import.f.mail_shared": {
+    "one": "Eine Mailadresse für {n} Person. {who} meldet sich damit an.",
+    "other": "Eine Mailadresse für {n} Personen. {who} meldet sich damit an, bei den anderen steht sie nur dabei."
+  },
+  "import.f.mail_sharedMany": {
+    "one": "{n} Mailadresse ist geteilt. Wer zahlt, meldet sich damit an; bei den anderen steht sie nur dabei.",
+    "other": "{n} Mailadressen sind geteilt. In jedem Haushalt meldet sich damit an, wer zahlt; bei den anderen steht sie nur dabei."
+  },
+  "import.f.mail_taken": {
+    "one": "Mit dieser Adresse meldet sich hier schon jemand an. Sie bleibt nur für Post.",
+    "other": "Mit diesen Adressen meldet sich hier schon jemand an. Sie bleiben nur für Post."
+  },
+  "import.f.bad_number": {
+    "one": "Das ist keine Mitgliedsnummer. Es gibt eine neue.",
+    "other": "Das sind keine Mitgliedsnummern. Es gibt neue."
+  },
+  "import.f.number_twice": {
+    "one": "Diese Nummer steht auf der Liste schon bei jemand anderem. Es gibt eine neue.",
+    "other": "Diese Nummern stehen auf der Liste schon bei anderen. Es gibt neue."
+  },
+  "import.f.number_taken": {
+    "one": "Diese Nummer hat hier schon jemand. Es gibt eine neue.",
+    "other": "Diese Nummern sind schon vergeben. Es gibt neue."
+  },
+  "import.f.new_department": {
+    "one": "Diese Abteilung gibt es noch nicht.",
+    "other": "Diese Abteilung gibt es noch nicht. {n} Personen sind darin."
+  },
+  "import.f.new_kind": {
+    "one": "Diese Mitgliedsart gibt es noch nicht.",
+    "other": "Diese Mitgliedsart gibt es noch nicht. {n} Personen haben sie."
+  },
+  "import.f.home_no_payer": {
+    "one": "In diesem Haushalt steht nicht, wer zahlt.",
+    "other": "In diesen Haushalten steht nicht, wer zahlt."
+  },
+  "import.f.child_alone": {
+    "one": "Ein Kind kann nicht selbst zahlen. Eine Rechnung gibt es erst, wenn jemand zahlt.",
+    "other": "Kinder können nicht selbst zahlen. Eine Rechnung gibt es erst, wenn jemand zahlt."
+  },
+  "import.f.payer_unknown": {
+    "one": "Wer hier zahlt, steht nicht auf der Liste.",
+    "other": "Wer hier zahlt, steht nicht auf der Liste."
+  },
+  "import.f.two_payers": {
+    "one": "In diesem Haushalt zahlen mehrere.",
+    "other": "In diesen Haushalten zahlen mehrere."
+  },
+  "import.f.split_home": {
+    "one": "{n} Familie heißt so.",
+    "other": "{n} Familien heißen so und wohnen an verschiedenen Adressen."
+  },
+  "import.f.split_homeMany": "Mehrere Familien heißen gleich und wohnen an verschiedenen Adressen.",
+  "import.f.bad_fee": {
+    "one": "Hier soll ein Betrag stehen.",
+    "other": "Hier sollen Beträge stehen."
+  },
+  "import.f.free": {
+    "one": "Laut Liste beitragsfrei.",
+    "other": "Laut Liste beitragsfrei."
+  },
+  "import.f.proof_health": {
+    "one": "Beim Grund für den niedrigeren Beitrag geht es um Gesundheit. Er wird nicht übernommen.",
+    "other": "Bei den Gründen für den niedrigeren Beitrag geht es um Gesundheit. Sie werden nicht übernommen."
+  },
+  "import.f.proof_ended": {
+    "one": "Der niedrigere Beitrag ist abgelaufen. Bis zu einem neuen Nachweis gilt der volle.",
+    "other": "Die niedrigeren Beiträge sind abgelaufen. Bis zu einem neuen Nachweis gilt der volle."
+  },
+  "import.f.bad_iban": {
+    "one": "Diese Kontonummer kann nicht stimmen. Bis du die richtige hast, wird per Überweisung gezahlt.",
+    "other": "Diese Kontonummern können nicht stimmen. Bis du die richtigen hast, wird per Überweisung gezahlt."
+  },
+  "import.f.iban_country": {
+    "one": "Von einem Konto in diesem Land kann nicht abgebucht werden. Gezahlt wird per Überweisung.",
+    "other": "Von Konten in diesen Ländern kann nicht abgebucht werden. Gezahlt wird per Überweisung."
+  },
+  "import.f.two_accounts": "Zwei Konten für eine Person, die zahlt. Es gilt das mit der Endung {who}.",
+  "import.f.two_accountsMany": "Zahlende mit zwei Konten. Es gilt jeweils das eigene Konto.",
+  "import.f.mandate_old": {
+    "one": "Zuletzt an diesem Tag benutzt. Ein Mandat endet, wenn es drei Jahre nicht benutzt wird. Bis ein neues unterschrieben ist, wird per Überweisung gezahlt.",
+    "other": "Diese Mandate wurden drei Jahre nicht benutzt und sind beendet. Bis neue unterschrieben sind, wird per Überweisung gezahlt."
+  },
+  "import.f.bad_reference": {
+    "one": "Diese Referenz ist vergeben, oder eine Bank würde sie ablehnen. Es gibt eine neue.",
+    "other": "Diese Referenzen sind vergeben, oder eine Bank würde sie ablehnen. Es gibt neue."
+  },
+  "import.f.bad_balance": {
+    "one": "Hier soll ein Betrag stehen. Es wird nichts als offen vermerkt.",
+    "other": "Hier sollen Beträge stehen. Es wird nichts als offen vermerkt."
+  },
+  "import.f.credit": {
+    "one": "Das schuldet der Verein. In einer ersten Rechnung lässt es sich nicht verrechnen.",
+    "other": "Hier schuldet der Verein etwas. In einer ersten Rechnung lässt es sich nicht verrechnen."
+  },
+  "import.way.noBirthday": "Ohne Geburtstag übernehmen",
+  "import.way.another": "Das ist jemand anderes",
+  "import.way.addPayer": "Zum Zahlen mit aufnehmen",
+  "import.way.noLess": "Kein niedrigerer Beitrag",
+  "import.way.without": "In Ordnung",
+  "import.way.merge": "Zu einer Person zusammenlegen",
+  "import.way.both": "Das sind zwei Personen",
+  "import.way.same": "Das ist dieselbe Person",
+  "import.way.new": "In Ordnung",
+  "import.way.year": "Seit Anfang dieses Jahres",
+  "import.way.today": "Seit heute",
+  "import.way.stays": "In Ordnung",
+  "import.way.cut": "In Ordnung",
+  "import.way.right": "In Ordnung",
+  "import.way.make": "Anlegen",
+  "import.way.leave": "Weglassen",
+  "import.way.adult": "Die erste erwachsene Person nehmen",
+  "import.way.own": "In Ordnung",
+  "import.way.later": "Später klären",
+  "import.way.self": "Selbst zahlen lassen",
+  "import.way.each": "Alle zahlen für sich",
+  "import.way.first": "Nur die erste Person zahlt",
+  "import.way.split": "Getrennt lassen",
+  "import.way.one": "Ein Haushalt",
+  "import.way.sheet": "Beitragsordnung anwenden",
+  "import.way.free": "Beitragsfrei lassen",
+  "import.way.other": "Niedrigerer Beitrag, ohne den Grund",
+  "import.way.none": "In Ordnung",
+  "import.way.transfer": "Vorerst per Überweisung",
+  "import.way.noOpen": "Nichts ist offen",
+  "import.way.noMail": "Ohne Mailadresse",
+  "import.way.note": "Als Notiz behalten",
+  "import.way.since": "Seit {d}",
+  "import.way.sinceDay": "Seit einem anderen Tag",
+  "import.way.is": "Gemeint ist „{name}“",
+  "import.way.isOne": "Es ist eine, die es schon gibt",
+  "import.way.choose": "Auswählen …",
+  "import.way.out": "Ausgelassen",
+  "import.retype": "Eintippen",
+  "import.retypeWho": "Eintippen: {f}, {name}",
+  "import.retypeDo": "Übernehmen",
+  "import.retypePayer": "Ein Name oder eine Mitgliedsnummer aus der Liste.",
+  "import.q.homes": "In dieser Liste stehen keine Haushalte.",
+  "import.q.homesSub": {
+    "one": "Dann gelten überall Einzelpreise und kein Familienbeitrag. {n} Familie wohnt unter einer Adresse. So weitermachen?",
+    "other": "Dann gelten überall Einzelpreise und kein Familienbeitrag. {n} Familien wohnen jeweils unter einer Adresse. So weitermachen?"
+  },
+  "import.q.homesMake": "Aus gleicher Adresse Haushalte machen",
+  "import.q.homesSingle": "Mit Einzelpreisen weitermachen",
+  "import.q.month": "„{e}“ lässt sich auf zwei Arten lesen. Was steht auf dieser Liste vorn?",
+  "import.q.dayFirst": "Der Tag",
+  "import.q.monthFirst": "Der Monat",
+  "import.q.used": "Eine Frage für die ganze Liste: Wann hat der Verein zuletzt von diesen Konten abgebucht? Ein Mandat endet, wenn es drei Jahre nicht benutzt wird.",
+  "import.q.usedLabel": "Zuletzt abgebucht am",
+  "import.q.nobody": "Weiß niemand",
+  "import.q.signed": "Wann wurden diese Mandate unterschrieben? Die Bank will den Tag bei jeder Lastschrift wissen. Wo er fehlt, wird per Überweisung gezahlt.",
+  "import.q.signedLabel": "Unterschrieben am",
+  "import.q.proofUntil": "Einige zahlen einen niedrigeren Beitrag, und auf der Liste steht nicht, wie lange. Bis wann gilt er?",
+  "import.q.proofUntilLabel": "Ermäßigt bis",
+  "import.q.noProof": "Kein niedrigerer Beitrag ohne Nachweis",
+  "import.q.minus": "„{e}“: Was heißt ein Minus auf dieser Liste?",
+  "import.q.owes": "Das Mitglied schuldet es",
+  "import.q.credit": "Der Verein schuldet es",
+  "import.noNames": "In keiner Spalte steht der Nachname.",
+  "import.noNamesDo": "Wähle ihn unter „Die Spalten“ aus. Ohne Namen lässt sich niemand übernehmen.",
+  "import.say.fine": {
+    "one": "Zeile passt.",
+    "other": "Zeilen passen."
+  },
+  "import.say.look": {
+    "one": "{n} braucht einen Blick.",
+    "other": "{n} brauchen einen Blick."
+  },
+  "import.say.out": {
+    "one": "{n} lässt sich nicht lesen.",
+    "other": "{n} lassen sich nicht lesen."
+  },
+  "import.say.nothing": "Noch ist nichts gespeichert.",
+  "import.count.fine": "In Ordnung",
+  "import.count.look": "Zum Ansehen",
+  "import.count.out": "Ausgelassen",
+  "import.count.left": "Ausgetreten",
+  "import.count.here": "Schon da",
+  "import.count.merged": "Doppelt auf der Liste",
+  "import.count.payers": "Zahlen, ohne Mitglied zu sein",
+  "import.go.before": "Bevor du übernimmst",
+  "import.go.questions": {
+    "one": "Noch {n} Frage",
+    "other": "Noch {n} Fragen"
+  },
+  "import.go.noMail": "Niemand bekommt eine Mail",
+  "import.go.in": {
+    "one": "{n} Person übernehmen",
+    "other": "{n} Personen übernehmen"
+  },
+  "import.go.on": "Weitermachen",
+  "import.go.away": "Bis zu eurem ersten Beitragslauf kannst du den ganzen Import verwerfen.",
+  "import.loose": "Diese Liste ist so lang, dass der Browser sie sich nicht merken kann. Wenn du die Seite neu lädst, nimm die Datei noch einmal.",
+  "import.ahead.title": "Euer erster Beitragslauf",
+  "import.ahead.none": "Die Beitragsordnung ist noch leer, deshalb kann niemand sagen, was der erste Lauf ergibt. Trag eure Beiträge vor dem ersten Lauf ein.",
+  "import.ahead.toFees": "Zur Beitragsordnung",
+  "import.ahead.say": {
+    "one": "Mit der heutigen Beitragsordnung macht der nächste Lauf für diese Personen {n} Rechnung: {m}.",
+    "other": "Mit der heutigen Beitragsordnung macht der nächste Lauf für diese Personen {n} Rechnungen: {m}."
+  },
+  "import.ahead.same": "Das sagt auch die Liste: {m}.",
+  "import.ahead.differs": {
+    "one": "Bei {n} Person sagt die Liste etwas anderes: {a} auf der Liste, {b} nach der Beitragsordnung.",
+    "other": "Bei {n} Zahlenden sagt die Liste etwas anderes: {a} auf der Liste, {b} nach der Beitragsordnung."
+  },
+  "import.ahead.line": "Zeile {l}",
+  "import.ahead.list": "Liste",
+  "import.ahead.sheet": "Beitragsordnung",
+  "import.ahead.which": "Rechnungen folgen der Beitragsordnung. Die Beträge auf der Liste werden nur verglichen.",
+  "import.before": "Früher übernommene Listen",
+  "import.people": {
+    "one": "{n} Person",
+    "other": "{n} Personen"
+  },
+  "import.wasBack": "Zurückgenommen am {d}",
+  "import.back.do": "Diesen Import zurücknehmen",
+  "import.back.title": "Diesen Import zurücknehmen?",
+  "import.back.say": {
+    "one": "Alles, was am {d} mit dieser Liste kam, wird gelöscht: {n} Mitglied mit Haushalt, Konto und dem, was offen war.",
+    "other": "Alles, was am {d} mit dieser Liste kam, wird gelöscht: {n} Mitglieder mit ihren Haushalten, Konten und dem, was offen war."
+  },
+  "import.back.stay": "Wer vorher schon da war, bleibt unverändert. Auch Abteilungen und Mitgliedsarten bleiben. Was seither an den Personen aus der Liste geändert wurde, geht mit ihnen verloren.",
+  "import.back.go": {
+    "one": "{n} Person löschen",
+    "other": "{n} Personen löschen"
+  },
+  "import.back.keep": "Behalten",
+  "import.late.title": "Dieser Import lässt sich nicht mehr zurücknehmen.",
+  "import.late.go": "Zu den Mitgliedern",
+  "import.late.since": "Am {d}:",
+  "import.late.now": "Ändere stattdessen einzelne Personen.",
+  "import.late.run": "Aus diesen Personen wurden Rechnungen gemacht.",
+  "import.late.announced": "Was von früher offen war, wurde angekündigt.",
+  "import.late.paid": "Für diese Personen wurde Geld gebucht.",
+  "import.late.file": "Diese Personen stehen in einer Bankdatei.",
+  "import.late.training": "Diese Personen stehen in Trainingsgruppen oder auf Trainingslisten.",
+  "import.late.meeting": "Diese Personen stehen auf der Liste einer Versammlung.",
+  "import.late.help": "Diese Personen haben Helferdienste oder Helferstunden.",
+  "import.late.paper": "Zu diesen Personen wurden Unterlagen vermerkt.",
+  "import.late.gift": "Zu diesen Personen wurden Spenden oder Bestätigungen vermerkt.",
+  "import.late.parents": "Mit diesen Personen wurden Eltern verknüpft.",
+  "import.late.answers": "Diese Personen haben Antworten gegeben.",
+  "import.late.decided": "Einige dieser Mitglieder sind ausgetreten oder wurden gestrichen.",
+  "import.late.newer": "Zu diesen Personen kam etwas hinzu.",
+  "import.late.wrote": "Diese Personen haben geschrieben oder Post bekommen.",
+  "import.gone": {
+    "one": "{n} Person wurde zurückgenommen.",
+    "other": "{n} Personen wurden zurückgenommen."
+  },
+  "import.goneSub": "Der Verein steht so da wie vor dieser Liste.",
+  "import.other.title": {
+    "one": "{who} übernimmt gerade {n} Person.",
+    "other": "{who} übernimmt gerade {n} Personen."
+  },
+  "import.other.say": "Eine Liste nach der anderen, damit niemand doppelt hineinkommt.",
+  "import.other.look": "Noch einmal nachsehen",
+  "import.half.in": {
+    "one": "Eine Liste mit {n} Person ist auf halbem Weg stehen geblieben ({d}).",
+    "other": "Eine Liste mit {n} Personen ist auf halbem Weg stehen geblieben ({d})."
+  },
+  "import.half.same": "Das ist dieselbe Liste. Mach weiter; niemand kommt doppelt hinein.",
+  "import.half.file": "Nimm dieselbe Datei, um weiterzumachen, oder nimm zurück, was schon drin ist.",
+  "import.half.differs": "Das ist eine andere Liste, oder die Fragen wurden anders beantwortet. Nimm zuerst zurück, was schon drin ist.",
+  "import.half.back": "Zurücknehmen, was drin ist",
+  "import.half.out": {
+    "one": "Eine Liste mit {n} Person wurde nicht ganz zurückgenommen ({d}).",
+    "other": "Eine Liste mit {n} Personen wurde nicht ganz zurückgenommen ({d})."
+  },
+  "import.half.finish": "Den Rest zurücknehmen",
+  "import.twice.title": "Diese Datei wurde schon einmal übernommen, am {d}.",
+  "import.twice.all": "Alle auf dieser Liste sind schon da.",
+  "import.twice.say": {
+    "one": "{n} Person ist schon da. Nichts wurde geändert.",
+    "other": "Alle {n} Personen sind schon da. Nichts wurde geändert."
+  },
+  "import.twice.out": {
+    "one": "{n} Zeile lässt sich nicht lesen.",
+    "other": "{n} Zeilen lassen sich nicht lesen."
+  },
+  "import.twice.show": "Unterschiede zeigen",
+  "import.twice.other": "Andere Datei nehmen",
+  "import.twice.none": "Es gibt keine Unterschiede.",
+  "import.twice.differs": {
+    "one": "{n} Person mit Unterschieden",
+    "other": "{n} Personen mit Unterschieden"
+  },
+  "import.twice.one": "{f}: hier „{a}“, auf der Liste „{b}“",
+  "import.twice.kept": "Nichts davon ändert sich von selbst: Wer weiß, was stimmt, ändert es auf der Seite des Mitglieds.",
+  "import.in.title": {
+    "one": "{n} Person wird übernommen",
+    "other": "{n} Personen werden übernommen"
+  },
+  "import.in.say": "Niemand bekommt eine Mail.",
+  "import.in.steps": "Was gerade gespeichert wird",
+  "import.in.begins": "Es geht los …",
+  "import.in.of": "{what}: {n} von {of}",
+  "import.in.long": {
+    "one": "Das dauert etwa {n} Minute.",
+    "other": "Das dauert etwa {n} Minuten."
+  },
+  "import.in.leave": "Lass dieses Fenster offen. Wenn du es schließt, bleibt es dort stehen, und du machst später weiter.",
+  "import.in.stop": "Anhalten und alles zurücknehmen",
+  "import.in.stopping": "Noch ein Teil, dann wird alles zurückgenommen.",
+  "import.step.people": "Personen",
+  "import.step.households": "Haushalte",
+  "import.step.members": "Mitglieder",
+  "import.step.mandates": "Mandate",
+  "import.step.accounts": "Konten",
+  "import.step.open": "Offene Beträge",
+  "import.out.title": "Wird zurückgenommen",
+  "import.out.say": "Alles, was mit der Liste kam, wird gelöscht.",
+  "import.out.of": "{n} von {of} Einträgen gelöscht",
+  "import.cut.in": "Auf halbem Weg stehen geblieben",
+  "import.cut.say": "Was drin ist, bleibt. Mach weiter; niemand kommt doppelt hinein.",
+  "import.cut.none": "Es wurde noch nichts gespeichert.",
+  "import.cut.out": "Noch ist nicht alles gelöscht",
+  "import.cut.sayOut": "Mach weiter, dann wird auch der Rest gelöscht.",
+  "import.done.say": {
+    "one": "Person ist übernommen.",
+    "other": "Personen sind übernommen."
+  },
+  "import.done.noMail": "Niemand hat eine Mail bekommen.",
+  "import.done.homes": "Haushalte",
+  "import.done.mandates": "Konten für Lastschriften",
+  "import.done.line": "Die Liste ist drin",
+  "import.done.setup": "Zu den ersten Schritten",
+  "import.done.next": "Wie es weitergeht",
+  "import.done.open": {
+    "one": "Bei {n} Person ist noch etwas von früher offen: {m}. Das wartet als eigener Lauf „{run}“, und noch weiß niemand davon.",
+    "other": "Bei {n} Zahlenden ist noch etwas von früher offen, zusammen {m}. Das wartet als eigener Lauf „{run}“, und noch weiß niemand davon."
+  },
+  "import.done.credits": {
+    "one": "{n} Person schuldet der Verein etwas. Es steht dort als Notiz.",
+    "other": "{n} Personen schuldet der Verein etwas. Es steht dort als Notiz."
+  },
+  "import.done.alone": {
+    "one": "Für {n} Kind zahlt noch niemand. Der Beitragslauf nennt es.",
+    "other": "Für {n} Kinder zahlt noch niemand. Der Beitragslauf nennt sie."
+  },
+  "import.done.fees": "Wer die Kasse führt, kann jetzt den ersten Beitragslauf vorbereiten.",
+  "import.word.run": "Offen von früher",
+  "import.word.open": "Offen von früher",
+  "import.word.free": "In der alten Liste beitragsfrei",
+  "import.word.member": "Mitglied",
+  "import.word.credit": "Als die Liste übernommen wurde, schuldete der Verein hier noch {m}."
+}

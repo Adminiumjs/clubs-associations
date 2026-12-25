@@ -69,8 +69,8 @@
   "sp.guest.not": "ikke på listen",
   "sp.guest.whoWas": "Hvem var det?",
   "sp.guest.was": "{group}, {day}",
-  "sp.guest.found": "Fundet ud af",
-  "sp.guest.foundWho": "Fundet ud af, hvem {name} var",
+  "sp.guest.found": "Afklaret",
+  "sp.guest.foundWho": "Afklaret, hvem {name} var",
   "sp.off.open": "Aflys den",
   "sp.off.title": "Aflyst",
   "sp.off.ask": "Aflys {when}?",
@@ -184,7 +184,7 @@
   "sp.put.nobody": "Ingen i afdelingen hedder det.",
   "sp.put.more": {
     "one": "Én mere. Skriv et navn.",
-    "other": "{n} mere. Skriv et navn."
+    "other": "{n} flere. Skriv et navn."
   },
   "sp.put.only": "Her er kun medlemmer af afdelingen. Andre skal først meldes ind i afdelingen hos kontoret.",
   "sp.put.other": "En anden",

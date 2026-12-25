@@ -48,8 +48,8 @@
   "gm.f.joinHint": "Die Adresse und was man dafür braucht. Es steht in der Einladung.",
   "gm.f.decided": "Wann die Mitglieder beschlossen haben, sich nur online zu treffen",
   "gm.f.decidedHint": "Ohne einen Ort, an den man kommen kann, verlangt das deutsche Recht einen Beschluss der Mitglieder oder eine Regel in der Satzung. Nenne den Tag davon.",
-  "gm.way.hall": "In einem Raum",
-  "gm.way.both": "In einem Raum und online",
+  "gm.way.hall": "Vor Ort",
+  "gm.way.both": "Vor Ort und online",
   "gm.way.online": "Nur online",
   "gm.online.hall": "nein",
   "gm.online.both": "ja, auch",
@@ -329,8 +329,8 @@
   "gm.l.board": "für den Vorstand, {club}",
   "gm.d.votesHere": "Stimmen hier",
   "gm.d.of": "von {n}",
-  "gm.d.split": "{hall} im Raum, {online} online",
-  "gm.d.inHall": "{n} im Raum",
+  "gm.d.split": "{hall} vor Ort, {online} online",
+  "gm.d.inHall": "{n} vor Ort",
   "gm.d.mute": {
     "one": "eine Person ohne Stimme",
     "other": "{n} Personen ohne Stimme"

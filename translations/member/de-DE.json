@@ -364,7 +364,7 @@
   "mb.hours.noneOwed": "Sie müssen keine Stunden leisten.",
   "mb.hours.of": "von {b} Stunden.",
   "mb.hours.allDone": "von {b}. Vielen Dank!",
-  "mb.hours.missing": "Es fehlen noch: {h}. Das sind {m} am Ende der Saison.",
+  "mb.hours.missing": "Noch fehlende Stunden: {h}. Das sind {m} am Ende der Saison.",
   "mb.hours.put": "Stunden eintragen",
   "mb.hours.saved": "Eingetragen. Der Verein sieht es sich an, dann zählt es.",
   "mb.hours.wanted": "Hilfe gesucht",

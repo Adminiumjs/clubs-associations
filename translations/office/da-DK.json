@@ -73,8 +73,8 @@
   "office.today.parentSub": "Indtil du har bekræftet det, er barnets side lukket for forælderen.",
   "office.today.bounced": "Mails til {name} kommer retur.",
   "office.today.bouncedSub": "Indtil der er en ny adresse, sendes der breve.",
-  "office.today.eighteen": "{name} fylder 18 den {day}.",
-  "office.today.isEighteen": "{name} fyldte 18 den {day}.",
+  "office.today.eighteen": "{name} fylder 18 {day}.",
+  "office.today.isEighteen": "{name} fyldte 18 {day}.",
   "office.today.eighteenSub": "Fra da af kan forældrene ikke længere se siden. Der er ingen egen mailadresse endnu.",
   "office.today.struck": "{name} skal høre det fra foreningen.",
   "office.today.struckSub": "Bestyrelsen har afsluttet medlemskabet. Mailen er sendt, brevet er ikke.",
@@ -115,7 +115,7 @@
   },
   "office.today.minutes": "Referatet af mødet er ikke underskrevet.",
   "office.today.minutesGo": "Til referatet",
-  "office.today.notClosed": "Mødet er ikke blevet lukket.",
+  "office.today.notClosed": "Mødet er ikke afsluttet endnu.",
   "office.today.closeGo": "Til mødet",
   "office.today.postSub": "{title}, {day}.",
   "office.today.print": {
@@ -218,7 +218,7 @@
   "office.find.takeWho": "Vælg {name}",
   "office.find.more": {
     "one": "Én mere. Skriv et par bogstaver mere.",
-    "other": "{n} mere. Skriv et par bogstaver mere."
+    "other": "{n} flere. Skriv et par bogstaver mere."
   },
   "office.col.number": "Nummer",
   "office.col.name": "Navn",
@@ -554,7 +554,7 @@
   "office.past.yes": "{name} sagde ja til fotos: {what}.",
   "office.past.no": "Ja til fotos blev trukket tilbage: {what}.",
   "office.past.notice": "Meldte sig ud.",
-  "office.past.noticeBy": "{name} meldte ud.",
+  "office.past.noticeBy": "Udmeldelse fra {name}.",
   "office.past.student": "Dokumentation som studerende, gyldig til {day}.",
   "office.past.unemployed": "Dokumentation for at være uden arbejde, gyldig til {day}.",
   "office.past.other": "Anden dokumentation, gyldig til {day}.",
@@ -566,7 +566,7 @@
   "office.past.died": "Død.",
   "office.past.told": "Brevet blev sendt med posten.",
   "office.past.mail": "Mail sendt: “{what}”",
-  "office.home.bounced": "Mails til {name} kommer retur siden {day}.",
+  "office.home.bounced": "Mails til {name} er kommet retur siden {day}.",
   "office.home.bouncedSub": "Det, der skulle ud, blev sendt med posten. Spørg efter en ny adresse.",
   "office.home.newMail": "Skriv en ny adresse",
   "office.tie.ask": "Er {name} forælder til {child}?",

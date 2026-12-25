@@ -214,8 +214,8 @@
   "office.labels.title": "Etiketten drucken",
   "office.find.none": "Niemand mit diesem Namen.",
   "office.find.list": "Gefundene Personen",
-  "office.find.take": "Nehmen",
-  "office.find.takeWho": "{name} nehmen",
+  "office.find.take": "Auswählen",
+  "office.find.takeWho": "{name} auswählen",
   "office.find.more": {
     "one": "Noch eine Person. Tipp ein paar Buchstaben mehr.",
     "other": "Noch {n}. Tipp ein paar Buchstaben mehr."

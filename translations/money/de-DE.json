@@ -1015,7 +1015,7 @@
   "mo.late.lastFrom": "Erinnert. Der nächste Schritt kommt am {d}.",
   "mo.late.debitOn": "Die nächste Lastschrift ist am {d}.",
   "mo.late.board": "Der Vorstand entscheidet",
-  "mo.late.two": "Zwei Erinnerungen für {a}.",
+  "mo.late.two": "Zwei Erinnerungen zu: {a}.",
   "mo.late.also": "{b} ist auch offen.",
   "mo.late.third": "Eine dritte würde nicht helfen.",
   "mo.late.wait": "Bis zu einem Tag warten",

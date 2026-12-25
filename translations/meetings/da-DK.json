@@ -22,7 +22,7 @@
   "gm.somebodyElse": "En anden",
   "gm.andMore": {
     "one": "og én mere.",
-    "other": "og {n} mere."
+    "other": "og {n} flere."
   },
   "gm.showAll": "Vis alle {n}",
   "gm.plan": "Planlæg et møde",
@@ -48,8 +48,8 @@
   "gm.f.joinHint": "Adressen, og hvad man skal bruge til det. Det står i indkaldelsen.",
   "gm.f.decided": "Hvornår medlemmerne besluttede kun at mødes online",
   "gm.f.decidedHint": "Uden et sted at møde op kræver tysk lov en beslutning fra medlemmerne eller en regel i vedtægterne. Angiv dagen.",
-  "gm.way.hall": "I et lokale",
-  "gm.way.both": "I et lokale og online",
+  "gm.way.hall": "I salen",
+  "gm.way.both": "I salen og online",
   "gm.way.online": "Kun online",
   "gm.online.hall": "nej",
   "gm.online.both": "ja, også",
@@ -321,7 +321,7 @@
   "gm.l.sayChild": "Vi indkalder {names} til vores generalforsamling. Du læser det på deres vegne.",
   "gm.l.online": "og online",
   "gm.l.agenda": "Dagsorden",
-  "gm.l.offSay": "{title} den {day} bliver ikke holdt.",
+  "gm.l.offSay": "{title}, {day}: mødet bliver ikke holdt.",
   "gm.l.vote.own": "{name} har én stemme.",
   "gm.l.vote.parent": "For {name} stemmer en forælder.",
   "gm.l.vote.none": "{name} har ingen stemme og er velkommen.",
@@ -363,7 +363,7 @@
   "gm.d.proxyVotes": "{name} stemmer på deres vegne med fuldmagt",
   "gm.d.alsoFor": {
     "one": "stemmer for én mere",
-    "other": "stemmer for {n} mere"
+    "other": "stemmer for {n} flere"
   },
   "gm.d.noVote": "ingen stemme",
   "gm.d.no.kind": "ingen stemme: støttemedlem",
@@ -617,7 +617,7 @@
   "gm.p.setSigners": "Angiv, hvem der skriver under",
   "gm.p.who": "Hvem der skriver under",
   "gm.p.whoLed": "Dirigent",
-  "gm.p.whoWrote": "Skrev referatet",
+  "gm.p.whoWrote": "Referent",
   "gm.p.printSay": "Referatet og listen over navne",
   "gm.p.printOne": "Ét ark",
   "gm.p.print": "Udskriv",

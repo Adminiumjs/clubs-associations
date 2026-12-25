@@ -203,6 +203,8 @@ describe("what no club's list holds", () => {
     expect(left("Vorname;Nachname;Info", "A;B;160890-0000", "C;D;")).toEqual(["state"]);
     expect(left("Fornavn;Efternavn;Fødselsdag", "A;B;160890-0000")).toEqual(["state"]);
     expect(left("姓名,备注", "王小明,有哮喘")).toEqual(["health"]);
+    // A department is taken as one where the heading says it is one.
+    expect([left("Vorname;Nachname;Reha-Sport", "A;B;x"), left("Vorname;Nachname;Abteilung: Reha-Sport", "A;B;x"), left("Vorname;Nachname;Abteilung", "A;B;Reha-Sport")]).toEqual([["health"], [], []]);
   });
 });
 

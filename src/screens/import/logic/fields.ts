@@ -127,7 +127,8 @@ export function ticksOf(heading: string, column: readonly string[]): Ticks | nul
 /** A column that may never come in: about health by its heading or by every tenth of its cells, or a number of the state. */
 export function kept(heading: string, cells: readonly string[], own?: OwnHeadings): "health" | "state" | null {
   const field = fieldNamed(heading, own);
-  if (field === null && speaksOfHealth(heading)) return "health";
+  // "Abteilung: Reha-Sport" is a department the club has, whatever its name tells.
+  if (field === null && speaksOfHealth(heading) && departmentIn(heading, true) === null) return "health";
   if (field === null && STATE_NUMBER.test(bareWords(heading))) return "state";
   if (cells.length === 0) return null;
   const numbered: readonly (FieldKey | null)[] = ["iban", "phone", "number", "reference", "zip", "house"];

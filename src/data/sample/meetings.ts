@@ -122,12 +122,12 @@ export function meetingsRows(s: Sample): void {
   BEFORE.forEach((i, at) => {
     if (i.result === undefined) return;
     const [yes, no, abstained] = i.result;
-    s.add("results", only("results", { agenda_item_id: link(`meeting:2026:item:${String(at + 1)}`), question: i.question!, yes, no, abstained, needs: "simple", votes_here: LAST.present, elected_id: i.elected === undefined ? null : named(somebody(i.elected)), accepted: i.elected === undefined ? null : true }), `result:2026:${String(at + 1)}`);
+    s.add("results", only("results", { agenda_item_id: link(`meeting:2026:item:${String(at + 1)}`), question: i.question!, yes, no, abstained, needs: "simple", slot: i.elected === undefined ? "1" : "1-1", votes_here: LAST.present, elected_id: i.elected === undefined ? null : named(somebody(i.elected)), accepted: i.elected === undefined ? null : true }), `result:2026:${String(at + 1)}`);
   });
   s.change("term:secretary", { elected_at_id: link("result:2026:5") });
   const people = { meeting_id: last, leader_id: named(somebody("Petra Winkler")), writer_id: named(somebody("Lena Hoffmann")), state: "signed" };
   const first = s.add("minutes", { ...people, text: MINUTES, signed_on: "2026-03-27" }, "minutes:2026");
-  s.add("minutes", { ...people, text: SECOND, signed_on: "2026-04-14", corrects_id: first }, "minutes:2026:2");
+  s.add("minutes", only("minutes", { ...people, text: SECOND, signed_on: "2026-04-14", corrects_id: first, sheet_no: 2 }), "minutes:2026:2");
 
   // ── the one ahead ──
   const next = s.add("meetings", { title: ["General meeting 2027", "Mitgliederversammlung 2027"], starts_at: `${NEXT.day} 19:00`, place: CLUB_HOUSE, way: "both", how_to_join: ["The link comes with the invitation and opens at 18:45.", "Der Link kommt mit der Einladung und öffnet um 18:45 Uhr."] }, "meeting:2027");

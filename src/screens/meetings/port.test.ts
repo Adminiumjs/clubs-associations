@@ -202,7 +202,7 @@ describe("the evening", () => {
     await crowd(8);
     const t = await typed(3);
     const row = await writeResult(lena, rules, t);
-    expect(row).toMatchObject({ yes: 5, passed: 1, ...(FULL ? { votes_here: 8, secret: false } : {}) });
+    expect(row).toMatchObject({ yes: 5, passed: 1, ...(FULL ? { votes_here: 8, by_ballot: false } : {}) });
     expect((await writeResult(as(world, "petra"), rules, t))["id"]).toBe(row["id"]);
     const other = await writeResult(as(world, "petra"), rules, { ...t, yes: 4 }).catch((e: unknown) => e);
     expect(other).toBeInstanceOf(Already);

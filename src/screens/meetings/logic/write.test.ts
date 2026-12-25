@@ -14,7 +14,7 @@ const w = {
   list: (rows: readonly string[]) => rows.join("+"),
 };
 const people = new Map<string, Row>([["7", { id: 7, name: "Nils Roth" }], ["1", { id: 1, name: "Petra Winkler" }], ["2", { id: 2, name: "Lena Hoffmann" }]]);
-const count = (y: number, n: number, a: number, more: Row = {}): Row => ({ id: 1, yes: y, no: n, abstained: a, needs: "simple", abstentions: false, secret: false, elected_id: null, accepted: null, corrects_id: null, round: 1, agenda_item_id: 5, ...more });
+const count = (y: number, n: number, a: number, more: Row = {}): Row => ({ id: 1, yes: y, no: n, abstained: a, needs: "simple", abstentions: false, by_ballot: false, elected_id: null, accepted: null, corrects_id: null, round: 1, agenda_item_id: 5, ...more });
 
 describe("a result in words", () => {
   it.each<[string, Row, Row, Row[], string]>([
@@ -27,7 +27,7 @@ describe("a result in words", () => {
     ["elected and says no", { kind: "election" }, count(55, 0, 3, { elected_id: 7, accepted: false }), [], "p.numbers 55 0 3 p.electedNo Nils Roth"],
     ["elected, not asked yet", { kind: "election" }, count(55, 0, 3, { elected_id: 7 }), [], "p.numbers 55 0 3 p.elected Nils Roth"],
     ["not elected", { kind: "election" }, count(5, 6, 1, { elected_id: 7 }), [], "p.numbers 5 6 1 p.notElected Nils Roth"],
-    ["secret", { kind: "decision" }, count(5, 4, 0, { secret: true }), [], "p.numbers 5 4 0 p.passed p.secret"],
+    ["secret", { kind: "decision" }, count(5, 4, 0, { by_ballot: true }), [], "p.numbers 5 4 0 p.passed p.secret"],
     ["corrected twice", { kind: "decision" }, count(5, 6, 1, { correct_why: "One row twice." }), [count(9, 2, 1), count(8, 3, 1)], "p.numbers 5 6 1 p.notPassed p.before 9 2 1 p.before 8 3 1 p.why One row twice."],
   ])("%s", (_, item, row, before, want) => expect(resultLine(w, item, row, people, before)).toBe(want));
 });

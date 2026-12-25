@@ -149,7 +149,7 @@ export function Hall({ port, desk, state, evening, id, item, top }: DayProps & {
           <ul className="rows">{shown.map((r) => <li key={String(r["id"])} className="row wrap"><b className="grow"><bdi>{nameOf(r)}</bdi></b><span>{t("gm.v.votes", { n: num(r["yes"]) ?? 0 })}</span><Btn kind="quiet" aria-label={t("gm.v.correctOf", { name: nameOf(r) })} onClick={() => setFix(r)}>{t("gm.v.correct")}</Btn></li>)}</ul>
         ) : <p className="gm-asked"><bdi>{str(main["question"])}</bdi></p>}
         {item["kind"] === "statutes" ? <><Quotes item={item} />{won === undefined ? null : <p className="mut">{t("gm.v.register")}</p>}</> : null}
-        {yes(main["secret"]) ? <p className="mut">{t("gm.v.wasSecret")}</p> : null}
+        {yes(main["by_ballot"]) ? <p className="mut">{t("gm.v.wasSecret")}</p> : null}
         {old.length === 0 ? null : <ul className="col mut" style={{ gap: 4, paddingTop: 10 }}>{old.map(({ was, r }) => { const x = countIn(was); return <li key={String(was["id"])}>{several ? t("gm.v.beforeOf", { name: nameOf(r), yes: x.yes }) : t("gm.v.before", { yes: x.yes, no: x.no, abstained: x.abstained })}{str(r["correct_why"]) === null ? null : ` ${str(r["correct_why"])!}`}</li>; })}</ul>}
       </div>
       {election && won !== undefined ? <Accepts row={won} name={nameOf(won)} busy={saving.busy} onSay={(v) => accept(won, v)} /> : null}
@@ -191,7 +191,7 @@ export function Correct({ port, rules, item, result, rival, onClose }: { port: D
   const fault = faultOf(typed, here ?? Number.MAX_SAFE_INTEGER);
   const same = typed.yes === was.yes && typed.no === was.no && typed.abstained === was.abstained;
   const go = () => void saving.run(async () => {
-    const t0: Typed = { item, question: String(result["question"]), yes: typed.yes!, no: typed.no!, abstained: typed.abstained!, needs: needsIn(result), secret: yes(result["secret"]), elected: idOf(result["elected_id"]), accepted: result["accepted"] === null || result["accepted"] === undefined ? null : yes(result["accepted"]), round: roundOf(result) };
+    const t0: Typed = { item, question: String(result["question"]), yes: typed.yes!, no: typed.no!, abstained: typed.abstained!, needs: needsIn(result), secret: yes(result["by_ballot"]), elected: idOf(result["elected_id"]), accepted: result["accepted"] === null || result["accepted"] === undefined ? null : yes(result["accepted"]), round: roundOf(result) };
     await correct(port, rules, result, t0, why.trim());
     tell(t("gm.v.corrected"));
     changed();

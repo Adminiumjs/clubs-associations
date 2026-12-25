@@ -34,7 +34,7 @@ export function resultLine(w: Writing, item: Row, r: Row, people: ReadonlyMap<st
     const said = r["accepted"];
     parts.push(t(said === null || said === undefined ? "gm.p.elected" : yes(said) ? "gm.p.electedYes" : "gm.p.electedNo", { name: who }));
   }
-  if (yes(r["secret"])) parts.push(t("gm.p.secret"));
+  if (yes(r["by_ballot"])) parts.push(t("gm.p.secret"));
   // Every correction stands in the minutes, with what was read out first.
   for (const was of before) { const b = countIn(was); parts.push(several ? t("gm.p.beforeFor", { yes: b.yes }) : t("gm.p.before", { yes: b.yes, no: b.no, abstained: b.abstained })); }
   if (before.length > 0 && str(r["correct_why"]) !== null) parts.push(t("gm.p.why", { why: str(r["correct_why"])! }));

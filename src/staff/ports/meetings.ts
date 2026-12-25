@@ -9,7 +9,7 @@ import { callRules, lastCall, lastForMotions, nextDay, type CallRules, type Last
 import { guardOf, meet, type Press } from "../../screens/meetings/logic/door.ts";
 import { clubOf, listFor, questionsOpen, voteRules, type Club, type Listed, type VoteRules } from "../../screens/meetings/logic/rights.ts";
 import { addDays } from "../../sepa/days.ts";
-import { refusalOf, today, type Condition, type SaveOptions, type StaffPort } from "../port.ts";
+import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 
 const is = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
 const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
@@ -21,7 +21,8 @@ const LATER: Record<string, readonly string[]> = {
   meetings: ["invite_by", "began_at", "ended_at"],
   agenda_items: ["needs", "question", "office_id", "until_on", "late"],
   meeting_people: ["told_id", "mail_block", "no_vote_why", "vote_note", "posted_on", "proxy_no", "came_at", "left_at"],
-  results: ["abstentions", "votes_here", "secret", "round", "corrects_id", "correct_why"],
+  results: ["abstentions", "votes_here", "by_ballot", "round", "slot", "corrects_id", "correct_why"],
+  minutes: ["sheet_no"],
 };
 const fit = (full: boolean, table: string, row: Row): Row => (full ? row : Object.fromEntries(Object.entries(row).filter(([c]) => LATER[table]?.includes(c) !== true).map(([c, v]) => [c, table === "meeting_people" && c === "invited_how" && v === "both" ? "mail" : v])));
 
@@ -123,6 +124,9 @@ export class NotYet extends Error {
 const A_MINUTE = 240;
 /** One message to each of many reaches two thousand; nobody is told twice because two of their children stand in two parts. */
 const BLOCK = 1_900;
+/** Somebody else has written the same row a moment ago. */
+const isTaken = (error: unknown): boolean => { const no = refusalOf(error); return no !== null && (no.reason === "taken" || no.code === "UNIQUE_VIOLATION"); };
+const onlyTaken = (error: unknown): null => { if (isTaken(error)) return null; throw error; };
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export interface Progress { done: number; of: number }
@@ -132,8 +136,10 @@ export interface Progress { done: number; of: number }
  */
 export async function invite(port: StaffPort, meeting: string, onPart?: (p: Progress) => void): Promise<Row> {
   const rules = await rulesOf(port);
-  if (questionsOpen(rules.vote) > 0) throw new NotYet("voting");
   const [row, items, there, club] = await Promise.all([port.row("meetings", meeting), agendaOf(port, meeting), port.rows("meeting_people", { where: [is("meeting_id", meeting)] }), everybody(port, rules)]);
+  // Somebody else was quicker: the list is written, and what is written on it stays.
+  if (row!["state"] !== "planned") return row!;
+  if (questionsOpen(rules.vote) > 0) throw new NotYet("voting");
   if (items.length === 0) throw new NotYet("agenda");
   if (missingIn(items).length > 0) throw new NotYet("missing");
   const on = today(port);
@@ -151,7 +157,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
   }));
   const same = (was: Row, now: Row) => Object.entries(now).every(([c, v]) => (typeof v === "boolean" ? yes(was[c]) === v : String(was[c] ?? "") === String(v ?? "")));
   const work = [
-    ...wanted.filter((w) => !listed.has(w.member)).map((w) => () => port.save("meeting_people", { meeting_id: meeting, member_id: w.member, ...w.row })),
+    ...wanted.filter((w) => !listed.has(w.member)).map((w) => () => port.save("meeting_people", { meeting_id: meeting, member_id: w.member, ...w.row }).catch(onlyTaken)),
     ...wanted.filter((w) => listed.has(w.member) && !same(listed.get(w.member)!, w.row)).map((w) => () => port.update("meeting_people", String(listed.get(w.member)!["id"]), w.row)),
     // On the list of an attempt that broke off, and no member any more.
     ...there.filter((r) => !plan.list.some((l) => String(l.member["id"]) === String(r["member_id"]))).map((r) => () => port.update("meeting_people", String(r["id"]), { invited_how: null, invited_on: null, has_vote: false })),
@@ -165,7 +171,11 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
     await one();
     onPart?.({ done: i + 1, of: work.length });
   }
-  return port.update("meetings", meeting, fit(rules.full, "meetings", { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }), undefined, { state: "planned", starts_at: row!["starts_at"] });
+  return port.update("meetings", meeting, fit(rules.full, "meetings", { state: "invited", settings_id: rules.club["id"], invite_by: plan.last.last }), undefined, { state: "planned", starts_at: row!["starts_at"] }).catch(async (error: unknown) => {
+    const now = refusalOf(error)?.code === "ROW_CHANGED" ? await port.row("meetings", meeting) : null;
+    if (now?.["state"] !== "invited" || now["starts_at"] !== row!["starts_at"]) throw error;
+    return now;
+  });
 }
 
 // ── who was told, when and how ──
@@ -257,9 +267,7 @@ export async function bringUpToDate(port: StaffPort, rules: Rules, meeting: stri
     const values = fit(rules.full, "meeting_people", patch);
     if (row !== null) await port.update("meeting_people", String(row["id"]), values);
     // Two at the door: the other one may have written them down a moment ago.
-    else await port.save("meeting_people", { meeting_id: meeting, member_id: member["id"], ...values }).catch((error: unknown) => {
-      if (refusalOf(error) === null) throw error;
-    });
+    else await port.save("meeting_people", { meeting_id: meeting, member_id: member["id"], ...values }).catch(onlyTaken);
   }
 }
 /** Somebody shows that they have paid, or are old enough: a person decides it, and says why. */
@@ -335,12 +343,21 @@ export class TooMany extends Error {
     this.here = here;
   }
 }
-const keyed = (...parts: (string | number)[]): string => `clubs-meeting-result-${parts.join("-")}`.replace(/[^\w-]/g, "_").slice(0, 64);
 const sameCount = (row: Row, t: Pick<Typed, "yes" | "no" | "abstained">): boolean => num(row["yes"]) === t.yes && num(row["no"]) === t.no && num(row["abstained"]) === t.abstained;
-const valuesOf = (rules: Rules, t: Typed, here: number): Row => fit(rules.full, "results", { agenda_item_id: t.item["id"], question: t.question, yes: t.yes, no: t.no, abstained: t.abstained, needs: t.needs, abstentions: rules.vote.abstentions, votes_here: here, secret: t.secret === true, round: t.round ?? 1, elected_id: t.elected ?? null, accepted: t.accepted ?? null });
+const valuesOf = (rules: Rules, t: Typed, here: number): Row => fit(rules.full, "results", { agenda_item_id: t.item["id"], question: t.question, yes: t.yes, no: t.no, abstained: t.abstained, needs: t.needs, abstentions: rules.vote.abstentions, votes_here: here, by_ballot: t.secret === true, round: t.round ?? 1, elected_id: t.elected ?? null, accepted: t.accepted ?? null });
+/** Saves a count in its own place of the item: when it is taken, by oneself a moment ago or by somebody else, that one is read. */
+async function put(port: StaffPort, rules: Rules, t: Typed, slot: string, values: Row): Promise<Row> {
+  const row = await port.save("results", { ...values, ...(rules.full ? { slot } : {}) }).catch(async (error: unknown) => {
+    const there = isTaken(error) ? (await port.rows("results", { where: [is("agenda_item_id", t.item["id"])] })).find((r) => r["slot"] === slot) : undefined;
+    if (there === undefined) throw error;
+    return there;
+  });
+  if (!sameCount(row, t)) throw new Already(row);
+  return row;
+}
 /**
- * Writes a count down once. Its key is made of the meeting, the item, the round and who stood, so a press sent twice, or by two
- * people at once, leaves one row; whoever came second is told what the first one wrote.
+ * Writes a count down once. Its place is made of the round and who stood, so a press sent twice, or by two people at once, leaves
+ * one row; whoever came second is told what the first one wrote.
  */
 export async function writeResult(port: StaffPort, rules: Rules, t: Typed): Promise<Row> {
   const [item, meeting] = [String(t.item["id"]), String(t.item["meeting_id"])];
@@ -352,18 +369,13 @@ export async function writeResult(port: StaffPort, rules: Rules, t: Typed): Prom
     if (sameCount(found, t)) return found;
     throw new Already(found);
   }
-  const options: SaveOptions = rules.full ? { clientKey: keyed(meeting, item, t.round ?? 1, t.elected ?? "all") } : {};
-  const row = await port.save("results", valuesOf(rules, t, here), options);
-  if (!sameCount(row, t)) throw new Already(row);
-  return row;
+  return put(port, rules, t, [t.round ?? 1, ...(t.elected == null ? [] : [t.elected])].join("-"), valuesOf(rules, t, here));
 }
 /** A wrong count stays where it is; the right one names it and says why. Two corrections of one count cannot both stand. */
 export async function correct(port: StaffPort, rules: Rules, old: Row, t: Typed, why: string): Promise<Row> {
   const here = num(old["votes_here"]) ?? (await votesNow(port, String(t.item["meeting_id"])));
   if (faultOf(t, here) === "over") throw new TooMany(here);
-  const row = await port.save("results", { ...valuesOf(rules, t, here), ...(rules.full ? { corrects_id: old["id"], correct_why: why } : {}) }, rules.full ? { clientKey: keyed("corrects", String(old["id"])) } : {});
-  if (!sameCount(row, t)) throw new Already(row);
-  return row;
+  return put(port, rules, t, `for-${String(old["id"])}`, { ...valuesOf(rules, t, here), ...(rules.full ? { corrects_id: old["id"], correct_why: why } : {}) });
 }
 export const takesOffice = (port: StaffPort, result: string, accepted: boolean): Promise<Row> => port.update("results", result, { accepted });
 /** The meeting is over: nobody is let in any more, and the minutes can be written. */
@@ -378,11 +390,17 @@ export async function minutesOf(port: StaffPort, meeting: string): Promise<Row[]
   for (let at = next.get(null); at !== undefined && out.length < rows.length; at = next.get(String(at["id"]))) out.push(at);
   return out;
 }
-const sheetKey = (full: boolean, name: string): SaveOptions => (full ? { clientKey: `clubs-meeting-minutes-${name}` } : {});
+/** One sheet of a number: two who begin it at once write on the same one. */
+const sheet = (port: StaffPort, rules: Rules, values: Row, no: number): Promise<Row> =>
+  port.save("minutes", { ...values, ...(rules.full ? { sheet_no: no } : {}) }).catch(async (error: unknown) => {
+    const there = isTaken(error) ? (await minutesOf(port, String(values["meeting_id"])))[no - 1] : undefined;
+    if (there === undefined) throw error;
+    return there;
+  });
 export const startMinutes = (port: StaffPort, rules: Rules, meeting: string, who: { leader: string | null; writer: string | null }): Promise<Row> =>
-  port.save("minutes", { meeting_id: meeting, leader_id: who.leader, writer_id: who.writer }, sheetKey(rules.full, `first-${meeting}`));
-export const nextSheet = (port: StaffPort, rules: Rules, before: Row): Promise<Row> =>
-  port.save("minutes", { meeting_id: before["meeting_id"], corrects_id: before["id"], leader_id: before["leader_id"], writer_id: before["writer_id"] }, sheetKey(rules.full, `after-${String(before["id"])}`));
+  sheet(port, rules, { meeting_id: meeting, leader_id: who.leader, writer_id: who.writer }, 1);
+export const nextSheet = async (port: StaffPort, rules: Rules, before: Row): Promise<Row> =>
+  sheet(port, rules, { meeting_id: before["meeting_id"], corrects_id: before["id"], leader_id: before["leader_id"], writer_id: before["writer_id"] }, (num(before["sheet_no"]) ?? 1) + 1);
 export const keepDraft = (port: StaffPort, sheet: Row, patch: Row): Promise<Row> => port.update("minutes", String(sheet["id"]), patch, undefined, Object.fromEntries(Object.keys(patch).map((c) => [c, sheet[c] ?? null])));
 
 /** Locks a sheet with the words it was signed with, then the meeting. Broken off in between, `finish` goes on from there. */

@@ -104,7 +104,7 @@ for (const [engine, there] of ENGINES)
       expect(await said(invite(lena!, meeting))).toBe("missing");
       await saveItem(lena!, meeting, open!, { text: wordingText({ old: OLD, new: NEW }, { today: "Today:", proposed: "New:" }) });
       const rules = await rulesOf(lena!);
-      const plan = planOf(await everybody(lena!, rules), rules, "2027-02-19", "2027-01-11");
+      const plan = planOf(await everybody(lena!, rules), rules, "2027-02-19", "2027-01-11", lena!);
       // Whole days, and a letter three days on its way: 19 Feb less 14 clear days is 4 Feb; a letter goes out on 1 Feb.
       expect([plan.last.mail, plan.last.post, plan.last.last, plan.motions, plan.move]).toEqual(["2027-02-04", "2027-02-01", "2027-02-01", "2027-02-11", null]);
       expect([plan.list.length, plan.votes]).toEqual([12, 11]);

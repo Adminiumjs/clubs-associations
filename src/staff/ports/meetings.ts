@@ -52,14 +52,25 @@ export interface Plan {
   move: string | null;
   /** Nobody wrote down when they were born: taken as old enough. */
   unknown: Listed[];
+  /** From the first line of the list to the last mail. */
+  minutes: { list: number; mails: number };
+  /** It is the last day, and so late that the last mails would leave on the next one. */
+  midnight: boolean;
 }
-export function planOf(club: Club, rules: Rules, day: string, on: string): Plan {
+/** Adminium takes three hundred questions a minute from one person: a larger club is written down at that pace. */
+const A_MINUTE = 240;
+/** Adminium sends fifty mails of an app a minute. */
+const MAILS_A_MINUTE = 50;
+export function planOf(club: Club, rules: Rules, day: string, on: string, clock: Pick<StaffPort, "now" | "zone">): Plan {
   const list = listFor(club, rules.vote, day);
   const letters = list.filter((l) => l.told.how !== "mail").length;
   const mails = list.filter((l) => l.told.how !== "post").length;
   const ways = { mail: mails > 0, post: letters > 0 };
   const last = lastCall(day, rules.call, ways);
-  return { day, today: on, list, votes: list.filter((l) => l.right.vote).length, mails, letters, last, motions: lastForMotions(day, rules.call), move: last.last < on ? nextDay(day, on, rules.call, ways) : null, unknown: list.filter((l) => l.right.vote && l.right.unknown) };
+  const minutes = { list: Math.ceil(list.length / A_MINUTE), mails: Math.ceil(new Set(list.filter((l) => l.told.how !== "post").map((l) => l.told.person)).size / MAILS_A_MINUTE) };
+  const done = dayIn(new Date(clock.now() + (minutes.list + minutes.mails) * 60_000).toISOString(), clock.zone());
+  const midnight = last.last >= on && last.mail !== null && last.mail < done;
+  return { day, today: on, minutes, midnight, list, votes: list.filter((l) => l.right.vote).length, mails, letters, last, motions: lastForMotions(day, rules.call), move: last.last < on || midnight ? nextDay(day, midnight ? done : on, rules.call, ways) : null, unknown: list.filter((l) => l.right.vote && l.right.unknown) };
 }
 
 // ── the agenda ──
@@ -107,8 +118,6 @@ export class NotYet extends Error {
     this.why = why;
   }
 }
-/** Adminium takes three hundred questions a minute from one person: a larger club is written down at that pace. */
-const A_MINUTE = 240;
 /** One message to each of many reaches two thousand; nobody is told twice because two of their children stand in two parts. */
 const BLOCK = 1_900;
 /** Somebody else has written the same row a moment ago. */
@@ -131,7 +140,7 @@ export async function invite(port: StaffPort, meeting: string, onPart?: (p: Prog
   if (items.length > MOST_ITEMS) throw new NotYet("many");
   if (missingIn(items).length > 0) throw new NotYet("missing");
   const on = today(port);
-  const plan = planOf(club, rules, dayOf(port, row!), on);
+  const plan = planOf(club, rules, dayOf(port, row!), on, port);
   if (plan.move !== null) throw new NotYet("late");
 
   const told = [...new Set(plan.list.map((l) => l.told.person))];
@@ -218,7 +227,7 @@ export async function move(port: StaffPort, rules: Rules, meeting: Row, patch: R
     const list = await peopleOf(port, id);
     const on = today(port);
     if (newDay) {
-      const plan = planOf(await everybody(port, rules), rules, dayIn(String(patch["starts_at"]), port.zone()), on);
+      const plan = planOf(await everybody(port, rules), rules, dayIn(String(patch["starts_at"]), port.zone()), on, port);
       if (plan.move !== null) throw new NotYet("late");
       last = { invite_by: plan.last.last };
     }

@@ -68,6 +68,7 @@
     "one": "Today is {today}, that is one day before. Your statutes ask for {days}. The last day to invite was {last}.",
     "other": "Today is {today}, that is {n} days before. Your statutes ask for {days}. The last day to invite was {last}."
   },
+  "gm.tooLateTonight": "{last} is the last day to invite, and the last mails would leave after midnight.",
   "gm.inviteBy": "Everybody has to be invited by {day}.",
   "gm.againBy": "Everybody has to be told by {day}.",
   "gm.motionsBy": "Motions can come in until {day}.",
@@ -153,6 +154,7 @@
     "one": "Writing the list takes about one minute.",
     "other": "Writing the list takes about {n} minutes. Keep this window open; the mails then go out by themselves."
   },
+  "gm.act.mailsTake": "They leave one after the other: the last one about {n} minutes after the first.",
   "gm.act.noAddress": {
     "one": "One person has no mail address",
     "other": "{n} letters for people without a mail address"

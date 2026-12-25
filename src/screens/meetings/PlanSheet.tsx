@@ -26,13 +26,13 @@ export function useDeadlines(port: StaffPort) {
     return { rules, club: await everybody(port, rules) };
   }, [port]);
 }
-export function Deadlines({ of, day, on, again = false }: { of: ReturnType<typeof useDeadlines>; day: string; on: string; again?: boolean }) {
+export function Deadlines({ port, of, day, on, again = false }: { port: StaffPort; of: ReturnType<typeof useDeadlines>; day: string; on: string; again?: boolean }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   if (of.status !== "ready" || !isDay(day)) return null;
   if (day < on) return <Say tone="danger" icon="circle-x" title={t("gm.inThePast")} />;
-  const plan = planOf(of.value.club, of.value.rules, day, on);
-  if (plan.move !== null) return <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(day) })}>{rich("gm.tooLateSay", { days: of.value.rules.call.days, last: <Day>{f.day(plan.last.last)}</Day>, next: <Day>{f.day(plan.move)}</Day> })}</Say>;
+  const plan = planOf(of.value.club, of.value.rules, day, on, port);
+  if (plan.move !== null) return <Say tone="danger" icon="circle-x" title={t("gm.tooLate", { day: f.day(day) })}>{plan.midnight ? rich("gm.tooLateTonight", { last: <Day>{f.day(plan.last.last)}</Day> }) : rich("gm.tooLateSay", { days: of.value.rules.call.days, last: <Day>{f.day(plan.last.last)}</Day>, next: <Day>{f.day(plan.move)}</Day> })}</Say>;
   return (
     <div className="col" style={{ gap: 6 }}>
       <p>{rich(again ? "gm.againBy" : "gm.inviteBy", { day: <b><Day>{f.day(plan.last.last)}</Day></b> })}{plan.motions === null ? null : <> {rich("gm.motionsBy", { day: <b><Day>{f.day(plan.motions)}</Day></b> })}</>}</p>
@@ -79,7 +79,7 @@ export function PlanSheet({ port, before, onClose, onDone }: { port: StaffPort; 
   return (
     <Ask title={t("gm.plan")} go={t("gm.planGo")} saving={saving} off={!ready(v, on)} onGo={go} onClose={onClose}>
       <Fields v={v} set={(patch) => setV((x) => ({ ...x, ...patch }))} />
-      <Deadlines of={of} day={v.day} on={on} />
+      <Deadlines port={port} of={of} day={v.day} on={on} />
       {before === null ? null : <Tick on={copy} onChange={setCopy} label={t("gm.copyItems", { title: str(before["title"]) ?? "" })} sub={t("gm.copyItemsSub")} />}
     </Ask>
   );
@@ -98,7 +98,7 @@ export function MoveSheet({ port, meeting, onClose }: { port: StaffPort; meeting
   const was: When = { title: str(meeting["title"]) ?? "", day: dayOf(port, meeting), time: f.time(String(meeting["starts_at"])), place: str(meeting["place"]) ?? "", way: (meeting["way"] as Way | null) ?? "hall", join: str(meeting["how_to_join"]) ?? "", decided: str(meeting["online_decided_on"])?.slice(0, 10) ?? "" };
   const [v, setV] = useState(was);
   const same = JSON.stringify(v) === JSON.stringify(was);
-  const late = invited && v.day !== was.day && of.status === "ready" && isDay(v.day) && planOf(of.value.club, of.value.rules, v.day, on).move !== null;
+  const late = invited && v.day !== was.day && of.status === "ready" && isDay(v.day) && planOf(of.value.club, of.value.rules, v.day, on, port).move !== null;
   const go = () => void saving.run(async () => {
     if (what === "off") {
       await callOff(port, meeting, why.trim());
@@ -121,7 +121,7 @@ export function MoveSheet({ port, meeting, onClose }: { port: StaffPort; meeting
       ) : (
         <>
           <Fields v={v} set={(patch) => setV((x) => ({ ...x, ...patch }))} again={invited} />
-          {v.day === was.day && invited ? null : <Deadlines of={of} day={v.day} on={on} again={invited} />}
+          {v.day === was.day && invited ? null : <Deadlines port={port} of={of} day={v.day} on={on} again={invited} />}
           {invited ? <p>{t(v.day === was.day ? "gm.placeSay" : "gm.moveSay")}</p> : null}
         </>
       )}

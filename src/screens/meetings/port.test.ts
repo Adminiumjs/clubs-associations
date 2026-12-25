@@ -47,11 +47,19 @@ describe("calling it", () => {
     expect([list.filter((r) => r["invited_how"] === "post").length, meeting["invite_by"], list.filter((r) => !yes(r["has_vote"])).every((r) => r["no_vote_why"] !== null)]).toEqual([7, "2027-03-05", true]);
   }, 30_000);
   it("sends nothing on the day after the last one, and writes nobody down", async () => {
-    const last = planOf(await everybody(lena, rules), rules, "2027-03-19", "2027-03-01").last.last;
+    const last = planOf(await everybody(lena, rules), rules, "2027-03-19", "2027-03-01", lena).last.last;
     world.setNow(Date.parse(`${last}T22:30:00Z`));
     expect(await code(invite(as(world, "lena"), String(meeting["id"]))), last).toBe("taken");
     world = sampleWorld(Date.parse(`${last}T23:30:00Z`));
     lena = as(world, "lena");
+    expect(await code(invite(lena, String(meeting["id"])))).toBe("late");
+    expect(await listOf()).toEqual([]);
+  }, 30_000);
+  it("does not begin so late on the last day that the last mails would leave on the next", async () => {
+    world = sampleWorld(Date.parse("2027-03-05T22:57:00Z"));
+    lena = as(world, "lena");
+    const plan = planOf(await everybody(lena, rules), rules, "2027-03-19", "2027-03-05", lena);
+    expect([plan.last.mail, plan.midnight, plan.move !== null && plan.move > "2027-03-19"]).toEqual(["2027-03-05", true, true]);
     expect(await code(invite(lena, String(meeting["id"])))).toBe("late");
     expect(await listOf()).toEqual([]);
   }, 30_000);

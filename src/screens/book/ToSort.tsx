@@ -107,7 +107,7 @@ export function ToSort({ port, book: read }: { port: StaffPort; book: Book }) {
   // One next step: the first of these that has something to do.
   const nextYear = [...book.years].sort((a, b) => String(a["from_on"]).localeCompare(String(b["from_on"])));
   const goes = (e: Entry): Row | null => nextYear.find((y) => dayOf(y["from_on"])! <= e.day && e.day <= dayOf(y["to_on"])! && y["state"] !== "closed") ?? null;
-  const month = monthOf(book.today) > monthOf(String(book.year["from_on"])) ? [...new Set(lines.map((e) => monthOf(e.day)))].sort().find((x) => !book.closed.has(x)) : undefined;
+  const month = book.year["state"] === "open" && monthOf(book.today) > monthOf(String(book.year["from_on"])) ? [...new Set(lines.map((e) => monthOf(e.day)))].sort().find((x) => !book.closed.has(x)) : undefined;
   const checks = month === undefined ? null : checksOf(book, month);
   const ready = month !== undefined && (checks?.ok === true || checks?.quiet === true) ? month : null;
   const act = ((): ReactNode => {

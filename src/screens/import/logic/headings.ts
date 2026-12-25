@@ -37,7 +37,7 @@ export const HEADINGS: Lines = {
     "Geschlecht|m/w|m/w/d|w/m|Anrede", "gender|sex|salutation", "køn", "genre|sexe|civilité|h/f|f/h", "pohlaví|oslovení", "النوع|الجنس|ذكر/أنثى", "性别|性別",
   ],
   email: [
-    "E-Mail|Mail|Mailadresse|E-Mail-Adresse|E-Mail privat|private E-Mail", "email|email address|mail address|mail", "e-mailadresse|mailadresse", "adresse e-mail|courriel|mél|adresse mail|adresse électronique|adresse courriel", "e-mailová adresa|mailová adresa",
+    "E-Mail|Mail|Mailadresse|E-Mail-Adresse|E-Mail privat|private E-Mail", "email|email address|mail address|mail", "e-mailadresse|mailadresse", "adresse e-mail|courriel|mél|adresse mail|adresse électronique|adresse courriel", "e-mailová adresa|emailová adresa|mailová adresa",
     "البريد الإلكتروني|بريد إلكتروني|الإيميل|ايميل|عنوان البريد الإلكتروني", "邮箱|电子邮箱|电子邮件|电邮|郵箱|電子信箱|電子郵件|電子郵箱|電郵|信箱",
   ],
   phone: [
@@ -140,6 +140,8 @@ export const EITHER: readonly (readonly [words: string, fields: readonly FieldKe
   // The day of the letter, or the last day.
   ["Kündigungsdatum|Kündigung|gekündigt|gekündigt am|date de démission|opsagt|opsagt den|datum výpovědi", ["left"]],
   // A child's parent, who pays or doesn't.
+  ["Ebene 1", ["department"]],
+  ["valable jusqu'au|gültig bis|valid until|gyldig til|platí do|platnost do|صالح حتى|有效期至|有效期限", ["proofUntil", "left"]],
   ["übergeordnetes Mitglied|Erziehungsberechtigter|Erziehungsberechtigte|gesetzlicher Vertreter|Eltern|legal guardian|guardian|parent|forælder|værge|responsable légal|représentant légal|zákonný zástupce|ولي الأمر|يدفع عنه|监护人|監護人|家长|家長", ["payer"]],
   ["Beitragsbezeichnung|tarif", ["kind", "fee"]],
   ["Betrag|Summe|amount|sum|beløb|montant|částka|المبلغ|مبلغ|金额|金額", ["fee", "balance"]],

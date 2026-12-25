@@ -1,1 +1,21 @@
-{}
+{
+  "demo.note": "虚构的体育社团。这里不会发送或保存任何内容。",
+  "demo.persona.member": "会员",
+  "demo.persona.member.who": "两个孩子的妈妈为全家缴会费",
+  "demo.persona.treasurer": "财务",
+  "demo.persona.treasurer.who": "Murat Aydin 收会费、记账",
+  "demo.persona.secretary": "秘书",
+  "demo.persona.secretary.who": "Lena Hoffmann 管理会员和会议",
+  "demo.persona.trainer": "教练",
+  "demo.persona.trainer.who": "Tobias Renk 能看到自己的小组，看不到地址",
+  "demo.screen.home": "家庭页面",
+  "demo.screen.today": "今天",
+  "demo.screen.runs": "收费批次",
+  "demo.screen.members": "会员",
+  "demo.screen.training": "训练",
+  "demo.owe.title": "看看这家人要缴多少",
+  "demo.run.title": "通知本年度的会费",
+  "demo.join.title": "接受一位新会员",
+  "demo.marks.title": "点名：谁来了",
+  "demo.again": "重新开始"
+}

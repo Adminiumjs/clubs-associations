@@ -1,1 +1,21 @@
-{}
+{
+  "demo.note": "虛構的體育社團。這裡不會傳送或保存任何內容。",
+  "demo.persona.member": "會員",
+  "demo.persona.member.who": "兩個孩子的媽媽為全家繳會費",
+  "demo.persona.treasurer": "財務",
+  "demo.persona.treasurer.who": "Murat Aydin 收會費、記帳",
+  "demo.persona.secretary": "秘書",
+  "demo.persona.secretary.who": "Lena Hoffmann 管理會員與會議",
+  "demo.persona.trainer": "教練",
+  "demo.persona.trainer.who": "Tobias Renk 能看到自己的小組，看不到地址",
+  "demo.screen.home": "家庭頁面",
+  "demo.screen.today": "今天",
+  "demo.screen.runs": "收費批次",
+  "demo.screen.members": "會員",
+  "demo.screen.training": "訓練",
+  "demo.owe.title": "看看這家人要繳多少",
+  "demo.run.title": "通知本年度的會費",
+  "demo.join.title": "接受一位新會員",
+  "demo.marks.title": "點名：誰來了",
+  "demo.again": "重新開始"
+}

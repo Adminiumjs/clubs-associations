@@ -16,7 +16,7 @@ import { fillsGap, takenOnce, type Rows } from "../worked.ts";
 import { World } from "../world.ts";
 import { bookRows } from "./book.ts";
 import { clubRows } from "./club.ts";
-import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./maker.ts";
+import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Both, type Value } from "./maker.ts";
 import { meetingsRows } from "./meetings.ts";
 import { moneyLinks, moneyRows } from "./money.ts";
 import { officeRows } from "./office.ts";
@@ -65,7 +65,7 @@ export function sampleRows(): Sample {
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
 }
-const isBoth = (v: Value, json: boolean): v is readonly [string, string] => !json && Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
+const isBoth = (v: Value | undefined, json: boolean): v is readonly [string, string] => !json && Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
 const columnOf = (ref: string, column: string) => {
   const found = TABLES.find((t) => t.ref === ref)?.columns.find((c) => c.ref === column);
   if (found === undefined) throw new Error(`${ref} has no column "${column}"`);
@@ -74,19 +74,19 @@ const columnOf = (ref: string, column: string) => {
 
 /** Within a year of the sample's own today. A day further off (a birthday, a mandate of 2019) stays the day it is, whenever the sample is added. */
 const isNear = (at: string): boolean => Math.abs(daysTo(at.slice(0, 10))) <= 366;
-/** Where a day of the sample falls: on itself, or moved to when somebody looks (the website's demo). */
-export type DayMove = (day: string) => string;
+/** Where a day of the sample falls: on itself, or moved to when somebody looks (the website's demo). `column`: which one, as `bills.due_on`. */
+export type DayMove = (day: string, column: string) => string;
+/** Every text the club wrote itself, in both its languages. */
+export const textsOf = (s: Sample): Both[] => [...s.tables].flatMap(([ref, list]) => list.flatMap(({ row }) => Object.entries(row).flatMap(([key, v]) => (isBoth(v, columnOf(ref, key).type === "json") ? [v] : []))));
 /** The rows as a screen reads them: keys as text, moments as instants, a typed text in one language, each day where `on` puts it. */
-export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
-  const s = sampleRows();
+export function memoryRows(locale = "en-US", on: DayMove = (day) => day, s = sampleRows()): Rows {
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
-  const moved = (day: string) => (isNear(day) ? on(day) : day);
-  const instant = (moment: string) => instantIn(moved(moment.slice(0, 10)), moment.slice(11, 16), SAMPLE_ZONE);
+  const instant = (moment: string, column: string) => instantIn(on(moment.slice(0, 10), column), moment.slice(11, 16), SAMPLE_ZONE);
   const out: Rows = new Map();
   for (const ref of ORDER) {
     const list = s.tables.get(ref) ?? [];
     out.set(ref, list.map(({ label, row }): Row => {
-      const made: Row = { id: ids.get(label), created_at: instant(CLOCK) };
+      const made: Row = { id: ids.get(label), created_at: instant(CLOCK, `${ref}.created_at`) };
       for (const c of TABLES.find((t) => t.ref === ref)!.columns) if (c.role === undefined) made[c.ref] = fillsGap(c) || takenOnce(c) ? undefined : c.default === "now" ? made["created_at"] : (c.default ?? null);
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
@@ -97,7 +97,7 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
           made[key] = id;
         } else if (v instanceof Person) made[key] = v.key;
         else if (isBoth(v, c.type === "json")) made[key] = v[locale.startsWith("de") ? 1 : 0];
-        else made[key] = c.type === "timestamptz" ? instant(String(v)) : c.type === "date" ? moved(String(v)) : v;
+        else made[key] = c.type === "timestamptz" ? instant(String(v), `${ref}.${key}`) : c.type === "date" ? on(String(v), `${ref}.${key}`) : v;
       }
       return made;
     }));

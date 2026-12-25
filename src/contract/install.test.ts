@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { sampleWorld } from "../data/sample/index.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
+import type { Column } from "../manifest/columns.ts";
 import { TABLES } from "../manifest/tables.ts";
 import { appBundle, boot, Caller, ENGINES, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { FILES } from "../testing/files.ts";
@@ -87,7 +88,8 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
       it("works out every copy, formula and total as the sample in memory does", async () => {
         const wrong: string[] = [];
         for (const table of TABLES) {
-          const worked = table.columns.filter((c) => ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined) && `${table.ref}.${c.ref}` !== OPEN_IN_THE_FILE);
+          const counted = (c: Column) => typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object";
+          const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined)) && `${table.ref}.${c.ref}` !== OPEN_IN_THE_FILE);
           const want = said.get(table.ref) ?? [];
           if (worked.length === 0 || want.length === 0) continue;
           const got = (await rows(table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));

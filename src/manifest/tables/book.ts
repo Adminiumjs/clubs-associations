@@ -77,7 +77,9 @@ export const RECEIPT_LINES: Table = table(
 export const ACCOUNTS: Table = table("accounts", "Account", "Accounts", [id, createdAt, text("name", 80, "Name"), choice("kind", "Kind", { bank: "Bank", cash_box: "Cash box", provider: "Payment service" }), text("iban_last4", 4, "Last four of the IBAN", opt), date("list_until", "The bank's list was read until", opt), bool("active", "In use", true)], { keyField: "name", module: BOOK });
 export const AREAS = { purpose: "The club's purpose", assets: "Assets", purpose_business: "Events for the purpose", taxable_business: "Other business", between_own: "Between own accounts" };
 export const CATEGORIES: Table = table("categories", "Category", "Categories", [id, createdAt, text("name", 80, "Name"), choice("area", "Area", AREAS), text("code", 20, "Code of the accountant", opt), choice("way", "Money", { in: "Comes in", out: "Goes out", both: "Both" }, { default: "both" }), int("position", "Order", { default: 0 }), bool("active", "In use", true)], { keyField: "name", module: BOOK });
-const NO_MONTHS = { while: { column: "months", in: [0] } };
+/** Empty as long as the year has no month: also in the moment it is made, when nothing is counted yet. */
+const HAS_MONTHS = { ceil: { div: [1, "months"] } };
+const NO_MONTHS = { while: { column: "has_months", isNull: true } };
 export const BOOK_YEARS: Table = table(
   "book_years",
   "Book year",
@@ -91,6 +93,7 @@ export const BOOK_YEARS: Table = table(
     date("to_on", "Until", { rules: { changes: [NO_MONTHS] } }),
     choice("state", "State", { open: "Open", checking: "With the auditors", closed: "Closed" }, { default: "open", tones: { open: "info", checking: "warn", closed: "neutral" } }),
     count("months", "Months", "book_months", "year_id"),
+    int("has_months", "Has its months", { ...opt, rules: { formula: HAS_MONTHS } }),
     count("unsorted", "Still to sort", "entries", "year_id", { where: { column: "sorted", eq: false } }),
     count("wrong_year", "In the wrong year", "entries", "year_id", { where: { column: "day_fits", eq: 0 } }),
     staffUser("closed_by", "Closed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["closed"] }) }),

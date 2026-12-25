@@ -237,7 +237,9 @@ for (const [engine, there] of ENGINES)
         await says("changes the category", co.change(caller, "entries", shut.id, { category_id: cat(b, "Fees") }));
         await says("changes the sum", co.change(caller, "entries", shut.id, { amount: "-1.00" }));
         await says("lets one out", co.change(caller, "entries", shut.id, { day: "2027-02-01" }));
-        await says("lets one out by its link", co.change(caller, "entries", shut.id, { month_id: february["id"] }));
+        // The month is worked out from the day: whoever names another one is refused, or not heard.
+        await co.change(caller, "entries", shut.id, { month_id: february["id"] });
+        expect([who, String((await co.row("entries", shut.id))["month_id"])]).toEqual([who, String(january["id"])]);
         await says("moves one in", co.change(caller, "entries", free["id"], { day: "2027-01-31" }));
         await says("takes one away", caller.delete(`${co.url("entries")}/${shut.id}`));
         await says("opens it again", co.change(caller, "book_months", january["id"], { state: "open" }));
@@ -273,7 +275,7 @@ for (const [engine, there] of ENGINES)
         name, connectionId: co.connection(), enabled: true, trigger: { kind: "record", event: "created", connectionId: co.connection(), table, when: [{ left: { field: "text" }, op: "is", right: name }] },
         graph: { version: 1, nodes: [{ id: "t", kind: "trigger", title: "When" }, { id: "a", kind: "action", title: "Do", action }] },
       }), 201);
-      await rule("A rule writes", { kind: "record.create", table, values: { year_id: year, account_id: box, day: "2027-01-11", amount: "5.00", text: "Written by a rule", sorted: true, category_id: cat(b, "Spring party") } });
+      await rule("A rule writes", { kind: "record.create", table, values: { year_id: year, account_id: box, day: "2027-01-11", amount: "5.00", text: "Written by a rule", category_id: cat(b, "Spring party") } });
       await rule("A rule moves", { kind: "record.update", values: { day: "2027-01-11" } });
       for (const text of ["A rule writes", "A rule moves"]) await co.make("entries", row({ day: "2027-02-01", text }));
       // A rule waits out the minute in which its cause could be undone.

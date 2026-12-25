@@ -101,7 +101,6 @@ export class World {
     for (const t of TABLES)
       for (const row of this.rows.get(t.ref)!) {
         this.givenOut(t, row, null);
-        for (const c of t.columns) if (empty(row[c.ref]) && typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object") row[c.ref] = this.stamped(ADMINIUM, (c.rules!["stamp"] as { set: unknown }).set, row);
       }
     this.settle();
   }
@@ -472,10 +471,10 @@ const links = table(child).columns.filter((c) => c.references === parent);
   /** A value only one state leads to, or one that the person another column names may not set. */
   private guarded(who: Who, t: Table, before: Row, row: Row): void {
     for (const c of t.columns) {
-      const guards = c.rules?.["changes"] as { to?: unknown[]; from?: unknown[]; notBy?: string[]; while?: { column: string; in: unknown[] } }[] | undefined;
+      const guards = c.rules?.["changes"] as { to?: unknown[]; from?: unknown[]; notBy?: string[]; while?: { column: string; in?: unknown[]; isNull?: boolean } }[] | undefined;
       if (guards === undefined || alike(before[c.ref], row[c.ref])) continue;
       for (const { to, from, notBy = [], while: only } of guards)
-        if (to?.some((v) => alike(v, row[c.ref])) !== false && ((only !== undefined && ![before, row].every((r) => only.in.some((v) => alike(v, r[only.column])))) || from?.some((v) => alike(v, before[c.ref])) === false || notBy.some((column) => who.id !== "" && String(before[column] ?? "") === who.id))) refuse(403, "COLUMN_FORBIDDEN", `You may not change ${c.ref} so.`, { table: t.ref, column: c.ref });
+        if (to?.some((v) => alike(v, row[c.ref])) !== false && ((only !== undefined && ![before, row].every((r) => (only.in === undefined ? empty(r[only.column]) === only.isNull : only.in.some((v) => alike(v, r[only.column]))))) || from?.some((v) => alike(v, before[c.ref])) === false || notBy.some((column) => who.id !== "" && String(before[column] ?? "") === who.id))) refuse(403, "COLUMN_FORBIDDEN", `You may not change ${c.ref} so.`, { table: t.ref, column: c.ref });
     }
   }
 

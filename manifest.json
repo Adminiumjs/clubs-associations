@@ -12811,10 +12811,8 @@
               "changes": [
                 {
                   "while": {
-                    "column": "months",
-                    "in": [
-                      0
-                    ]
+                    "column": "has_months",
+                    "isNull": true
                   }
                 }
               ]
@@ -12830,10 +12828,8 @@
               "changes": [
                 {
                   "while": {
-                    "column": "months",
-                    "in": [
-                      0
-                    ]
+                    "column": "has_months",
+                    "isNull": true
                   }
                 }
               ]
@@ -12884,6 +12880,24 @@
                 "from": "book_months",
                 "via": "year_id",
                 "count": true
+              }
+            }
+          },
+          {
+            "ref": "has_months",
+            "type": "int",
+            "label": {
+              "en-US": "Has its months"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "ceil": {
+                  "div": [
+                    1,
+                    "months"
+                  ]
+                }
               }
             }
           },

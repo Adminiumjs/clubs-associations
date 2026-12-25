@@ -1,0 +1,53 @@
+/* Bringing a list in: three steps under each other, each a line with its own way out. */
+.jy .im-no { display: inline-block; min-width: 42px; }
+.jy .im-file { gap: 8px 16px; padding: 12px 0; }
+.jy .im-file > .grow { flex: 1 1 130px; overflow-wrap: anywhere; }
+.jy .im-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 44px 32px; border: 3px dashed var(--border-control); }
+.jy .im-drop.over { border-color: var(--fg); background: var(--surface-2); }
+.jy .im-drop .next { width: min(100%, 324px); }
+.jy .im-drop p { max-width: 620px; }
+.jy .im-cols > li { display: grid; grid-template-columns: minmax(0, 170px) 24px minmax(0, 230px) minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; min-height: 50px; padding-block: 3px; border-top: 1px solid var(--border-strong); }
+.jy :is(.im-cols, .im-faults, .im-before, .im-differs, .im-other) > li:first-child { border-top: 0; }
+.jy .im-cols :is(.from, .ex) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jy .im-cols select { width: 100%; }
+.jy .im-faults > li { display: grid; grid-template-columns: 74px minmax(0, 190px) minmax(0, 1fr) minmax(0, 290px); gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-strong); }
+.jy .im-faults .who { overflow-wrap: anywhere; }
+.jy .im-faults .what { display: flex; flex-direction: column; align-items: flex-start; }
+.jy .im-faults .cell { overflow-wrap: anywhere; }
+.jy .im-faults .done .said { font-weight: 400; }
+.jy .im-faults .do { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 18px; }
+.jy .im-faults .do > :is(.fld, .im-day) { width: 100%; }
+.jy .im-faults .do > .row { flex: 1 1 200px; }
+.jy .im-faults .do .btn { max-width: 100%; white-space: normal; }
+.jy .im-faults .cases { grid-column: 1 / -1; max-height: 420px; overflow-y: auto; padding-inline: 20px; background: var(--surface-2); }
+.jy .im-faults .cases > li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; min-height: 48px; }
+.jy .im-faults .cases > li + li { border-top: 1px solid var(--border-strong); }
+.jy :is(.im-faults, .im-other) .ln { min-width: 54px; font-variant-numeric: tabular-nums; }
+.jy .im-retype { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.jy .im-ask { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px 28px; align-items: end; padding: 16px 0; border-top: 1px solid var(--border-strong); }
+.jy .im-day { display: flex; flex-direction: column; gap: 8px; }
+.jy :is(.im-before, .im-other, .im-differs) > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 9px 0; border-top: 1px solid var(--border-strong); }
+.jy .im-before .when { min-width: 150px; }
+.jy .im-differs .ln { min-width: 150px; }
+.jy .im-bar { height: 28px; border: 3px solid var(--border-control); }
+.jy .im-bar > span { display: block; height: 100%; background: var(--fg); }
+@media (max-width: 899px) {
+  .jy .im-way { display: none; }
+  .jy .im-no { min-width: 32px; }
+  .jy .o-head > h2:has(.im-no) { flex: 1 0 auto; max-width: 100%; }
+  .jy .im-drop { padding: 24px 18px; }
+  .jy .im-cols > li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
+  .jy .im-cols .ar { display: none; }
+  .jy .im-cols .from { grid-area: 1 / 1; color: var(--fg-muted); }
+  .jy .im-cols .to { grid-area: 2 / 1; }
+  .jy .im-cols .ex { grid-area: 3 / 1; }
+  .jy .im-cols .btn { grid-area: 1 / 2 / span 3; }
+  .jy .im-faults > li { grid-template-columns: 54px minmax(0, 1fr); }
+  .jy .im-faults :is(.what, .do) { grid-column: 1 / -1; }
+  .jy .im-faults .do { justify-content: flex-start; }
+  .jy .im-faults .cases { padding-inline: 12px; }
+  .jy .im-ask { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jy .im-bar > span { transition: inline-size 0.3s; }
+}

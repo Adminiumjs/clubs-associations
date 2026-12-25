@@ -1,0 +1,122 @@
+{
+  "kit": "1.3",
+  "of": {
+    "app": "clubs",
+    "contract": "1.0"
+  },
+  "name": "Pennant",
+  "defaultLanguage": "en",
+  "tokens": {
+    "light": {
+      "--bg": "#f7f5ee",
+      "--surface": "#ffffff",
+      "--surface-2": "#f2efe4",
+      "--surface-3": "#e6e2d2",
+      "--border": "#dcd7c4",
+      "--border-strong": "#bfb99f",
+      "--border-control": "#6f6c58",
+      "--fg": "#12241c",
+      "--fg-muted": "#3c4b43",
+      "--fg-subtle": "#4c5a52",
+      "--accent": "#0f4d36",
+      "--accent-fg": "#ffffff",
+      "--accent-2": "#f0b429",
+      "--accent-2-fg": "#241800",
+      "--pos": "#0a6b45",
+      "--warn": "#8a4b00",
+      "--danger": "#b01e32",
+      "--info": "#3a4fb0",
+      "--radius-card": "14px",
+      "--radius-control": "10px",
+      "--radius-chip": "8px",
+      "--radius-pill": "999px",
+      "--shadow-color": "rgba(18, 36, 28, .12)",
+      "--shadow": "0 1px 2px var(--shadow-color)",
+      "--shadow-md": "0 1px 2px var(--shadow-color), 0 8px 22px var(--shadow-color)",
+      "--shadow-lg": "0 2px 4px var(--shadow-color), 0 18px 44px var(--shadow-color)"
+    },
+    "dark": {
+      "--bg": "#0d1511",
+      "--surface": "#14201a",
+      "--surface-2": "#1a2922",
+      "--surface-3": "#24362d",
+      "--border": "#2a3d33",
+      "--border-strong": "#3f564a",
+      "--border-control": "#84998d",
+      "--fg": "#eef5f0",
+      "--fg-muted": "#c0cfc6",
+      "--fg-subtle": "#a6b7ad",
+      "--accent": "#8fd6b2",
+      "--accent-fg": "#0a1a12",
+      "--accent-2": "#f0b429",
+      "--accent-2-fg": "#241800",
+      "--pos": "#5bd3a0",
+      "--warn": "#edb25a",
+      "--danger": "#ff9292",
+      "--info": "#a9b6ff",
+      "--shadow-color": "rgba(0, 0, 0, .45)"
+    }
+  },
+  "words": {
+    "en": {
+      "find": "The club house"
+    },
+    "de": {
+      "find": "Unser Vereinsheim"
+    },
+    "ar": {
+      "find": "مقر النادي"
+    }
+  },
+  "styles": {
+    "header": "css/header.css",
+    "footer": "css/footer.css"
+  },
+  "slots": {
+    "header": {
+      "t": "stack",
+      "cls": "wrap",
+      "c": [
+        {
+          "t": "row",
+          "cls": "bar",
+          "c": [
+            {
+              "t": "link",
+              "to": "home",
+              "cls": "brand",
+              "text": "{brand.name}"
+            },
+            {
+              "t": "host",
+              "name": "language"
+            }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "t": "stack",
+      "cls": "ft",
+      "c": [
+        {
+          "t": "text",
+          "cls": "k",
+          "text": "{w.find}"
+        },
+        {
+          "t": "text",
+          "when": "address",
+          "text": "{address}"
+        },
+        {
+          "t": "link",
+          "when": "phone",
+          "to": "{phone}",
+          "cls": "a",
+          "text": "{phoneText}"
+        }
+      ]
+    }
+  }
+}

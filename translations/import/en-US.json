@@ -441,6 +441,10 @@
   "import.in.steps": "What is being saved",
   "import.in.begins": "It begins …",
   "import.in.of": "{what}: {n} of {of}",
+  "import.in.long": {
+    "one": "This takes about {n} minute.",
+    "other": "This takes about {n} minutes."
+  },
   "import.in.leave": "Leave this window open. If it is closed, it stops there, and you go on later.",
   "import.in.stop": "Stop and take it all back",
   "import.in.stopping": "One more part, then everything is taken back.",

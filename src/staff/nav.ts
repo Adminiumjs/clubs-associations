@@ -37,7 +37,7 @@ export const PART_OF: Partial<Record<StaffView, PartKey>> = {
 export type Group = "bar" | "more";
 /** The words on the bar, and the few behind "More". A phone has the first four at its bottom and the rest behind the face. */
 const MENU: Record<StaffRole, Partial<Record<Group, readonly StaffView[]>>> = {
-  board: { bar: ["today", "members", "runs", "meetings", "figures"], more: ["department", "duties", "settings"] },
+  board: { bar: ["today", "members", "runs", "meetings", "figures"], more: ["year", "department", "duties", "settings"] },
   treasurer: { bar: ["today", "fees", "bank", "behind", "gifts", "book"], more: ["settings"] },
   secretary: { bar: ["today", "members", "applications", "meetings", "figures"], more: ["department", "duties", "settings"] },
   head: { bar: ["training", "department", "duties"] },

@@ -455,7 +455,7 @@
   "mb.stop.gone": "It is too old, or somebody has named another account since.",
   "mb.proof.student": "In training or at university",
   "mb.proof.unemployed": "Without work",
-  "mb.proof.disabled": "Disability",
+  "mb.proof.other": "Other proof",
   "mb.hours.unknown": "The club has not worked out yet how many hours you owe.",
   "mb.me.inFileNow": "The next debit still goes to the account on file.",
   "mb.train.until": "until {t}",

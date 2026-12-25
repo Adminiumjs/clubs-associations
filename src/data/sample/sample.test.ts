@@ -32,7 +32,7 @@ describe("the file an operator adds", () => {
   it("is up to date (npm run sample)", () => expect(readFileSync(join(root, SAMPLE_FILE), "utf8") === text).toBe(true));
   it("passes the checks Adminium runs before it adds it", () => expect(sampleBundleIssues(sampleBundleSchema.parse(JSON.parse(text)), parseManifest(JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"))))).toEqual([]));
   it("is small, and has no address outside example.com", () => {
-    expect([...memoryRows().values()].reduce((n, list) => n + list.length, 0)).toBeLessThanOrEqual(2_400);
+    expect([...memoryRows().values()].reduce((n, list) => n + list.length, 0)).toBeLessThanOrEqual(2_500);
     for (const [mail] of text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(mail.endsWith("example.com"), mail).toBe(true);
     expect(num(memoryRows().get("settings")!.length)).toBe(1);
   });

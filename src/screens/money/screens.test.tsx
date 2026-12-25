@@ -196,7 +196,7 @@ describe("the bank's list", () => {
     expect(textOf(next(page))).toContain("6 answers left");
     expect(textOf(page)).toContain("There was not enough money in the account.");
     for (const name of [/^Try again on/, "Ask for a new account", /^Keep/, /^Split it/, "Walter Novak"]) await press(control(page, name));
-    await press([...page.querySelectorAll<HTMLElement>(".mo-lines button")].find((b) => textOf(b) === "It is no fee")!);
+    await press([...page.querySelectorAll<HTMLElement>(".mo-lines button")].find((b) => textOf(b) === "No fee, make an entry")!);
     expect(textOf(next(page))).toContain("Save all 23 lines");
     await press(next(page));
     await vi.waitFor(() => expect(textOf(page)).toContain("All 23 lines are saved"), 30_000);

@@ -37,7 +37,9 @@ const RUNS = "table:@fee_runs:update";
 const MEETINGS = "table:@meetings:create";
 const GIFTS = "table:@donations:create";
 const BOOK = "table:@entries:create";
-const YEAR = "table:@entries:read";
+/** The board reads the book and not the bank: it has the page of the year instead, and so does the treasurer, from the book. */
+const AUDIT = "table:@bank_lines:read";
+const YEAR = "table:@arrears:create";
 const TRAINING = "table:@attendance:create";
 const DUTIES = "table:@duties:create";
 const CERTIFICATES = "table:@certificate_notes:create";
@@ -70,7 +72,8 @@ export const SURFACE_NAV = [
   { id: "meetings", path: "meetings", view: "meetings", side: "staff", icon: "gavel", labelKey: "nav.meetings", requires: MEETINGS },
   { id: "gifts", path: "gifts", view: "gifts", side: "staff", icon: "gift", labelKey: "nav.gifts", requires: GIFTS },
   { id: "book", path: "book", view: "book", side: "staff", icon: "book-open", labelKey: "nav.book", requires: BOOK },
-  { id: "audit", path: "audit", view: "audit", side: "staff", icon: "calendar-check", labelKey: "nav.audit", requires: YEAR },
+  { id: "year", path: "year", view: "year", side: "staff", icon: "calendar-check", labelKey: "nav.year", requires: YEAR },
+  { id: "audit", path: "audit", view: "audit", side: "staff", icon: "calendar-check", labelKey: "nav.audit", requires: AUDIT },
   { id: "training", path: "training", view: "training", side: "staff", icon: "calendar-days", labelKey: "nav.training", requires: TRAINING },
   { id: "department", path: "department", view: "department", side: "staff", icon: "layers", labelKey: "nav.department", requires: DUTIES },
   { id: "duties", path: "duties", view: "duties", side: "staff", icon: "hand-helping", labelKey: "nav.duties", requires: DUTIES },

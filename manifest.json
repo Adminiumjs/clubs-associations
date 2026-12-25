@@ -5304,7 +5304,7 @@
             "enum": [
               "student",
               "unemployed",
-              "disabled"
+              "other"
             ],
             "label": {
               "en-US": "With a proof"
@@ -5319,11 +5319,23 @@
                   "unemployed": {
                     "en-US": "Without work"
                   },
-                  "disabled": {
-                    "en-US": "Disabled"
+                  "other": {
+                    "en-US": "Other proof"
                   }
                 }
               }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "What the club calls it"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -5437,7 +5449,7 @@
             "enum": [
               "student",
               "unemployed",
-              "disabled"
+              "other"
             ],
             "label": {
               "en-US": "Proof"
@@ -5451,8 +5463,8 @@
                   "unemployed": {
                     "en-US": "Without work"
                   },
-                  "disabled": {
-                    "en-US": "Disabled"
+                  "other": {
+                    "en-US": "Other proof"
                   }
                 }
               }
@@ -16867,6 +16879,7 @@
             "age_from",
             "age_to",
             "with_proof",
+            "name",
             "people_from",
             "people_to",
             "adults_from",
@@ -16880,6 +16893,7 @@
             "age_from",
             "age_to",
             "with_proof",
+            "name",
             "people_from",
             "people_to",
             "adults_from",
@@ -19761,6 +19775,7 @@
             "age_from",
             "age_to",
             "with_proof",
+            "name",
             "people_from",
             "people_to",
             "adults_from",
@@ -19774,6 +19789,7 @@
             "age_from",
             "age_to",
             "with_proof",
+            "name",
             "people_from",
             "people_to",
             "adults_from",

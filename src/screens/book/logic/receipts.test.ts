@@ -35,6 +35,7 @@ describe("a receipt for the German tax office", () => {
 describe("the number", () => {
   it("runs on through the years, with the year of issue in front", () => {
     expect(numberOf({ number_seq: 3, issued_on: "2028-01-10", created_at: "2027-12-31" }, "2028-02-01")).toBe("Z-2028-0003");
+    expect(numberOf({ number_seq: null, issued_on: "2028-01-10" }, "2028-02-01")).toBe("–");
     expect([nextNumber([], "2027-03-01"), nextNumber([{ number_seq: 2 }, { number_seq: 11 }], "2027-03-01")]).toEqual(["Z-2027-0001", "Z-2027-0012"]);
   });
 });

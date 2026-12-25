@@ -100,6 +100,7 @@ export const LAYOUTS: Record<string, Layout> = {
   meeting_changed: { marks: OF_MEETING, facts: MEETING_FACTS, more: (w) => [children(w), AGENDA, JOIN], must: ["agenda"], link: page("meeting", "open") },
   meeting_off: { marks: OF_MEETING, facts: [["meeting", "{MEETING}"], ["when", "{WHEN}"]], more: (w) => [children(w), text("why", "{{meeting.why}}", "meeting.why")] },
   training_cancelled: { marks: { "{GROUP}": "{{training.group.name}}", "{WHEN}": day("training.starts_at"), "{WHY}": "{{training.why|}}" }, facts: [["group", "{GROUP}"], ["when", "{WHEN}"], ["why", "{WHY}"]] },
+  training_moved: { marks: { "{GROUP}": "{{training.group.name}}", "{WHEN}": day("training.starts_at") }, facts: [["group", "{GROUP}"], ["when", "{{training.starts_at}}"], ["where", "{{training.place|-}}"]] },
   helpers_wanted: { marks: { "{DUTY}": "{{duty.title}}", "{DAY}": "{{duty.day}}" }, facts: [["duty", "{DUTY}"], ["day", "{DAY}"], ["where", "{{duty.place|-}}"]], link: page("hours", "help") },
   hours_half: { marks: { "{MINUTES}": "{{member.hours_open|0}}" }, facts: [["minutes", "{MINUTES}"]], link: page("hours", "open") },
   gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },

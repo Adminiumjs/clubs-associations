@@ -215,6 +215,7 @@ export class World {
       if (!this.reaches(who, ref, "update", row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
       this.mayWrite(who, ref, "update", patch, row);
       for (const [column, was] of Object.entries(seen ?? {})) if (String(row[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
+      if (from !== undefined && statesOf(table(ref)) === undefined) refuse(422, "VALIDATION_FAILED", "This table keeps no states, so a change names none it saw.", { table: ref });
       this.change(who, table(ref), row, patch, from);
       this.after(kept);
       return { ...row };

@@ -36,7 +36,7 @@ describe("what is still open", () => {
     ["a kind of member that pays nothing", club({}, { kindId: "free" }), "2027", null],
     ["let off by the board", club({ exceptions: [{ id: "e", memberId: "m", code: "hours", reason: "Trains three groups" }] }), "2027", null],
     ["let off everything", club({ exceptions: [{ id: "e", memberId: "m", reason: "Honorary member" }] }), "2027", null],
-    ["let off for last year only", club({ exceptions: [{ id: "e", memberId: "m", code: "hours", term: "2026", reason: "Ill" }] }), "2027", [600, 0, 600]],
+    ["let off for last year only", club({ exceptions: [{ id: "e", memberId: "m", code: "hours", term: "2026", reason: "By the board" }] }), "2027", [600, 0, 600]],
     ["a club that asks for no hours", club({ sheet: [] }), "2027", null],
     // ── departments ──
     ["a department's own hours count there only", club({ sheet: [rule({ departmentId: "tennis", minutesOwed: 120 })], departments: [{ memberId: "m", departmentId: "tennis", from: "2020-01-01" }], hours: [did("2027-05-01", 60, { departmentId: "tennis" }), did("2027-05-02", 60)] }), "2027", [120, 60, 60]],

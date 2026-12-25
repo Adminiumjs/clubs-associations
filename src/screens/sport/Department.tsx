@@ -13,12 +13,12 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { addMonths } from "../../sepa/index.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { intoGroup, plainOf } from "../../staff/ports/office.ts";
-import { departmentOf, fits, goesOn, keepsNotes, knowsGuest, newTrainer, nobodySince, outOf, standing, trainersOf, type Department as Read } from "../../staff/ports/sport.ts";
+import { departmentOf, fits, goesOn, readsPickups, knowsGuest, newTrainer, nobodySince, outOf, standing, trainersOf, type Department as Read } from "../../staff/ports/sport.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { ListPaper, Printing } from "../meetings/parts.tsx";
 import { Ask, Line, mailto, Office, Part, saved, To, ToBtn, Trouble } from "../office/parts.tsx";
-import { Band, KnowBtn, KnowSheet, PhotoMark, PhotoSheet } from "./parts.tsx";
+import { Band, PickupBtn, PickupSheet, PhotoMark, PhotoSheet } from "./parts.tsx";
 
 const day = (v: unknown) => str(v)?.slice(0, 10) ?? null;
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -286,7 +286,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
   const on = today(port);
   const [born, when] = [useBorn(), useWhen()];
   const saving = useSaving();
-  const [open, setOpen] = useState<{ what: "photos" | "know" | "write" | "out"; of: Row } | { what: "trainer" } | { what: "print" } | null>(null);
+  const [open, setOpen] = useState<{ what: "photos" | "pickup" | "write" | "out"; of: Row } | { what: "trainer" } | { what: "print" } | null>(null);
   const may = { place: port.me().can("group_members", "create"), staff: port.me().can("group_staff", "create") };
   const rows = all.list.filter((m) => m["group_id"] === group["id"]).sort((a, b) => (str(a["name"]) ?? "").localeCompare(str(b["name"]) ?? ""));
   const trains = trainersOf(all.staff, group, on);
@@ -335,7 +335,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
                 <span className="sp-who">{str(m["member_no"]) === null ? null : <Patch no={m["member_no"]} />}<span><b><bdi>{str(m["name"])}</bdi></b><br /><span className="mut">{str(m["birth_year"]) === null ? null : t("sp.dep.bornIn", { year: String(m["birth_year"]) })}{day(m["ends_on"]) === null ? null : <>, {t("sp.dep.leaves", { day: f.dayYear(day(m["ends_on"])!) })}</>}</span></span></span>
                 <span className="row wrap">
                   <PhotoMark of={m} onOpen={() => setOpen({ what: "photos", of: m })} />
-                  {!keepsNotes(port) ? null : yes(m["has_note"]) ? <KnowBtn of={m} onOpen={() => setOpen({ what: "know", of: m })} /> : port.me().can("child_notes", "create") ? <Btn kind="quiet" aria-label={t("sp.know.writeWho", { name: str(m["name"]) ?? "" })} onClick={() => setOpen({ what: "write", of: m })}>{t("sp.know.add")}</Btn> : null}
+                  {!readsPickups(port) ? null : yes(m["has_pickup"]) ? <PickupBtn of={m} onOpen={() => setOpen({ what: "pickup", of: m })} /> : port.me().can("pickups", "create") ? <Btn kind="quiet" aria-label={t("sp.pick.writeWho", { name: str(m["name"]) ?? "" })} onClick={() => setOpen({ what: "write", of: m })}>{t("sp.pick.add")}</Btn> : null}
                   {may.place ? <Btn kind="quiet" aria-label={t("sp.group.outWho", { name: str(m["name"]) ?? "", group: name })} onClick={() => setOpen({ what: "out", of: m })}>{t("sp.group.out")}</Btn> : null}
                 </span>
               </li>
@@ -347,7 +347,7 @@ function OneGroup({ port, all, group }: { port: StaffPort; all: Read; group: Row
         : open.what === "print" ? <Printing onDone={() => setOpen(null)}><ListPaper label={t("sp.group.print")} club={str(all.department?.["name"]) ?? ""} title={name} say={when(all.slots, group).join(", ")} heads={[t("sp.group.name"), t("sp.hall.born"), "", "", "", "", "", ""]} rows={rows.map((m) => ({ key: String(m["id"]), cells: [<b key="n">{str(m["name"])}</b>, str(m["birth_year"]) ?? "", "", "", "", "", "", ""] }))} /></Printing>
         : open.what === "photos" ? <PhotoSheet of={open.of} onClose={() => setOpen(null)} />
         : open.what === "out" ? <Ask title={t("sp.group.outAsk", { name: str(open.of["name"]) ?? "", group: name })} go={t("sp.group.out")} saving={saving} onClose={() => setOpen(null)} onGo={() => void saving.run(async () => { await outOf(port, open.of); saved(t("sp.group.outDone", { name: str(open.of["name"]) ?? "", group: name })); setOpen(null); })}><p>{t("sp.group.outSay")}</p></Ask>
-        : <KnowSheet port={port} place={open.of} write={open.what === "write"} onClose={() => setOpen(null)} />}
+        : <PickupSheet port={port} place={open.of} write={open.what === "write"} onClose={() => setOpen(null)} />}
     </Office>
   );
 }

@@ -1,5 +1,5 @@
 /** The club itself: its one settings row, departments and groups with the people who lead them, offices, closed days. */
-import { addOnLink, at, bool, choice, count, createdAt, date, fk, flag, id, int, json, listed, money, opt, photo, SPAN, staffUser, table, text, who, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, count, createdAt, date, fk, flag, followed, id, int, json, listed, money, opt, photo, SPAN, staffUser, table, text, who, type Table } from "../columns.ts";
 import { switchOf, SWITCHED } from "../message-kinds.ts";
 import { SPORT } from "../parts.ts";
 
@@ -109,6 +109,7 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   ...SWITCHED.map(({ kind, name, starts }) => bool(switchOf(kind), `Mail: ${name}`, starts)),
 ]);
 
+const STRIPS = { bars: "Bars", diagonal: "Diagonal", steps: "Steps", hoops: "Hoops" };
 export const DEPARTMENTS: Table = table(
   "departments",
   "Department",
@@ -118,7 +119,7 @@ export const DEPARTMENTS: Table = table(
     createdAt,
     text("name", 80, "Name"),
     text("sport_code", 12, "Code at the association", opt),
-    choice("strip", "Stripe", { bars: "Bars", diagonal: "Diagonal", steps: "Steps", hoops: "Hoops" }, opt),
+    choice("strip", "Stripe", STRIPS, opt),
     text("head_note", 200, "Who to ask", opt),
     int("position", "Order", { default: 0 }),
     bool("active", "In use", true),
@@ -142,6 +143,10 @@ export const GROUPS: Table = table(
     int("born_from", "Born from", { ...opt, ...between(1900, 2100) }),
     int("born_to", "Born until", { ...opt, ...between(1900, 2100) }),
     text("place_text", 120, "Where", opt),
+    // Of the department, for a trainer, who reads no departments: its name, its stripe and whom to ask.
+    text("department_name", 80, "Name of the department", { ...opt, rules: followed("department_id", "name") }),
+    choice("strip", "Stripe", STRIPS, { ...opt, rules: followed("department_id", "strip") }),
+    text("head_note", 200, "Who to ask", { ...opt, rules: followed("department_id", "head_note") }),
     int("position", "Order", { default: 0 }),
     bool("active", "In use", true),
     count("size", "People", "group_members", "group_id", { where: { column: "active", eq: true } }),

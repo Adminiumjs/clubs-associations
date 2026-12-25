@@ -66,9 +66,12 @@ const WRITTEN: Producer[] = [
     { kind: "meeting_changed", ...link("meeting"), repeat: true, ...listed, ...onMove("meetings", ["starts_at", "place", "how_to_join"], is("state", "invited")) },
     { kind: "meeting_off", ...link("meeting"), ...listed, ...onTo("meetings", "state", "called_off", there("invited_at")) },
   ]),
+  // Called off, back again, and off once more: each time the families hear it.
   ...(["training_cancelled", "training_cancelled_text"] as const).flatMap((kind): Producer[] =>
-    [TO_GROUP, TO_GROUPS_PARENTS].map((whom) => ({ kind, ...link("training"), ...whom, ...onTo("trainings", "state", "cancelled") })),
+    [TO_GROUP, TO_GROUPS_PARENTS].map((whom) => ({ kind, ...link("training"), repeat: true, ...whom, ...onTo("trainings", "state", "cancelled") })),
   ),
+  // A press, not each change: the timetable moves trainings too, and nobody wants two mails for a new time and a new place.
+  ...[TO_GROUP, TO_GROUPS_PARENTS].map((whom): Producer => ({ kind: "training_moved", ...link("training"), repeat: true, ...whom, ...onMove("trainings", ["told_at"], [is("state", "planned"), there("told_at")]) })),
   { kind: "helpers_wanted", ...link("duty"), each: { from: "department_id", through: [{ table: "department_members", from: "department_id", to: "person_id" }] }, ...onTo("duties", "open", true) },
   { kind: "hours_half", ...link("member"), repeat: true, ...onMove("members", ["hours_told_at"], there("hours_told_at")) },
   { kind: "gift_thanks", ...link("gift"), ...onNew("donations") },

@@ -41,6 +41,10 @@ export interface Table {
   timetable?: Record<string, unknown>;
   /** Whose a row is, for a role that reaches its own rows only. */
   belongs?: Record<string, unknown>[];
+  /** Read only by a role that names it. */
+  access?: "named";
+  /** Each time somebody opens a row, Adminium first writes down who, when and whose. */
+  readLog?: { subject: string };
   /** The part of the app it belongs to: switched off, nobody writes it. */
   module?: string;
   columns: Column[];

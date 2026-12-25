@@ -14,14 +14,14 @@ import { num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { callOff, callOn, daysOf, keepsNotes, mayMoveTime, moveOf, moveTraining, tellsMoves, trainNow, type Days } from "../../staff/ports/sport.ts";
+import { callOff, callOn, daysOf, readsPickups, mayMoveTime, moveOf, moveTraining, trainNow, type Days } from "../../staff/ports/sport.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useStore } from "../../state/store.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useOffline } from "../member/useOffline.ts";
 import { Ask, Line, Office, Part, saved, ToBtn, Trouble } from "../office/parts.tsx";
 import { comeCount, doneAt, hallDesk, markOf, waitingHere } from "./hall.ts";
-import { KnowBtn, KnowSheet, PhotoMark, PhotoSheet, ThumbPage } from "./parts.tsx";
+import { PickupBtn, PickupSheet, PhotoMark, PhotoSheet, ThumbPage } from "./parts.tsx";
 
 export default function Training({ port, rest }: ScreenProps) {
   useSendWaiting(port);
@@ -106,7 +106,7 @@ const Ended = ({ days }: { days: NonNullable<Days["ended"]> }) => {
 };
 
 // ── one training ──
-type Open = { what: "photos" | "know" | "write"; of: Row } | { what: "off" | "move" | "whom" };
+type Open = { what: "photos" | "pickup" | "write"; of: Row } | { what: "off" | "move" | "whom" };
 function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: Days; onBack?: () => void }) {
   const { t } = useI18n();
   const f = useFormat();
@@ -156,10 +156,10 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
           <Btn wide size="big" type="submit" disabled={guest.trim() === ""}>{t("sp.guest.write")}</Btn>
         </form>
       ) : port.me().can("training_guests", "create") ? <Btn wide size="big" icon="plus" onClick={() => setGuest("")}>{t("sp.guest.add")}</Btn> : null}
-      {keepsNotes(port) && list.length > 0 ? <Btn wide icon="pencil" onClick={() => setOpen({ what: "whom" })}>{t("sp.know.write")}</Btn> : null}
+      {readsPickups(port) && list.length > 0 ? <Btn wide icon="pencil" onClick={() => setOpen({ what: "whom" })}>{t("sp.pick.write")}</Btn> : null}
       {training["state"] === "planned" && s.draft.done === null ? <Btn wide icon="calendar-clock" onClick={() => setOpen({ what: "move" })}>{t("sp.move.open")}</Btn> : null}
       {training["state"] === "planned" && s.draft.done === null ? <Btn wide icon="calendar-x" onClick={() => setOpen({ what: "off" })}>{t("sp.off.open")}</Btn> : null}
-      {off && Date.parse(starts) > port.now() ? <Btn wide icon="undo-2" busy={saving.busy} onClick={() => void saving.run(async () => { await callOn(port, training); saved(t(mails && tellsMoves(training) ? "sp.off.back" : "sp.off.backTell")); })}>{t("sp.off.on")}</Btn> : null}
+      {off && Date.parse(starts) > port.now() ? <Btn wide icon="undo-2" busy={saving.busy} onClick={() => void saving.run(async () => { await callOn(port, training); saved(t(mails ? "sp.off.back" : "sp.off.backTell")); })}>{t("sp.off.on")}</Btn> : null}
       <Trouble saving={saving} />
       {others.length === 0 ? null : (
         <Part small title={t("sp.hall.others")}>
@@ -191,9 +191,8 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
         {list.map((m) => {
           const key = String(m["id"]);
           const how = markOf(s, key);
-          const why = str(s.hall!.marks.get(key)?.["note"]);
           const phone = str(m["trainer_phone"]);
-          const sub = how === "excused" ? (why === null ? t("sp.hall.cantCome") : t("sp.hall.cantComeWhy", { why })) : how === "away" ? t("sp.hall.notHere") : undefined;
+          const sub = how === "excused" ? t("sp.hall.cantCome") : how === "away" ? t("sp.hall.notHere") : undefined;
           return (
             <li key={key} className={how === "here" ? "in" : "out"}>
               {before || off ? <span className="sp-name"><span>{str(m["name"])}</span>{how === "excused" ? <span className="sm mut">{sub}</span> : null}</span> : <Tick on={how === "here"} disabled={!ticks} onChange={(on) => desk.tick(key, on)} label={<bdi>{str(m["name"])}</bdi>} sub={sub} />}
@@ -201,7 +200,7 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
                 <PhotoMark of={m} onOpen={() => setOpen({ what: "photos", of: m })} />
                 {phone === null ? null : <a className="btn sq q" href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label={t("sp.hall.call", { name: str(m["name"]) ?? "" })}><Icon name="phone" size={22} /></a>}
               </span>
-              {yes(m["has_note"]) && keepsNotes(port) ? <KnowBtn of={m} onOpen={() => setOpen({ what: "know", of: m })} /> : null}
+              {yes(m["has_pickup"]) && readsPickups(port) ? <PickupBtn of={m} onOpen={() => setOpen({ what: "pickup", of: m })} /> : null}
             </li>
           );
         })}
@@ -209,8 +208,8 @@ function Hall({ port, id, days, onBack }: { port: StaffPort; id: string; days?: 
       </ul>
       {list.length === 0 ? <p>{t("sp.hall.nobody")}</p> : null}
       {open === null ? null : open.what === "photos" ? <PhotoSheet of={open.of} onClose={() => setOpen(null)} />
-        : open.what === "know" || open.what === "write" ? <KnowSheet port={port} place={open.of} write={open.what === "write"} onClose={() => setOpen(null)} />
-        : open.what === "whom" ? <Whom list={list} onPick={(of) => setOpen({ what: yes(of["has_note"]) ? "know" : "write", of })} onClose={() => setOpen(null)} />
+        : open.what === "pickup" || open.what === "write" ? <PickupSheet port={port} place={open.of} write={open.what === "write"} onClose={() => setOpen(null)} />
+        : open.what === "whom" ? <Whom list={list} onPick={(of) => setOpen({ what: yes(of["has_pickup"]) ? "pickup" : "write", of })} onClose={() => setOpen(null)} />
         : open.what === "off" ? <CallOff port={port} training={training} onClose={() => setOpen(null)} />
         : <MoveSheet port={port} training={training} onClose={() => setOpen(null)} />}
     </ThumbPage>
@@ -220,7 +219,7 @@ function Whom({ list, onPick, onClose }: { list: readonly Row[]; onPick: (of: Ro
   const { t } = useI18n();
   const saving = useSaving();
   return (
-    <Ask title={t("sp.know.whom")} go={t("common.save")} off saving={saving} onGo={() => undefined} onClose={onClose}>
+    <Ask title={t("sp.pick.whom")} go={t("common.save")} off saving={saving} onGo={() => undefined} onClose={onClose}>
       <div className="col" style={{ gap: 8 }}>{list.map((m) => <Pick key={String(m["id"])} on={false} onPick={() => onPick(m)}><bdi>{str(m["name"])}</bdi></Pick>)}</div>
     </Ask>
   );
@@ -251,7 +250,7 @@ function CallOff({ port, training, onClose }: { port: StaffPort; training: Row; 
 function MoveSheet({ port, training, onClose }: { port: StaffPort; training: Row; onClose: () => void }) {
   const { t } = useI18n();
   const saving = useSaving();
-  const mails = useMails(port) && tellsMoves(training);
+  const mails = useMails(port);
   const was = moveOf(port, training);
   const [to, setTo] = useState(was);
   const time = mayMoveTime(port);

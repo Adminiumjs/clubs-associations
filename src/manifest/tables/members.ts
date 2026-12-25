@@ -1,5 +1,5 @@
 /** Memberships: who belongs to the club and to which department and group, who asked to join, and who gives notice. */
-import { askedWhen, at, bool, choice, createdAt, date, fk, followed, id, int, json, opt, personal, pressKey, running, SPAN, stampDay, table, taken, text, type Table } from "../columns.ts";
+import { askedWhen, at, bool, choice, createdAt, date, fk, followed, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
 import { SPORT } from "../parts.ts";
 import { FROM_PERSON, GENDERS, PHOTO_PURPOSES } from "./people.ts";
 
@@ -53,7 +53,7 @@ export const DEPARTMENT_MEMBERS: Table = table(
   "department_members",
   "Member of a department",
   "Members of departments",
-  [id, createdAt, fk("department_id", "departments", "Department"), fk("member_id", "members", "Member"), ...SPAN, fk("person_id", "people", "Person", true, { rules: taken("member_id", "person_id") }), ...FROM_PERSON],
+  [id, createdAt, fk("department_id", "departments", "Department"), fk("member_id", "members", "Member"), ...SPAN, fk("person_id", "people", "Person", true, { rules: taken("member_id", "person_id") }), int("member_no", "Number", { ...opt, rules: followed("member_id", "number_seq") }), ...FROM_PERSON],
   { keyField: "name", unique: [["department_id", "member_id"]], belongs: [{ via: "department_id" }] },
 );
 export const GROUP_MEMBERS: Table = table(
@@ -71,9 +71,38 @@ export const GROUP_MEMBERS: Table = table(
     fk("member_id", "members", "Member", true, { rules: taken("department_member_id", "member_id") }),
     // The last day in the department is the last day in its groups: a rule lets go of the place.
     date("ends_on", "Last day in the department", { ...opt, rules: followed("department_member_id", "to_on") }),
+    int("member_no", "Number", { ...opt, rules: followed("member_id", "number_seq") }),
+    // The list says that somebody is named; who it is stands behind a press that Adminium writes down.
+    bool("has_pickup", "Somebody is named to call or to fetch", false),
     ...FROM_PERSON,
   ],
   { keyField: "name", module: SPORT, unique: [["group_id", "department_member_id"]], belongs: [{ via: "group_id" }] },
+);
+
+const SECRET = { ...opt, rules: personal };
+/**
+ * Whom to call for a child and who may fetch it, given by the family for this one group. Read by whoever trains this group
+ * and leads its department, and each time somebody opens it Adminium writes down who it was. Names and a phone, nothing else.
+ */
+export const PICKUPS: Table = table(
+  "pickups",
+  "Whom to call for a child",
+  "Whom to call for children",
+  [
+    id,
+    createdAt,
+    fk("group_member_id", "group_members", "Member of the group", false, { unique: true }),
+    fk("person_id", "people", "Person", true, { rules: taken("group_member_id", "person_id") }),
+    text("call_name", 120, "Whom to call", SECRET),
+    text("call_phone", 32, "Their phone", SECRET),
+    choice("goes", "Goes home", { alone: "May go alone", parents: "Is fetched by the parents", named: "Is fetched only by" }, opt),
+    text("fetched_by", 160, "Who may fetch the child", { ...opt, rules: { ...personal, ...askedWhen("goes", "named") } }),
+    // The family gave it, for this: without a name and a day it is not kept.
+    text("said_by", 120, "Said by", { rules: personal }),
+    date("said_on", "Said on"),
+    staffUser("written_by", "Written down by", { ...opt, maxLength: 36, rules: who("create") }),
+  ],
+  { module: SPORT, access: "named", readLog: { subject: "person_id" }, belongs: [{ via: "group_member_id" }] },
 );
 
 const P = { ...opt, rules: personal };

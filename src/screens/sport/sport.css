@@ -66,7 +66,7 @@
   gap: 8px;
 }
 .jy .sp-photo,
-.jy .sp-knows {
+.jy .sp-call-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -82,13 +82,13 @@
 .jy .sp-marks .btn.sq {
   margin-inline-end: -11px;
 }
-.jy .sp-list .sp-knows {
+.jy .sp-list .sp-call-btn {
   grid-column: 1 / -1;
   min-height: 44px;
   margin: -6px 0 4px;
   padding-inline-start: 41px;
 }
-.jy :is(.sp-photo, .sp-knows, .sp-name-btn):hover span,
+.jy :is(.sp-photo, .sp-call-btn, .sp-name-btn):hover span,
 .jy .sp-name-btn:hover {
   text-decoration: underline;
 }
@@ -98,28 +98,24 @@
   gap: 12px;
 }
 
-/* ── what to know ── */
-.jy .sp-know {
+/* ── whom to call ── */
+.jy .sp-call {
   margin: 0;
   border-top: 4px solid var(--fg);
 }
-.jy .sp-know > div {
+.jy .sp-call > div {
   padding: 12px 0;
   border-bottom: 1px solid var(--border-strong);
 }
-.jy .sp-know dt {
+.jy .sp-call dt {
   color: var(--fg-muted);
 }
-.jy .sp-know dd {
+.jy .sp-call dd {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0;
   font-size: 18px;
-}
-.jy .sp-know .big {
-  font-size: 21px;
-  font-weight: 700;
 }
 
 /* ── rows with something to press ── */

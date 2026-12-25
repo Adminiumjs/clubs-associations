@@ -7,11 +7,13 @@ import type { PublicPort } from "../data/public/port.ts";
 import { readFamily } from "../data/public/people.ts";
 import { num, str, yes } from "../data/rows.ts";
 import { figuresOn, tableText } from "../figures/index.ts";
+import { formatFor } from "../i18n/format.ts";
+import { readToday, waiting } from "../screens/office/today.ts";
 import { hallDesk, waitingHere } from "../screens/sport/hall.ts";
 import { newKey, today, type StaffPort } from "../staff/port.ts";
 import { checkGuardian, intoGroup, seenCertificate } from "../staff/ports/office.ts";
-import { bringUpToDate, callOff, callOn, comes, confirmHours, countDay, daysOf, departmentOf, dutyValues, figureInput, giveHours, goesOn, guest, hallOf, helping, keepsNotes, knowsGuest, listOf, mark, moveHelper, moveOf, moveTraining, myGroups, newTrainer, noteOf, openFor, outOf, refuseHours, saveNote, season, seesSeason, standing, tellsMoves, trainingsFrom, trainNow, withoutCertificate, type Note } from "../staff/ports/sport.ts";
-import { clubOn, HOUR, MINUTE, ok, why, type Row } from "../testing/club.ts";
+import { bringUpToDate, callOff, callOn, comes, confirmHours, countDay, daysOf, departmentOf, dutyValues, figureInput, giveHours, goesOn, guest, hallOf, helping, readsPickups, knowsGuest, listOf, mark, moveHelper, moveOf, moveTraining, myGroups, newTrainer, pickupOf, openFor, outOf, refuseHours, savePickup, season, seesSeason, standing, trainingsFrom, trainNow, withoutCertificate, type Pickup } from "../staff/ports/sport.ts";
+import { clubOn, HOUR, MINUTE, ok, why, ZONE, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const code = (work: Promise<unknown>): Promise<string> => work.then(() => "taken", (e: { code?: string }) => e.code ?? String(e));
@@ -25,8 +27,6 @@ for (const [engine, there] of ENGINES)
     const the = {} as Record<"jana" | "mia" | "ben" | "karl" | "leo" | "tom", { person: Row; member: Row }>;
     const spot = {} as Record<"mia" | "ben" | "karl" | "leo", Row>;
     let [wednesday, minis]: Row[] = [];
-    /** Whether this Adminium has the tables and columns of the notes. */
-    let full = false;
     const seen = new Map<string, number>();
     /** Whoever has been away for a while is signed in again. */
     const as = async (who: "board" | "secretary" | "head" | "trainer" | "trainer2" | "child"): Promise<StaffPort> => {
@@ -77,7 +77,6 @@ for (const [engine, there] of ENGINES)
       const page = await co.member(co.mailbox("jana"));
       for (const g of ties) ok(await page.ask("POST", `guardians/${id(g)}/prove`, {}));
       await co.until(async () => (await co.rows("guardian_links")).every((g) => g["state"] === "active"), "both ties stand", 60_000, 500);
-      full = keepsNotes(await as("trainer"));
     }, 400_000);
 
     it("shows a trainer their own group, and the trainer of another one nothing of it", async () => {
@@ -130,31 +129,29 @@ for (const [engine, there] of ENGINES)
       expect(await marks(wednesday!)).toHaveLength(3);
     });
 
-    it("shows what to know about a child to whoever trains or leads the group, writes down each look, and hides it from everybody else", async (ctx) => {
-      if (!full) ctx.skip();
-      const typed: Note = { call_name: "Jana Berg", call_phone: "0400 0000 01", care: "Nuts", goes: "named", fetched_by: "Jana or Tom Horn", said_by: "Jana Berg" };
+    it("shows whom to call for a child to whoever trains or leads the group, writes down each look, and hides it from everybody else", async () => {
+      const typed: Pickup = { call_name: "Jana Berg", call_phone: "0400 0000 01", goes: "named", fetched_by: "Jana or Tom Horn", said_by: "Jana Berg" };
       const tobias = await as("trainer");
       const place = (await listOf(tobias, String(co.at.dolphins["id"]))).find((m) => m["name"] === "Mia Berg")!;
-      const lookedAt = async () => ok(await co.root.get<{ data: { actorId: string; row: string; table: string }[] }>("/api/v1/privacy/records/log?limit=100")).data.filter((r) => r.table === co.ids()["child_notes"]);
-      const made = await saveNote(tobias, place, typed, null);
+      const lookedAt = async () => ok(await co.root.get<{ data: { actorId: string; row: string; table: string }[] }>("/api/v1/privacy/records/log?limit=100")).data.filter((r) => r.table === co.ids()["pickups"]);
+      const made = await savePickup(tobias, place, typed, null);
       const again = (await listOf(tobias, String(co.at.dolphins["id"]))).find((m) => m["name"] === "Mia Berg")!;
-      expect(yes(again["has_note"])).toBe(true);
+      expect(yes(again["has_pickup"])).toBe(true);
       const before = (await lookedAt()).filter((r) => r.actorId === co.staff.trainer.id).length;
-      expect(await noteOf(tobias, again)).toMatchObject({ care: "Nuts", fetched_by: "Jana or Tom Horn", said_by: "Jana Berg" });
+      expect(await pickupOf(tobias, again)).toMatchObject({ fetched_by: "Jana or Tom Horn", said_by: "Jana Berg" });
       expect((await lookedAt()).filter((r) => r.actorId === co.staff.trainer.id && r.row === id(made)).length).toBeGreaterThan(before === 0 ? 0 : before - 1);
-      expect(await noteOf(await as("head"), again)).toMatchObject({ care: "Nuts" });
+      expect(await pickupOf(await as("head"), again)).toMatchObject({ call_name: "Jana Berg" });
       expect((await lookedAt()).some((r) => r.actorId === co.staff.head.id)).toBe(true);
       // Neither the trainer of another group, nor the board, nor child protection.
-      expect(await noteOf(await as("trainer2"), again).catch(() => null)).toBeNull();
-      expect(keepsNotes(await as("child"))).toBe(false);
-      expect(keepsNotes(await as("board"))).toBe(false);
-      await refused((await as("trainer2")).update("child_notes", id(made), { care: "" }));
-      await saveNote(tobias, again, { ...typed, call_name: "", call_phone: "", care: "", goes: "" }, made);
-      expect(yes((await listOf(tobias, String(co.at.dolphins["id"]))).find((m) => m["name"] === "Mia Berg")!["has_note"])).toBe(false);
+      expect(await pickupOf(await as("trainer2"), again).catch(() => null)).toBeNull();
+      expect(readsPickups(await as("child"))).toBe(false);
+      expect(readsPickups(await as("board"))).toBe(false);
+      await refused((await as("trainer2")).update("pickups", id(made), { call_name: null }));
+      await savePickup(tobias, again, { ...typed, call_name: "", call_phone: "", goes: "" }, made);
+      expect(yes((await listOf(tobias, String(co.at.dolphins["id"]))).find((m) => m["name"] === "Mia Berg")!["has_pickup"])).toBe(false);
     });
 
-    it("writes a guest down once, and the head finds out who it was", async (ctx) => {
-      if (!full) ctx.skip();
+    it("writes a guest down once, and the head finds out who it was", async () => {
       const [tobias, key] = [await as("trainer"), newKey()];
       await guest(tobias, id(wednesday), "Noé", key);
       await guest(tobias, id(wednesday), "Noé", key);
@@ -165,8 +162,7 @@ for (const [engine, there] of ENGINES)
       expect((await departmentOf(ines, null)).guests).toEqual([]);
     });
 
-    it("tells the family that a training is off, and of a new time in one mail", async (ctx) => {
-      if (!full) ctx.skip();
+    it("tells the family that a training is off, and of a new time in one mail", async () => {
       const tobias = await as("trainer");
       const next = await training(co.at.dolphins, "2027-01-20T16:00:00Z");
       const mail = co.mailbox("jana");
@@ -180,7 +176,6 @@ for (const [engine, there] of ENGINES)
       // One mail to one address, with two children in the group.
       expect(await off()).toHaveLength(1);
       const now = await tobias.row("trainings", id(next));
-      expect(tellsMoves(now!)).toBe(true);
       // That it takes place after all is told too.
       await callOff(tobias, now!, "The pool is shut");
       await co.until(async () => (await off()).length === 2, "the second mail that it is off", 90_000, 1_000);
@@ -194,8 +189,7 @@ for (const [engine, there] of ENGINES)
       await refused(moveTraining(await as("trainer2"), now!, { ...moveOf(tobias, now!), place: "Mine" }));
     });
 
-    it("makes one training of two presses in the hall", async (ctx) => {
-      if (!full) ctx.skip();
+    it("makes one training of two presses in the hall", async () => {
       const tobias = await as("trainer");
       await co.later(Date.parse("2027-01-15T15:00:00Z"));
       const port = await as("trainer");
@@ -239,21 +233,23 @@ for (const [engine, there] of ENGINES)
       await (await as("head")).update("group_staff", id(dolphins), { to_on: "2027-01-17" });
       const days = await daysOf(tobias);
       expect([days.groups.size, days.now, days.open]).toEqual([0, [], []]);
-      if (full) expect(days.ended).toEqual({ on: "2027-01-17", groups: 2 });
+      expect(days.ended).toEqual({ on: "2027-01-17", groups: 2 });
       expect(await hallOf(tobias, id(wednesday)).catch(() => null)).toBeNull();
       await refused(mark(tobias, id(wednesday), spot.mia, "away"));
       await (await as("head")).update("group_staff", id(dolphins), { to_on: null });
       expect((await myGroups(tobias)).map((g) => g["name"])).toEqual(["Dolphins"]);
     });
 
-    it("tells the board and the head whose certificate does not count at the next training, and nobody else", async (ctx) => {
-      if (!full) ctx.skip();
+    it("tells the board and the head whose certificate does not count at the next training, and nobody else", async () => {
       const person = await co.make("people", { first_name: "Tobias", last_name: "Renk", user_id: co.staff.trainer.id });
       await training(co.at.dolphins, "2027-01-27T16:00:00Z");
       const missing = async (who: "board" | "head") => (await withoutCertificate(await as(who)))!.map((u) => ({ user: u.user, until: u.until, next: u.next === null ? null : day(u.next["starts_at"]) }));
       expect(await missing("head")).toEqual([{ user: co.staff.trainer.id, until: null, next: "2027-01-20" }]);
       expect((await missing("board")).map((u) => u.user).sort()).toEqual([co.staff.trainer.id, co.staff.trainer2.id].sort());
       expect(await standing(await as("trainer"))).toBeNull();
+      // On the board's Today it stands from the first day; the office, which may not see it, is told nothing.
+      const due = async (who: "board" | "secretary") => waiting(await as(who), await readToday(await as(who)), { t: ((k: string) => k) as never, list: (x) => [...x].join(", ") }, formatFor("en-US", ZONE, "EUR")).filter((w) => w.key.startsWith("cert")).map((w) => w.key);
+      expect([await due("board"), await due("secretary")]).toEqual([["cert-none"], []]);
       // Child protection looks at it: it counts until the day before the training after next.
       await seenCertificate(await as("child"), id(person), "2022-01-20", "2022-01-26", "2027-01-26");
       expect(await missing("head")).toEqual([]);
@@ -267,8 +263,7 @@ for (const [engine, there] of ENGINES)
     it("counts the hours of a day once for each, whoever presses, and brings the members' pages up to date", async () => {
       await co.make("fee_rules", { code: "hours", name: "Helping hours", for_what: "hours", every: "year", amount: "10.00", minutes_owed: 600, from_on: "2026-01-01" });
       const ines = await as("head");
-      const knows = full;
-      const make = async (title: string, from: string, to: string, wanted: number, by = ines) => by.save("duties", dutyValues(by, { title, event: "Party", day: "2027-01-23", from, to, place: "Club house", wanted, department: String(co.at.swimming["id"]) }, knows));
+      const make = async (title: string, from: string, to: string, wanted: number, by = ines) => by.save("duties", dutyValues(by, { title, event: "Party", day: "2027-01-23", from, to, place: "Club house", wanted, department: String(co.at.swimming["id"]) }));
       const [tents, cake] = [await make("Tents", "08:00", "10:00", 2), await make("Cake", "11:00", "14:30", 1)];
       await openFor(ines, [tents, cake]);
       await jana(async (page) => {
@@ -279,7 +274,7 @@ for (const [engine, there] of ENGINES)
       });
       const all = await helping(ines, today(ines));
       expect([all.occasions.length, all.occasions[0]!.duties.length, all.helpers.get(id(tents))!.length]).toEqual([1, 2, 1]);
-      if (full) expect(all.names(all.helpers.get(id(tents))![0]!)).toBe("Jana Berg");
+      expect(all.names(all.helpers.get(id(tents))![0]!)).toBe("Jana Berg");
       const karl = [...all.members.values()].find((m) => m["name"] === "Karl Maier")!;
       await comes(ines, id(tents), karl);
       await comes(ines, id(tents), karl);
@@ -295,13 +290,11 @@ for (const [engine, there] of ENGINES)
       expect(await counted()).toEqual([[id(the.jana.member), 120, "2027", "confirmed"], [id(the.karl.member), 210, "2027", "confirmed"]].sort());
       // Whoever trains sees no list of helpers, and counts nobody.
       expect(await countDay(await as("trainer2"), duties, () => true, 1).catch(() => ({ people: 0, minutes: 0 }))).toEqual({ people: 0, minutes: 0 });
-      if (full) {
-        // Both the head and the secretary press at the same moment.
-        const lone = await make("Late", "15:00", "16:00", 1, head);
-        await comes(head, id(lone), karl);
-        await Promise.all([countDay(head, [lone], () => true, 1), countDay(await as("secretary"), [lone], () => true, 1)]);
-        expect((await co.rows("hours")).filter((h) => String(h["duty_id"]) === id(lone))).toHaveLength(1);
-      }
+      // Both the head and the secretary press at the same moment.
+      const lone = await make("Late", "15:00", "16:00", 1, head);
+      await comes(head, id(lone), karl);
+      await Promise.all([countDay(head, [lone], () => true, 1), countDay(await as("secretary"), [lone], () => true, 1)]);
+      expect((await co.rows("hours")).filter((h) => String(h["duty_id"]) === id(lone))).toHaveLength(1);
 
       const lena = await as("secretary");
       expect([seesSeason(lena), seesSeason(head)]).toEqual([true, false]);

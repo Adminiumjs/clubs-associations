@@ -42,6 +42,7 @@ export const CLUB_MAILS: Kind[] = [
   on("meeting_changed", "A meeting was moved", "meetings"),
   on("meeting_off", "A meeting was called off", "meetings"),
   on("training_cancelled", "Training called off", "sport"),
+  on("training_moved", "A training was moved", "sport"),
   off("helpers_wanted", "Helpers wanted", "hours"),
   off("hours_half", "Your hours so far", "hours"),
   on("gift_thanks", "Thank you for a gift", "gifts"),

@@ -71,12 +71,16 @@ export function helping(w: World): void {
   const kids = oneOf(w, "duties", { title: "Bake cakes" });
   make(w, "duty_people", { duty_id: kids["id"], person_id: person(w, "Jonas Brandt")["id"], member_id: memberOf(w, "Jonas Brandt")["id"], state: "coming" });
 }
+/** What the made-up club has of these is out of the way, so that a page shows what is made here. */
+const without = (w: World, ...tables: string[]): void => tables.forEach((t) => w.rows.set(t, []));
 export function duties(w: World): void {
+  without(w, "duty_people", "duties");
   make(w, "duties", { title: "Bake cakes", day: "2027-03-13", people_wanted: 6, open: true });
   make(w, "duties", { title: "Run the grill", day: "2027-03-13", starts_at: "2027-03-13T10:00:00.000Z", ends_at: "2027-03-13T13:00:00.000Z", place: "Ahornfeld ground", people_wanted: 2, open: true });
   make(w, "duties", { title: "Mark the pitch", day: "2027-03-20", starts_at: "2027-03-20T08:00:00.000Z", ends_at: "2027-03-20T10:00:00.000Z", people_wanted: 1, open: true });
 }
 export function hours(w: World): void {
+  without(w, "hours");
   // Two of ten hours are done; the children owe none.
   for (const [who, open] of [["Selin Brandt", 480], ["Mila Brandt", 0], ["Emil Brandt", 0]] as const) w.update(ADMINIUM, "members", String(memberOf(w, who)["id"]), { hours_open: open });
   const put = (who: string, what: string, day: string, minutes: number, state: string) => make(w, "hours", { person_id: person(w, who)["id"], member_id: memberOf(w, who)["id"], season: "2027", day, minutes, what, state });
@@ -108,6 +112,7 @@ export function papers(w: World): void {
 }
 /** Another family, whose two children are in one group. */
 export function twoInOneGroup(w: World): void {
+  without(w, "attendance");
   for (const child of ["Zofia Nowak", "Jan Nowak"]) w.update(ADMINIUM, "guardian_links", String(make(w, "guardian_links", { guardian_id: person(w, "Agnieszka Nowak")["id"], person_id: person(w, child)["id"] })["id"]), { state: "active" });
 }
 /** A child on a link that nobody has checked yet. */

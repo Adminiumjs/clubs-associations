@@ -265,7 +265,9 @@ for (const [engine, there] of ENGINES)
       await seenCertificate(port, String(somebody!["id"]), "2026-12-15", "2027-01-11", "2031-12-15");
       const notes = await port.rows("certificate_notes");
       expect(notes.filter((n) => n["last_duty_on"] == null).map((n) => [day(n["next_on"]), n["seen_by"]])).toEqual([["2031-12-15", co.staff.child.id]]);
-      for (const other of [s(), b(), murat!, await co.portOf("setup"), await co.portOf("head")]) expect(await code(other.rows("certificate_notes"))).toBe("TABLE_FORBIDDEN");
+      for (const other of [s(), murat!, await co.portOf("setup")]) expect(await code(other.rows("certificate_notes"))).toBe("TABLE_FORBIDDEN");
+      // Board and head see until when a look counts, for a trainer's line, and nothing of the certificate itself.
+      for (const other of [b(), await co.portOf("head")]) expect(Object.keys((await other.rows("certificate_notes"))[0]!).filter((c) => ["person_id", "issued_on", "seen_on", "seen_by"].includes(c))).toEqual([]);
       expect(Object.keys((await port.rows("settings"))[0]!)).not.toContain("creditor_iban");
       for (const table of ["members", "households", "bills"]) expect(await code(port.rows(table)), table).toBe("TABLE_FORBIDDEN");
     });

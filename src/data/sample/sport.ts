@@ -1,12 +1,7 @@
 /** Training, helping and hours of the made-up club: who came on the last Tuesdays, the spring party, and what members have done this season. */
-import { TABLES } from "../../manifest/tables.ts";
 import { HOUSEHOLDS } from "./ahornfeld.ts";
 import { member, named, somebody } from "./club.ts";
 import { dayOf, later, link, person, type Both, type Made, type Sample } from "./maker.ts";
-
-const knows = (table: string, column?: string): boolean => TABLES.some((t) => t.ref === table && (column === undefined || t.columns.some((c) => c.ref === column)));
-/** Columns the app's tables do not have yet are left out. */
-const only = (table: string, row: Made): Made => Object.fromEntries(Object.entries(row).filter(([c]) => knows(table, c)));
 
 const POOL: Both = ["Ahornfeld pool", "Hallenbad Ahornfeld"];
 /** The Tuesdays with a list, and who was missing on each; the last one is still open. */
@@ -45,17 +40,17 @@ export function sportRows(s: Sample): void {
     return label;
   };
   const mark = (at: string, place: string, how: string, more: Made = {}) =>
-    s.add("attendance", only("attendance", { training_id: link(at), person_id: named(somebody(place.split(":")[2]!)), group_member_id: link(place), mark: how, said_by: "trainer", ...more }));
+    s.add("attendance", { training_id: link(at), person_id: named(somebody(place.split(":")[2]!)), group_member_id: link(place), mark: how, said_by: "trainer", ...more });
   for (const [day, away, excused] of DOLPHINS) {
     const at = training("dolphins", day, "17:00", away === undefined ? "planned" : "held");
     const small = training("seahorses", day, "16:00", "held");
     for (const p of places("seahorses")) mark(small, p, "here");
     if (away !== undefined) for (const p of places("dolphins")) mark(at, p, away.includes(p.split(":")[2]!) ? "away" : excused!.includes(p.split(":")[2]!) ? "excused" : "here");
   }
-  // Mila has to go to the dentist tomorrow: her mother wrote it on Sunday.
+  // Mila can't come tomorrow: her mother pressed it on Sunday.
   const selin = somebody("Selin Brandt");
   const tomorrow = training("dolphins", "2027-03-02", "17:00", "planned");
-  mark(tomorrow, "place:dolphins:Mila Brandt", "excused", { guardian_id: named(selin), said_by: "member", note: ["dentist", "Zahnarzt"] });
+  mark(tomorrow, "place:dolphins:Mila Brandt", "excused", { guardian_id: named(selin), said_by: "member" });
   // Whom to call, and who may be in which picture: most families said yes to all of it.
   for (const p of places("dolphins")) {
     const [child, n] = [somebody(p.split(":")[2]!), places("dolphins").indexOf(p)];
@@ -68,19 +63,17 @@ export function sportRows(s: Sample): void {
   }
   // Karl came to the swimmers at New Year.
   s.change("in:swim:Karl Maier", { from_on: "2027-01-01" });
-  if (knows("training_guests")) s.add("training_guests", { training_id: link("training:seahorses:2027-02-23"), name: "Noé", settled: false });
-  if (knows("child_notes")) {
-    const note = (place: string, row: Made) => {
-      s.change(place, { has_note: true });
-      s.add("child_notes", { group_member_id: link(place), written_by: person("ines"), ...row });
-    };
-    note("place:dolphins:Elias Kaiser", { call_name: ["His father", "Der Vater"], call_phone: "+49 40 5550 0142", care: ["Nuts. His pen is in the red bag.", "Nüsse. Sein Pen ist in der roten Tasche."], goes: "alone", said_by: ["His father", "Der Vater"], said_on: "2027-01-12" });
-    note("place:seahorses:Karl Maier", { call_name: ["His mother", "Die Mutter"], call_phone: "+49 40 5550 0127", goes: "named", fetched_by: ["His mother or his grandmother", "Die Mutter oder die Oma"], said_by: ["His mother", "Die Mutter"], said_on: "2027-01-05" });
-  }
+  s.add("training_guests", { training_id: link("training:seahorses:2027-02-23"), name: "Noé", settled: false });
+  const pickup = (place: string, row: Made) => {
+    s.change(place, { has_pickup: true });
+    s.add("pickups", { group_member_id: link(place), written_by: person("ines"), ...row });
+  };
+  pickup("place:dolphins:Elias Kaiser", { call_name: ["His father", "Der Vater"], call_phone: "+49 40 5550 0142", goes: "alone", said_by: ["His father", "Der Vater"], said_on: "2027-01-12" });
+  pickup("place:seahorses:Karl Maier", { call_name: ["His mother", "Die Mutter"], call_phone: "+49 40 5550 0127", goes: "named", fetched_by: ["His mother or his grandmother", "Die Mutter oder die Oma"], said_by: ["His mother", "Die Mutter"], said_on: "2027-01-05" });
 
   for (const d of PARTY.duties) {
     const label = `duty:${d.what[0]}`;
-    s.add("duties", only("duties", { title: d.what, event: PARTY.name, day: PARTY.day, starts_at: `${PARTY.day} ${d.from}`, ends_at: `${PARTY.day} ${d.to}`, place: ["Club house", "Vereinsheim"], people_wanted: d.wanted, open: true, department_id: link("department:swim") }), label);
+    s.add("duties", { title: d.what, event: PARTY.name, day: PARTY.day, starts_at: `${PARTY.day} ${d.from}`, ends_at: `${PARTY.day} ${d.to}`, place: ["Club house", "Vereinsheim"], people_wanted: d.wanted, open: true, department_id: link("department:swim") }, label);
     for (const who of d.who) s.add("duty_people", { duty_id: link(label), member_id: member(somebody(who)), person_id: named(somebody(who)), state: "coming" });
   }
   const done = new Map<string, number>();

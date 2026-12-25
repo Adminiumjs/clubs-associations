@@ -121,6 +121,8 @@ export const CERTIFICATE_NOTES: Table = table("certificate_notes", "Certificate 
   id,
   createdAt,
   fk("person_id", "people", "Person"),
+  // Their sign-in, so that the board and a head see on a trainer's line until when the last look counts, and nothing else of it.
+  staffUser("user_id", "Their sign-in", { ...opt, maxLength: 36, rules: followed("person_id", "user_id") }),
   date("issued_on", "Issued on"),
   date("seen_on", "Looked at on"),
   staffUser("seen_by", "Looked at by", { ...opt, maxLength: 36, rules: who("create") }),

@@ -1,5 +1,5 @@
 /** Training from a weekly plan, who came, helping at events and the hours it counts for. */
-import { askedWhen, at, bool, choice, count, createdAt, date, fk, hhmm, id, int, opt, SPAN, staffUser, table, text, WEEKDAYS, who, type Table } from "../columns.ts";
+import { askedWhen, at, bool, choice, count, createdAt, date, fk, followed, hhmm, id, int, opt, personal, pressKey, SPAN, staffUser, table, text, WEEKDAYS, who, type Table } from "../columns.ts";
 import { HOURS, SPORT } from "../parts.ts";
 
 /** The dated trainings, made so many weeks ahead from the weekly ones; what somebody moved by hand stays where they put it. */
@@ -49,6 +49,8 @@ export const TRAININGS: Table = table(
     bool("group_by_hand", "Group set by hand", false),
     choice("state", "State", { planned: "Planned", held: "Held", cancelled: "Called off" }, { default: "planned", tones: { planned: "info", held: "pos", cancelled: "danger" } }),
     text("why", 200, "Why", { ...opt, rules: askedWhen("state", "cancelled") }),
+    // Pressed by whoever moved it: the families hear it once, with the new time and place together.
+    at("told_at", "Families told of the change at", opt),
     count("marks", "People marked", "attendance", "training_id"),
     count("came", "People there", "attendance", "training_id", { where: { column: "mark", eq: "here" } }),
   ],
@@ -79,6 +81,15 @@ export const ATTENDANCE: Table = table(
   { module: SPORT, unique: [["training_id", "group_member_id"]], belongs: [{ via: "training_id" }] },
 );
 
+/** Somebody who is there and on no list: a first name, until the head of department has found out the rest. */
+export const TRAINING_GUESTS: Table = table(
+  "training_guests",
+  "Guest at a training",
+  "Guests at trainings",
+  [id, createdAt, fk("training_id", "trainings", "Training"), text("name", 80, "First name", { rules: personal }), bool("settled", "Found out", false), pressKey],
+  { module: SPORT, belongs: [{ via: "training_id" }] },
+);
+
 export const DUTIES: Table = table(
   "duties",
   "Help wanted",
@@ -87,6 +98,7 @@ export const DUTIES: Table = table(
     id,
     createdAt,
     text("title", 120, "What"),
+    text("event", 80, "Belongs to", opt),
     date("day", "Day"),
     at("starts_at", "Starts", opt),
     at("ends_at", "Ends", opt),
@@ -108,6 +120,8 @@ export const DUTY_PEOPLE: Table = table(
     fk("duty_id", "duties", "Help wanted"),
     fk("person_id", "people", "Person"),
     fk("member_id", "members", "Member", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
+    // Their name goes with the row: a head of department reads no people, and helpers come from everywhere in the club.
+    text("name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     fk("guardian_id", "people", "Said by the parent", true),
     choice("state", "State", { asked: "Asked", coming: "Coming", done: "Done", not_come: "Did not come" }, { default: "asked", tones: { asked: "info", coming: "pos", done: "pos", not_come: "neutral" } }),
   ],
@@ -122,6 +136,8 @@ export const HOURS_DONE: Table = table(
     createdAt,
     fk("person_id", "people", "Person"),
     fk("member_id", "members", "Member", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
+    // Their name goes with the row: a head of department reads no people, and helpers come from everywhere in the club.
+    text("name", 160, "Name", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     fk("department_id", "departments", "For the department", true),
     text("season", 12, "Season"),
     date("day", "Day"),
@@ -134,5 +150,6 @@ export const HOURS_DONE: Table = table(
     text("refused_why", 200, "Why not counted", { ...opt, rules: { personal: false } }),
     staffUser("confirmed_by", "Confirmed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["confirmed"] }) }),
   ],
-  { module: HOURS, belongs: [{ via: "department_id" }] },
+  // A shift counts once for a member, whoever presses.
+  { module: HOURS, unique: [["duty_id", "member_id"]], belongs: [{ via: "department_id" }] },
 );

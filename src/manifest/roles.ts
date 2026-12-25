@@ -6,8 +6,8 @@
  *   treasurer         fees, bank, gifts and the book, who pays for whom and what a household pays. Nobody else reads an account number.
  *   secretary         people, members, applications, proofs, meetings. Whether a bill is paid, and no amount.
  *   head              their own departments: groups, training, helpers, hours.
- *   trainer           their own groups: names, years of birth, the phone a family gave for this, and marks.
- *   child-protection  that a certificate was looked at, and who trains which group. Nobody else reads the first.
+ *   trainer           their own groups: names, years of birth, the phone a family gave for this, marks, and whom a family named to call.
+ *   child-protection  that a certificate was looked at, and who trains which group. Of the first the board, the office and a head see until when it counts.
  *   auditor           the book of the years they are named for.
  *   set-up            installs, imports and switches parts; taken away once the club runs.
  *
@@ -60,7 +60,9 @@ const typed = (table: string, but: string[] = []) =>
 const HUMANS = ["people", "households", "household_people", "guardian_links", "consents"];
 const JOINING = ["members", "applications", "application_people", "notices"];
 const PLACES = ["departments", "department_staff", "department_members", "groups", "group_staff", "group_members"];
-const TRAINING = ["training_slots", "trainings", "trainings_not_made", "attendance"];
+const TRAINING = ["training_slots", "trainings", "trainings_not_made", "attendance", "training_guests"];
+/** Until when somebody's last look counts, by their sign-in: no name, no day of issue, nobody who looked. */
+const STANDING: Limit = { readable: ["id", "user_id", "next_on", "last_duty_on"] };
 const HELP = ["duties", "duty_people", "hours"];
 const ASSEMBLY = ["meetings", "agenda_items", "meeting_people", "results", "minutes", "motions", "offices", "office_terms"];
 const SHEET = ["fee_rules", "fee_bands", "fee_exceptions", "proofs"];
@@ -72,6 +74,7 @@ const LEDGER = ["accounts", "categories", "book_years", "year_balances", "audito
 /** An account, whose it is, and the traces of how it was typed. */
 const OF_THE_ACCOUNT = ["iban", "holder", "typed_from"];
 const MAIL_LOG: Limit = { readable: ["id", "kind", "state", "person_id", "application_id", "meeting_id", "sent_at", "accepted_at", "due_at", "error", "skip_reason", "created_at"] };
+const WHO_TRAINS: Limit = { readable: ["id", "group_id", "user_id", "task", "from_on", "to_on"] };
 const OWN = { reach: "own" };
 const theirs = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN, update: OWN } }]));
 const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN } }]));
@@ -84,7 +87,7 @@ const BOARD_PERMISSIONS = [
   "app:@:staff",
   "privacy:@:people",
   "legal:@:edit",
-  ...grant(BOARD_READS, "read"),
+  ...grant([...BOARD_READS, "certificate_notes"], "read"),
   ...grant([...OF_THE_BOARD, "settings"], "read_pii", "create", "update", "export"),
   ...grant(BOARD_LEDGER, "create", "update"),
   ...grant(["fee_runs", "bills"], "update"),
@@ -94,6 +97,7 @@ const BOARD_PERMISSIONS = [
   ...pagesFor([...OF_THE_BOARD, "settings", ...LEDGER, ...SHEET, "bills", "fee_runs", "messages"]),
 ];
 const BOARD_LIMITS: Record<string, Limit> = {
+  certificate_notes: STANDING,
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   mandates: { readable: ["id", "payer_id", "last4", "state", "signed_on", "how", "lapses_on"] },
   bills: { writable: ["state"], writableValues: { state: ["announced"] } },
@@ -148,7 +152,8 @@ const TREASURER_LIMITS: Record<string, Limit> = {
 const OF_THE_SECRETARY = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
 const SECRETARY_PERMISSIONS = [
   "app:@:staff",
-  ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "messages"], "read"),
+  ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "messages", "pickups"], "read"),
+  ...grant(["pickups"], "read_pii", "create", "update"),
   ...grant(OF_THE_SECRETARY, "read_pii", "create", "update", "export"),
   ...grant(["mandates", "proofs"], "create"),
   ...grant(["agenda_items"], "delete"),
@@ -164,49 +169,62 @@ const SECRETARY_LIMITS: Record<string, Limit> = {
   messages: MAIL_LOG,
 };
 
+/** What the frame around every page shows: the club's name and its look, and nothing of its settings beyond that. */
+const FRAME: Limit = { readable: ["id", "club_name", "short_name", "logo", "color"] };
+
 // ── head and trainer ─────────────────────────────────────────────────────────
 const HEAD_PERMISSIONS = [
   "app:@:staff",
-  ...grant([...PLACES, ...TRAINING, ...HELP], "read"),
-  ...grant(["department_members", "group_members"], "read_pii"),
-  ...grant(["groups", "group_members", "group_staff", "training_slots", "trainings", "attendance", ...HELP], "create", "update"),
+  ...grant([...PLACES, ...TRAINING, ...HELP, "certificate_notes", "pickups"], "read"),
+  ...grant(["department_members", "group_members", "training_guests", "pickups"], "read_pii"),
+  ...grant(["groups", "group_members", "group_staff", "training_slots", "trainings", "attendance", "training_guests", "pickups", ...HELP], "create", "update"),
   ...grant(["trainings_not_made"], "update"),
+  ...grant(["settings"], "read"),
 ];
 const HEAD_LIMITS: Record<string, Limit> = {
+  settings: FRAME,
   ...read("departments", "department_members", "department_staff"),
-  ...theirs("groups", "group_members", "group_staff", ...TRAINING, ...HELP),
+  ...theirs("groups", "group_members", "group_staff", "pickups", ...TRAINING, ...HELP),
+  certificate_notes: STANDING,
 };
 const TRAINER_PERMISSIONS = [
   "app:@:staff",
-  ...grant(["groups", "group_members", "trainings", "attendance"], "read"),
-  ...grant(["group_members"], "read_pii"),
-  ...grant(["attendance"], "create", "update"),
-  ...grant(["trainings"], "update"),
+  ...grant(["groups", "group_members", "group_staff", "trainings", "attendance", "training_guests", "pickups"], "read"),
+  ...grant(["group_members", "training_guests", "pickups"], "read_pii"),
+  // A training nobody planned is made in the hall, and one that moves is moved there.
+  ...grant(["trainings", "attendance", "training_guests", "pickups"], "create", "update"),
+  ...grant(["group_members"], "update"),
+  ...grant(["settings"], "read"),
 ];
 const TRAINER_LIMITS: Record<string, Limit> = {
-  ...read("groups", "group_members"),
-  ...theirs("trainings", "attendance"),
-  trainings: { rows: { read: OWN, update: OWN }, writable: ["state", "why", "place", "place_by_hand"] },
+  settings: FRAME,
+  ...read("groups"),
+  // Who trains what, and until when, without names: whoever is no longer listed can then be told since when.
+  group_staff: WHO_TRAINS,
+  ...theirs("trainings", "attendance", "training_guests", "pickups"),
+  group_members: { rows: { read: OWN, update: OWN }, writable: ["has_pickup"] },
+  trainings: { rows: { read: OWN, update: OWN }, creatable: ["group_id", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand"], writable: ["state", "why", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand", "told_at"] },
 };
 
 // ── child protection, auditor, set-up ────────────────────────────────────────
 const CHILD_PERMISSIONS = ["app:@:staff", ...grant(["certificate_notes"], "read", "create", "update"), ...grant(["people", "settings", "groups", "group_staff"], "read")];
 const CHILD_LIMITS: Record<string, Limit> = {
   people: { readable: ["id", "name", "user_id"] },
-  settings: { readable: ["id", "club_name", "short_name", "logo", "color"] },
+  settings: FRAME,
   groups: { readable: ["id", "name", "active"] },
-  group_staff: { readable: ["id", "group_id", "user_id", "task", "from_on", "to_on"] },
+  group_staff: WHO_TRAINS,
 };
-const AUDITOR_READS = ["book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
+const AUDITOR_READS = ["settings", "book_years", "year_balances", "entries", "bank_lines", "accounts", "categories"];
 const AUDITOR_LIMITS: Record<string, Limit> = {
+  settings: FRAME,
   ...read("book_years", "year_balances", "entries"),
   bank_lines: { readable: allBut("bank_lines", ["name", "text", "details", "mark"]), rows: { read: OWN } },
 };
 const SET_UP_PERMISSIONS = [
   "app:@:staff",
   "legal:@:edit",
-  ...grant(EVERYTHING.filter((t) => t !== "certificate_notes"), "read", "read_pii"),
-  ...grant(EVERYTHING.filter((t) => !["certificate_notes", "messages", "money_events", "trainings_not_made"].includes(t)), "create", "update", "import"),
+  ...grant(EVERYTHING.filter((t) => t !== "certificate_notes" && t !== "pickups"), "read", "read_pii"),
+  ...grant(EVERYTHING.filter((t) => !["certificate_notes", "pickups", "messages", "money_events", "trainings_not_made"].includes(t)), "create", "update", "import"),
   ...pagesFor(EVERYTHING),
 ];
 

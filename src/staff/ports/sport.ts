@@ -129,10 +129,8 @@ export async function trainNow(port: StaffPort, group: Row, like?: Row): Promise
 }
 export const callOff = (port: StaffPort, training: Row, why: string): Promise<Row> => port.update("trainings", id(training["id"]), { state: "cancelled", why: why.trim() }, { state: "planned" });
 /** It takes place after all: whoever has read that it is off has to hear that too. */
-export const callOn = (port: StaffPort, training: Row): Promise<Row> => port.update("trainings", id(training["id"]), { state: "planned", ...(tellsMoves(training) ? { told_at: new Date(port.now()).toISOString() } : {}) }, { state: "cancelled" });
+export const callOn = (port: StaffPort, training: Row): Promise<Row> => port.update("trainings", id(training["id"]), { state: "planned", told_at: new Date(port.now()).toISOString() }, { state: "cancelled" });
 export interface Move { day: string; from: string; to: string; place: string }
-/** The families hear of a new time and place together, once for each press. False: this Adminium has no such mail, and somebody has to tell them. */
-export const tellsMoves = (training: Row): boolean => "told_at" in training;
 export function moveOf(port: Pick<StaffPort, "zone">, training: Row): Move {
   const at = (v: unknown) => new Intl.DateTimeFormat("en-GB", { timeZone: port.zone(), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(id(v)));
   return { day: dayIn(id(training["starts_at"]), port.zone()), from: at(training["starts_at"]), to: at(training["ends_at"]), place: str(training["place"]) ?? "" };
@@ -147,33 +145,32 @@ export async function moveTraining(port: StaffPort, training: Row, to: Move): Pr
   const end = instantIn(to.to <= to.from ? addDays(to.day, 1) : to.day, to.to, port.zone());
   return port.update("trainings", id(training["id"]), {
     ...(time ? { starts_at: start, ends_at: end, time_by_hand: true } : {}), ...(place ? { place: to.place.trim() || null, place_by_hand: true } : {}),
-    ...(tellsMoves(training) ? { told_at: new Date(port.now()).toISOString() } : {}),
+    told_at: new Date(port.now()).toISOString(),
   }, { state: "planned" });
 }
 export const mayMoveTime = (port: StaffPort): boolean => can(port, "trainings", "create");
 
-// ── what a trainer has to know ───────────────────────────────────────────────
-export const keepsNotes = (port: StaffPort): boolean => can(port, "child_notes");
-/** Opens the note of one child. Adminium writes down who opened it and when, so it is read only when somebody asks for it. */
-export const noteOf = async (port: StaffPort, place: Row): Promise<Row | null> => (await port.rows("child_notes", { where: [eq("group_member_id", place["id"])] }))[0] ?? null;
-export interface Note { call_name: string; call_phone: string; care: string; goes: string; fetched_by: string; said_by: string }
-export async function saveNote(port: StaffPort, place: Row, typed: Note, there: Row | null): Promise<Row> {
-  const empty = [typed.call_name, typed.call_phone, typed.care, typed.goes].every((v) => v.trim() === "");
+// ── whom to call, and who may fetch ──────────────────────────────────────────
+export const readsPickups = (port: StaffPort): boolean => can(port, "pickups");
+/** Opens what the family of one child said. Adminium writes down who opened it and when, so it is read only when somebody asks for it. */
+export const pickupOf = async (port: StaffPort, place: Row): Promise<Row | null> => (await port.rows("pickups", { where: [eq("group_member_id", place["id"])] }))[0] ?? null;
+export interface Pickup { call_name: string; call_phone: string; goes: string; fetched_by: string; said_by: string }
+export async function savePickup(port: StaffPort, place: Row, typed: Pickup, there: Row | null): Promise<Row> {
+  const empty = [typed.call_name, typed.call_phone, typed.goes].every((v) => v.trim() === "");
   const text = (v: string) => (v.trim() === "" ? null : v.trim());
-  const values = { call_name: text(typed.call_name), call_phone: text(typed.call_phone), care: text(typed.care), goes: text(typed.goes), fetched_by: typed.goes === "named" ? text(typed.fetched_by) : null, said_by: typed.said_by.trim(), said_on: today(port) };
-  // The mark on the list comes first: a list that says "something to know" too early is better than one that keeps quiet.
-  if (!empty && !yes(place["has_note"])) await port.update("group_members", id(place["id"]), { has_note: true });
-  const row = there === null ? await port.save("child_notes", { group_member_id: place["id"], ...values }) : await port.update("child_notes", id(there["id"]), values);
-  if (empty && yes(place["has_note"])) await port.update("group_members", id(place["id"]), { has_note: false });
+  const values = { call_name: text(typed.call_name), call_phone: text(typed.call_phone), goes: text(typed.goes), fetched_by: typed.goes === "named" ? text(typed.fetched_by) : null, said_by: typed.said_by.trim(), said_on: today(port) };
+  // The mark on the list comes first: a list that says "whom to call" too early is better than one that keeps quiet.
+  if (!empty && !yes(place["has_pickup"])) await port.update("group_members", id(place["id"]), { has_pickup: true });
+  const row = there === null ? await port.save("pickups", { group_member_id: place["id"], ...values }) : await port.update("pickups", id(there["id"]), values);
+  if (empty && yes(place["has_pickup"])) await port.update("group_members", id(place["id"]), { has_pickup: false });
   return row;
 }
 
 // ── certificates of conduct ──────────────────────────────────────────────────
-/** Until when the last look at somebody's certificate counts, by their sign-in. Null: this Adminium does not tell whoever asks. */
+/** Until when the last look at somebody's certificate counts, by their sign-in. Null: whoever asks may not see it. */
 export async function standing(port: StaffPort): Promise<Map<string, string> | null> {
   if (!can(port, "certificate_notes")) return null;
   const notes = await port.rows("certificate_notes");
-  if (notes.some((n) => !("user_id" in n))) return null;
   const out = new Map<string, string>();
   for (const n of notes) {
     const [user, next] = [str(n["user_id"]), day(n["next_on"])];
@@ -327,10 +324,10 @@ export async function helping(port: StaffPort, since: string): Promise<Helping> 
 }
 export const isThere = (h: Row): boolean => h["state"] === "coming" || h["state"] === "done";
 export interface NewDuty { title: string; event: string; day: string; from: string; to: string; place: string; wanted: number; department: string | null }
-export function dutyValues(port: Pick<StaffPort, "zone">, d: NewDuty, knowsEvent: boolean): Row {
+export function dutyValues(port: Pick<StaffPort, "zone">, d: NewDuty): Row {
   const times = d.from !== "" && d.to !== "";
   return {
-    title: d.title.trim(), ...(knowsEvent ? { event: d.event.trim() || null } : {}), day: d.day, place: d.place.trim() || null, people_wanted: d.wanted, department_id: d.department,
+    title: d.title.trim(), event: d.event.trim() || null, day: d.day, place: d.place.trim() || null, people_wanted: d.wanted, department_id: d.department,
     starts_at: d.from === "" ? null : instantIn(d.day, d.from, port.zone()), ends_at: times ? instantIn(d.to <= d.from ? addDays(d.day, 1) : d.day, d.to, port.zone()) : null,
   };
 }

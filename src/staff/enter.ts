@@ -2,7 +2,7 @@
 import type { StaffPort } from "./port.ts";
 import { changed, staff } from "./state.ts";
 
-/** A trainer or an auditor may not read them: the frame stands and says less. */
+/** Whoever may not read them still has the frame: it says less. */
 export async function enter(port: StaffPort): Promise<void> {
   const [club] = port.me().can("settings", "read") ? await port.rows("settings").catch(() => []) : [];
   staff.set({ club: club ?? {} });

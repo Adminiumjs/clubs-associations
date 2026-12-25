@@ -1347,6 +1347,14 @@
             }
           },
           {
+            "ref": "training_moved_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: A training was moved"
+            }
+          },
+          {
             "ref": "helpers_wanted_on",
             "type": "bool",
             "default": false,
@@ -1727,6 +1735,78 @@
               "en-US": "Where"
             },
             "nullable": true
+          },
+          {
+            "ref": "department_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name of the department"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "department_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "strip",
+            "type": "enum",
+            "enum": [
+              "bars",
+              "diagonal",
+              "steps",
+              "hoops"
+            ],
+            "label": {
+              "en-US": "Stripe"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "department_id",
+                "from": "strip",
+                "mode": "always",
+                "follow": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "bars": {
+                    "en-US": "Bars"
+                  },
+                  "diagonal": {
+                    "en-US": "Diagonal"
+                  },
+                  "steps": {
+                    "en-US": "Steps"
+                  },
+                  "hoops": {
+                    "en-US": "Hoops"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "head_note",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Who to ask"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "department_id",
+                "from": "head_note",
+                "mode": "always",
+                "follow": true
+              }
+            }
           },
           {
             "ref": "position",
@@ -3078,6 +3158,24 @@
             }
           },
           {
+            "ref": "user_id",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Their sign-in"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "copy": {
+                "via": "person_id",
+                "from": "user_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "issued_on",
             "type": "date",
             "label": {
@@ -3676,6 +3774,22 @@
             }
           },
           {
+            "ref": "member_no",
+            "type": "int",
+            "label": {
+              "en-US": "Number"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "number_seq",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "name",
             "type": "text",
             "maxLength": 160,
@@ -3905,6 +4019,30 @@
             }
           },
           {
+            "ref": "member_no",
+            "type": "int",
+            "label": {
+              "en-US": "Number"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "number_seq",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "has_pickup",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Somebody is named to call or to fetch"
+            }
+          },
+          {
             "ref": "name",
             "type": "text",
             "maxLength": 160,
@@ -4016,6 +4154,170 @@
         "belongs": [
           {
             "via": "group_id"
+          }
+        ]
+      },
+      {
+        "ref": "pickups",
+        "label": {
+          "en-US": "Whom to call for a child"
+        },
+        "labelPlural": {
+          "en-US": "Whom to call for children"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "group_member_id",
+            "type": "fk",
+            "references": "group_members",
+            "label": {
+              "en-US": "Member of the group"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "group_member_id",
+                "from": "person_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "call_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Whom to call"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "call_phone",
+            "type": "text",
+            "maxLength": 32,
+            "label": {
+              "en-US": "Their phone"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "goes",
+            "type": "enum",
+            "enum": [
+              "alone",
+              "parents",
+              "named"
+            ],
+            "label": {
+              "en-US": "Goes home"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "alone": {
+                    "en-US": "May go alone"
+                  },
+                  "parents": {
+                    "en-US": "Is fetched by the parents"
+                  },
+                  "named": {
+                    "en-US": "Is fetched only by"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "fetched_by",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Who may fetch the child"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "requiredWhen": {
+                "column": "goes",
+                "in": [
+                  "named"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "said_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Said by"
+            },
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "said_on",
+            "type": "date",
+            "label": {
+              "en-US": "Said on"
+            }
+          },
+          {
+            "ref": "written_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Written down by"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          }
+        ],
+        "module": "sport",
+        "access": "named",
+        "readLog": {
+          "subject": "person_id"
+        },
+        "belongs": [
+          {
+            "via": "group_member_id"
           }
         ]
       },
@@ -9241,6 +9543,14 @@
             }
           },
           {
+            "ref": "told_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Families told of the change at"
+            },
+            "nullable": true
+          },
+          {
             "ref": "marks",
             "type": "int",
             "default": 0,
@@ -9608,6 +9918,77 @@
         ]
       },
       {
+        "ref": "training_guests",
+        "label": {
+          "en-US": "Guest at a training"
+        },
+        "labelPlural": {
+          "en-US": "Guests at trainings"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "training_id",
+            "type": "fk",
+            "references": "trainings",
+            "label": {
+              "en-US": "Training"
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "First name"
+            },
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "settled",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Found out"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          }
+        ],
+        "module": "sport",
+        "belongs": [
+          {
+            "via": "training_id"
+          }
+        ]
+      },
+      {
         "ref": "duties",
         "label": {
           "en-US": "Help wanted"
@@ -9637,6 +10018,15 @@
             "label": {
               "en-US": "What"
             }
+          },
+          {
+            "ref": "event",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Belongs to"
+            },
+            "nullable": true
           },
           {
             "ref": "day",
@@ -9788,6 +10178,24 @@
             }
           },
           {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
+          },
+          {
             "ref": "guardian_id",
             "type": "fk",
             "references": "people",
@@ -9895,6 +10303,24 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
             }
           },
           {
@@ -10029,6 +10455,12 @@
           }
         ],
         "module": "hours",
+        "unique": [
+          [
+            "duty_id",
+            "member_id"
+          ]
+        ],
         "belongs": [
           {
             "via": "department_id"
@@ -12952,6 +13384,7 @@
               "meeting_changed",
               "meeting_off",
               "training_cancelled",
+              "training_moved",
               "helpers_wanted",
               "hours_half",
               "gift_thanks",
@@ -13043,6 +13476,9 @@
                   },
                   "training_cancelled": {
                     "en-US": "Training called off"
+                  },
+                  "training_moved": {
+                    "en-US": "A training was moved"
                   },
                   "helpers_wanted": {
                     "en-US": "Helpers wanted"
@@ -14661,6 +15097,7 @@
         "table:@trainings:read",
         "table:@trainings_not_made:read",
         "table:@attendance:read",
+        "table:@training_guests:read",
         "table:@fee_rules:read",
         "table:@fee_bands:read",
         "table:@fee_exceptions:read",
@@ -14686,6 +15123,7 @@
         "table:@auditors:read",
         "table:@entries:read",
         "table:@messages:read",
+        "table:@certificate_notes:read",
         "table:@people:read_pii",
         "table:@people:create",
         "table:@people:update",
@@ -14837,6 +15275,14 @@
         "page:@clubs-settings:view"
       ],
       "limits": {
+        "certificate_notes": {
+          "readable": [
+            "id",
+            "user_id",
+            "next_on",
+            "last_duty_on"
+          ]
+        },
         "applications": {
           "readable": [
             "id",
@@ -15050,6 +15496,7 @@
             "meeting_changed_on",
             "meeting_off_on",
             "training_cancelled_on",
+            "training_moved_on",
             "helpers_wanted_on",
             "hours_half_on",
             "gift_thanks_on",
@@ -15151,6 +15598,7 @@
             "meeting_changed_on",
             "meeting_off_on",
             "training_cancelled_on",
+            "training_moved_on",
             "helpers_wanted_on",
             "hours_half_on",
             "gift_thanks_on",
@@ -15492,12 +15940,14 @@
           "creatable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ]
         },
         "application_people": {
@@ -15558,6 +16008,7 @@
         "duties": {
           "creatable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -15568,6 +16019,7 @@
           ],
           "writable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -16650,6 +17102,7 @@
         "table:@trainings:read",
         "table:@trainings_not_made:read",
         "table:@attendance:read",
+        "table:@training_guests:read",
         "table:@fee_rules:read",
         "table:@fee_bands:read",
         "table:@fee_exceptions:read",
@@ -16657,6 +17110,10 @@
         "table:@settings:read",
         "table:@bills:read",
         "table:@messages:read",
+        "table:@pickups:read",
+        "table:@pickups:read_pii",
+        "table:@pickups:create",
+        "table:@pickups:update",
         "table:@people:read_pii",
         "table:@people:create",
         "table:@people:update",
@@ -17232,12 +17689,34 @@
           "creatable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
+          ]
+        },
+        "pickups": {
+          "creatable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
+          ],
+          "writable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
           ]
         },
         "application_people": {
@@ -17297,6 +17776,7 @@
         "duties": {
           "creatable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -17307,6 +17787,7 @@
           ],
           "writable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -17555,11 +18036,16 @@
         "table:@trainings:read",
         "table:@trainings_not_made:read",
         "table:@attendance:read",
+        "table:@training_guests:read",
         "table:@duties:read",
         "table:@duty_people:read",
         "table:@hours:read",
+        "table:@certificate_notes:read",
+        "table:@pickups:read",
         "table:@department_members:read_pii",
         "table:@group_members:read_pii",
+        "table:@training_guests:read_pii",
+        "table:@pickups:read_pii",
         "table:@groups:create",
         "table:@groups:update",
         "table:@group_members:create",
@@ -17572,15 +18058,29 @@
         "table:@trainings:update",
         "table:@attendance:create",
         "table:@attendance:update",
+        "table:@training_guests:create",
+        "table:@training_guests:update",
+        "table:@pickups:create",
+        "table:@pickups:update",
         "table:@duties:create",
         "table:@duties:update",
         "table:@duty_people:create",
         "table:@duty_people:update",
         "table:@hours:create",
         "table:@hours:update",
-        "table:@trainings_not_made:update"
+        "table:@trainings_not_made:update",
+        "table:@settings:read"
       ],
       "limits": {
+        "settings": {
+          "readable": [
+            "id",
+            "club_name",
+            "short_name",
+            "logo",
+            "color"
+          ]
+        },
         "departments": {
           "rows": {
             "read": {
@@ -17642,12 +18142,14 @@
           "creatable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ]
         },
         "group_staff": {
@@ -17672,6 +18174,34 @@
             "task",
             "from_on",
             "to_on"
+          ]
+        },
+        "pickups": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "creatable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
+          ],
+          "writable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
           ]
         },
         "training_slots": {
@@ -17722,7 +18252,8 @@
             "place_by_hand",
             "group_by_hand",
             "state",
-            "why"
+            "why",
+            "told_at"
           ],
           "writable": [
             "group_id",
@@ -17733,7 +18264,8 @@
             "place_by_hand",
             "group_by_hand",
             "state",
-            "why"
+            "why",
+            "told_at"
           ]
         },
         "trainings_not_made": {
@@ -17775,6 +18307,28 @@
             "said_by"
           ]
         },
+        "training_guests": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "creatable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ],
+          "writable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ]
+        },
         "duties": {
           "rows": {
             "read": {
@@ -17786,6 +18340,7 @@
           },
           "creatable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -17796,6 +18351,7 @@
           ],
           "writable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -17864,6 +18420,14 @@
             "state",
             "refused_why"
           ]
+        },
+        "certificate_notes": {
+          "readable": [
+            "id",
+            "user_id",
+            "next_on",
+            "last_duty_on"
+          ]
         }
       }
     },
@@ -17877,14 +18441,35 @@
         "app:@:staff",
         "table:@groups:read",
         "table:@group_members:read",
+        "table:@group_staff:read",
         "table:@trainings:read",
         "table:@attendance:read",
+        "table:@training_guests:read",
+        "table:@pickups:read",
         "table:@group_members:read_pii",
+        "table:@training_guests:read_pii",
+        "table:@pickups:read_pii",
+        "table:@trainings:create",
+        "table:@trainings:update",
         "table:@attendance:create",
         "table:@attendance:update",
-        "table:@trainings:update"
+        "table:@training_guests:create",
+        "table:@training_guests:update",
+        "table:@pickups:create",
+        "table:@pickups:update",
+        "table:@group_members:update",
+        "table:@settings:read"
       ],
       "limits": {
+        "settings": {
+          "readable": [
+            "id",
+            "club_name",
+            "short_name",
+            "logo",
+            "color"
+          ]
+        },
         "groups": {
           "rows": {
             "read": {
@@ -17892,12 +18477,15 @@
             }
           }
         },
-        "group_members": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
+        "group_staff": {
+          "readable": [
+            "id",
+            "group_id",
+            "user_id",
+            "task",
+            "from_on",
+            "to_on"
+          ]
         },
         "trainings": {
           "rows": {
@@ -17908,11 +18496,23 @@
               "reach": "own"
             }
           },
+          "creatable": [
+            "group_id",
+            "starts_at",
+            "ends_at",
+            "place",
+            "time_by_hand",
+            "place_by_hand"
+          ],
           "writable": [
             "state",
             "why",
+            "starts_at",
+            "ends_at",
             "place",
-            "place_by_hand"
+            "time_by_hand",
+            "place_by_hand",
+            "told_at"
           ]
         },
         "attendance": {
@@ -17939,6 +18539,69 @@
             "guardian_id",
             "mark",
             "said_by"
+          ]
+        },
+        "training_guests": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "creatable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ],
+          "writable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ]
+        },
+        "pickups": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "creatable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
+          ],
+          "writable": [
+            "group_member_id",
+            "call_name",
+            "call_phone",
+            "goes",
+            "fetched_by",
+            "said_by",
+            "said_on"
+          ]
+        },
+        "group_members": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "writable": [
+            "has_pickup"
           ]
         }
       }
@@ -18017,6 +18680,7 @@
       ],
       "permissions": [
         "app:@:staff",
+        "table:@settings:read",
         "table:@book_years:read",
         "table:@year_balances:read",
         "table:@entries:read",
@@ -18025,6 +18689,15 @@
         "table:@categories:read"
       ],
       "limits": {
+        "settings": {
+          "readable": [
+            "id",
+            "club_name",
+            "short_name",
+            "logo",
+            "color"
+          ]
+        },
         "book_years": {
           "rows": {
             "read": {
@@ -18159,6 +18832,8 @@
         "table:@trainings_not_made:read_pii",
         "table:@attendance:read",
         "table:@attendance:read_pii",
+        "table:@training_guests:read",
+        "table:@training_guests:read_pii",
         "table:@duties:read",
         "table:@duties:read_pii",
         "table:@duty_people:read",
@@ -18320,6 +18995,9 @@
         "table:@attendance:create",
         "table:@attendance:update",
         "table:@attendance:import",
+        "table:@training_guests:create",
+        "table:@training_guests:update",
+        "table:@training_guests:import",
         "table:@duties:create",
         "table:@duties:update",
         "table:@duties:import",
@@ -18487,6 +19165,7 @@
             "meeting_changed_on",
             "meeting_off_on",
             "training_cancelled_on",
+            "training_moved_on",
             "helpers_wanted_on",
             "hours_half_on",
             "gift_thanks_on",
@@ -18588,6 +19267,7 @@
             "meeting_changed_on",
             "meeting_off_on",
             "training_cancelled_on",
+            "training_moved_on",
             "helpers_wanted_on",
             "hours_half_on",
             "gift_thanks_on",
@@ -18929,12 +19609,14 @@
           "creatable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
-            "active"
+            "active",
+            "has_pickup"
           ]
         },
         "applications": {
@@ -19453,7 +20135,8 @@
             "place_by_hand",
             "group_by_hand",
             "state",
-            "why"
+            "why",
+            "told_at"
           ],
           "writable": [
             "group_id",
@@ -19464,7 +20147,8 @@
             "place_by_hand",
             "group_by_hand",
             "state",
-            "why"
+            "why",
+            "told_at"
           ]
         },
         "attendance": {
@@ -19485,9 +20169,24 @@
             "said_by"
           ]
         },
+        "training_guests": {
+          "creatable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ],
+          "writable": [
+            "training_id",
+            "name",
+            "settled",
+            "client_key"
+          ]
+        },
         "duties": {
           "creatable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -19498,6 +20197,7 @@
           ],
           "writable": [
             "title",
+            "event",
             "day",
             "starts_at",
             "ends_at",
@@ -20321,6 +21021,44 @@
         "holder",
         "typed_from"
       ]
+    },
+    {
+      "key": "pickups",
+      "label": {
+        "en-US": "Whom to call for a child"
+      },
+      "tables": [
+        "pickups"
+      ],
+      "person": {
+        "pickups": "person_id"
+      },
+      "keep": {
+        "n": 1,
+        "unit": "months",
+        "from": [
+          "group_member_id",
+          "left_on"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "training-guests",
+      "label": {
+        "en-US": "Guests at trainings"
+      },
+      "tables": [
+        "training_guests"
+      ],
+      "keep": {
+        "n": 3,
+        "unit": "months",
+        "from": [
+          "created_at"
+        ]
+      },
+      "then": "delete"
     },
     {
       "key": "attendance",
@@ -22217,6 +22955,29 @@
         }
       },
       {
+        "key": "pickups",
+        "rev": 1,
+        "ask": "lawyer",
+        "countries": [
+          "EU"
+        ],
+        "where": [
+          "legal:privacy"
+        ],
+        "title": {
+          "en-US": "Whom to call for a child"
+        },
+        "does": {
+          "en-US": "A family can say whom to call and who may fetch the child. Only whoever trains or leads the group and the office read it, and each look is written down."
+        },
+        "why": {
+          "en-US": "It is about children, and the family has to know who reads it."
+        },
+        "choice": {
+          "en-US": "Kept with who said it and when, and deleted a month after the child has left the group. There is no field for health data."
+        }
+      },
+      {
         "key": "area-tax",
         "rev": 1,
         "ask": "tax",
@@ -22329,6 +23090,7 @@
       "meeting_changed": "clubs-meeting-changed",
       "meeting_off": "clubs-meeting-off",
       "training_cancelled": "clubs-training-cancelled",
+      "training_moved": "clubs-training-moved",
       "helpers_wanted": "clubs-helpers-wanted",
       "hours_half": "clubs-hours-half",
       "gift_thanks": "clubs-gift-thanks",
@@ -22371,6 +23133,7 @@
       "meeting_changed": "service",
       "meeting_off": "service",
       "training_cancelled": "service",
+      "training_moved": "service",
       "helpers_wanted": "marketing",
       "hours_half": "service",
       "gift_thanks": "service",
@@ -23523,6 +24286,7 @@
       {
         "kind": "training_cancelled",
         "link": "training_id",
+        "repeat": true,
         "each": {
           "from": "group_id",
           "through": [
@@ -23557,6 +24321,7 @@
       {
         "kind": "training_cancelled",
         "link": "training_id",
+        "repeat": true,
         "each": {
           "from": "group_id",
           "through": [
@@ -23604,6 +24369,7 @@
       {
         "kind": "training_cancelled_text",
         "link": "training_id",
+        "repeat": true,
         "each": {
           "from": "group_id",
           "through": [
@@ -23638,6 +24404,7 @@
       {
         "kind": "training_cancelled_text",
         "link": "training_id",
+        "repeat": true,
         "each": {
           "from": "group_id",
           "through": [
@@ -23678,6 +24445,113 @@
           "setting": {
             "table": "settings",
             "column": "training_cancelled_text_on"
+          }
+        },
+        "module": "sport"
+      },
+      {
+        "kind": "training_moved",
+        "link": "training_id",
+        "repeat": true,
+        "each": {
+          "from": "group_id",
+          "through": [
+            {
+              "table": "group_members",
+              "from": "group_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "active",
+                  "in": [
+                    true
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "trainings",
+          "columns": [
+            "told_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "planned"
+            },
+            {
+              "column": "told_at",
+              "isNull": false
+            }
+          ]
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "training_moved_on"
+          }
+        },
+        "module": "sport"
+      },
+      {
+        "kind": "training_moved",
+        "link": "training_id",
+        "repeat": true,
+        "each": {
+          "from": "group_id",
+          "through": [
+            {
+              "table": "group_members",
+              "from": "group_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "active",
+                  "in": [
+                    true
+                  ]
+                }
+              ]
+            },
+            {
+              "table": "guardian_links",
+              "from": "person_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "onChange": {
+          "table": "trainings",
+          "columns": [
+            "told_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "planned"
+            },
+            {
+              "column": "told_at",
+              "isNull": false
+            }
+          ]
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "training_moved_on"
           }
         },
         "module": "sport"
@@ -25382,6 +26256,57 @@
                   {
                     "label": "Why",
                     "amount": "{{training.why|}}"
+                  }
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-training-moved",
+      "name": {
+        "en-US": "A training was moved"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "New for {{training.group.name}}: {{training.starts_at.date}}, {{training.starts_at.time}}",
+          "preheader": "The training has a new time or place.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The training takes place"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The training of {{training.group.name}} takes place on {{training.starts_at.date}}, {{training.starts_at.time}}. Something about it has changed: please look at the time and the place below."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Group",
+                    "amount": "{{training.group.name}}"
+                  },
+                  {
+                    "label": "When",
+                    "amount": "{{training.starts_at}}"
+                  },
+                  {
+                    "label": "Where",
+                    "amount": "{{training.place|-}}"
                   }
                 ]
               }

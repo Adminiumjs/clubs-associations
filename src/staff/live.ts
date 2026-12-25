@@ -149,7 +149,9 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const answer = await send<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`, "PATCH", { currency: code });
       currency = answer.currency ?? code;
     },
+    // Only who looks after the accounts is told: nobody else asks.
     addresses: async () => {
+      if (!can("settings", "create")) return null;
       const users = (await ask<{ users?: { id: string; email: string }[] }>("/api/v1/users?limit=100")).body?.users;
       return users === undefined ? null : new Map(users.map((u) => [u.id, u.email]));
     },

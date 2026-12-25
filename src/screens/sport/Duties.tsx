@@ -236,10 +236,9 @@ function DutySheet({ port, all, row, like, onClose }: { port: StaffPort; all: He
     title: row === undefined ? "" : (str(row["title"]) ?? ""), event: str(from?.["event"]) ?? "", day: str(from?.["day"])?.slice(0, 10) ?? "", from: row === undefined ? clock(from?.["ends_at"]) : clock(row["starts_at"]), to: clock(row?.["ends_at"]),
     place: str(from?.["place"]) ?? "", wanted: row === undefined ? 2 : wanted(row), department: str(from?.["department_id"]) ?? (whole ? null : (str(all.departments[0]?.["id"]) ?? null)),
   });
-  const knows = [...all.occasions.flatMap((o) => o.duties)].some((x) => "event" in x) || all.occasions.length === 0;
   const past = d.day !== "" && d.day < now && row === undefined;
   const go = () => void saving.run(async () => {
-    const values = dutyValues(port, d, knows);
+    const values = dutyValues(port, d);
     if (row === undefined) await port.save("duties", { ...values, open: like !== undefined && like.day === d.day && like.duties.every((x) => yes(x["open"])) });
     else await port.update("duties", String(row["id"]), values);
     saved(t("sp.duty.saved", { what: d.title.trim() }));
@@ -249,7 +248,7 @@ function DutySheet({ port, all, row, like, onClose }: { port: StaffPort; all: He
   return (
     <Ask title={row === undefined ? t("sp.duty.add") : t("sp.duty.change")} go={t("common.save")} off={d.title.trim() === "" || d.day === "" || past || !(d.wanted >= 1 && d.wanted <= 500) || (d.to !== "" && d.from === "")} saving={saving} onGo={go} onClose={onClose}>
       <TextField label={t("sp.duty.what")} hint={t("sp.duty.whatHint")} maxLength={120} required {...set("title")} />
-      {knows ? <TextField label={t("sp.duty.event")} hint={t("sp.duty.eventHint")} maxLength={80} {...set("event")} /> : null}
+      <TextField label={t("sp.duty.event")} hint={t("sp.duty.eventHint")} maxLength={80} {...set("event")} />
       <div className="o-cols">
         <TextField label={t("sp.move.day")} type="date" required error={past ? t("sp.move.past") : undefined} {...set("day")} />
         <TextField label={t("sp.move.from")} type="time" {...set("from")} />

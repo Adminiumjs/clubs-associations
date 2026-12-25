@@ -51,7 +51,14 @@ for (const [engine, there] of ENGINES)
       hides(seen!, "born_on", "street", "email", "phone");
       expect([false, 0]).toContain(seen!["photo_website"]);
       never(await as("trainer").get(`${co.url("group_members")}/${String(inMinis!["id"])}`));
-      for (const table of ["people", "members", "households", "bills", "dues", "mandates", "entries", "certificate_notes", "applications", "settings"]) no(await as("trainer").get(co.url(table)));
+      for (const table of ["people", "members", "households", "bills", "dues", "mandates", "entries", "certificate_notes", "applications"]) no(await as("trainer").get(co.url(table)));
+      // Of the settings whoever is on the team sees what the frame of the page shows: whose club it is.
+      for (const who of ["trainer", "head", "auditor"] as const) {
+        const [club] = await co.rows("settings", as(who));
+        expect(club!["club_name"]).toBeTruthy();
+        expect(Object.keys(club!).filter((c) => /iban|bic|tax|creditor|email|phone|account/.test(c)), who).toEqual([]);
+        no(await co.change(as(who), "settings", club!["id"], { club_name: "Mine" }));
+      }
     });
     it("a trainer marks their own training, in nobody else's group, and may not carry the list away", async () => {
       const mark = (t: Row, m: Row, person: Row) => co.save(as("trainer"), "attendance", { training_id: t["id"], group_member_id: m["id"], person_id: person["id"], mark: "here" });
@@ -60,7 +67,10 @@ for (const [engine, there] of ENGINES)
       never(await mark(other!, inMinis!, the.leo.person));
       ok(await co.change(as("trainer"), "trainings", training!["id"], { state: "cancelled", why: "The pool is shut" }));
       never(await co.change(as("trainer"), "trainings", other!["id"], { state: "cancelled", why: "Not mine" }));
-      no(await co.change(as("trainer"), "trainings", training!["id"], { starts_at: "2027-01-14T16:00:00Z" }));
+      // Moved to another day by whoever trains it, and by nobody else.
+      const moved = { starts_at: "2027-01-14T16:00:00Z", ends_at: "2027-01-14T17:00:00Z" };
+      ok(await co.change(as("trainer"), "trainings", training!["id"], moved));
+      never(await co.change(as("trainer2"), "trainings", training!["id"], moved));
       no(await co.change(as("trainer"), "group_members", inDolphins!["id"], { active: false }));
       const list = (who: StaffKey, table: string) => as(who).post("/api/v1/exports", { connectionId: co.connection(), source: { kind: "table", table: co.ids()[table] }, format: "csv" });
       for (const table of ["group_members", "attendance"]) no(await list("trainer", table));
@@ -80,7 +90,9 @@ for (const [engine, there] of ENGINES)
       expect(await ids("head", "department_members")).toEqual([String(swims!["id"])]);
       ok(await co.save(as("head"), "groups", { department_id: co.at.swimming["id"], name: "Seals" }), 201);
       never(await co.change(as("head"), "groups", co.at.minis["id"], { name: "Taken over" }));
-      for (const table of ["people", "bills", "mandates", "applications", "certificate_notes"]) no(await as("head").get(co.url(table)));
+      for (const table of ["people", "bills", "mandates", "applications"]) no(await as("head").get(co.url(table)));
+      // Until when a look counts, for a trainer's line, and nothing of the certificate itself.
+      for (const who of ["head", "board"] as const) hides((await co.rows("certificate_notes", as(who)))[0]!, "person_id", "issued_on", "seen_on", "seen_by");
     });
     it("the secretary keeps the members, sees whether a bill is paid, and no amount and no account", async () => {
       const seen = await co.row("bills", bill!["id"], as("secretary"));
@@ -102,7 +114,7 @@ for (const [engine, there] of ENGINES)
     it("the board reads what is owed, the last four of an account, and writes no line of money", async () => {
       expect(await co.row("bills", bill!["id"], as("board"))).toHaveProperty("balance");
       for (const m of await co.rows("mandates", as("board"))) hides(m, "iban", "holder", "typed_iban", "typed_holder", "form_iban");
-      for (const table of ["debit_files", "debit_lines", "bank_lines", "certificate_notes"]) no(await as("board").get(co.url(table)));
+      for (const table of ["debit_files", "debit_lines", "bank_lines"]) no(await as("board").get(co.url(table)));
       no(await co.change(as("board"), "dues", line!["id"], { amount: "1.00" }));
       no(await co.save(as("board"), "payments", { bill_id: bill!["id"], amount: "60.00", method: "bank", paid_at: "2027-01-11T08:00:00Z" }));
       ok(await co.change(as("board"), "settings", co.at.settings["id"], { phone: "030 0000 43" }));

@@ -96,7 +96,7 @@
     "many": "طلب انضمام من {name} مع {n} شخصًا آخر.",
     "other": "طلب انضمام من {name} مع {n} شخص آخر."
   },
-  "office.today.wants": "⁨{name}⁩: {what}.",
+  "office.today.wants": "⁨{name}⁩: ⁨{what}⁩.",
   "office.today.leaves": "إخطار من {name} بإنهاء العضوية.",
   "office.today.leavesBy": "إخطار من {name} بإنهاء عضوية {child}.",
   "office.today.lastDay": "آخر يوم هو {day}.",

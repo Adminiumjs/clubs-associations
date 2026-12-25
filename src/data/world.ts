@@ -291,6 +291,8 @@ const links = table(child).columns.filter((c) => c.references === parent);
     const typed = (c: Column) => c.ref in values;
     this.links(t, row, null, typed);
     list.push(row);
+    // Adminium makes a code for every new row, and what somebody typed there is lost: only a later change takes a typed one.
+    for (const c of t.columns) if (c.rules?.["code"] !== undefined) row[c.ref] = null;
     this.givenOut(t, row, null);
     this.settle();
     this.stamp(who, t, row, null);

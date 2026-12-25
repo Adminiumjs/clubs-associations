@@ -261,7 +261,7 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
   const mandate = async (person: Row, more: Row = {}): Promise<Row> => {
     made += 1;
     const iban = IBANS[made % IBANS.length]!;
-    const row = await make("mandates", { payer_id: person["id"], reference: `TSV-${String(made)}`, typed_holder: person["name"], typed_iban: iban, typed_last4: iban.slice(-4), signed_on: "2026-01-01", last_used_on: "2026-07-01", how: "paper", ...more });
+    const row = await make("mandates", { payer_id: person["id"], old_reference: `TSV-${String(made)}`, typed_holder: person["name"], typed_iban: iban, typed_last4: iban.slice(-4), signed_on: "2026-01-01", last_used_on: "2026-07-01", how: "paper", ...more });
     await set("people", person["id"], { mandate_id: row["id"] });
     return row;
   };

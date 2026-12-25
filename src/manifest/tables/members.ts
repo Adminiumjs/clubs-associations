@@ -1,6 +1,7 @@
 /** Memberships: who belongs to the club and to which department and group, who asked to join, and who gives notice. */
 import { askedWhen, at, bool, choice, createdAt, date, fk, followed, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
 import { SPORT } from "../parts.ts";
+import { FROM_LIST } from "./imports.ts";
 import { FROM_PERSON, GENDERS, PHOTO_PURPOSES } from "./people.ts";
 
 export const MEMBER_KINDS: Table = table(
@@ -45,6 +46,7 @@ export const MEMBERS: Table = table(
     // What the board decided stands behind this link, and the link goes only to the address the mail goes to.
     text("person_email", 254, "Email of the member", { ...opt, rules: { ...followed("person_id", "email"), ...personal } }),
     text("link_token", 40, "Link", { ...opt, unique: true, rules: { code: { length: 16 } } }),
+    FROM_LIST,
   ],
   { keyField: "person_name" },
 );

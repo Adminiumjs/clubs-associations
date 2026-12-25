@@ -17,6 +17,8 @@ export const OBJECT_DAYS = 28;
 export const STATES: Record<string, Word> = {
   // Active is Adminium's to write, once both proofs are there; coming of age ends it.
   guardian_links: life("waiting", { waiting: ["active", "ended"], active: ["waiting", "ended"], ended: ["waiting"] }),
+  // One way, and back the whole way: a list that is being taken back takes no more rows in.
+  imports: life("writing", { writing: ["done", "undoing"], done: ["undoing"], undoing: ["undone"], undone: [] }, { children: { import_parts: { via: "import_id", createIn: ["writing"] } } }),
   consents: life("given", { given: ["withdrawn"], withdrawn: ["given"] }),
   members: life(
     "active",

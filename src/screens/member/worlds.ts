@@ -23,7 +23,7 @@ export function club(w: World): void {
 }
 export function mandate(w: World, name: string, iban = OLD_ACCOUNT): Row {
   const p = person(w, name);
-  const made = make(w, "mandates", { payer_id: p["id"], reference: `TSV-${String(p["id"])}-1`, typed_holder: name, typed_iban: iban, typed_last4: iban.slice(-4), signed_on: "2027-01-04", how: "paper" });
+  const made = make(w, "mandates", { payer_id: p["id"], old_reference: `TSV-${String(p["id"])}-1`, typed_holder: name, typed_iban: iban, typed_last4: iban.slice(-4), signed_on: "2027-01-04", how: "paper" });
   w.update(ADMINIUM, "people", String(p["id"]), { mandate_id: made["id"] });
   return made;
 }

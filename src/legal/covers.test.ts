@@ -76,6 +76,7 @@ const SAID: Record<string, [string, string]> = {
   lookers: [WORKING, "Which tasks"],
   fee_runs: [WORKING, "checked, confirmed or announced"],
   settings: [WORKING, "What you entered"],
+  imports: [WORKING, "What you entered"],
   book_years: [WORKING, "What you entered, checked"],
   book_months: [WORKING, "What you entered, checked"],
 };

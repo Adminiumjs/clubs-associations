@@ -3680,6 +3680,497 @@
         ]
       },
       {
+        "ref": "imports",
+        "label": {
+          "en-US": "List brought in",
+          "de-DE": "Übernommene Liste",
+          "fr-FR": "Liste reprise",
+          "da-DK": "Overtaget liste",
+          "cs-CZ": "Převedený seznam",
+          "ar-EG": "قائمة مُدخلة",
+          "zh-CN": "导入的名单",
+          "zh-TW": "匯入的名單"
+        },
+        "labelPlural": {
+          "en-US": "Lists brought in",
+          "de-DE": "Übernommene Listen",
+          "fr-FR": "Listes reprises",
+          "da-DK": "Overtagne lister",
+          "cs-CZ": "Převedené seznamy",
+          "ar-EG": "القوائم المُدخلة",
+          "zh-CN": "导入的名单",
+          "zh-TW": "匯入的名單"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "writing",
+              "done",
+              "undoing",
+              "undone"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand",
+              "fr-FR": "État",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "writing",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "writing": {
+                    "en-US": "Being brought in",
+                    "de-DE": "Wird übernommen",
+                    "fr-FR": "En cours de reprise",
+                    "da-DK": "Bliver overtaget",
+                    "cs-CZ": "Právě se převádí",
+                    "ar-EG": "قيد الإدخال",
+                    "zh-CN": "正在导入",
+                    "zh-TW": "正在匯入"
+                  },
+                  "done": {
+                    "en-US": "Brought in",
+                    "de-DE": "Übernommen",
+                    "fr-FR": "Reprise terminée",
+                    "da-DK": "Overtaget",
+                    "cs-CZ": "Převedeno",
+                    "ar-EG": "أُدخلت",
+                    "zh-CN": "已导入",
+                    "zh-TW": "已匯入"
+                  },
+                  "undoing": {
+                    "en-US": "Being taken back",
+                    "de-DE": "Wird zurückgenommen",
+                    "fr-FR": "En cours d’annulation",
+                    "da-DK": "Bliver taget tilbage",
+                    "cs-CZ": "Právě se bere zpět",
+                    "ar-EG": "قيد التراجع",
+                    "zh-CN": "正在撤回",
+                    "zh-TW": "正在撤回"
+                  },
+                  "undone": {
+                    "en-US": "Taken back",
+                    "de-DE": "Zurückgenommen",
+                    "fr-FR": "Annulée",
+                    "da-DK": "Taget tilbage",
+                    "cs-CZ": "Vzato zpět",
+                    "ar-EG": "تم التراجع عنها",
+                    "zh-CN": "已撤回",
+                    "zh-TW": "已撤回"
+                  }
+                },
+                "tones": {
+                  "writing": "info",
+                  "done": "pos",
+                  "undoing": "warn",
+                  "undone": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "sheet",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Fingerprint of the list",
+              "de-DE": "Fingerabdruck der Liste",
+              "fr-FR": "Empreinte de la liste",
+              "da-DK": "Listens fingeraftryk",
+              "cs-CZ": "Otisk seznamu",
+              "ar-EG": "بصمة القائمة",
+              "zh-CN": "名单的校验值",
+              "zh-TW": "名單的檢查碼"
+            }
+          },
+          {
+            "ref": "plan",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Fingerprint of what is saved",
+              "de-DE": "Fingerabdruck dessen, was gespeichert wird",
+              "fr-FR": "Empreinte de ce qui est enregistré",
+              "da-DK": "Fingeraftryk af det, der gemmes",
+              "cs-CZ": "Otisk toho, co se ukládá",
+              "ar-EG": "بصمة ما يُحفظ",
+              "zh-CN": "保存内容的校验值",
+              "zh-TW": "儲存內容的檢查碼"
+            }
+          },
+          {
+            "ref": "people_wanted",
+            "type": "int",
+            "label": {
+              "en-US": "People on the list",
+              "de-DE": "Personen auf der Liste",
+              "fr-FR": "Personnes sur la liste",
+              "da-DK": "Personer på listen",
+              "cs-CZ": "Lidé na seznamu",
+              "ar-EG": "الأشخاص في القائمة",
+              "zh-CN": "名单上的人数",
+              "zh-TW": "名單上的人數"
+            }
+          },
+          {
+            "ref": "under_way",
+            "type": "text",
+            "maxLength": 8,
+            "label": {
+              "en-US": "Under way",
+              "de-DE": "Läuft gerade",
+              "fr-FR": "En cours",
+              "da-DK": "I gang",
+              "cs-CZ": "Právě probíhá",
+              "ar-EG": "جارية الآن",
+              "zh-CN": "进行中",
+              "zh-TW": "進行中"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
+            "ref": "started_by",
+            "type": "text",
+            "maxLength": 36,
+            "label": {
+              "en-US": "Started by",
+              "de-DE": "Begonnen von",
+              "fr-FR": "Commencé par",
+              "da-DK": "Startet af",
+              "cs-CZ": "Zahájil(a)",
+              "ar-EG": "بدأها",
+              "zh-CN": "开始人",
+              "zh-TW": "開始人"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "started_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Brought in by",
+              "de-DE": "Übernommen von",
+              "fr-FR": "Reprise par",
+              "da-DK": "Overtaget af",
+              "cs-CZ": "Převedl(a)",
+              "ar-EG": "أدخلها",
+              "zh-CN": "导入人",
+              "zh-TW": "匯入人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "done_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Brought in",
+              "de-DE": "Übernommen am",
+              "fr-FR": "Reprise le",
+              "da-DK": "Overtaget den",
+              "cs-CZ": "Převedeno dne",
+              "ar-EG": "تاريخ الإدخال",
+              "zh-CN": "导入日期",
+              "zh-TW": "匯入日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "done"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "undone_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Taken back",
+              "de-DE": "Zurückgenommen am",
+              "fr-FR": "Annulée le",
+              "da-DK": "Taget tilbage den",
+              "cs-CZ": "Vzato zpět dne",
+              "ar-EG": "تاريخ التراجع",
+              "zh-CN": "撤回日期",
+              "zh-TW": "撤回日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "undone"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Vorgangsschlüssel",
+              "fr-FR": "Clé d’action",
+              "da-DK": "Handlingsnøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作标识",
+              "zh-TW": "操作識別碼"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          }
+        ],
+        "states": {
+          "column": "state",
+          "initial": "writing",
+          "moves": {
+            "writing": [
+              "done",
+              "undoing"
+            ],
+            "done": [
+              "undoing"
+            ],
+            "undoing": [
+              "undone"
+            ],
+            "undone": []
+          },
+          "children": {
+            "import_parts": {
+              "via": "import_id",
+              "createIn": [
+                "writing"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ref": "import_parts",
+        "label": {
+          "en-US": "Part of a list",
+          "de-DE": "Teil einer Liste",
+          "fr-FR": "Partie d’une liste",
+          "da-DK": "Del af en liste",
+          "cs-CZ": "Část seznamu",
+          "ar-EG": "جزء من قائمة",
+          "zh-CN": "名单分批",
+          "zh-TW": "名單分批"
+        },
+        "labelPlural": {
+          "en-US": "Parts of a list",
+          "de-DE": "Teile einer Liste",
+          "fr-FR": "Parties d’une liste",
+          "da-DK": "Dele af en liste",
+          "cs-CZ": "Části seznamu",
+          "ar-EG": "أجزاء من قائمة",
+          "zh-CN": "名单分批",
+          "zh-TW": "名單分批"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "import_id",
+            "type": "fk",
+            "references": "imports",
+            "label": {
+              "en-US": "List",
+              "de-DE": "Liste",
+              "fr-FR": "Liste",
+              "da-DK": "Liste",
+              "cs-CZ": "Seznam",
+              "ar-EG": "القائمة",
+              "zh-CN": "名单",
+              "zh-TW": "名單"
+            }
+          },
+          {
+            "ref": "what",
+            "type": "enum",
+            "enum": [
+              "people",
+              "households",
+              "members",
+              "mandates"
+            ],
+            "label": {
+              "en-US": "What",
+              "de-DE": "Was",
+              "fr-FR": "Quoi",
+              "da-DK": "Hvad",
+              "cs-CZ": "Co",
+              "ar-EG": "الوصف",
+              "zh-CN": "内容",
+              "zh-TW": "內容"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "people": {
+                    "en-US": "People",
+                    "de-DE": "Personen",
+                    "fr-FR": "Personnes",
+                    "da-DK": "Personer",
+                    "cs-CZ": "Lidé",
+                    "ar-EG": "الأشخاص",
+                    "zh-CN": "人员",
+                    "zh-TW": "人員"
+                  },
+                  "households": {
+                    "en-US": "Households",
+                    "de-DE": "Haushalte",
+                    "fr-FR": "Foyers",
+                    "da-DK": "Husstande",
+                    "cs-CZ": "Domácnosti",
+                    "ar-EG": "الأسر",
+                    "zh-CN": "家庭",
+                    "zh-TW": "家庭"
+                  },
+                  "members": {
+                    "en-US": "Members",
+                    "de-DE": "Mitglieder",
+                    "fr-FR": "Adhérents",
+                    "da-DK": "Medlemmer",
+                    "cs-CZ": "Členové",
+                    "ar-EG": "الأعضاء",
+                    "zh-CN": "会员",
+                    "zh-TW": "會員"
+                  },
+                  "mandates": {
+                    "en-US": "Mandates",
+                    "de-DE": "Mandate",
+                    "fr-FR": "Mandats",
+                    "da-DK": "Mandater",
+                    "cs-CZ": "Mandáty",
+                    "ar-EG": "التفويضات",
+                    "zh-CN": "扣款授权",
+                    "zh-TW": "扣款授權"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "part_no",
+            "type": "int",
+            "label": {
+              "en-US": "Part",
+              "de-DE": "Teil",
+              "fr-FR": "Partie",
+              "da-DK": "Del",
+              "cs-CZ": "Část",
+              "ar-EG": "الجزء",
+              "zh-CN": "分批",
+              "zh-TW": "分批"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Vorgangsschlüssel",
+              "fr-FR": "Clé d’action",
+              "da-DK": "Handlingsnøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作标识",
+              "zh-TW": "操作識別碼"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          }
+        ],
+        "unique": [
+          [
+            "import_id",
+            "what",
+            "part_no"
+          ]
+        ]
+      },
+      {
         "ref": "people",
         "label": {
           "en-US": "Person",
@@ -4257,6 +4748,22 @@
               "zh-TW": "資料不再需要的日期"
             },
             "nullable": true
+          },
+          {
+            "ref": "import_part_id",
+            "type": "fk",
+            "references": "import_parts",
+            "label": {
+              "en-US": "Came with a list",
+              "de-DE": "Kam mit einer Liste",
+              "fr-FR": "Venu avec une liste",
+              "da-DK": "Kom med en liste",
+              "cs-CZ": "Převzato ze seznamu",
+              "ar-EG": "جاء مع قائمة",
+              "zh-CN": "随名单导入",
+              "zh-TW": "隨名單匯入"
+            },
+            "nullable": true
           }
         ],
         "keyField": "name"
@@ -4407,6 +4914,22 @@
               "ar-EG": "السعر سارٍ حتى",
               "zh-CN": "价格有效期至",
               "zh-TW": "價格有效期至"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "import_part_id",
+            "type": "fk",
+            "references": "import_parts",
+            "label": {
+              "en-US": "Came with a list",
+              "de-DE": "Kam mit einer Liste",
+              "fr-FR": "Venu avec une liste",
+              "da-DK": "Kom med en liste",
+              "cs-CZ": "Převzato ze seznamu",
+              "ar-EG": "جاء مع قائمة",
+              "zh-CN": "随名单导入",
+              "zh-TW": "隨名單匯入"
             },
             "nullable": true
           }
@@ -6109,6 +6632,22 @@
                 "length": 16
               }
             }
+          },
+          {
+            "ref": "import_part_id",
+            "type": "fk",
+            "references": "import_parts",
+            "label": {
+              "en-US": "Came with a list",
+              "de-DE": "Kam mit einer Liste",
+              "fr-FR": "Venu avec une liste",
+              "da-DK": "Kom med en liste",
+              "cs-CZ": "Převzato ze seznamu",
+              "ar-EG": "جاء مع قائمة",
+              "zh-CN": "随名单导入",
+              "zh-TW": "隨名單匯入"
+            },
+            "nullable": true
           }
         ],
         "keyField": "person_name",
@@ -9563,6 +10102,23 @@
               "zh-CN": "名称",
               "zh-TW": "名稱"
             }
+          },
+          {
+            "ref": "import_id",
+            "type": "fk",
+            "references": "imports",
+            "label": {
+              "en-US": "Came with a list",
+              "de-DE": "Kam mit einer Liste",
+              "fr-FR": "Venu avec une liste",
+              "da-DK": "Kom med en liste",
+              "cs-CZ": "Převzato ze seznamu",
+              "ar-EG": "جاء مع قائمة",
+              "zh-CN": "随名单导入",
+              "zh-TW": "隨名單匯入"
+            },
+            "nullable": true,
+            "unique": true
           },
           {
             "ref": "term",
@@ -13151,6 +13707,46 @@
             }
           },
           {
+            "ref": "made_reference",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Reference made here",
+              "de-DE": "Hier vergebene Referenz",
+              "fr-FR": "Référence créée ici",
+              "da-DK": "Reference lavet her",
+              "cs-CZ": "Označení vytvořené zde",
+              "ar-EG": "المرجع المُنشأ هنا",
+              "zh-CN": "本应用生成的编号",
+              "zh-TW": "本應用程式產生的編號"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "code": {
+                "length": 10,
+                "prefix": "M-"
+              }
+            }
+          },
+          {
+            "ref": "old_reference",
+            "type": "text",
+            "maxLength": 35,
+            "label": {
+              "en-US": "Reference from before",
+              "de-DE": "Referenz von früher",
+              "fr-FR": "Référence d’avant",
+              "da-DK": "Reference fra før",
+              "cs-CZ": "Dřívější označení",
+              "ar-EG": "المرجع السابق",
+              "zh-CN": "原有编号",
+              "zh-TW": "原有編號"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
             "ref": "reference",
             "type": "text",
             "maxLength": 35,
@@ -13167,9 +13763,19 @@
             "nullable": true,
             "unique": true,
             "rules": {
-              "code": {
-                "length": 10,
-                "prefix": "M-"
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "old_reference"
+                  },
+                  {
+                    "join": [
+                      "made_reference",
+                      "old_reference"
+                    ]
+                  },
+                  "old_reference"
+                ]
               }
             }
           },
@@ -13710,6 +14316,22 @@
                 }
               }
             }
+          },
+          {
+            "ref": "import_part_id",
+            "type": "fk",
+            "references": "import_parts",
+            "label": {
+              "en-US": "Came with a list",
+              "de-DE": "Kam mit einer Liste",
+              "fr-FR": "Venu avec une liste",
+              "da-DK": "Kom med en liste",
+              "cs-CZ": "Převzato ze seznamu",
+              "ar-EG": "جاء مع قائمة",
+              "zh-CN": "随名单导入",
+              "zh-TW": "隨名單匯入"
+            },
+            "nullable": true
           }
         ],
         "keyField": "reference",
@@ -25976,7 +26598,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ],
           "writable": [
             "first_name",
@@ -26000,7 +26623,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ]
         },
         "households": {
@@ -26009,14 +26633,16 @@
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ],
           "writable": [
             "name",
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ]
         },
         "household_people": {
@@ -26113,7 +26739,8 @@
             "photo_social",
             "changed_by_id",
             "hours_open",
-            "hours_told_at"
+            "hours_told_at",
+            "import_part_id"
           ],
           "writable": [
             "person_id",
@@ -26132,7 +26759,8 @@
             "photo_social",
             "changed_by_id",
             "hours_open",
-            "hours_told_at"
+            "hours_told_at",
+            "import_part_id"
           ]
         },
         "department_members": {
@@ -26795,7 +27423,8 @@
           ],
           "creatable": [
             "payer_id",
-            "reference",
+            "made_reference",
+            "old_reference",
             "typed_holder",
             "typed_iban",
             "typed_last4",
@@ -26803,7 +27432,8 @@
             "how",
             "application_id",
             "state",
-            "last_used_on"
+            "last_used_on",
+            "import_part_id"
           ]
         },
         "debit_files": {
@@ -27509,7 +28139,8 @@
             "photo_social",
             "changed_by_id",
             "hours_open",
-            "hours_told_at"
+            "hours_told_at",
+            "import_part_id"
           ],
           "creatable": [
             "person_id",
@@ -27527,7 +28158,8 @@
             "photo_social",
             "changed_by_id",
             "hours_open",
-            "hours_told_at"
+            "hours_told_at",
+            "import_part_id"
           ]
         },
         "applications": {
@@ -27620,7 +28252,7 @@
         "mandates": {
           "creatable": [
             "payer_id",
-            "reference",
+            "old_reference",
             "typed_holder",
             "typed_iban",
             "typed_last4",
@@ -27798,7 +28430,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ],
           "writable": [
             "first_name",
@@ -27822,7 +28455,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ]
         },
         "households": {
@@ -27831,14 +28465,16 @@
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ],
           "writable": [
             "name",
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ]
         },
         "household_people": {
@@ -29051,6 +29687,10 @@
         "table:@office_terms:read_pii",
         "table:@closures:read",
         "table:@closures:read_pii",
+        "table:@imports:read",
+        "table:@imports:read_pii",
+        "table:@import_parts:read",
+        "table:@import_parts:read_pii",
         "table:@people:read",
         "table:@people:read_pii",
         "table:@households:read",
@@ -29189,6 +29829,12 @@
         "table:@closures:create",
         "table:@closures:update",
         "table:@closures:import",
+        "table:@imports:create",
+        "table:@imports:update",
+        "table:@imports:import",
+        "table:@import_parts:create",
+        "table:@import_parts:update",
+        "table:@import_parts:import",
         "table:@people:create",
         "table:@people:update",
         "table:@people:import",
@@ -29351,6 +29997,20 @@
         "table:@entry_slips:create",
         "table:@entry_slips:update",
         "table:@entry_slips:import",
+        "table:@people:delete",
+        "table:@households:delete",
+        "table:@household_people:delete",
+        "table:@members:delete",
+        "table:@department_members:delete",
+        "table:@proofs:delete",
+        "table:@fee_exceptions:delete",
+        "table:@mandates:delete",
+        "table:@fee_runs:delete",
+        "table:@fee_run_parts:delete",
+        "table:@bills:delete",
+        "table:@dues:delete",
+        "table:@messages:delete",
+        "table:@import_parts:delete",
         "page:@clubs-members:view",
         "page:@clubs-people:view",
         "page:@clubs-households:view",
@@ -29376,6 +30036,49 @@
         "page:@clubs-settings:view"
       ],
       "limits": {
+        "members": {
+          "creatable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "import_part_id",
+            "number_seq"
+          ],
+          "writable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "import_part_id"
+          ]
+        },
         "settings": {
           "creatable": [
             "club_name",
@@ -29704,6 +30407,38 @@
             "active"
           ]
         },
+        "imports": {
+          "creatable": [
+            "state",
+            "sheet",
+            "plan",
+            "people_wanted",
+            "under_way",
+            "client_key"
+          ],
+          "writable": [
+            "state",
+            "sheet",
+            "plan",
+            "people_wanted",
+            "under_way",
+            "client_key"
+          ]
+        },
+        "import_parts": {
+          "creatable": [
+            "import_id",
+            "what",
+            "part_no",
+            "client_key"
+          ],
+          "writable": [
+            "import_id",
+            "what",
+            "part_no",
+            "client_key"
+          ]
+        },
         "people": {
           "creatable": [
             "first_name",
@@ -29727,7 +30462,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ],
           "writable": [
             "first_name",
@@ -29751,7 +30487,8 @@
             "no_mail_reason",
             "mandate_id",
             "mandate_asked_at",
-            "done_on"
+            "done_on",
+            "import_part_id"
           ]
         },
         "households": {
@@ -29760,14 +30497,16 @@
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ],
           "writable": [
             "name",
             "payer_id",
             "price_rule_id",
             "price_reason",
-            "price_until"
+            "price_until",
+            "import_part_id"
           ]
         },
         "household_people": {
@@ -29844,46 +30583,6 @@
             "counts_for_association",
             "position",
             "active"
-          ]
-        },
-        "members": {
-          "creatable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "taken_back_at",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at"
-          ],
-          "writable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "taken_back_at",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at"
           ]
         },
         "department_members": {
@@ -30123,6 +30822,7 @@
         "fee_runs": {
           "creatable": [
             "title",
+            "import_id",
             "term",
             "due_on",
             "file_from",
@@ -30140,6 +30840,7 @@
           ],
           "writable": [
             "title",
+            "import_id",
             "term",
             "due_on",
             "file_from",
@@ -30303,7 +31004,8 @@
         "mandates": {
           "creatable": [
             "payer_id",
-            "reference",
+            "made_reference",
+            "old_reference",
             "typed_holder",
             "typed_iban",
             "typed_last4",
@@ -30311,11 +31013,13 @@
             "how",
             "application_id",
             "state",
-            "last_used_on"
+            "last_used_on",
+            "import_part_id"
           ],
           "writable": [
             "payer_id",
-            "reference",
+            "made_reference",
+            "old_reference",
             "typed_holder",
             "typed_iban",
             "typed_last4",
@@ -30323,7 +31027,8 @@
             "how",
             "application_id",
             "state",
-            "last_used_on"
+            "last_used_on",
+            "import_part_id"
           ]
         },
         "debit_files": {

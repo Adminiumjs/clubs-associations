@@ -72,6 +72,8 @@ export const FEE_RUNS: Table = table(
     id,
     createdAt,
     text("title", 80, "Name"),
+    // What was open before the club came here, brought in with its list: no run to compare another one with.
+    fk("import_id", "imports", "Came with a list", true, { unique: true }),
     text("term", 12, "Term"),
     date("due_on", "Due on"),
     date("file_from", "Bank file from"),

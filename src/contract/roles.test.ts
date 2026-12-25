@@ -107,7 +107,7 @@ for (const [engine, there] of ENGINES)
       no(await co.change(as("treasurer"), "people", the.mother.person["id"], { user_id: co.staff.treasurer.id }));
       ok(await co.change(as("secretary"), "people", the.mother.person["id"], { user_id: null }));
       // An account from a paper form goes in, and what comes back does not say it.
-      const typed = ok(await co.save(as("secretary"), "mandates", { payer_id: the.mother.person["id"], reference: "PAPER-1", typed_holder: "Jana Berg", typed_iban: IBANS[1], typed_last4: IBANS[1].slice(-4), signed_on: "2027-01-08", how: "paper" }), 201);
+      const typed = ok(await co.save(as("secretary"), "mandates", { payer_id: the.mother.person["id"], old_reference: "PAPER-1", typed_holder: "Jana Berg", typed_iban: IBANS[1], typed_last4: IBANS[1].slice(-4), signed_on: "2027-01-08", how: "paper" }), 201);
       expect(JSON.stringify(typed.data)).not.toContain(IBANS[1]);
       no(await co.change(as("secretary"), "settings", co.at.settings["id"], { club_name: "Mine" }));
       never(await co.change(as("secretary"), "members", the.leo.member["id"], { state: "struck", left_reason: "Did not pay" }));

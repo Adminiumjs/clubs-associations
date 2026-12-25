@@ -69,7 +69,7 @@ export async function playFirstDays({ as, idOf, stranger, goTo, until, mailbox }
   await addHousehold(lena, "Berg", String(anna.person["id"]), [{ id: String(anna.person["id"]), as: "adult" }, { id: String(ben.person["id"]), as: "adult" }, { id: String(mia.person["id"]), as: "child" }]);
   const [place] = await lena.rows("department_members", { where: [{ column: "member_id", op: "eq", value: mia.member["id"] }] });
   await lena.save("group_members", { group_id: dolphins["id"], department_member_id: place!["id"] });
-  const paper = await lena.save("mandates", { payer_id: anna.person["id"], reference: "SV-1", typed_holder: "Anna Berg", typed_iban: ANNAS, typed_last4: ANNAS.slice(-4), signed_on: morning, how: "paper" });
+  const paper = await lena.save("mandates", { payer_id: anna.person["id"], old_reference: "SV-1", typed_holder: "Anna Berg", typed_iban: ANNAS, typed_last4: ANNAS.slice(-4), signed_on: morning, how: "paper" });
   await lena.update("people", String(anna.person["id"]), { mandate_id: paper["id"] });
   const otto = await addMember(lena, { person: { first_name: "Otto", last_name: "Kern", born_on: "1950-09-10", email: mailbox("otto"), ...home }, member });
 

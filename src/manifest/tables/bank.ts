@@ -5,6 +5,7 @@
  * the bill at that moment. The same file can be written again later, and a stale screen cannot debit a wrong sum.
  */
 import { asked, askedWhen, at, choice, count, createdAt, date, daysAfter, fk, followed, fromSettings, id, int, longText, money, opt, personal, pressKey, running, stampDay, sum, table, taken, text, turned, worked, type Table } from "../columns.ts";
+import { FROM_LIST } from "./imports.ts";
 
 const P = { ...opt, rules: personal };
 /**
@@ -25,8 +26,10 @@ export const MANDATES: Table = table(
     fk("payer_id", "people", "Payer"),
     text("payer_email", 254, "Email of the payer", { ...opt, rules: followed("payer_id", "email") }),
     text("link_token", 40, "Link", { ...opt, unique: true, rules: { code: { length: 16 } } }),
-    // Made here where none is given; one that was brought from an older list is kept.
-    text("reference", 35, "Reference", { ...opt, unique: true, rules: { code: { length: 10, prefix: "M-" } } }),
+    // Made here where none is given. One from before is what the payer signed and what the bank knows: it is kept as it is.
+    text("made_reference", 16, "Reference made here", { ...opt, unique: true, rules: { code: { length: 10, prefix: "M-" } } }),
+    text("old_reference", 35, "Reference from before", { ...opt, unique: true }),
+    text("reference", 35, "Reference", { ...opt, unique: true, rules: { formula: { if: [{ isNull: "old_reference" }, { join: ["made_reference", "old_reference"] }, "old_reference"] } } }),
     text("typed_holder", 70, "Account holder typed", { ...opt, rules: typedHere }),
     text("typed_iban", 34, "IBAN typed", { ...opt, rules: typedHere }),
     text("typed_last4", 4, "Last four typed", { ...opt, rules: askedWhen("how", "paper", "typed", "imported") }),
@@ -47,6 +50,7 @@ export const MANDATES: Table = table(
     date("lapses_on", "Runs out on", { ...opt, rules: daysAfter("last_used_on", 1_095) }),
     date("warn_on", "Told from", { ...opt, rules: daysAfter("last_used_on", 1_035) }),
     date("over_on", "Over since", { ...opt, rules: stampDay("state", "ended", "lapsed") }),
+    FROM_LIST,
   ],
   { keyField: "reference" },
 );

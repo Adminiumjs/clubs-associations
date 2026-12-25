@@ -174,7 +174,7 @@ const SECRETARY_LIMITS: Record<string, Limit> = {
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   bills: { readable: ["id", "number_seq", "run_id", "payer_id", "way", "due_on", "state", "is_paid"] },
   // Copied from the application, or typed from paper; never read back.
-  mandates: { creatable: ["payer_id", "reference", "typed_holder", "typed_iban", "typed_last4", "signed_on", "how", "application_id"], creatableValues: { how: ["paper", "form"] } },
+  mandates: { creatable: ["payer_id", "old_reference", "typed_holder", "typed_iban", "typed_last4", "signed_on", "how", "application_id"], creatableValues: { how: ["paper", "form"] } },
   messages: MAIL_LOG,
 };
 
@@ -231,11 +231,16 @@ const AUDITOR_LIMITS: Record<string, Limit> = {
   book_months: { readable: allBut("book_months", ["unsorted"]), rows: { read: OWN } },
   bank_lines: { readable: allBut("bank_lines", ["name", "text", "details", "mark"]), rows: { read: OWN } },
 };
+/** What comes in with a list of members, and goes again when that list is taken back. */
+const OF_A_LIST = ["people", "households", "household_people", "members", "department_members", "proofs", "fee_exceptions", "mandates", "fee_runs", "fee_run_parts", "bills", "dues", "messages", "import_parts"];
+/** A club that comes with its members keeps their numbers: only here somebody types one. */
+const SET_UP_LIMITS: Record<string, Limit> = { members: { creatable: [...typed("members"), "number_seq"] } };
 const SET_UP_PERMISSIONS = [
   "app:@:staff",
   "legal:@:edit",
   ...grant(EVERYTHING.filter((t) => t !== "certificate_notes" && t !== "pickups"), "read", "read_pii"),
   ...grant(EVERYTHING.filter((t) => !["certificate_notes", "pickups", "messages", "money_events", "trainings_not_made"].includes(t)), "create", "update", "import"),
+  ...grant(OF_A_LIST, "delete"),
   ...pagesFor(EVERYTHING),
 ];
 
@@ -248,7 +253,7 @@ const WRITTEN: Role[] = [
   { key: TRAINER, name: "Trainer", modules: [SPORT], permissions: TRAINER_PERMISSIONS, limits: TRAINER_LIMITS },
   { key: CHILD_PROTECTION, name: "Child protection", secondFactor: true, permissions: CHILD_PERMISSIONS, limits: CHILD_LIMITS },
   { key: AUDITOR, name: "Auditor", modules: [BOOK], permissions: ["app:@:staff", ...grant(AUDITOR_READS, "read")], limits: AUDITOR_LIMITS },
-  { key: SET_UP, name: "Set-up", secondFactor: true, permissions: SET_UP_PERMISSIONS, limits: {} },
+  { key: SET_UP, name: "Set-up", secondFactor: true, permissions: SET_UP_PERMISSIONS, limits: SET_UP_LIMITS },
 ];
 
 /** Whoever writes a table whole writes every column but those Adminium works out. */

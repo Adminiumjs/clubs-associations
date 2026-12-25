@@ -4,6 +4,7 @@
  * one person's alone, so it is unique and only the office changes it.
  */
 import { at, bool, choice, createdAt, date, daysAfter, decided, fk, followed, id, int, opt, personal, staffUser, stampNow, table, text, who, type Column, type Table } from "../columns.ts";
+import { FROM_LIST } from "./imports.ts";
 
 const NAME = { ...opt, rules: { personal: false } };
 export const GENDERS = { female: "Female", male: "Male", diverse: "Diverse", no_answer: "No answer" };
@@ -42,6 +43,7 @@ export const PEOPLE: Table = table(
     decided("has_mandate", "Pays by debit", { if: [{ isNull: "mandate_id" }, 0, 1] }),
     at("mandate_asked_at", "Asked to sign a mandate", opt),
     date("done_on", "Nobody needs these details since", opt),
+    FROM_LIST,
   ],
   { keyField: "name" },
 );
@@ -59,6 +61,7 @@ export const HOUSEHOLDS: Table = table(
     text("price_reason", 200, "Why this price", opt),
     staffUser("price_by", "Set by", { ...opt, maxLength: 36, rules: who({ columns: ["price_rule_id"] }) }),
     date("price_until", "Price good until", opt),
+    FROM_LIST,
   ],
   { keyField: "name" },
 );

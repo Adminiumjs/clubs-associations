@@ -31,7 +31,7 @@ const BILLED = ["fee", "joining", "hours"];
 const yearBefore = (term: string): string => term.replace(/^\d{4}/, (y) => String(Number(y) - 1));
 /** What each payer was billed for the same time a year ago, or in the last run there was; nothing in the first year. */
 async function lastBills(port: StaffPort, run: Run, dues: readonly Row[]): Promise<Map<string, number> | undefined> {
-  const told = (await port.rows("fee_runs", { where: [{ column: "state", op: "in", value: ["announced", "closed"] }], order: "due_on.desc" })).filter((r) => id(r["id"]) !== run.id && r["term"] !== run.term && day(r["due_on"])! < run.dueOn);
+  const told = (await port.rows("fee_runs", { where: [{ column: "state", op: "in", value: ["announced", "closed"] }], order: "due_on.desc" })).filter((r) => idOf(r["import_id"]) === null && id(r["id"]) !== run.id && r["term"] !== run.term && day(r["due_on"])! < run.dueOn);
   const term = told.some((r) => r["term"] === yearBefore(run.term)) ? yearBefore(run.term) : str(told[0]?.["term"]);
   const runs = told.filter((r) => r["term"] === term).map((r) => id(r["id"]));
   if (runs.length === 0) return undefined;

@@ -167,7 +167,8 @@ export class World {
     const t = table(ref);
     const above = (via: string): Row | undefined => (empty(row[via]) ? undefined : this.find(t.columns.find((c) => c.ref === via)!.references!, row[via]));
     const today = this.today();
-    return ((t.belongs ?? []) as { via?: string; through?: Through }[]).some((way) => {
+    return ((t.belongs ?? []) as { via?: string; column?: string; through?: Through }[]).some((way) => {
+      if (way.column !== undefined) return String(row[way.column] ?? "") === who.id;
       if (way.through !== undefined) {
         const { table: listing, link, on, user, from, to } = way.through;
         return this.rows.get(listing)!.some((r) => alike(r[link], row[on ?? "id"]) && String(r[user] ?? "") === who.id && (empty(r[from]) || String(r[from]) <= today) && (empty(r[to]) || today <= String(r[to])));

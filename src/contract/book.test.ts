@@ -324,6 +324,13 @@ for (const [engine, there] of ENGINES)
       for (const e of b.entries.filter((x) => !x.sorted)) await sort(murat, e.id);
       b = await book();
       expect([holds(b), beside(b)!.agrees, b.missing, b.unlike]).toEqual([[742_90, 85_00, 0], true, [], []]);
+      // The board sees of the files and of what came back the sums, for the year sheet, and nobody's name, account or mandate.
+      const seen = { debit_files: ["id", "state", "due_on", "booked_total"], debit_lines: ["id", "file_id", "state", "returned_on", "amount"] };
+      for (const [table, columns] of Object.entries(seen)) {
+        const rows = await petra.rows(table);
+        expect([table, rows.length > 0, rows.flatMap((r) => Object.keys(r).filter((c) => r[c] != null && !columns.includes(c)))]).toEqual([table, true, []]);
+      }
+      expect((await book(petra)).unseen).toBe(false);
     });
 
     it("certifies a gift once, with a number, and takes it back with a trace", async () => {

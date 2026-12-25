@@ -358,9 +358,9 @@
   "yr.plus": "more came in than went out",
   "yr.even": "as much came in as went out",
   "yr.minus": "more went out than came in",
-  "yr.more": "more than a year ago",
-  "yr.less": "less than a year ago",
-  "yr.same": "the same as a year ago",
+  "yr.more": "more than the year before",
+  "yr.less": "less than the year before",
+  "yr.same": "the same as the year before",
   "yr.nowhere": {
     "one": "{n} entry is not sorted and stands in no area: {m}.",
     "other": "{n} entries are not sorted and stand in no area: {m} together."

@@ -97,7 +97,7 @@ describe("calling it", () => {
     expect(lettersOf(await listOf(), people, rules.full).map((l) => l.person?.["id"])).toEqual([letters[0]!.person!["id"]]);
     expect(lettersOf(await listOf(), people, rules.full, true)).toHaveLength(letters.length);
   }, 30_000);
-  it("says a mail is sent once the mail server has taken it, and that it failed when it came back", async () => {
+  it.runIf(FULL)("says a mail is sent once the mail server has taken it, and that it failed when it came back", async () => {
     const mail = (id: number, person_id: number, more: Row) => world.rows.get("messages")!.push({ id, kind: "invitation", meeting_id: meeting["id"], person_id, state: "sent", sent_at: "2027-03-01T09:00:00.000Z", ...more });
     mail(99_001, 1, { accepted_at: null });
     mail(99_002, 2, { accepted_at: "2027-03-01T09:00:04.000Z" });

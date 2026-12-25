@@ -17,7 +17,8 @@ A parent who signs in is asked whether they are the parent of the child in the a
 child and press **Yes, I have checked it**. Until then the parent sees only themselves. After that the child stands on their
 page.
 
-A child's page shows its parents the next trainings and what is to pay. When the child turns 18 it is theirs alone.
+A child's line shows its parents the next trainings. On their 18th birthday the page is the child's own: from then on they decide about
+their photos, their bank account and their membership.
 
 ## Their page
 
@@ -25,7 +26,7 @@ A child's page shows its parents the next trainings and what is to pay. When the
 - **Your family** with a line for each: departments, the next training, and **Can't come**. The trainer sees that on the list.
 - **To pay** says what it is for, for whom, and how to pay. If something is wrong, they tell you there.
 - **Bank account and address.** They change both themselves. A new account needs their word that you may debit it.
-- **The meeting** with its items, whether they come, and after it what was decided.
+- **The general meeting** with its items, the day and place, and whether they have a vote.
 - **Helping**: what they have done, and what still needs somebody.
 - **Photos**: what the club may show of them. They can change it at any time.
 - **Papers and proofs**: what the club needs from them, such as a proof that they are studying.

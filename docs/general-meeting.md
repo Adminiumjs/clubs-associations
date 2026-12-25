@@ -11,7 +11,7 @@
 5. Press **Invite**, with the number of people on the button. Everybody with a mail address gets a mail; print the letters for the
    others. After that the items are locked, because people have read them.
 
-Members can say on their page whether they come.
+Members find the invitation on their page too, with every item and whether they have a vote. Nobody has to answer it.
 
 If the day has to move or the meeting is called off, use **Change day or place**. Everybody who was invited is told.
 

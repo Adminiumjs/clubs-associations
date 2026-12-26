@@ -86,13 +86,13 @@ Kun hvis du fortæller os det, til ét hold: hvem vi ringer til og på hvilket n
 [Grundlaget for hvert punkt: for eksempel aftalen med dem, der arbejder for foreningen, eller reglerne om beskyttelse af børn.]
 
 ## Fotos
-Vi viser kun billeder af et medlem på vores hjemmeside, i avisen eller på sociale medier, hvis du har sagt ja til netop det sted (artikel 6, stk. 1, litra a). Vi gemmer hvert svar med dagen. Intet svar tæller som et nej. Du kan altid ændre hvert svar på din egen side. Det, der allerede er trykt, forbliver trykt.
+Vi viser kun billeder af et medlem på vores hjemmeside, i avisen eller på sociale medier, hvis du har sagt ja til netop det sted (artikel 6, stk. 1, litra a). Vi gemmer hvert svar med dagen. Intet svar tæller som et nej. Du kan altid ændre hvert svar på din egen side. Det, der allerede er trykt, forbliver trykt. Siger en, der taler for et barn, nej, vises der ingen billeder, uanset hvad en anden har sagt. De andre forældre og kontoret får besked om det nej.
 
 ## Hvem der ser hvad
 - Du ser din egen side. Forældre ser deres barns side, indtil barnet fylder 18. Den, der betaler, ser regningerne.
 - Kontoret ser medlemmer, familier, indmeldelser, udmeldelser, dokumentation, træninger, hjælpere og hjælpetimer, møder, hvilke mails vi har sendt, og hvem vi ringer til om et barn. Af en regning ser det, om den er betalt, og af en konto højst de sidste fire cifre.
 - Kassereren ser navne, adresser, familier, indmeldelser, udmeldelser, dokumentation, hjælpetimer, regninger, betalinger, gaver, listerne fra banken, kassebogen, hvilke mails vi har sendt, og de hele kontonumre.
-- Bestyrelsen ser det, kontoret ser, men ikke hvem vi ringer til om et barn. Den ser også regninger, betalinger, gaver og kassebogen, men ingen lister fra banken og af en konto kun de sidste fire cifre.
+- Bestyrelsen ser det, kontoret ser, men ikke hvem vi ringer til om et barn. Den ser også regninger, betalinger, gaver og kassebogen, men ingen lister fra banken og af en konto kun de sidste fire cifre. Dit køn, kontorets note og grunden til en udelukkelse bliver på kontoret. [Hvis jeres vedtægter sender en klage over en udelukkelse til bestyrelsen: så læser den også den grund.]
 - Afdelingsledere ser deres egen afdeling: navn, fødselsår, det telefonnummer, du har givet til træneren, svarene om fotos, træninger, hjælpere og hjælpetimer, og hvem vi ringer til om et barn.
 - Trænere ser kun deres egne hold: navn, fødselsår, det telefonnummer, du har givet til træneren, svarene om fotos, hvem der kom, og hvem vi ringer til om et barn.
 - Den, der tager sig af børnebeskyttelse, ser, hvem der træner hvilket hold, og noterne om børneattester. Bestyrelsen og afdelingslederne ser kun, hvor længe en gælder.
@@ -122,8 +122,8 @@ Vi viser kun billeder af et medlem på vores hjemmeside, i avisen eller på soci
 - Hvem der var til træning: 1 år. Fornavnet på en gæst: 3 måneder.
 - Hvem der meldte sig til at hjælpe: 1 år. Hjælpetimer: 3 år.
 - Hvem der var indkaldt til et møde, og hvem der kom, og forslag: 3 år efter mødet.
-- Noter om børneattester: 3 måneder efter den sidste dag med børn.
-- Svar om fotos: 3 år efter, at du har trukket dem tilbage.
+- Noter om børneattester: 3 måneder efter den sidste dag med børn eller efter den dag, attesten udløb.
+- Svar om fotos: 3 år efter, at du har trukket dem tilbage eller efter at du har meldt dig ud.
 - Hvem der er forælder til hvem, og hvem der hører til en husstand: 1 år efter, at det sluttede.
 - Hvilke mails og sms'er vi har sendt: 14 måneder.
 - Det, der bliver: dit navn, fødselsår og nummer, hvornår du var medlem og i hvilke afdelinger og på hvilke hold, referaterne, og hvem der havde hvilken post. Du kan gøre indsigelse. [Beslut, om foreningen har brug for det hele.]

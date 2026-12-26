@@ -86,13 +86,13 @@ Jen pokud nám to řeknete, pro jednu skupinu: komu zavolat a na jaké číslo, 
 [Právní důvod ke každému bodu: například dohoda s lidmi, kteří pro spolek pracují, nebo právo na ochranu dětí.]
 
 ## Fotky
-Snímky člena ukazujeme na našem webu, v tisku nebo na sociálních sítích, jen pokud jste řekli ano právě pro toto místo (čl. 6 odst. 1 písm. a)). Každou odpověď uchováváme s jejím dnem. Žádná odpověď znamená ne. Každou odpověď můžete kdykoli změnit na své stránce. Co už je vytištěné, zůstane vytištěné.
+Snímky člena ukazujeme na našem webu, v tisku nebo na sociálních sítích, jen pokud jste řekli ano právě pro toto místo (čl. 6 odst. 1 písm. a)). Každou odpověď uchováváme s jejím dnem. Žádná odpověď znamená ne. Každou odpověď můžete kdykoli změnit na své stránce. Co už je vytištěné, zůstane vytištěné. Řekne-li někdo, kdo mluví za dítě, ne, žádný snímek se neukáže, ať řekl kdokoli jiný cokoli. Ostatní rodiče a kancelář se o tomto ne dozvědí.
 
 ## Kdo co vidí
 - Vy vidíte svou stránku. Rodiče vidí stránku svého dítěte, dokud mu nebude 18. Kdo platí, vidí výzvy k platbě.
 - Kancelář vidí členy, rodiny, přihlášky, ukončení členství, doklady, tréninky, pomocníky a hodiny, schůze, které e-maily jsme poslali a komu zavolat kvůli dítěti. U výzvy k platbě vidí, zda je zaplacená, u účtu nejvýš poslední čtyři číslice.
 - Pokladník vidí jména, adresy, rodiny, přihlášky, ukončení členství, doklady, hodiny, výzvy k platbě, platby, dary, výpisy z banky, peněžní deník, které e-maily jsme poslali, a celá čísla účtů.
-- Výbor vidí to, co kancelář, ale ne komu zavolat kvůli dítěti. Vidí také výzvy k platbě, platby, dary a peněžní deník, ale žádný výpis z banky a u účtu jen poslední čtyři číslice.
+- Výbor vidí to, co kancelář, ale ne komu zavolat kvůli dítěti. Vidí také výzvy k platbě, platby, dary a peněžní deník, ale žádný výpis z banky a u účtu jen poslední čtyři číslice. Vaše pohlaví, poznámka kanceláře a důvod vyloučení zůstávají v kanceláři. [Pokud vaše stanovy svěřují odvolání proti vyloučení výboru: pak čte i tento důvod.]
 - Vedoucí oddílů vidí svůj oddíl: jméno, rok narození, telefonní číslo, které jste dali pro trenéra, odpovědi o fotkách, tréninky, pomocníky a hodiny a komu zavolat kvůli dítěti.
 - Trenéři vidí jen své skupiny: jméno, rok narození, telefonní číslo, které jste dali pro trenéra, odpovědi o fotkách, kdo přišel a komu zavolat kvůli dítěti.
 - Kdo se stará o ochranu dětí, vidí, kdo trénuje kterou skupinu, a poznámky k výpisům z rejstříku trestů. Výbor a vedoucí oddílů vidí jen, do kdy výpis platí.
@@ -122,8 +122,8 @@ Snímky člena ukazujeme na našem webu, v tisku nebo na sociálních sítích, 
 - Kdo přišel na trénink: 1 rok. Křestní jméno hosta: 3 měsíce.
 - Kdo se přihlásil pomoct: 1 rok. Hodiny: 3 roky.
 - Kdo byl pozván na schůzi a kdo přišel, a návrhy: 3 roky po schůzi.
-- Poznámky k výpisům z rejstříku trestů: 3 měsíce po posledním dni s dětmi.
-- Odpovědi o fotkách: 3 roky poté, co jste je vzali zpět.
+- Poznámky k výpisům z rejstříku trestů: 3 měsíce po posledním dni s dětmi nebo po dni, kdy výpis vypršel.
+- Odpovědi o fotkách: 3 roky poté, co jste je vzali zpět nebo po vašem odchodu.
 - Kdo je čí rodič a kdo patří do domácnosti: 1 rok poté, co to skončilo.
 - Které e-maily a SMS jsme poslali: 14 měsíců.
 - Co zůstává: vaše jméno, rok narození a číslo, kdy jste byli členem a ve kterých oddílech a skupinách, zápisy ze schůzí a kdo měl kterou funkci. Můžete proti tomu vznést námitku. [Rozhodněte, zda spolek všechno z toho potřebuje.]

@@ -86,13 +86,13 @@ Seulement si vous nous le dites, pour un groupe : qui appeler et à quel numéro
 [La base juridique de chaque point : par exemple l’accord avec les personnes qui travaillent pour l’association, ou le droit de la protection de l’enfance.]
 
 ## Photos
-Nous montrons des images d’un·e adhérent·e sur notre site internet, dans la presse ou sur les réseaux sociaux seulement si vous avez dit oui pour cet endroit précis (article 6, paragraphe 1, point a). Nous gardons chaque réponse avec sa date. Pas de réponse, c’est non. Vous pouvez changer chaque réponse à tout moment sur votre page. Ce qui est déjà imprimé reste imprimé.
+Nous montrons des images d’un·e adhérent·e sur notre site internet, dans la presse ou sur les réseaux sociaux seulement si vous avez dit oui pour cet endroit précis (article 6, paragraphe 1, point a). Nous gardons chaque réponse avec sa date. Pas de réponse, c’est non. Vous pouvez changer chaque réponse à tout moment sur votre page. Ce qui est déjà imprimé reste imprimé. Si une personne qui parle pour un enfant dit non, aucune image n’est montrée, quoi qu’ait dit quelqu’un d’autre. Les autres parents et le secrétariat apprennent ce non.
 
 ## Qui voit quoi
 - Vous voyez votre propre page. Les parents voient la page de leur enfant jusqu’à ses 18 ans. La personne qui paie voit les factures.
 - Le secrétariat voit les adhérents, les familles, les demandes d’adhésion, les départs, les justificatifs, les entraînements, les bénévoles et leurs heures, les réunions, quels e-mails nous avons envoyés, et qui appeler pour un enfant. D’une facture, il voit si elle est payée ; d’un compte, au plus les quatre derniers chiffres.
 - La trésorerie voit les noms, les adresses, les familles, les demandes d’adhésion, les départs, les justificatifs, les heures, les factures, les paiements, les dons, les relevés de la banque, le livre de comptes, quels e-mails nous avons envoyés, et les numéros de compte complets.
-- Le bureau voit ce que voit le secrétariat, mais pas qui appeler pour un enfant. Il voit aussi les factures, les paiements, les dons et le livre de comptes, mais aucun relevé de la banque et, d’un compte, seulement les quatre derniers chiffres.
+- Le bureau voit ce que voit le secrétariat, mais pas qui appeler pour un enfant. Il voit aussi les factures, les paiements, les dons et le livre de comptes, mais aucun relevé de la banque et, d’un compte, seulement les quatre derniers chiffres. Votre genre, la note du secrétariat et la raison d’une exclusion restent au secrétariat. [Si vos statuts confient au bureau le recours contre une exclusion : il lit alors aussi cette raison.]
 - Les responsables de section voient leur propre section : nom, année de naissance, numéro de téléphone que vous avez donné pour l’entraînement, réponses sur les photos, entraînements, bénévoles et leurs heures, et qui appeler pour un enfant.
 - Les entraîneurs voient seulement leurs propres groupes : nom, année de naissance, numéro de téléphone que vous avez donné pour l’entraînement, réponses sur les photos, qui est venu, et qui appeler pour un enfant.
 - La personne chargée de la protection de l’enfance voit qui entraîne quel groupe, et les notes sur les extraits de casier judiciaire. Le bureau et les responsables de section voient seulement jusqu’à quand un extrait est valable.
@@ -122,8 +122,8 @@ Nous montrons des images d’un·e adhérent·e sur notre site internet, dans la
 - Qui est venu à un entraînement : 1 an. Le prénom d’une personne invitée : 3 mois.
 - Qui s’est inscrit comme bénévole : 1 an. Les heures : 3 ans.
 - Qui a été convoqué à une réunion et qui est venu, et les motions : 3 ans après la réunion.
-- Notes sur les extraits de casier judiciaire : 3 mois après le dernier jour avec des enfants.
-- Réponses sur les photos : 3 ans après que vous les avez retirées.
+- Notes sur les extraits de casier judiciaire : 3 mois après le dernier jour avec des enfants ou après le jour où l’extrait a expiré.
+- Réponses sur les photos : 3 ans après que vous les avez retirées ou après votre départ.
 - Qui est le parent de qui, et qui fait partie d’un foyer : 1 an après la fin de ce lien.
 - Quels e-mails et SMS nous avons envoyés : 14 mois.
 - Ce qui reste : votre nom, votre année de naissance et votre numéro, quand vous étiez adhérent·e et dans quelles sections et quels groupes, les procès-verbaux, et qui a exercé quelle fonction. Vous pouvez vous y opposer. [Décidez si l’association a besoin de tout cela.]

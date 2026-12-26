@@ -83,13 +83,13 @@ Only if you tell us, for one group: whom to call and their phone number, whether
 [The ground for each: for example the agreement with whoever works for the club, or the law on child protection.]
 
 ## Photos
-We show pictures of a member on our website, in the newspaper or on social media only if you said yes to that one place (Article 6(1)(a)). We keep each answer with its day. No answer counts as a no. You can change each answer at any time on your own page. What was printed before stays printed.
+We show pictures of a member on our website, in the newspaper or on social media only if you said yes to that one place (Article 6(1)(a)). We keep each answer with its day. No answer counts as a no. You can change each answer at any time on your own page. What was printed before stays printed. If anybody who speaks for a child says no, no picture is shown, whatever somebody else said. The other parents and the office hear of that no.
 
 ## Who sees what
 - You see your own page. Parents see the page of their child until it turns 18. Whoever pays sees the bills.
 - The office sees members, families, applications, notices to leave, proofs, trainings, helpers and hours, meetings, which mails we sent, and whom to call for a child. Of a bill it sees whether it is paid, of an account at most the last four digits.
 - The treasurer sees names, addresses, families, applications, notices to leave, proofs, hours, bills, payments, gifts, the lists of the bank, the cash book, which mails we sent, and the full account numbers.
-- The board sees what the office sees, but not whom to call for a child. It also sees bills, payments, gifts and the cash book, but no list of the bank and of an account only the last four digits.
+- The board sees what the office sees, but not whom to call for a child. It also sees bills, payments, gifts and the cash book, but no list of the bank and of an account only the last four digits. Your gender, the note of the office and why somebody was excluded stay with the office. [If your statutes send an appeal against an exclusion to the board: then it reads that reason too.]
 - Heads of department see their own department: name, birth year, the phone number you gave for the trainer, photo answers, trainings, helpers and hours, and whom to call for a child.
 - Trainers see only their own groups: name, birth year, the phone number you gave for the trainer, photo answers, who came, and whom to call for a child.
 - Whoever looks after child protection sees who trains which group, and the notes on certificates. The board and the heads see only until when one counts.
@@ -119,8 +119,8 @@ We show pictures of a member on our website, in the newspaper or on social media
 - Who came to a training: 1 year. The first name of a guest: 3 months.
 - Who signed up to help: 1 year. Hours: 3 years.
 - Who was invited to a meeting and who came, and motions: 3 years after the meeting.
-- Notes on certificates: 3 months after the last day with children.
-- Answers about photos: 3 years after you took them back.
+- Notes on certificates: 3 months after the last day with children or after the day the certificate ran out.
+- Answers about photos: 3 years after you took them back or after you left.
 - Who is whose parent, and who belongs to a household: 1 year after it ended.
 - Which mails and text messages we sent: 14 months.
 - What stays: your name, birth year and number, when you were a member and in which departments and groups, the minutes, and who held which office. You can object. [Decide whether the club needs all of it.]

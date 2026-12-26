@@ -21,9 +21,10 @@ describe.skipIf(why !== null)("a new club, with no sample, no add-on and no paym
         expect(text.length, `${role}, ${at}: ${text}`).toBeGreaterThan(20);
       }
     }
-    expect(refused.splice(0).filter((r) => !r.includes("/api/v1/users?"))).toEqual([]);
+    // The members' side of a new club is not open yet: Adminium says so with a 503, and the page takes it.
+    expect(refused.splice(0).filter((r) => !r.includes("/api/v1/users?") && !/: 503 GET \/api\/v1\/public\//.test(r))).toEqual([]);
   });
-  it("the treasurer reads what is missing, and makes the cash book with one press", async () => {
+  it("the treasurer reads what is missing, and makes the cash book in the settings the page leads to", async () => {
     const murat = await staff("treasurer");
     await murat.reads("The club is not set up yet.");
     await co.make("settings", { club_name: "TSV Neu", country: "DE", currency: "EUR", email: "club@example.com" });
@@ -31,6 +32,8 @@ describe.skipIf(why !== null)("a new club, with no sample, no add-on and no paym
     for (const words of ["The club’s bank account is missing.", "There is no cash book yet.", "The club has no fees yet."]) await murat.reads(words);
     await murat.goes("book");
     await murat.press("Make the cash book");
+    await murat.reads("One press makes a first book.");
+    await murat.press("Make the book");
     await co.until(async () => (await co.rows("settings"))[0]?.["open_year_id"] ?? null, "the book", 60_000, 500);
     await murat.goes("");
     await murat.reads("The club has no fees yet.");
@@ -63,7 +66,7 @@ describe.skipIf(why !== null)("a transfer whose words hold a figure", () => {
     await murat.page.locator("input[type=file]").first().setInputFiles({ name: "list.csv", mimeType: "text/csv", buffer: Buffer.from([HEAD, line].map((l) => l.map((x) => `"${x}"`).join(";")).join("\r\n")) });
     await murat.reads(String(other["name"]));
     // One press says whose it is; nothing was decided for the treasurer.
-    expect(await murat.text()).toMatch(/1 question/);
+    expect(await murat.text()).toMatch(/One to look at.*1 answer left/);
     expect((await co.rows("payments")).length).toBe(0);
   });
 });

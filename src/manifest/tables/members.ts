@@ -126,6 +126,8 @@ export const APPLICATIONS: Table = table("applications", "Application", "Applica
   choice("state", "State", APPLICATION_STATES, { default: "new", tones: { new: "info", accepted: "pos", refused: "neutral" } }),
   text("first_name", 80, "First name", P),
   text("last_name", 80, "Last name", P),
+  // The two as one, by which Adminium finds whose application it is.
+  text("name", 160, "Name|person", { ...P, rules: { ...personal, formula: { join: ["first_name", " ", "last_name"] } } }),
   text("email", 254, "Email", P),
   text("phone", 32, "Phone", P),
   text("street", 120, "Street", P),
@@ -157,7 +159,7 @@ export const APPLICATION_PEOPLE: Table = table("application_people", "Person on 
   text("first_name", 80, "First name", P),
   text("last_name", 80, "Last name", P),
   date("born_on", "Birthday", P),
-  choice("gender", "Gender", GENDERS, opt),
+  choice("gender", "Gender", GENDERS, P),
   fk("kind_id", "member_kinds", "Kind of member", true),
   json("departments_wanted", "Departments wanted"),
   json("consents", "Said yes to"),

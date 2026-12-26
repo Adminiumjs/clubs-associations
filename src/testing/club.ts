@@ -12,6 +12,7 @@ import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 
 import { livePublic } from "../data/public/live.ts";
 import type { PublicPort } from "../data/public/port.ts";
+import { named as withName } from "../lib/names.ts";
 import { KEY } from "../manifest/build.ts";
 import { monthRows } from "../screens/book/logic/entries.ts";
 import { liveStaff } from "../staff/live.ts";
@@ -110,7 +111,7 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
   const save = (caller: Caller, ref: string, values: Row, children?: Record<string, readonly Child[]>, clientKey?: string): Promise<Reply<{ data: Row }>> =>
     caller.post<{ data: Row }>(url(ref), { values, ...(children === undefined ? {} : { children: named(children) }), ...(clientKey === undefined ? {} : { clientKey }) });
   const change = (caller: Caller, ref: string, id: unknown, values: Row, from?: string): Promise<Reply<{ data: Row }>> => caller.patch<{ data: Row }>(`${url(ref)}/${String(id)}`, { values, ...(from === undefined ? {} : { from }) });
-  const make = async (ref: string, values: Row, children?: Record<string, readonly Child[]>, caller: Caller = root): Promise<Row> => ok(await save(caller, ref, values, children), 201).data;
+  const make = async (ref: string, values: Row, children?: Record<string, readonly Child[]>, caller: Caller = root): Promise<Row> => ok(await save(caller, ref, ref === "people" ? withName(values) : values, children), 201).data;
   const set = async (ref: string, id: unknown, values: Row, caller: Caller = root): Promise<Row> => ok(await change(caller, ref, id, values)).data;
   const find = async (ref: string, fits: (r: Row) => boolean, caller: Caller = root): Promise<Row> => {
     const found = (await rows(ref, caller)).find(fits);

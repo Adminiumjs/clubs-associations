@@ -151,7 +151,7 @@ export async function signInWith(port: StaffPort, mail: unknown): Promise<string
 /** Address, birthday and mail of somebody known. A new address is one mails may go to again, and one they sign in with if nobody else does. */
 export async function savePerson(port: StaffPort, person: Row, typed: Row): Promise<Row> {
   const patch = { ...typed };
-  if ("first_name" in patch || "last_name" in patch) patch["last_first"] = named({ ...person, ...typed }).last_first;
+  if ("first_name" in patch || "last_name" in patch) patch["name"] = named({ ...person, ...typed }).name;
   if ("born_on" in patch) patch["birth_year"] = day(patch["born_on"]) === null ? (person["birth_year"] ?? null) : Number(day(patch["born_on"])!.slice(0, 4));
   const [mail, was, signs] = [str(patch["email"]), str(person["email"]), str(person["sign_in_email"])];
   if ("email" in patch && mail !== was) {

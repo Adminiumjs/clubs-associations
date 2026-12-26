@@ -167,7 +167,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way", "told_again_at", "posted_on"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", "asked_id", "asked_at", "sent_back_note", ...RUN_TYPED] },
-  people: { readable: PEOPLE_PLAIN, creatable: ["first_name", "last_name", "last_first", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "gets_mail", "email", "done_on"] },
+  people: { readable: PEOPLE_PLAIN, creatable: ["first_name", "last_name", "name", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "gets_mail", "email", "done_on"] },
   members: { readable: MEMBERS_PLAIN, writable: ["payer_id"] },
   application_people: { readable: allBut("application_people", ["gender"]) },
   households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },

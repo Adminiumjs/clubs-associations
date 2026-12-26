@@ -6,7 +6,6 @@
 import { among, at, bool, choice, createdAt, date, daysAfter, decided, fk, flag, followed, id, int, opt, personal, staffUser, stampNow, sum, table, text, who, type Column, type Table } from "../columns.ts";
 import { FROM_LIST } from "./imports.ts";
 
-const NAME = { ...opt, rules: { personal: false } };
 export const GENDERS = { female: "Female", male: "Male", diverse: "Diverse", no_answer: "No answer" };
 export const PHOTO_PURPOSES = { photo_website: "Photos on the website", photo_press: "Photos in the press", photo_social: "Photos on social media" };
 
@@ -17,11 +16,11 @@ export const PEOPLE: Table = table(
   [
     id,
     createdAt,
-    text("first_name", 80, "First name", NAME),
-    text("last_name", 80, "Last name", { rules: { personal: false } }),
-    text("name", 160, "Name|person", { ...opt, semantic: "name", rules: { formula: { if: [{ eq: ["last_first", true] }, { join: ["last_name", "first_name"] }, { join: ["first_name", " ", "last_name"] }] } } }),
-    // Set with the name by whoever saves it: a name in Chinese characters.
-    bool("last_first", "Last name stands first", false),
+    text("first_name", 80, "First name", { ...opt, rules: personal }),
+    text("last_name", 80, "Last name", { rules: personal }),
+    // The whole name, set with the two by whoever saves them (`named` in `lib/names.ts`): no formula reads what is marked personal,
+    // and what isn't marked stays when somebody is erased.
+    text("name", 160, "Name|person", { ...opt, semantic: "name" }),
     text("email", 254, "Email for letters", { ...opt, semantic: "email" }),
     text("sign_in_email", 254, "Email to sign in with", { ...opt, unique: true, rules: { normalize: "email" } }),
     text("phone", 32, "Phone", { ...opt, rules: personal }),
@@ -31,7 +30,7 @@ export const PEOPLE: Table = table(
     text("country", 2, "Country", opt),
     date("born_on", "Birthday", { ...opt, rules: personal }),
     int("birth_year", "Year of birth", { ...opt, rules: { validation: { min: 1900, max: 2100 } } }),
-    choice("gender", "Gender", GENDERS, opt),
+    choice("gender", "Gender", GENDERS, { ...opt, rules: personal }),
     text("language", 16, "Language", opt),
     staffUser("user_id", "Signs in to Adminium as", { ...opt, maxLength: 36 }),
     // Asked to help at an event: a mail that needs a yes.

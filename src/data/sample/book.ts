@@ -10,6 +10,7 @@ import { link, person, type Both, type Link, type Made, type Sample } from "./ma
 import { num, type Row } from "../rows.ts";
 import { GERMAN, printedOf } from "../../screens/book/logic/wording.ts";
 import { monthRows } from "../../screens/book/logic/entries.ts";
+import { wholeName } from "../../lib/names.ts";
 
 const [BANK, BOX, CARDS] = ["account:bank", "account:box", "account:cards"];
 /** The areas and what stands in them: key, name, area, way. */
@@ -49,7 +50,7 @@ export function bookRows(s: Sample): void {
   for (const p of cards) p.row["account_id"] = link(CARDS);
 
   // ── who gave ──
-  const giver = (label: string, last: string, first: string | null, street: string) => s.add("people", { ...(first === null ? {} : { first_name: first }), last_name: last, street, zip: "99999", town: "Ahornfeld", country: "DE", created_at: "2026-02-20 18:00" }, `person:${label}`);
+  const giver = (label: string, last: string, first: string | null, street: string) => s.add("people", { ...(first === null ? {} : { first_name: first }), last_name: last, name: wholeName(first, last), street, zip: "99999", town: "Ahornfeld", country: "DE", created_at: "2026-02-20 18:00" }, `person:${label}`);
   giver("Metzgerei Grün", "Metzgerei Grün", null, "Marktplatz 7");
   giver("Dora Lang", "Lang", "Dora", "Ahornallee 21");
   giver("Optik Schreiber", "Optik Schreiber", null, "Marktplatz 3");

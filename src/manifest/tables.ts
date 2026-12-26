@@ -1,5 +1,6 @@
 /** Every table of the app, with its states. */
 import type { Table } from "./columns.ts";
+import { RECORD_CLASSES } from "./record-classes.ts";
 import { STATES } from "./states.ts";
 import { BANK_LINES, DEBIT_FILES, DEBIT_LINES, MANDATES } from "./tables/bank.ts";
 import { ACCOUNTS, AUDITORS, BOOK_MONTHS, BOOK_YEARS, CATEGORIES, DONATIONS, ENTRIES, ENTRY_SLIPS, RECEIPT_LINES, RECEIPTS, YEAR_BALANCES } from "./tables/book.ts";
@@ -33,9 +34,11 @@ const ADDED_BY = new Set(ALL.flatMap((t) => t.columns.flatMap((c) => {
 const indexed = (t: Table): Table => ({ ...t, columns: t.columns.map((c) => (ADDED_BY.has(`${t.ref}.${c.ref}`) && c.unique !== true ? { ...c, index: true } : c)) });
 
 for (const name of Object.keys(STATES)) if (!ALL.some((t) => t.ref === name)) throw new Error(`states of no table "${name}"`);
+/** What a class keeps by law says so on each of its tables too: erasing somebody reads it there, the nights read it at the class. */
+const LAWS = new Map((RECORD_CLASSES as { tables: string[]; law?: NonNullable<Table["keep"]>["law"] }[]).flatMap((c) => (c.law === undefined ? [] : c.tables.map((t) => [t, { law: c.law! }] as const))));
 export const TABLES: Table[] = ALL.map(indexed).map((t) => {
-  const states = STATES[t.ref];
-  return states === undefined ? t : { ...t, states };
+  const [states, keep] = [STATES[t.ref], LAWS.get(t.ref)];
+  return { ...t, ...(states === undefined ? {} : { states }), ...(keep === undefined ? {} : { keep }) };
 });
 /** Every table by its name. */
 export const tableOf = (ref: string): Table => {

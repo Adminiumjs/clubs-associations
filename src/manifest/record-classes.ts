@@ -41,7 +41,7 @@ export const RECORD_CLASSES = [
   keep("members", "Former members", ["members"], "person_id", 3, "years", ["leaves_on"], but("left_reason", "board_reason", "payer_id", "trainer_phone", "person_email")),
   keep("contact", "Contact data", ["people"], null, ADDRESS_YEARS, "years", ["done_on"], but("email", "sign_in_email", "phone", "street", "zip", "town", "born_on", "gender", "note")),
   keep("application-people", "People on applications", ["application_people"], null, 6, "months", ["application_id", "closed_on"], but("first_name", "last_name", "born_on", "gender")),
-  keep("applications", "Applications", ["applications"], null, 6, "months", ["closed_on"], but("first_name", "last_name", "email", "phone", "street", "zip", "town", "payer_name", "payer_email", "iban", "holder", "typed_from")),
+  keep("applications", "Applications", ["applications"], null, 6, "months", ["closed_on"], but("first_name", "last_name", "email", "phone", "street", "zip", "town", "payer_name", "payer_email", "iban", "last4", "holder", "typed_from", "answer_text")),
   // Asked for by the family, for one group: gone a month after the child has left it.
   keep("pickups", "Whom to call for a child", ["pickups"], "person_id", 1, "months", ["group_member_id", "left_on"]),
   keep("training-guests", "Guests at trainings", ["training_guests"], null, 3, "months", ["created_at"]),

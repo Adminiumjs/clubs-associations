@@ -4290,7 +4290,7 @@
             },
             "nullable": true,
             "rules": {
-              "personal": false
+              "personal": true
             }
           },
           {
@@ -4308,7 +4308,7 @@
               "zh-TW": "姓"
             },
             "rules": {
-              "personal": false
+              "personal": true
             }
           },
           {
@@ -4326,47 +4326,7 @@
               "zh-TW": "姓名"
             },
             "nullable": true,
-            "semantic": "name",
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "eq": [
-                      "last_first",
-                      true
-                    ]
-                  },
-                  {
-                    "join": [
-                      "last_name",
-                      "first_name"
-                    ]
-                  },
-                  {
-                    "join": [
-                      "first_name",
-                      " ",
-                      "last_name"
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "ref": "last_first",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Last name stands first",
-              "de-DE": "Nachname steht vorn",
-              "fr-FR": "Le nom passe avant le prénom",
-              "da-DK": "Efternavnet står først",
-              "cs-CZ": "Příjmení stojí první",
-              "ar-EG": "اسم العائلة يأتي أولًا",
-              "zh-CN": "姓在前",
-              "zh-TW": "姓在前"
-            }
+            "semantic": "name"
           },
           {
             "ref": "email",
@@ -4557,6 +4517,7 @@
             },
             "nullable": true,
             "rules": {
+              "personal": true,
               "enumLabels": {
                 "labels": {
                   "female": {
@@ -8850,6 +8811,32 @@
             }
           },
           {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "formula": {
+                "join": [
+                  "first_name",
+                  " ",
+                  "last_name"
+                ]
+              }
+            }
+          },
+          {
             "ref": "email",
             "type": "text",
             "maxLength": 254,
@@ -9424,6 +9411,7 @@
             },
             "nullable": true,
             "rules": {
+              "personal": true,
               "enumLabels": {
                 "labels": {
                   "female": {
@@ -12904,6 +12892,9 @@
               ]
             }
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       },
       {
@@ -13291,7 +13282,10 @@
               "retryKey": true
             }
           }
-        ]
+        ],
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "payments",
@@ -13711,7 +13705,10 @@
               "retryKey": true
             }
           }
-        ]
+        ],
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "refunds",
@@ -14001,6 +13998,9 @@
             "paid": [],
             "dropped": []
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       },
       {
@@ -14237,7 +14237,10 @@
             "bill_id",
             "level"
           ]
-        ]
+        ],
+        "keep": {
+          "law": "tax"
+        }
       },
       {
         "ref": "arrears",
@@ -15583,6 +15586,9 @@
               }
             }
           ]
+        },
+        "keep": {
+          "law": "contract"
         }
       },
       {
@@ -16631,6 +16637,9 @@
             "returned": [],
             "withdrawn": []
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       },
       {
@@ -21783,6 +21792,9 @@
               ]
             }
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       },
       {
@@ -22235,6 +22247,9 @@
               }
             }
           }
+        },
+        "keep": {
+          "law": "tax"
         }
       },
       {
@@ -25921,16 +25936,9 @@
               "id": "s1",
               "fields": [
                 {
-                  "column": "first_name",
-                  "control": "title",
+                  "column": "name",
+                  "control": "readonly",
                   "span": 2
-                },
-                {
-                  "column": "last_name"
-                },
-                {
-                  "column": "last_first",
-                  "control": "toggle-row"
                 },
                 {
                   "column": "email",
@@ -27516,7 +27524,6 @@
             "first_name",
             "last_name",
             "name",
-            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -27546,7 +27553,7 @@
           "creatable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -27573,7 +27580,7 @@
           "writable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -27687,6 +27694,7 @@
             "state",
             "first_name",
             "last_name",
+            "name",
             "email",
             "phone",
             "street",
@@ -29092,7 +29100,6 @@
             "first_name",
             "last_name",
             "name",
-            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -29122,7 +29129,7 @@
           "creatable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "street",
             "zip",
@@ -29796,6 +29803,7 @@
             "state",
             "first_name",
             "last_name",
+            "name",
             "email",
             "phone",
             "street",
@@ -30044,7 +30052,7 @@
           "creatable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -30071,7 +30079,7 @@
           "writable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -31717,7 +31725,6 @@
             "first_name",
             "last_name",
             "name",
-            "last_first",
             "email",
             "sign_in_email",
             "phone",
@@ -31747,7 +31754,7 @@
           "creatable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -31774,7 +31781,7 @@
           "writable": [
             "first_name",
             "last_name",
-            "last_first",
+            "name",
             "email",
             "sign_in_email",
             "phone",
@@ -33977,8 +33984,10 @@
         "payer_name",
         "payer_email",
         "iban",
+        "last4",
         "holder",
-        "typed_from"
+        "typed_from",
+        "answer_text"
       ]
     },
     {
@@ -34418,13 +34427,15 @@
           "table": "bills",
           "column": "payer_email",
           "holds": "email",
-          "via": "payer_id"
+          "via": "payer_id",
+          "evenIfKept": true
         },
         {
           "table": "mandates",
           "column": "payer_email",
           "holds": "email",
-          "via": "payer_id"
+          "via": "payer_id",
+          "evenIfKept": true
         },
         {
           "table": "mandates",
@@ -34467,6 +34478,79 @@
           "column": "to_address",
           "holds": "email",
           "via": "person_id"
+        },
+        {
+          "table": "households",
+          "column": "name",
+          "holds": "name",
+          "via": "payer_id"
+        },
+        {
+          "table": "households",
+          "column": "price_reason",
+          "holds": "details",
+          "via": "payer_id"
+        },
+        {
+          "table": "photo_noes",
+          "column": "said_by",
+          "holds": "name",
+          "via": "by_id"
+        },
+        {
+          "table": "pickups",
+          "column": "call_name",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "arrears",
+          "column": "note",
+          "holds": "details",
+          "via": "payer_id"
+        },
+        {
+          "table": "hours",
+          "column": "refused_why",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "meeting_people",
+          "column": "vote_note",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "fee_exceptions",
+          "column": "reason",
+          "holds": "details",
+          "via": [
+            "member_id",
+            "person_id"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "applications",
+      "kind": "people",
+      "email": "email",
+      "name": "name",
+      "phone": "phone",
+      "language": "language",
+      "copies": [
+        {
+          "table": "application_people",
+          "column": "first_name",
+          "holds": "name",
+          "via": "application_id"
+        },
+        {
+          "table": "application_people",
+          "column": "last_name",
+          "holds": "name",
+          "via": "application_id"
         }
       ]
     }

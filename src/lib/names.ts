@@ -16,8 +16,8 @@ const typedIn = (part: unknown): string => (typeof part === "string" ? part.trim
 export const familyFirst = (first: unknown, last: unknown): boolean => FAMILY_FIRST.test(typedIn(first) + typedIn(last));
 /** The whole name: "Mila Brandt" and 王小明. */
 export const wholeName = (first: unknown, last: unknown): string => (familyFirst(first, last) ? typedIn(last) + typedIn(first) : `${typedIn(first)} ${typedIn(last)}`.trim());
-/** Somebody to be saved, with the order of their name: Adminium puts the whole name together by it, for every page, mail and paper. */
-export const named = <T extends Record<string, unknown>>(person: T): T & { last_first: boolean } => ({ ...person, last_first: familyFirst(person["first_name"], person["last_name"]) });
+/** Somebody to be saved, with their whole name as every page, mail and paper has it. */
+export const named = <T extends Record<string, unknown>>(person: T): T & { name: string } => ({ ...person, name: wholeName(person["first_name"], person["last_name"]).slice(0, 160) });
 /** A whole name typed in one field. "王 小明" is 王小明; anywhere else the last word is the last name. */
 export function inTwo(typed: string): { first: string | null; last: string } {
   const words = typed.trim().split(/\s+/);

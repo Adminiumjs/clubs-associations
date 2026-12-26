@@ -108,7 +108,7 @@ describe("training and helping", () => {
     expect(rows(world, "attendance").map((a) => [String(oneOf(world, "group_members", { id: a["group_member_id"] })["member_id"]), a["mark"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);
   });
   it("a long name stands whole on a line of its own", async () => {
-    const { page } = await openMember("training", { as: "Agnieszka Nowak", prepare: (w) => { twoInOneGroup(w); w.update(ADMINIUM, "people", String(person(w, "Zofia Nowak")["id"]), { first_name: "Maximiliane-Friederike" }); } });
+    const { page } = await openMember("training", { as: "Agnieszka Nowak", prepare: (w) => { twoInOneGroup(w); w.update(ADMINIUM, "people", String(person(w, "Zofia Nowak")["id"]), { first_name: "Maximiliane-Friederike", name: "Maximiliane-Friederike Nowak" }); } });
     expect(page.querySelector(".mb-names")!.className).toContain("long");
     expect(has(page, "Maximiliane-Friederike Nowak")).toBe(true);
   });

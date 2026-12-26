@@ -29,7 +29,7 @@ describe("names", () => {
     expect([["Mila", "Brandt"], ["小明", "王"], [null, "王小明"], ["さくら", "田中"], ["민수", "김"], [null, "Brandt"], ["Ming", "王"], ["マイク", "スミス"], [" 小明 ", " 王 "]].map(([a, b]) => wholeName(a, b)))
       .toEqual(["Mila Brandt", "王小明", "王小明", "田中さくら", "김민수", "Brandt", "Ming 王", "マイク スミス", "王小明"]);
     expect([familyFirst("小明", "王"), familyFirst("Mila", "Brandt"), familyFirst(null, null)]).toEqual([true, false, false]);
-    expect([named({ first_name: "小明", last_name: "王" }).last_first, named({ last_name: "Brandt" }).last_first]).toEqual([true, false]);
+    expect([named({ first_name: "小明", last_name: "王" }).name, named({ last_name: "Brandt" }).name]).toEqual(["王小明", "Brandt"]);
     expect(["王 小明", "王小明", " Mila  van Berg ", "Sportshop"].map(inTwo)).toEqual([{ first: null, last: "王小明" }, { first: null, last: "王小明" }, { first: "Mila van", last: "Berg" }, { first: null, last: "Sportshop" }]);
   });
 });

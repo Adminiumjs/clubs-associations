@@ -74,7 +74,7 @@ function peopleRows(s: Sample): void {
     const child = p.kind === "child";
     const mail = h.mail && !child && p.post !== true ? address(p) : null;
     s.add("people", {
-      first_name: p.first, last_name: p.last, email: mail, sign_in_email: mail, street, ...PLACE, birth_year: p.born, born_on: p.kind === "none" ? null : `${String(p.born)}-${String(1 + ((p.no! * 7) % 12)).padStart(2, "0")}-${String(1 + ((p.no! * 11) % 28)).padStart(2, "0")}`,
+      first_name: p.first, last_name: p.last, name: full(p), email: mail, sign_in_email: mail, street, ...PLACE, birth_year: p.born, born_on: p.kind === "none" ? null : `${String(p.born)}-${String(1 + ((p.no! * 7) % 12)).padStart(2, "0")}-${String(1 + ((p.no! * 11) % 28)).padStart(2, "0")}`,
       gender: genderOf(p), language: "de-DE", user_id: WORKS[full(p)] === undefined ? null : person(WORKS[full(p)]!),
     }, `person:${full(p)}`);
   };

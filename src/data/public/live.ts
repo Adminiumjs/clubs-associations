@@ -38,9 +38,9 @@ function heldIn(text: string | null): HeldSession | null {
     return null;
   }
 }
-interface Options { framed?: boolean; fetchImpl?: typeof fetch; wait?: (ms: number) => Promise<unknown> }
+interface Options { framed?: boolean; fetchImpl?: typeof fetch; wait?: (ms: number) => Promise<unknown>; /** So many milliseconds what was read counts as read: going round the pages of a family asks for the same rows again and again. */ keep?: number }
 /** Null when the page has no key to ask with. */
-export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys" | "rehearsal">, { framed = false, fetchImpl, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }: Options = {}): Promise<PublicPort | null> {
+export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publishableKey" | "publicKeys" | "rehearsal">, { framed = false, fetchImpl, keep = 0, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }: Options = {}): Promise<PublicPort | null> {
   const send: typeof fetch = fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   const clients = new Map<KeyName, PublicClient>();
   const configs = new Map<KeyName, PublicConfig>();
@@ -145,7 +145,23 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     }
   };
 
-  const rows = async (door: Door, { where = [], order, limit = Number.POSITIVE_INFINITY, child }: DoorQuery = {}): Promise<Row[]> => {
+  /** What was read a moment ago. Whatever changes something, or who is asking, lets go of all of it. */
+  const known = new Map<string, { at: number; rows: Promise<Row[]> }>();
+  const fresh = async <T>(work: Promise<T>): Promise<T> => {
+    known.clear();
+    return work.finally(() => known.clear());
+  };
+  const rows = async (door: Door, query: DoorQuery = {}): Promise<Row[]> => {
+    if (keep === 0) return read(door, query);
+    const key = JSON.stringify([door, query, session?.token ?? null]);
+    const there = known.get(key);
+    if (there !== undefined && Date.now() - there.at < keep) return [...(await there.rows)];
+    const one = { at: Date.now(), rows: read(door, query) };
+    known.set(key, one);
+    one.rows.catch(() => { if (known.get(key) === one) known.delete(key); });
+    return [...(await one.rows)];
+  };
+  const read = async (door: Door, { where = [], order, limit = Number.POSITIVE_INFINITY, child }: DoorQuery = {}): Promise<Row[]> => {
     const out: Row[] = [];
     for (;;) {
       const ask = Math.min(PAGE, limit - out.length);
@@ -181,7 +197,7 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
       const id = idOf(row["id"]);
       return site === undefined || id === null ? null : pictureUrl(config.baseUrl, site, refOf(door), id, column, row[column]);
     },
-    make: async (door, values, { children: under, clientKey, child } = {}) => {
+    make: (door, values, { children: under, clientKey, child } = {}) => fresh((async () => {
       const all = clientKey === undefined ? values : { ...values, client_key: clientKey };
       const save = () => still(door, child, async (at) => (under === undefined ? at.create<Row>(refOf(door), all) : (await at.createTree<Row>(refOf(door), { values: all, children: below(under)! })).data));
       for (let tries = 0; ; tries += 1) {
@@ -195,32 +211,32 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
           await wait(AGAIN[tries]!);
         }
       }
-    },
-    change: async (door, id, patch, whom) => keyed(await still(door, whom?.child, (at) => at.update<Row>(refOf(door), id, patch))),
+    })()),
+    change: async (door, id, patch, whom) => keyed(await fresh(still(door, whom?.child, (at) => at.update<Row>(refOf(door), id, patch)))),
     family: async () => {
       const { following, followedBy } = await family().links().catch(said);
       return { children: following.map(linkOf), parents: followedBy.map(linkOf) };
     },
-    prove: async (link) => void (await family().prove(link).catch(said)),
-    accept: async (link) => void (await family().accept(link).catch(said)),
-    end: async (link) => void (await family().end(link).catch(said)),
+    prove: async (link) => void (await fresh(family().prove(link)).catch(said)),
+    accept: async (link) => void (await fresh(family().accept(link)).catch(said)),
+    end: async (link) => void (await fresh(family().end(link)).catch(said)),
     sendCode: async () => void (await client("customer").requestCode({ purpose: "verify" }).catch(said)),
     proveMailbox: async (code) => {
       await client("customer").verifyCode({ purpose: "verify", code }).catch(said);
       return true;
     },
-    open,
+    open: (key, token) => fresh(open(key, token)),
     holds: (key) => clients.get(key)?.isClaimed() ?? false,
     sendLink: async (email, lang) => void (await client("customer").requestLink({ email, lang }).catch(said)),
-    openSignIn: (token) => open("customer", token),
-    enterCode: async (email, code) => (await client("customer").verifyLinkCode({ email, code }).catch(said)).ok,
+    openSignIn: (token) => fresh(open("customer", token)),
+    enterCode: async (email, code) => (await fresh(client("customer").verifyLinkCode({ email, code })).catch(said)).ok,
     signOut: async () => {
-      await client("customer").signOut().catch(said);
+      await fresh(client("customer").signOut()).catch(said);
       for (const key of BY_LINK) store.remove(kept(key));
     },
     canPay: async () => (await client(clients.has("bill") ? "bill" : "customer").payments.available().catch(() => ({ online: false }))).online,
-    pay: async (door, id) => (await still(door, null, (at) => at.payments.start(refOf(door), id))).payUrl,
-    payment: async (door, id) => (await still(door, null, (at) => at.payments.state(refOf(door), id))).state,
+    pay: async (door, id) => (await fresh(still(door, null, (at) => at.payments.start(refOf(door), id)))).payUrl,
+    payment: async (door, id) => (await fresh(still(door, null, (at) => at.payments.state(refOf(door), id)))).state,
     myData: async () => (await client("customer").downloadMyData().catch(said)).blob,
     legal: async () => {
       const { version, publishedAt, texts } = await client("customer").legal().catch(said);

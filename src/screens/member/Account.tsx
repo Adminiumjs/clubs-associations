@@ -9,13 +9,14 @@ import { Btn, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { accountFaults, earliestDebit, isOpen, readOwing, useAccount as takeAccount, type AccountFault, type NewAccount, type Owing } from "../../data/public/owe.ts";
 import { clubMail, dayOf, today, type Family } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import { num, str, type Row } from "../../data/rows.ts";
+import { num, str, yes, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { dueAfterNotice, mandateLapsesOn } from "../../sepa/days.ts";
 import { customer, goCustomer } from "../../state/customer.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { CodeField, useProved } from "./Links.tsx";
 import { LinkTo, lookAtFirstFault, Opens, Read, Ref, Sample, Sect, Signed, useSigned, Wrong } from "./parts.tsx";
 
 export default function Account({ port }: MemberProps) {
@@ -42,6 +43,7 @@ function Mine({ port, family, again }: { port: PublicPort; family: Family; again
             </div>
             <div className="mb-col">
               <Address port={port} me={family.me} onDone={again} />
+              {port.has("hours") && str(family.me["email"]) !== null ? <Helping port={port} me={family.me} onDone={again} /> : null}
               <SignsIn port={port} />
               <Rare port={port} leaves={family.people.length > 0} />
             </div>
@@ -179,6 +181,28 @@ function Address({ port, me, onDone }: { port: PublicPort; me: Row; onDone: () =
     </Sect>
   );
 }
+/** A mail that asks for help needs a yes, and in the EU a press in a mail of its own; a no holds at once. */
+function Helping({ port, me, onDone }: { port: PublicPort; me: Row; onDone: () => void }) {
+  const { t } = useI18n();
+  const saving = useSigned();
+  const [waits, setWaits] = useState(false);
+  const on = yes(me["help_ok"]);
+  const say = (help: boolean) =>
+    void saving.run(async () => {
+      const now = await port.change("me", String(me["id"]), { help_ok: help });
+      setWaits(help && !yes(now["help_ok"]));
+      onDone();
+    });
+  return (
+    <Sect title={t("mb.me.help")}>
+      <div className="col" style={{ paddingTop: 12 }}>
+        <p>{t(on ? "mb.me.helpOn" : "mb.me.helpAsk")}</p>
+        {waits && !on ? <p className="mb-why" role="status"><Icon name="mail" size={22} /><span>{t("mb.me.helpMail")}</span></p> : <div><Btn busy={saving.busy} onClick={() => say(!on)}>{t(on ? "mb.me.helpNo" : "mb.me.helpYes")}</Btn></div>}
+        <Failed saving={saving} />
+      </div>
+    </Sect>
+  );
+}
 function SignsIn({ port }: { port: PublicPort }) {
   const { t } = useI18n();
   const mail = clubMail(port);
@@ -200,12 +224,15 @@ function Rare({ port, leaves }: { port: PublicPort; leaves: boolean }) {
       customer.set({});
       goCustomer("home");
     });
+  // The whole of it is given out only with a code typed a short while ago: a phone left lying open does not hand it to the next.
+  const data = useProved(port, () => undefined);
   const take = () =>
-    void saving.run(async () => {
-      const file = URL.createObjectURL(await port.myData());
+    data.run(async () => {
+      const all = await port.myData();
+      const file = URL.createObjectURL(all);
       const a = document.createElement("a");
       a.href = file;
-      a.download = "my-data.json";
+      a.download = all.type.includes("json") ? "my-data.json" : "my-data.zip";
       a.click();
       setTimeout(() => URL.revokeObjectURL(file), 60_000);
     });
@@ -214,5 +241,5 @@ function Rare({ port, leaves }: { port: PublicPort; leaves: boolean }) {
     <Opens key="data" icon="download" onPress={take}>{t("mb.me.data")}</Opens>,
     <Opens key="out" icon="lock" onPress={out}>{t("mb.me.out")}</Opens>,
   ];
-  return <section><ul className="rule rows mb-links">{rows.map((row, i) => <li key={i}>{row}</li>)}</ul><Failed saving={saving} /></section>;
+  return <section><ul className="rule rows mb-links">{rows.map((row, i) => <li key={i}>{row}</li>)}</ul><CodeField of={data} /><Failed saving={data.saving} /><Failed saving={saving} /></section>;
 }

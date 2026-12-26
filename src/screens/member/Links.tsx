@@ -10,7 +10,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { useNames, useSigned } from "./parts.tsx";
 
 /** Does it at once, or after six digits from a mail that was just sent, when the last ones were typed too long ago. */
-function useProved(port: PublicPort, onDone: () => void) {
+export function useProved(port: PublicPort, onDone: () => void) {
   const saving = useSigned();
   const [wants, setWants] = useState<{ work: () => Promise<void> } | null>(null);
   const [code, setCode] = useState("");
@@ -43,7 +43,7 @@ function useProved(port: PublicPort, onDone: () => void) {
   };
   return { saving, run, wants: wants !== null, code, setCode, wrong, enter };
 }
-function CodeField({ of }: { of: ReturnType<typeof useProved> }) {
+export function CodeField({ of }: { of: ReturnType<typeof useProved> }) {
   const { t } = useI18n();
   if (!of.wants) return null;
   return (

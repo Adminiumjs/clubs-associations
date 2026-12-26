@@ -10,7 +10,8 @@ import { lastDay, noticeRule } from "../../data/notice.ts";
 import { giveNotice, lastDayOf, noticeOf } from "../../data/public/leave.ts";
 import { belongs, checkDays, dayOf, keyOf, today, type Family, type Someone } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
-import type { Row } from "../../data/rows.ts";
+import { str, type Row } from "../../data/rows.ts";
+import { dayIn } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { goCustomer } from "../../state/customer.ts";
@@ -72,7 +73,7 @@ function One({ port, one, others, notice, onDone }: { port: PublicPort; one: Som
       setGiven({ row: made, at: new Date(port.now()).toISOString() });
       onDone();
     });
-  const received = dayOf(row?.["received_on"]);
+  const received = dayOf(row?.["received_on"]) ?? (str(row?.["created_at"]) === null ? null : dayIn(String(row!["created_at"]), port.zone()));
   const after = (
     <Sect title={t(self ? "mb.leave.changesYou" : "mb.leave.changes")}>
       <ul className="rows">

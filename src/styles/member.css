@@ -55,6 +55,13 @@
   align-items: center;
   gap: 8px;
 }
+/* What the keyboard goes to never hides behind the bar at the bottom. */
+html:has(.jy .m-tabs) {
+  scroll-padding-bottom: 80px;
+}
+html:has(.jy .m-tabs):has(.jy .mb-foot) {
+  scroll-padding-bottom: 190px;
+}
 .jy .m-tabs {
   position: sticky;
   bottom: 0;

@@ -7,6 +7,7 @@ import { SessionPortError } from "@adminiumjs/app-kit/staff";
 
 import { PART_IDS, type PartKey } from "../../manifest/parts.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
+import { TABLES } from "../../manifest/tables.ts";
 import { idOf, num, str, yes, type Row } from "../rows.ts";
 import { LEGAL } from "../sample/legal.ts";
 import { ADMINIUM, type World } from "../world.ts";
@@ -27,7 +28,7 @@ interface Entry {
   orderable?: string[];
   writable?: string[];
   writableValues?: Record<string, unknown[]>;
-  writableWhen?: { state: string[] };
+  writableWhen?: Record<string, unknown[] | { before: { column: string } }>;
   requires?: string[];
   defaults?: Row;
   claim?: { by?: string };
@@ -170,7 +171,15 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
       const entry = writes(door, "PATCH", whom?.child);
       const row = within(door, whom?.child).find((r) => String(r["id"]) === id) ?? no(404, "PUBLIC_REF_NOT_FOUND");
       allowed(entry, patch, false);
-      if (entry.writableWhen?.state.includes(String(row["state"])) === false) no(409, "PUBLIC_WRITE_REFUSED", "It is no longer changed.");
+      for (const [column, may] of Object.entries(entry.writableWhen ?? {})) {
+        if (Array.isArray(may)) {
+          if (!may.some((v) => same(v, row[column]))) no(404, "NOT_FOUND", "It is no longer changed.");
+          continue;
+        }
+        const to = TABLES.find((t) => t.ref === entry.table)!.columns.find((c) => c.ref === column)!.references!;
+        const moment = str(table(to).find((r) => same(r["id"], row[column]))?.[may.before.column]);
+        if (moment !== null && Date.parse(moment) <= world.now()) no(404, "NOT_FOUND", "It is no longer changed.");
+      }
       const { [entry.claimedBy?.column ?? ""]: _whose, ...parent } = stamped(door, whom?.child);
       return asPublic(() => shown(entry, world.update(ADMINIUM, entry.table, id, { ...patch, ...parent })));
     },

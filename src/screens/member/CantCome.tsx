@@ -32,6 +32,8 @@ export function CantCome({ port, of, line = true, open = false, onSaid }: { port
       setWho(null);
       onSaid();
     });
+  // A long name on a phone gets a line of its own, and stands there whole.
+  const long = left.some((x) => x.who.first.length > 9);
   return (
     <div className="col">
       <div className="row wrap" style={{ gap: "8px 12px", justifyContent: "space-between" }}>
@@ -44,8 +46,8 @@ export function CantCome({ port, of, line = true, open = false, onSaid }: { port
           {left.length === 1 ? <p>{rich("mb.cant.misses", { name: <bdi>{left[0]!.who.first}</bdi>, group: <bdi>{one.group}</bdi>, d: <b>{day}</b> })}</p> : (
             <fieldset>
               <legend className="lbl">{t("mb.cant.who")}</legend>
-              <div className="mb-names">
-                {[...left.map((x) => ({ value: x.spot, label: x.who.first })), { value: "all", label: t(left.length === 2 ? "mb.both" : "mb.all") }].map((x) => (
+              <div className={long ? "mb-names long" : "mb-names"}>
+                {[...left.map((x) => ({ value: x.spot, label: long ? x.who.name : x.who.first })), { value: "all", label: t(left.length === 2 ? "mb.both" : "mb.all") }].map((x) => (
                   <Btn key={x.value} aria-pressed={who === x.value} icon={who === x.value ? "check" : undefined} onClick={() => setWho(x.value)}><bdi>{x.label}</bdi></Btn>
                 ))}
               </div>

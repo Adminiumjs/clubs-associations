@@ -164,7 +164,7 @@ export function applicationOf(d: Draft, { day, now, language, statutes }: { day:
     },
     people: joining(d).map((p) => ({
       first_name: p.first.trim(), last_name: p.last.trim(), born_on: birthdayOf(p.born), ...(p.gender === null ? {} : { gender: p.gender }), ...(p.kind === null ? {} : { kind_id: p.kind }),
-      departments_wanted: p.departments, consents: answersFor(d, p, day) ? PHOTO_PURPOSES.filter((x) => p.photos[x] === true) : [],
+      departments_wanted: p.departments, consents: answersFor(d, p, day) ? Object.fromEntries(PHOTO_PURPOSES.flatMap((x) => (typeof p.photos[x] === "boolean" ? [[x, p.photos[x]]] : []))) : {},
     })),
   };
 }

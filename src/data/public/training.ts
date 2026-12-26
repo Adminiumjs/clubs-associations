@@ -49,13 +49,13 @@ export async function readTrainings(port: PublicPort, people: readonly Someone[]
 /** Tells the trainer. Pressed again after an answer that got lost, the note is there already. */
 export async function sayCantCome(port: PublicPort, t: Training): Promise<void> {
   const whom = { child: t.who.child };
-  if (t.mark !== null) return void (await port.change("marks", String(t.mark["id"]), { mark: "excused" }, whom));
+  if (t.mark !== null) return void (await port.change("say_again", String(t.mark["id"]), { mark: "excused" }, whom));
   try {
     await port.make("marks", { training_id: t.id, group_member_id: t.spot, mark: "excused" }, whom);
   } catch (error) {
     if (!isRefusal(error)) throw error;
     const there = (await port.rows("marks", whom)).find((m) => idOf(m["training_id"]) === t.id && idOf(m["group_member_id"]) === t.spot);
     if (there === undefined) throw error;
-    if (there["mark"] !== "excused") await port.change("marks", String(there["id"]), { mark: "excused" }, whom);
+    if (there["mark"] !== "excused") await port.change("say_again", String(there["id"]), { mark: "excused" }, whom);
   }
 }

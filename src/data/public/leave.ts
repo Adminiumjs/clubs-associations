@@ -1,6 +1,6 @@
 /** Giving notice. No reason is asked. */
 import { idOf, type Row } from "../rows.ts";
-import { dayOf, today, type Someone } from "./people.ts";
+import { dayOf, type Someone } from "./people.ts";
 import type { PublicPort } from "./port.ts";
 
 /** The notice that stands for somebody: one that was taken back is none. */
@@ -12,6 +12,6 @@ export async function noticeOf(port: PublicPort, one: Someone): Promise<Row | nu
 export async function giveNotice(port: PublicPort, one: Someone, day: string): Promise<Row> {
   const there = await noticeOf(port, one);
   if (there !== null) return there;
-  return port.make("notices", { member_id: one.member["id"], received_on: today(port), from_whom: one.child === null ? "member" : "guardian", wanted_on: day, last_day: day }, { child: one.child });
+  return port.make("notices", { member_id: one.member["id"], from_whom: one.child === null ? "member" : "guardian", wanted_on: day, last_day: day }, { child: one.child });
 }
 export const lastDayOf = (notice: Row): string => dayOf(notice["last_day"]) ?? "";

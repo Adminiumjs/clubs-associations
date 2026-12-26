@@ -43,7 +43,7 @@ async function livePort(): Promise<PublicPort | null> {
     const again = await customerConfig();
     return again === null || again === "closed" ? null : again;
   });
-  const port = await livePublic(config, { framed: readFrame() !== null });
+  const port = await livePublic(config, { framed: readFrame() !== null, keep: 60_000 });
   if (port === null) showStartupFailure(mount, "startup.noConfig");
   else (await import("./data/public/frame.ts")).joinSite(listedSites());
   return port;

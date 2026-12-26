@@ -107,6 +107,24 @@ describe("training and helping", () => {
     await press(control(page, "Tell the trainer"));
     expect(rows(world, "attendance").map((a) => [String(oneOf(world, "group_members", { id: a["group_member_id"] })["member_id"]), a["mark"]])).toEqual([[String(memberOf(world, "Jan Nowak")["id"]), "excused"]]);
   });
+  it("a long name stands whole on a line of its own", async () => {
+    const { page } = await openMember("training", { as: "Agnieszka Nowak", prepare: (w) => { twoInOneGroup(w); w.update(ADMINIUM, "people", String(person(w, "Zofia Nowak")["id"]), { first_name: "Maximiliane-Friederike" }); } });
+    expect(page.querySelector(".mb-names")!.className).toContain("long");
+    expect(has(page, "Maximiliane-Friederike Nowak")).toBe(true);
+  });
+  it("a no of the other parent is said, without whose it is", async () => {
+    const { page } = await openMember("home", { ...SELIN, prepare: (w) => { const [mila, grace] = [memberOf(w, "Mila Brandt"), person(w, "Grace Okafor")]; w.save(ADMINIUM, "photo_noes", { person_id: mila["person_id"], member_id: mila["id"], purpose: "photo_website", by_id: grace["id"], how: "page" }); } });
+    await press(control(page, /[Pp]hotos/));
+    expect(said(page)).toContain("Somebody else who speaks for Mila has said no");
+    expect(said(page)).not.toContain("Grace");
+  });
+  it("whoever wants to be asked for help says so, and takes it back", async () => {
+    const { page, world } = await openMember("account", { ...SELIN, prepare: owing });
+    await press(control(page, "Yes, ask me"));
+    expect(person(world, "Selin Brandt")["help_ok"]).toBeTruthy();
+    await press(control(page, "Don’t ask me any more"));
+    expect(person(world, "Selin Brandt")["help_ok"]).toBeFalsy();
+  });
   it("a parent keeps the number the trainer calls", async () => {
     const { page, world } = await openMember("training", SELIN);
     await press(control(page, "Phone number for Emil"));

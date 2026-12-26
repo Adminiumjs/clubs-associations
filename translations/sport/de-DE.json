@@ -376,7 +376,7 @@
     "one": "Eine Person hat nichts angegeben und steht in einer eigenen Spalte.",
     "other": "{n} Personen haben nichts angegeben. Sie stehen in einer eigenen Spalte."
   },
-  "sp.fig.noSplit": "Wer Frau oder Mann ist, sieht nur das Büro. Für den Verband kopiert es die Tabelle.",
+  "sp.fig.noSplit": "Wer Frau oder Mann ist, zeigt diese Seite nur dem Büro. Für den Verband kopiert es die Tabelle.",
   "sp.fig.notReported": {
     "one": "Noch eine Person hat eine Mitgliedsart, die der Verein nicht meldet, und zählt hier nicht mit.",
     "other": "Noch {n} haben eine Mitgliedsart, die der Verein nicht meldet, und zählen hier nicht mit."

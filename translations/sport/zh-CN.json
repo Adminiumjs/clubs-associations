@@ -307,7 +307,7 @@
   "sp.fig.all": "全部",
   "sp.fig.together": "合计",
   "sp.fig.noAnswers": "有 {n} 人未说明，单独列为一栏。",
-  "sp.fig.noSplit": "只有办公室能看到性别。给协会的表格请由办公室复制。",
+  "sp.fig.noSplit": "本页只向办公室显示性别。给协会的表格请由办公室复制。",
   "sp.fig.notReported": "另有 {n} 人属于社团不上报的会员类型，不计入这里。",
   "sp.fig.noLastDay": "有 {n} 人已离开，但没有人登记日期：{names}。不计入这里。",
   "sp.fig.byYear": "按出生年份",

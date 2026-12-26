@@ -227,7 +227,7 @@ describe("the figures", () => {
     const { page } = await openStaff("figures", { as: "petra" });
     expect([...page.querySelectorAll(".sp-facts dt")].map(textOf)).toEqual(["Together"]);
     expect(textOf(page.querySelector(".sp-facts dd"))).toBe(number(page));
-    expect(["have not answered", "The office alone sees", "Women"].map((words) => textOf(page).includes(words))).toEqual([false, true, false]);
+    expect(["have not answered", "shows the office alone", "Women"].map((words) => textOf(page).includes(words))).toEqual([false, true, false]);
   });
   it("copies the table of one department, a cell for each figure", async () => {
     phone(false);

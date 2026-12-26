@@ -39331,7 +39331,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Your application has reached {{appName}}. Somebody from the office reads it and answers you by mail. Until then nothing is collected and nobody is a member."
+                  "{{appName}} has received your application. Somebody from the office reads it and answers you by mail. Until then nothing is collected and nobody is a member."
                 ]
               }
             }
@@ -39354,7 +39354,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Ihr Aufnahmeantrag ist bei uns angekommen: {{appName}}. Jemand aus dem Büro liest ihn und antwortet Ihnen per Mail. Bis dahin wird nichts abgebucht, und noch ist niemand Mitglied."
+                  "{{appName}}: Ihr Aufnahmeantrag ist bei uns angekommen. Jemand aus dem Büro liest ihn und antwortet Ihnen per Mail. Bis dahin wird nichts abgebucht, und noch ist niemand Mitglied."
                 ]
               }
             }
@@ -39377,7 +39377,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Votre demande est arrivée à l’association {{appName}}. Quelqu’un du secrétariat la lit et vous répond par e-mail. D’ici là, rien n’est prélevé et aucune adhésion ne commence."
+                  "L’association {{appName}} a reçu votre demande. Quelqu’un du secrétariat la lit et vous répond par e-mail. D’ici là, rien n’est prélevé et aucune adhésion ne commence."
                 ]
               }
             }
@@ -39400,7 +39400,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Din indmeldelse er nået frem til {{appName}}. En fra kontoret læser den og svarer dig på mail. Indtil da bliver intet hævet, og ingen er medlem."
+                  "{{appName}} har modtaget din indmeldelse. En fra kontoret læser den og svarer dig på mail. Indtil da bliver intet hævet, og ingen er medlem."
                 ]
               }
             }
@@ -39423,7 +39423,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Vaše přihláška dorazila do spolku {{appName}}. Někdo z kanceláře ji přečte a odpoví vám e-mailem. Do té doby se nic nestrhne a nikdo se členem nestává."
+                  "Do spolku {{appName}} dorazila vaše přihláška. Někdo z kanceláře ji přečte a odpoví vám e-mailem. Do té doby se nic nestrhne a nikdo se členem nestává."
                 ]
               }
             }
@@ -39446,7 +39446,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "وصل طلبك إلى {{appName}}. سيقرأه المكتب ويرد عليك بالبريد الإلكتروني. وحتى ذلك الحين لا يُخصم شيء ولا تبدأ أي عضوية."
+                  "وصل إلى {{appName}} طلبك. سيقرأه المكتب ويرد عليك بالبريد الإلكتروني. وحتى ذلك الحين لا يُخصم شيء ولا تبدأ أي عضوية."
                 ]
               }
             }
@@ -39573,7 +39573,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Sie gehören jetzt dazu: {{appName}}. Ihre Nummer steht unten. Auf Ihrer Seite sehen Sie, was zu zahlen ist, Ihr Training und Ihre Papiere."
+                  "{{appName}}: Sie gehören jetzt dazu. Ihre Nummer steht unten. Auf Ihrer Seite sehen Sie, was zu zahlen ist, Ihr Training und Ihre Papiere."
                 ]
               }
             },
@@ -39616,7 +39616,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Vous faites maintenant partie de l’association {{appName}}. Votre numéro est ci-dessous. Sur votre page, vous voyez ce que vous avez à payer, vos entraînements et vos papiers."
+                  "Vous faites maintenant partie de l’association {{appName}}, et votre numéro est ci-dessous. Sur votre page, vous voyez ce que vous avez à payer, vos entraînements et vos papiers."
                 ]
               }
             },
@@ -39659,7 +39659,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Du hører nu til {{appName}}. Dit nummer står nedenfor. På din side ser du, hvad du skal betale, din træning og dine papirer."
+                  "Du hører nu til {{appName}}, og dit nummer står nedenfor. På din side ser du, hvad du skal betale, din træning og dine papirer."
                 ]
               }
             },
@@ -39702,7 +39702,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Teď patříte ke spolku {{appName}}. Své číslo najdete níže. Na své stránce vidíte, co máte zaplatit, své tréninky a dokumenty."
+                  "Teď patříte ke spolku {{appName}} a své číslo najdete níže. Na své stránce vidíte, co máte zaplatit, své tréninky a dokumenty."
                 ]
               }
             },
@@ -39745,7 +39745,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أنت الآن من أعضاء {{appName}}. تجد رقمك أدناه. وفي صفحتك ترى المستحق عليك وتدريباتك ومستنداتك."
+                  "أنت الآن من أعضاء {{appName}}، وتجد رقمك أدناه. وفي صفحتك ترى المستحق عليك وتدريباتك ومستنداتك."
                 ]
               }
             },
@@ -40168,7 +40168,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Somebody was entered as a child of yours at {{appName}}. The office confirms this before you see the child's page. If you know nothing about it, please answer this mail."
+                  "At {{appName}} somebody was entered as a child of yours. The office confirms this before you see the child's page. If you know nothing about it, please answer this mail."
                 ]
               }
             },
@@ -40199,7 +40199,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bei uns wurde jemand als Ihr Kind eingetragen: {{appName}}. Das Büro prüft das, bevor Sie die Seite des Kindes sehen. Wenn Sie davon nichts wissen, antworten Sie bitte auf diese Mail."
+                  "{{appName}}: Bei uns wurde jemand als Ihr Kind eingetragen. Das Büro prüft das, bevor Sie die Seite des Kindes sehen. Wenn Sie davon nichts wissen, antworten Sie bitte auf diese Mail."
                 ]
               }
             },
@@ -40261,7 +40261,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Nogen er skrevet ind som dit barn hos {{appName}}. Kontoret bekræfter det, før du ser barnets side. Hvis du ikke kender noget til det, så svar på denne mail."
+                  "Hos {{appName}} er nogen skrevet ind som dit barn. Kontoret bekræfter det, før du ser barnets side. Hvis du ikke kender noget til det, så svar på denne mail."
                 ]
               }
             },
@@ -40431,7 +40431,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The notice to leave has reached {{appName}}. The last day is {{leaving.last_day}}. The office confirms it."
+                  "{{appName}} has received the notice to leave. The last day is {{leaving.last_day}}. The office confirms it."
                 ]
               }
             },
@@ -40466,7 +40466,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Die Kündigung ist bei uns angekommen: {{appName}}. Der letzte Tag ist der {{leaving.last_day}}. Das Büro bestätigt es noch."
+                  "{{appName}}: Die Kündigung ist bei uns angekommen. Der letzte Tag ist der {{leaving.last_day}}. Das Büro bestätigt es noch."
                 ]
               }
             },
@@ -40501,7 +40501,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "L’annonce du départ est arrivée à l’association {{appName}}. Dernier jour : {{leaving.last_day}}. Le secrétariat le confirme."
+                  "L’association {{appName}} a reçu l’annonce du départ. Dernier jour : {{leaving.last_day}}. Le secrétariat le confirme."
                 ]
               }
             },
@@ -40536,7 +40536,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Udmeldelsen er nået frem til {{appName}}. Den sidste dag er {{leaving.last_day}}. Kontoret bekræfter den."
+                  "{{appName}} har modtaget udmeldelsen. Den sidste dag er {{leaving.last_day}}. Kontoret bekræfter den."
                 ]
               }
             },
@@ -40571,7 +40571,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Oznámení o ukončení členství dorazilo do spolku {{appName}}. Poslední den: {{leaving.last_day}}. Kancelář to potvrdí."
+                  "Do spolku {{appName}} dorazilo oznámení o ukončení členství. Poslední den: {{leaving.last_day}}. Kancelář to potvrdí."
                 ]
               }
             },
@@ -40606,7 +40606,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "وصل إخطار إنهاء العضوية إلى {{appName}}. آخر يوم هو {{leaving.last_day}}. ويؤكد المكتب ذلك."
+                  "وصل إلى {{appName}} إخطار إنهاء العضوية. آخر يوم هو {{leaving.last_day}}. ويؤكد المكتب ذلك."
                 ]
               }
             },
@@ -40968,7 +40968,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Der Vorstand hat entschieden, Ihre Mitgliedschaft am {{member.leaves_on}} zu beenden: {{appName}}. Der Grund steht auf einer eigenen Seite für Sie: Der Knopf öffnet sie, und niemand sonst hat diesen Link. Sie können schriftlich widersprechen."
+                  "{{appName}}: Der Vorstand hat entschieden, Ihre Mitgliedschaft am {{member.leaves_on}} zu beenden. Der Grund steht auf einer eigenen Seite für Sie: Der Knopf öffnet sie, und niemand sonst hat diesen Link. Sie können schriftlich widersprechen."
                 ]
               }
             },
@@ -41319,7 +41319,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Der Vorstand hat entschieden, sie am {{member.leaves_on}} zu beenden: {{appName}}. Nach dem Grund fragen Sie bitte im Büro: {{practice.phone|}}. Sie können schriftlich widersprechen."
+                  "{{appName}}: Der Vorstand hat entschieden, sie am {{member.leaves_on}} zu beenden. Nach dem Grund fragen Sie bitte im Büro: {{practice.phone|}}. Sie können schriftlich widersprechen."
                 ]
               }
             },
@@ -41602,7 +41602,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Der Vorstand hat seine Entscheidung zurückgenommen, die Mitgliedschaft zu beenden: {{appName}}. Sie geht mit derselben Nummer weiter, und Sie müssen nichts tun."
+                  "{{appName}}: Der Vorstand hat seine Entscheidung zurückgenommen, die Mitgliedschaft zu beenden. Sie geht mit derselben Nummer weiter, und Sie müssen nichts tun."
                 ]
               }
             }
@@ -42715,7 +42715,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Am {{bill.due_on}} buchen wir {{bill.balance.money}} von Ihrem Konto ab: {{appName}}. Sie müssen nichts tun. Wenn etwas nicht stimmt, antworten Sie bitte vor diesem Tag. Nach der Abbuchung kommt keine zweite Mail."
+                  "{{appName}}: Am {{bill.due_on}} buchen wir {{bill.balance.money}} von Ihrem Konto ab. Sie müssen nichts tun. Wenn etwas nicht stimmt, antworten Sie bitte vor diesem Tag. Nach der Abbuchung kommt keine zweite Mail."
                 ]
               }
             },
@@ -43402,7 +43402,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Das ersetzt, was Sie zu dieser Abbuchung schon bekommen haben: Am {{bill.due_on}} buchen wir {{bill.balance.money}} von Ihrem Konto ab, {{appName}}. Sie müssen nichts tun. Wenn etwas nicht stimmt, antworten Sie bitte vor diesem Tag."
+                  "{{appName}}: Das ersetzt, was Sie zu dieser Abbuchung schon bekommen haben. Am {{bill.due_on}} buchen wir {{bill.balance.money}} von Ihrem Konto ab. Sie müssen nichts tun. Wenn etwas nicht stimmt, antworten Sie bitte vor diesem Tag."
                 ]
               }
             },
@@ -44005,7 +44005,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "This is what you owe {{appName}}. Please pay by {{bill.due_on}}, online with the button below or by transfer."
+                  "This is what you owe {{appName}}: please pay by {{bill.due_on}}, online with the button below or by transfer."
                 ]
               }
             },
@@ -44109,7 +44109,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Das ist zu zahlen: {{appName}}. Bitte zahlen Sie bis {{bill.due_on}}, online mit dem Knopf unten oder per Überweisung."
+                  "{{appName}}: Das ist zu zahlen. Bitte zahlen Sie bis {{bill.due_on}}, online mit dem Knopf unten oder per Überweisung."
                 ]
               }
             },
@@ -44213,7 +44213,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Voici ce que vous devez à l’association {{appName}}. Merci de payer au plus tard le {{bill.due_on}}, en ligne avec le bouton ci-dessous ou par virement."
+                  "Voici ce que vous devez à l’association {{appName}} : merci de payer au plus tard le {{bill.due_on}}, en ligne avec le bouton ci-dessous ou par virement."
                 ]
               }
             },
@@ -44317,7 +44317,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Det er det, du skylder {{appName}}. Betal senest {{bill.due_on}}, online med knappen nedenfor eller med overførsel."
+                  "Her står, hvad {{appName}} har til gode hos dig. Betal senest {{bill.due_on}}, online med knappen nedenfor eller med overførsel."
                 ]
               }
             },
@@ -44421,7 +44421,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Tohle je potřeba zaplatit spolku {{appName}}. Splatnost: {{bill.due_on}}. Zaplaťte prosím online tlačítkem níže, nebo převodem."
+                  "Spolku {{appName}} je potřeba zaplatit tohle. Splatnost: {{bill.due_on}}. Zaplaťte prosím online tlačítkem níže, nebo převodem."
                 ]
               }
             },
@@ -44525,7 +44525,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "هذا هو المستحق عليك لـ {{appName}}. يُرجى الدفع بحلول {{bill.due_on}}، عبر الإنترنت بالزر أدناه أو بتحويل بنكي."
+                  "هذا هو المستحق عليك لـ {{appName}}، ويُرجى الدفع بحلول {{bill.due_on}}، عبر الإنترنت بالزر أدناه أو بتحويل بنكي."
                 ]
               }
             },
@@ -46890,7 +46890,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Ab jetzt buchen wir Ihre Beiträge vom Konto mit der Endung {{mandate.last4}} ab: {{appName}}. Wenn Sie das nicht geändert haben, drücken Sie den Knopf: Dann wird davon nichts abgebucht."
+                  "{{appName}}: Ab jetzt buchen wir Ihre Beiträge vom Konto mit der Endung {{mandate.last4}} ab. Wenn Sie das nicht geändert haben, drücken Sie den Knopf: Dann wird davon nichts abgebucht."
                 ]
               }
             },
@@ -47293,7 +47293,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Wir möchten Ihren Beitrag per Lastschrift einziehen: {{appName}}. Dafür brauchen wir Ihr Konto und Ihr Ja. Beides können Sie auf Ihrer Seite geben."
+                  "{{appName}}: Wir möchten Ihren Beitrag per Lastschrift einziehen. Dafür brauchen wir Ihr Konto und Ihr Ja. Beides können Sie auf Ihrer Seite geben."
                 ]
               }
             },
@@ -51246,7 +51246,7 @@
       "locales": {
         "en-US": {
           "subject": "Thank you for your gift",
-          "preheader": "{{gift.amount.money}} for {{appName}}.",
+          "preheader": "{{gift.amount.money}} for {{appName}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -51289,7 +51289,7 @@
         },
         "de-DE": {
           "subject": "Danke für Ihre Spende",
-          "preheader": "{{gift.amount.money}} für {{appName}}.",
+          "preheader": "{{gift.amount.money}} für {{appName}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -51303,7 +51303,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Ihre Spende von {{gift.amount.money}} ist am {{gift.day}} bei uns angekommen: {{appName}}. Vielen herzlichen Dank."
+                  "{{appName}}: Ihre Spende von {{gift.amount.money}} ist am {{gift.day}} bei uns angekommen. Vielen herzlichen Dank."
                 ]
               }
             },
@@ -51332,7 +51332,7 @@
         },
         "fr-FR": {
           "subject": "Merci pour votre don",
-          "preheader": "{{gift.amount.money}} pour l’association {{appName}}.",
+          "preheader": "{{gift.amount.money}} pour l’association {{appName}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -51375,7 +51375,7 @@
         },
         "da-DK": {
           "subject": "Tak for din gave",
-          "preheader": "{{gift.amount.money}} til {{appName}}.",
+          "preheader": "{{gift.amount.money}} til {{appName}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -51418,7 +51418,7 @@
         },
         "cs-CZ": {
           "subject": "Děkujeme za váš dar",
-          "preheader": "{{gift.amount.money}} pro spolek {{appName}}.",
+          "preheader": "{{gift.amount.money}} pro spolek {{appName}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -51432,7 +51432,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Váš dar {{gift.amount.money}} dorazil do spolku {{appName}}. Den: {{gift.day}}. Moc děkujeme."
+                  "Do spolku {{appName}} dorazil váš dar {{gift.amount.money}}. Den: {{gift.day}}. Moc děkujeme."
                 ]
               }
             },
@@ -51461,7 +51461,7 @@
         },
         "ar-EG": {
           "subject": "شكرًا على تبرّعك",
-          "preheader": "{{gift.amount.money}} لـ {{appName}}.",
+          "preheader": "{{gift.amount.money}} لـ {{appName}}",
           "blocks": [
             {
               "block": "email.heading",

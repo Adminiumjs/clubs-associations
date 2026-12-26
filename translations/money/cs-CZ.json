@@ -138,6 +138,11 @@
     "few": "{n} členové odcházejí během tohoto období a platí do té doby: {who}.",
     "other": "{n} členů odchází během tohoto období a platí do té doby: {who}."
   },
+  "mo.know.died": {
+    "one": "{n} člen během tohoto období zemřel a výzvu nedostane: {who}.",
+    "few": "{n} členové během tohoto období zemřeli a výzvu nedostanou: {who}.",
+    "other": "{n} členů během tohoto období zemřelo a výzvu nedostane: {who}."
+  },
   "mo.know.turns18": {
     "one": "{n} členovi bude během tohoto období 18 let: {who}. Do konce období se cena nemění.",
     "few": "{n} členům bude během tohoto období 18 let: {who}. Do konce období se cena nemění.",
@@ -531,6 +536,23 @@
   },
   "mo.runs.board": "Teď tu pro vás nic není. Až bude další předpis připravený k druhé kontrole, objeví se na této stránce.",
   "mo.runs.all": "Všechny předpisy",
+  "mo.diff.title": {
+    "one": "{n} vyúčtovaná částka by dnes byla jiná",
+    "few": "{n} vyúčtované částky by dnes byly jiné",
+    "other": "{n} vyúčtovaných částek by dnes bylo jiných"
+  },
+  "mo.diff.sub": "Někdo odešel, potvrzení přišlo později, změnil se oddíl. Žádná výzva se nemění sama: zda se peníze vrací nebo se má doplatit, říkají vaše stanovy.",
+  "mo.diff.was": "vyúčtováno {a}, dnes {b}",
+  "mo.diff.go": "Rozhodnout",
+  "mo.diff.inFile": "V bankovním souboru. Opravit to půjde, až banka odpoví.",
+  "mo.diff.of": "Příspěvek: {who}",
+  "mo.diff.less": "Řádek na výzvě odečte {m}. Co je zaplaceno navíc, pak čeká jako přeplatek.",
+  "mo.diff.more": "Řádek na výzvě přidá {m}. Plátce ho tam uvidí; inkasuje se, až bude oznámen.",
+  "mo.diff.whyHint": "Bude to na výzvě, nebo u částky, která zůstává.",
+  "mo.diff.right": "Opravit výzvu",
+  "mo.diff.keep": "Nechat jak je",
+  "mo.diff.rightDone": "Řádek je na výzvě: {who}.",
+  "mo.diff.keepDone": "Zůstává to, jak je.",
   "mo.runs.due": {
     "one": "{n} výzva, splatnost {d}",
     "few": "{n} výzvy, splatnost {d}",

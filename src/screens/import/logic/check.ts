@@ -12,7 +12,7 @@ import { wholeName } from "../../../lib/names.ts";
 import { bareWords, crossesOut, lastComesFirst, secret, speaksOfHealth, ticksOf, western, yesNo, type FieldKey, type Mapping } from "./fields.ts";
 import type { NewHome, NewMandate, NewMember, NewPerson, Open, Plan, Ref } from "./plan.ts";
 import {
-  countsFrom1912, isMail, listIn, mayBeCutTwice, monthComesFirst, nameKey, paysAlone, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, saysNone, saysNothing, splitName, splitPlace, wasMember,
+  isThree, thousandsIn, countsFrom1912, isMail, listIn, mayBeCutTwice, monthComesFirst, nameKey, paysAlone, readCountry, readDay, readGender, readMoney, readNumber, readPhone, readProof, saysNone, saysNothing, splitName, splitPlace, wasMember,
 } from "./read.ts";
 import type { Sheet } from "./sheet.ts";
 
@@ -34,6 +34,8 @@ export const NOBODY: There = { people: [], signIns: new Set(), homes: new Map(),
 // ── what was answered ────────────────────────────────────────────────────────
 export interface Answers {
   monthFirst?: boolean;
+  /** "1.200" on this list: twelve hundred, or one twenty. */
+  thousands?: boolean;
   /** When the accounts were last debited, for the rows that don't say; `none`: nobody knows. */
   used?: string;
   signed?: string;
@@ -99,7 +101,7 @@ export interface Fault {
   /** The rows stay out of the import. */
   out: boolean;
 }
-export type QuestionKind = "month" | "used" | "signed" | "proofUntil" | "homes" | "minus" | "sumTwice" | "sumsOut";
+export type QuestionKind = "month" | "thousands" | "used" | "signed" | "proofUntil" | "homes" | "minus" | "sumTwice" | "sumsOut";
 export interface Question { kind: QuestionKind; n: number; answered: boolean; example: string }
 
 export type Said = "email" | "phone" | "street" | "zip" | "town" | "number";
@@ -605,9 +607,14 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   }
 
   // ── members ──
+  const amounts = (["fee", "balance"] as const).filter(has).flatMap((field) => sheet.rows.map((_, at) => cell(at, field)));
+  const grouped = thousandsIn(amounts);
+  // While nobody has said it, they are read as thousands: the greater sum is the one that is noticed.
+  const thousands = grouped ?? answers.thousands ?? true;
+  if (grouped === null) questions.push({ kind: "thousands", n: amounts.filter(isThree).length, answered: answers.thousands !== undefined, example: amounts.find(isThree) ?? "" });
   /** A sum in cents; "other" where its mark is of another money than the club's. */
   const moneyOf = (line: Line, field: "fee" | "balance", text: string): number | "other" | null => {
-    const got = readMoney(text);
+    const got = readMoney(text, thousands);
     if (got === null || got.cents === 0 || got.marks === null || now.currency === undefined || got.marks.includes(now.currency)) return got?.cents ?? null;
     tell("other_money", line, text.slice(0, 60), { field });
     return "other";
@@ -731,7 +738,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   for (const line of lines) {
     if (!line.out && line.here === null) continue;
     const text = balanceOf(line);
-    const got = text === "" ? null : readMoney(text);
+    const got = text === "" ? null : readMoney(text, thousands);
     if (text !== "" && got?.cents !== 0) stays(line, text, got?.cents ?? null, line.here !== null ? "here" : gone.has(line) ? "left" : "row");
   }
   const sums = fresh.map((line) => [line, [line, ...(more.get(line) ?? [])].filter((row) => balanceOf(row) !== "").map((row) => ({ row, text: balanceOf(row), cents: moneyOf(row, "balance", balanceOf(row)) }))] as const);

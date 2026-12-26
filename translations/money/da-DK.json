@@ -121,6 +121,10 @@
     "one": "{n} medlem stopper i perioden og betaler indtil da: {who}.",
     "other": "{n} medlemmer stopper i perioden og betaler indtil da: {who}."
   },
+  "mo.know.died": {
+    "one": "{n} medlem er død i perioden og får ingen regning: {who}.",
+    "other": "{n} medlemmer er døde i perioden og får ingen regning: {who}."
+  },
   "mo.know.turns18": {
     "one": "{n} medlem fylder 18 i perioden: {who}. Prisen bliver, til den er slut.",
     "other": "{n} medlemmer fylder 18 i perioden: {who}. Prisen bliver, til den er slut."
@@ -469,6 +473,22 @@
   },
   "mo.runs.board": "Der er intet at gøre for dig her. Når næste kørsel er klar til et ekstra blik, står den på denne side.",
   "mo.runs.all": "Alle kørsler",
+  "mo.diff.title": {
+    "one": "{n} opkrævet beløb ville være et andet i dag",
+    "other": "{n} opkrævede beløb ville være andre i dag"
+  },
+  "mo.diff.sub": "Nogen er stoppet, et bevis kom sent, en afdeling er ændret. Ingen regning ændrer sig af sig selv: Jeres vedtægter siger, om penge går retur, eller om der skal betales mere.",
+  "mo.diff.was": "{a} opkrævet, {b} i dag",
+  "mo.diff.go": "Afgør",
+  "mo.diff.inFile": "I en bankfil. Kan rettes, når banken har svaret.",
+  "mo.diff.of": "Kontingentet for {who}",
+  "mo.diff.less": "En linje på regningen trækker {m} fra. Det, der er betalt for meget, venter så som tilgodehavende.",
+  "mo.diff.more": "En linje på regningen lægger {m} til. Betaleren ser den der; den trækkes først, når den er varslet.",
+  "mo.diff.whyHint": "Det står på regningen eller ved det beløb, der bliver.",
+  "mo.diff.right": "Ret regningen",
+  "mo.diff.keep": "Lad det stå som opkrævet",
+  "mo.diff.rightDone": "Linjen står på regningen til {who}.",
+  "mo.diff.keepDone": "Det bliver, som det er opkrævet.",
   "mo.runs.due": {
     "one": "{n} regning, forfalder {d}",
     "other": "{n} regninger, forfalder {d}"

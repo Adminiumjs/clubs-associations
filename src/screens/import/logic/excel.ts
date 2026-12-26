@@ -104,8 +104,8 @@ export async function excelRows(bytes: Uint8Array): Promise<string[][]> {
       const raw = plainText(/<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/.exec(inner)?.[1] ?? "");
       let text = kind === "s" ? (shared[Number(raw)] ?? "") : kind === "inlineStr" ? textIn(inner) : kind === "e" ? "" : raw;
       if (kind === "n" && raw !== "" && days.has(Number(attribute(cell!, "s") ?? -1)) && Number(raw) > 0) text = dayOf(Number(raw), since1904);
-      // 0.1 + 0.2 as a spreadsheet keeps it.
-      else if (kind === "n" && /\.\d{6,}|e/i.test(raw)) text = String(Math.round(Number(raw) * 1e6) / 1e6);
+      // A number is what it is: 12.375 is a share somebody worked out, and never twelve thousand. 0.1 + 0.2 comes in the same way.
+      else if (kind === "n" && /\.\d{3,}|e/i.test(raw)) text = String(Math.round(Number(raw) * 100) / 100);
       while (cells.length < c) cells.push("");
       cells[c] = text;
     }

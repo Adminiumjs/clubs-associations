@@ -158,6 +158,12 @@ describe("who is held, and who is told", () => {
     expect(kindsOf(result)).toEqual(["mandate_ends", "mandate_ends", "payer_unreachable"]);
   });
 
+  it("names whoever died in the term and is billed nothing, once and only then", () => {
+    const died = [{ memberId: "a", day: "2027-03-02" }, { memberId: "b", day: "2026-11-02" }, { memberId: "c", day: null }];
+    const said = (more: Partial<FeeInput> = {}) => workOut(club({}, { died, ...more })).findings.filter((one) => one.kind === "died").map((one) => [one.memberId, one.level]);
+    expect(said()).toEqual([["a", "note"]]);
+    expect(said({ charges: [{ key: "ma/base/2027", amount: 96_00 }] })).toEqual([]);
+  });
   it("bills nobody who left before the term, whose kind pays nothing, or who joins after it", () => {
     const result = workOut(club({ a: { people: [{ ...a, leaves: "2026-12-31" }] }, b: { people: [{ ...b, kind: "guest" }] }, x: { people: [{ ...b, id: "x", joined: "2028-01-01" }] } }));
     expect([result.bills, result.held, result.nothing]).toEqual([[], [], []]);

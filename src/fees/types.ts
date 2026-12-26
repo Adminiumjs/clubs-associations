@@ -146,6 +146,8 @@ export interface FeeInput {
   proofs?: readonly Proof[];
   exceptions?: readonly Exception[];
   hours?: readonly HoursDone[];
+  /** Members who died: they are billed nothing, and whoever makes the run hears of it. */
+  died?: readonly { memberId: string; day: Day | null }[];
   charges?: readonly Charge[];
   payers?: readonly Payer[];
   /** What each payer was billed last time. Leave out to compare nothing. */
@@ -219,7 +221,7 @@ export type FindingKind =
   | "two_households" | "household_price_unknown"
   | "nothing_to_pay" | "far_off_last" | "nothing_to_compare"
   | "payer_no_mail" | "payer_unreachable" | "mandate_ends" | "bill_too_long"
-  | "joined" | "left";
+  | "joined" | "left" | "died";
 /** `held`: something stays out until it is settled. `look`: to be settled or ticked. `note`: only told. */
 export type FindingLevel = "held" | "look" | "note";
 export interface Finding {

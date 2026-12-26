@@ -73,6 +73,7 @@ export function Ask({ question, list, sums = [] }: { question: Question; list: L
     <div className="im-ask">
       <p>{t(`import.q.${kind}`, { n, e: example })}</p>
       {kind === "month" ? <div className="row wrap">{by(answers.monthFirst === false, "import.q.dayFirst", { monthFirst: false })}{by(answers.monthFirst === true, "import.q.monthFirst", { monthFirst: true })}</div>
+        : kind === "thousands" ? <div className="row wrap">{by(answers.thousands === true, "import.q.thousandsAre", { thousands: true })}{by(answers.thousands === false, "import.q.thousandsNot", { thousands: false })}</div>
         : kind === "minus" ? <div className="row wrap">{by(answers.minus === "owes", "import.q.owes", { minus: "owes" })}{by(answers.minus === "credit", "import.q.credit", { minus: "credit" })}</div>
           : kind === "sumTwice" ? <div className="row wrap">{by(answers.sumTwice === "once", "import.q.once", { sumTwice: "once" })}{by(answers.sumTwice === "both", "import.q.both", { sumTwice: "both" })}</div>
             : <DayAnswer label={t(`import.q.${kind}Label`)} value={answers[kind]} unknown={t(kind === "proofUntil" ? "import.q.noProof" : "import.q.nobody")} onDay={(day) => answer({ [kind]: day })} />}

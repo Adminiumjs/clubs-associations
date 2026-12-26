@@ -28,6 +28,14 @@ describe("an empty club", () => {
     const { page } = await openStaff(view, { as, prepare: nobody, ...(rest === undefined ? {} : { rest }) });
     expect([...page.querySelectorAll("main button, main a")].map(textOf).some((w) => w.includes(go))).toBe(true);
   });
+  it("tells the treasurer what the money still needs, and lets go of what is there", async () => {
+    const missing = async (prepare: (w: World) => void) => { const { page } = await openStaff("today", { as: "murat", prepare }); return [...main(page).querySelectorAll(".o-wait b")].map(textOf); };
+    expect(await missing(nobody)).toEqual(["The club is not set up yet."]);
+    const named = (more: Row) => (w: World) => { const club = { id: rows(w, "settings")[0]!["id"], club_name: "TSV", country: "DE", ...more }; nobody(w); rows(w, "settings").push(club); };
+    expect(await missing(named({}))).toEqual(["The club’s bank account is missing.", "There is no cash book yet.", "The club has no fees yet.", "The tax office’s notice is missing."]);
+    expect(await missing(named({ creditor_name: "TSV", creditor_id: "X", creditor_iban: "X", country: "DK" }))).toEqual(["There is no cash book yet.", "The club has no fees yet."]);
+    expect(await missing(() => undefined)).not.toContain("The club has no fees yet.");
+  });
   it("takes in its first member in one go, the kind of member with it", async () => {
     const { page, world } = await openStaff("members", { as: "lena", rest: "new", prepare: nobody });
     await press(control(page, /Make “Member”/));

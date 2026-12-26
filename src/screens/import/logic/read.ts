@@ -106,8 +106,24 @@ const MARKS: readonly (readonly [RegExp, readonly string[]])[] = ([
 /** Said behind a sum for a whole year: the fee is one. "10 € im Monat" is left as it is, and then no sum. */
 const A_YEAR = /\s*(\/|\s(pro|im|per|a|par|om|za)\s)\s*(jahr|year|an|år|aar|rok|年|سنة|السنة)$|\s*(jährlich|yearly|annually|årligt|par an|ročně|سنويا|سنويًا)$/iu;
 const FREE = words("frei|beitragsfrei|befreit|beitragsbefreit|entfaellt|kostenlos|free|exempt|waived|gratuite?|exoneree?|dispensee?|offerte?|gratis|kontingentfri|fritaget|zdarma|osvobozena?|osvobozeno|مجاني|مجانا|معفي|معفى|معفاة|معفي من الاشتراك|免费|免費|免缴|免繳|免交|全免|免");
+/** "12.375": three figures behind one mark, which can be thousands or a share somebody worked out. */
+const THREE = /^[^\d.,]*[1-9]\d{0,2}([.,])\d{3}[^\d.,]*$/;
+/**
+ * Whether a mark with three figures behind it groups thousands on this list: a sum with one or two figures behind its last mark, or
+ * with two marks, says so for all. Null: some can be read both ways, and nothing decides.
+ */
+export function thousandsIn(cells: readonly string[]): boolean | null {
+  const all = cells.map((cell) => western(cell).trim());
+  const open = new Set(all.flatMap((cell) => THREE.exec(cell)?.[1] ?? []));
+  if (open.size === 0) return true;
+  const point = new Set(all.flatMap((cell) => /([.,])\d{1,2}(?!\d)[^\d.,]*$/.exec(cell)?.[1] ?? []));
+  for (const cell of all) for (const [, mark] of cell.matchAll(/(?<=\d)([.,])\d{3}(?=[.,]\d)/g)) point.add(mark === "." ? "," : ".");
+  if (open.size !== 1 || point.size !== 1) return null;
+  return [...open][0] !== [...point][0];
+}
+export const isThree = (cell: string): boolean => THREE.test(western(cell).trim());
 /** A sum in cents, and the currencies its mark can stand for; null where it has none. "free" is nothing to pay; a word is no sum. */
-export function readMoney(cell: string): { cents: number; marks: readonly string[] | null } | null {
+export function readMoney(cell: string, thousands = true): { cents: number; marks: readonly string[] | null } | null {
   const said = bareWords(cell);
   if (FREE.test(said) || NONE.test(said)) return { cents: 0, marks: null };
   // The Arabic mark for thousands stays a comma, the one for cents a point.
@@ -128,7 +144,10 @@ export function readMoney(cell: string): { cents: number; marks: readonly string
     text = `${sign === "" ? "" : "-"}${bare.replace(/(?<=\d)\s*[,.][-–—]+$/, "")}`;
     more = text !== before;
   }
-  const cents = moneyIn(text.replace(/^-\s+/, "-"));
+  text = text.replace(/^-\s+/, "-");
+  // A share of a sum with a third figure behind the point: to the nearest cent.
+  const share = thousands ? null : /^(-?)(\d{1,3})[.,](\d{3})$/.exec(text);
+  const cents = share === null ? moneyIn(text) : Math.round(Number(`${share[1]!}${share[2]!}.${share[3]!}`) * 100);
   return cents === null ? null : { cents, marks };
 }
 export const readSum = (cell: string): number | null => readMoney(cell)?.cents ?? null;

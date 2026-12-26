@@ -107,6 +107,26 @@ describe("the yearly run", () => {
   });
 });
 
+describe("a bill that would be another sum by now", () => {
+  it("stands on the page of the runs, and changes with one press and its reason", async () => {
+    const made = await evenings.told();
+    const { page, world } = await openStaff("runs", { as: "murat", now: made.world.now(), prepare: (w) => {
+      for (const [ref, rows] of made.world.rows) w.rows.set(ref, rows.map((r) => ({ ...r })));
+      const person = w.rows.get("people")!.find((p) => p["last_name"] === "Haas" && p["first_name"] === "Ulla")!;
+      Object.assign(w.rows.get("members")!.find((m) => m["person_id"] === person["id"])!, { leaves_on: "2027-06-30", state: "leaving" });
+    } });
+    await vi.waitFor(() => expect(textOf(page)).toContain("Ulla Haas"), 20_000);
+    const lines = () => world.rows.get("dues")!.filter((d) => d["kind"] === "correction").length;
+    const before = lines();
+    await press(control(page, "Decide"));
+    await press(control(dialog(), "Put the bill right"));
+    expect([has(dialog(), "Put the bill right"), lines()]).toEqual([true, before]);
+    await type(field(dialog(), "Why"), "Left on 30 June");
+    await press(control(dialog(), "Put the bill right"));
+    await vi.waitFor(() => expect(lines()).toBe(before + 1), 20_000);
+  });
+});
+
 describe("the bank file", () => {
   it("is made, downloaded, and said to be uploaded, in that order", async () => {
     const { page, world } = await at("told", "murat", "bankfile", (id) => `run-${id}`);

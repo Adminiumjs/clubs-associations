@@ -121,6 +121,10 @@
     "one": "{n} personne part pendant cette période et paie jusque-là : {who}.",
     "other": "{n} personnes partent pendant cette période et paient jusque-là : {who}."
   },
+  "mo.know.died": {
+    "one": "{n} personne est décédée pendant cette période et ne reçoit pas de facture : {who}.",
+    "other": "{n} personnes sont décédées pendant cette période et ne reçoivent pas de facture : {who}."
+  },
   "mo.know.turns18": {
     "one": "{n} personne aura 18 ans pendant cette période : {who}. Le prix reste le même jusqu’à la fin de la période.",
     "other": "{n} personnes auront 18 ans pendant cette période : {who}. Le prix reste le même jusqu’à la fin de la période."
@@ -469,6 +473,22 @@
   },
   "mo.runs.board": "Vous n’avez rien à faire ici. Quand le prochain appel sera prêt pour un deuxième contrôle, il s’affichera sur cette page.",
   "mo.runs.all": "Tous les appels",
+  "mo.diff.title": {
+    "one": "{n} montant facturé serait différent aujourd’hui",
+    "other": "{n} montants facturés seraient différents aujourd’hui"
+  },
+  "mo.diff.sub": "Quelqu’un est parti, un justificatif est arrivé tard, une section a changé. Aucune facture ne change toute seule : vos statuts disent s’il faut rembourser ou demander plus.",
+  "mo.diff.was": "{a} facturés, {b} aujourd’hui",
+  "mo.diff.go": "Décider",
+  "mo.diff.inFile": "Dans un fichier bancaire. À corriger dès que la banque a répondu.",
+  "mo.diff.of": "La cotisation de {who}",
+  "mo.diff.less": "Une ligne sur la facture retire {m}. Le trop-payé attend alors comme avoir.",
+  "mo.diff.more": "Une ligne sur la facture ajoute {m}. Le payeur la voit ; elle n’est prélevée qu’une fois annoncée.",
+  "mo.diff.whyHint": "C’est écrit sur la facture, ou à côté du montant maintenu.",
+  "mo.diff.right": "Corriger la facture",
+  "mo.diff.keep": "Laisser comme facturé",
+  "mo.diff.rightDone": "La ligne est sur la facture de {who}.",
+  "mo.diff.keepDone": "Le montant reste comme facturé.",
   "mo.runs.due": {
     "one": "{n} facture, échéance le {d}",
     "other": "{n} factures, échéance le {d}"

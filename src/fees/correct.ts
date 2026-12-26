@@ -16,6 +16,8 @@ export interface Difference {
   /** `should − was`: below zero, something goes back. */
   amount: Cents;
   why: readonly Why[];
+  /** How many lines were taken together. */
+  lines: number;
 }
 
 /**
@@ -59,7 +61,7 @@ export function differences(input: FeeInput): Difference[] {
     const way = Math.abs(one! - was) < Math.abs(other! - was) ? "open" : "present";
     const should = way === "open" ? one! : other!;
     const row = rows.find((each) => each[way] && each[way].amount !== each.charge.amount + (each.charge.corrected ?? 0)) ?? rows.find((each) => each.charge.amount !== 0) ?? rows[0]!;
-    return [{ payerId, code, term, key: row.charge.key, memberId: row.memberId, was, should, amount: should - was, why: row[way]?.why ?? [] }];
+    return [{ payerId, code, term, key: row.charge.key, memberId: row.memberId, was, should, amount: should - was, why: row[way]?.why ?? [], lines: rows.length }];
   });
 }
 

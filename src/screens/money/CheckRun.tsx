@@ -196,7 +196,7 @@ function Known({ notes, names }: { notes: readonly Finding[]; names: Names }) {
   for (const x of notes) count.set(x.kind, [...(count.get(x.kind) ?? []), x]);
   const lines = [...count].flatMap(([kind, all]) => {
     const who = all.slice(0, 3).map((x) => nameOf(names.people, x.payerId ?? names.members.get(x.memberId ?? "")?.["person_id"])).join(comma);
-    const key = ({ nothing_to_pay: "mo.know.free", payer_no_mail: "mo.know.post", joined: "mo.know.joined", left: "mo.know.left", turns_18: "mo.know.turns18", nothing_to_compare: "mo.know.new" } as const)[kind as "joined"];
+    const key = ({ nothing_to_pay: "mo.know.free", payer_no_mail: "mo.know.post", joined: "mo.know.joined", left: "mo.know.left", died: "mo.know.died", turns_18: "mo.know.turns18", nothing_to_compare: "mo.know.new" } as const)[kind as "joined"];
     return key === undefined ? [] : [t(key, { n: all.length, who: all.length > 3 ? t("mo.know.more", { who, n: all.length - 3 }) : who })];
   });
   if (lines.length === 0) return null;

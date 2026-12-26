@@ -121,6 +121,10 @@
     "one": "{n} member leaves during this time and pays until then: {who}.",
     "other": "{n} members leave during this time and pay until then: {who}."
   },
+  "mo.know.died": {
+    "one": "{n} person died during this time and is billed nothing: {who}.",
+    "other": "{n} people died during this time and are billed nothing: {who}."
+  },
   "mo.know.turns18": {
     "one": "{n} member turns 18 during this time: {who}. The price stays until it is over.",
     "other": "{n} members turn 18 during this time: {who}. The price stays until it is over."
@@ -469,6 +473,22 @@
   },
   "mo.runs.board": "There is nothing for you to do here. When the next run is ready for a second look, it stands on this page.",
   "mo.runs.all": "All runs",
+  "mo.diff.title": {
+    "one": "{n} sum billed would be another one today",
+    "other": "{n} sums billed would be others today"
+  },
+  "mo.diff.sub": "Somebody left, a proof came late, a department changed. No bill changes by itself: whether money goes back or more is due, your statutes say.",
+  "mo.diff.was": "{a} billed, {b} today",
+  "mo.diff.go": "Decide",
+  "mo.diff.inFile": "In a bank file. It can be put right once the bank has answered.",
+  "mo.diff.of": "The fee of {who}",
+  "mo.diff.less": "A line on the bill takes {m} off. What was paid too much then waits as a credit.",
+  "mo.diff.more": "A line on the bill adds {m}. The payer sees it there; a debit takes it only once it was told.",
+  "mo.diff.whyHint": "It stands on the bill, or beside the sum that stays.",
+  "mo.diff.right": "Put the bill right",
+  "mo.diff.keep": "Leave it as billed",
+  "mo.diff.rightDone": "The line is on the bill of {who}.",
+  "mo.diff.keepDone": "It stays as billed.",
   "mo.runs.due": {
     "one": "{n} bill, due {d}",
     "other": "{n} bills, due {d}"

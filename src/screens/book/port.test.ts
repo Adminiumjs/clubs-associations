@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_PEOPLE } from "../../data/sample/index.ts";
-import { str, type Row } from "../../data/rows.ts";
+import { str, yes, type Row } from "../../data/rows.ts";
 import type { World } from "../../data/world.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -320,6 +320,15 @@ describe("a receipt", () => {
 });
 
 describe("a statement of fees", () => {
+  it("shows what the service gave back on the day it did, not on the day of the payment", async () => {
+    const payment = (await murat.rows("payments")).find((p) => !yes(p["voided"]) && cents(p["amount"]) > 0 && cents(p["refunded"]) === 0)!;
+    const row = world.rows.get("payments")!.find((p) => p["id"] === payment["id"])!;
+    row["refunded"] = 25;
+    const event = { ...payment, id: "99001", payment_id: payment["id"], kind: "refund", day: "2027-02-27", amount: 20, into_book: -20 };
+    world.rows.get("money_events")!.push(event);
+    const back = (await paidIn(murat, String(payment["payer_id"]), "2027")).filter((p) => p.way === "refund").map((p) => [p.day, p.cents]);
+    expect(back.sort()).toEqual([["2027-02-27", -20_00], [String(payment["paid_on"]).slice(0, 10), -5_00]].sort());
+  });
   it("adds up to what the bills say was paid", async () => {
     const bills = await murat.rows("bills");
     const paid = new Map<string, number>();

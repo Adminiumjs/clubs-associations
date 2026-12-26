@@ -463,14 +463,17 @@ export interface Paid { day: string; cents: number; way: "bank" | "till" | "onli
 export async function paidIn(port: StaffPort, payer: string, year: string): Promise<Paid[]> {
   const mine: Condition = { column: "payer_id", op: "eq", value: payer };
   const [payments, debits, bills, dues] = await Promise.all([port.rows("payments", { where: [mine] }), port.rows("debit_lines", { where: [mine] }), port.rows("bills", { where: [mine] }), port.rows("dues", { where: [mine] })]);
-  const refunds = await byIds(port, "refunds", "bill_id", bills.map((b) => b["id"]));
+  const [refunds, events] = await Promise.all([byIds(port, "refunds", "bill_id", bills.map((b) => b["id"])), port.me().can("money_events", "read") ? byIds(port, "money_events", "payment_id", payments.map((p) => p["id"])) : []]);
   const members = byId(await byIds(port, "members", "id", dues.map((d) => d["member_id"])));
   const people = byId(await byIds(port, "people", "id", [...members.values()].map((m) => m["person_id"])));
   const of = (bill: unknown) => ({ bill: str(bills.find((b) => id(b["id"]) === id(bill))?.["number_seq"]) ?? "–", lines: dues.filter((d) => id(d["bill_id"]) === id(bill)).map((d) => ({ text: str(d["text"]) ?? "", who: str(people.get(id(members.get(id(d["member_id"]))?.["person_id"]))?.["name"]), cents: cents(d["amount"]) })) });
   const all: Paid[] = [
     ...payments.filter((p) => !yes(p["voided"])).flatMap((p): Paid[] => {
       const on = day(p["paid_on"])!;
-      return [{ day: on, cents: cents(p["amount"]), way: String(p["method"]) as Paid["way"], ...of(p["bill_id"]) }, ...(cents(p["refunded"]) > 0 ? [{ day: on, cents: -cents(p["refunded"]), way: "refund" as const, ...of(p["bill_id"]) }] : [])];
+      // What the service gave back stands on the day it said so. Only what it said nothing of is left on the day of the payment.
+      const back = events.filter((e) => id(e["payment_id"]) === id(p["id"]) && (e["kind"] === "refund" || e["kind"] === "refund_undone")).map((e) => ({ day: day(e["day"]) ?? on, cents: cents(e["into_book"]) }));
+      const rest = cents(p["refunded"]) + back.reduce((n, e) => n + e.cents, 0);
+      return [{ day: on, cents: cents(p["amount"]), way: String(p["method"]) as Paid["way"], ...of(p["bill_id"]) }, ...[...back, ...(rest > 0 ? [{ day: on, cents: -rest }] : [])].map((e) => ({ ...e, way: "refund" as const, ...of(p["bill_id"]) }))];
     }),
     ...debits.filter((d) => d["state"] === "booked").map((d) => ({ day: day(d["due_on"])!, cents: cents(d["amount"]), way: "debit" as const, ...of(d["bill_id"]) })),
     ...refunds.filter((r) => r["state"] === "paid").map((r) => ({ day: day(r["paid_on"])!, cents: -cents(r["amount"]), way: "refund" as const, ...of(r["bill_id"]) })),

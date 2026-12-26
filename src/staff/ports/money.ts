@@ -45,6 +45,11 @@ async function lastBills(port: StaffPort, run: Run, dues: readonly Row[]): Promi
   }
   return last;
 }
+/** Whose line it is says its row: the key of a sample's line names a member of the sample's own list. */
+export function chargeOf(due: Row): string {
+  const [key, member] = [readChargeKey(id(due["charge_key"])), idOf(due["member_id"])];
+  return key === null || member === null ? id(due["charge_key"]) : chargeKey(member, key.code, key.term);
+}
 /** The lines that hold their key, each with what was put right on the same bill for the same member and fee. */
 function chargesOf(dues: readonly Row[]): Charge[] {
   const place = (d: Row) => [d["bill_id"], d["member_id"], d["rule_id"]].map(String).join("/");
@@ -53,10 +58,7 @@ function chargesOf(dues: readonly Row[]): Charge[] {
   return dues.filter((d) => str(d["charge_key"]) !== null).map((d) => {
     const corrected = right.get(place(d)) ?? 0;
     right.delete(place(d));
-    // Whose line it is says its row: the key of a sample's line names a member of the sample's own list.
-    const key = readChargeKey(id(d["charge_key"]));
-    const member = idOf(d["member_id"]);
-    return { key: key === null || member === null ? id(d["charge_key"]) : chargeKey(member, key.code, key.term), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
+    return { key: chargeOf(d), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
   });
 }
 /** The lines of bills that were cancelled: nobody owes them, whether their keys are free yet or not. */
@@ -89,13 +91,15 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
     sheet,
     kinds: kinds.map((k) => ({ id: id(k["id"]), pays: yes(k["pays"]) })),
     people: people.map((p) => ({ id: id(p["id"]), bornOn: day(p["born_on"]) })),
-    members: members.filter((m) => !["struck", "excluded", "died"].includes(id(m["state"]))).map((m) => ({ id: id(m["id"]), personId: id(m["person_id"]), kindId: id(m["kind_id"]), payerId: idOf(m["payer_id"]), joinedOn: day(m["joined_on"])!, leavesOn: day(m["leaves_on"]) })),
+    // Whoever was struck off or excluded owes the months before, as somebody who left does. Nobody writes a bill to the dead: the run names them.
+    members: members.filter((m) => m["state"] !== "died").map((m) => ({ id: id(m["id"]), personId: id(m["person_id"]), kindId: id(m["kind_id"]), payerId: idOf(m["payer_id"]), joinedOn: day(m["joined_on"])!, leavesOn: day(m["leaves_on"]) })),
     departments: departments.map((d) => ({ memberId: id(d["member_id"]), departmentId: id(d["department_id"]), from: day(d["from_on"])!, to: day(d["to_on"]) })),
     households: households.map((h) => ({ id: id(h["id"]), payerId: idOf(h["payer_id"]), priceCode: codeOf(h["price_rule_id"]), priceReason: str(h["price_reason"]), priceUntil: day(h["price_until"]) })),
     householdPeople: householdPeople.map((h) => ({ householdId: id(h["household_id"]), personId: id(h["person_id"]), as: h["as_what"] as HouseholdPerson["as"], to: day(h["to_on"]) })),
     proofs: proofs.map((p) => ({ memberId: id(p["member_id"]), what: p["what"] as "student", validUntil: day(p["valid_until"])! })),
     exceptions: exceptions.map((e) => ({ id: id(e["id"]), memberId: id(e["member_id"]), code: codeOf(e["rule_id"]), term: str(e["term"]), until: day(e["until"]), amount: e["amount"] === null ? null : cents(e["amount"]), reason: id(e["reason"]) })),
     hours: hours.filter((h) => h["state"] === "confirmed").map((h) => ({ memberId: id(h["member_id"]), day: day(h["day"])!, minutes: num(h["minutes"]) ?? 0, departmentId: idOf(h["department_id"]) })),
+    died: members.filter((m) => m["state"] === "died").map((m) => ({ memberId: id(m["id"]), day: day(m["leaves_on"]) })),
     charges: chargesOf(dues.filter((d) => !off.lines.has(id(d["id"])))),
     payers: people.map((p) => ({ personId: id(p["id"]), email: str(p["email"]) !== null, noMail: str(p["no_mail_reason"]), mandate: good(p) === null ? null : { lapsesOn: day(good(p)!["lapses_on"]) } })),
     run,

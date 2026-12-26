@@ -121,6 +121,10 @@
     "one": "{n} Mitglied geht in dieser Zeit und zahlt bis dahin: {who}.",
     "other": "{n} Mitglieder gehen in dieser Zeit und zahlen bis dahin: {who}."
   },
+  "mo.know.died": {
+    "one": "{n} Mitglied ist in dieser Zeit gestorben und bekommt keine Rechnung: {who}.",
+    "other": "{n} Mitglieder sind in dieser Zeit gestorben und bekommen keine Rechnung: {who}."
+  },
   "mo.know.turns18": {
     "one": "{n} Mitglied wird in dieser Zeit 18: {who}. Der Preis bleibt bis zu ihrem Ende.",
     "other": "{n} Mitglieder werden in dieser Zeit 18: {who}. Der Preis bleibt bis zu ihrem Ende."
@@ -469,6 +473,22 @@
   },
   "mo.runs.board": "Hier gibt es für dich nichts zu tun. Wenn der nächste Lauf für einen zweiten Blick bereit ist, steht er auf dieser Seite.",
   "mo.runs.all": "Alle Läufe",
+  "mo.diff.title": {
+    "one": "{n} berechneter Betrag wäre heute ein anderer",
+    "other": "{n} berechnete Beträge wären heute andere"
+  },
+  "mo.diff.sub": "Jemand ist gegangen, ein Nachweis kam später, eine Abteilung hat sich geändert. Von selbst ändert sich keine Rechnung: Ob Geld zurückgeht oder mehr zu zahlen ist, sagt eure Satzung.",
+  "mo.diff.was": "{a} berechnet, heute {b}",
+  "mo.diff.go": "Entscheiden",
+  "mo.diff.inFile": "In einer Bankdatei. Korrigieren geht, sobald die Bank geantwortet hat.",
+  "mo.diff.of": "Der Beitrag von {who}",
+  "mo.diff.less": "Eine Zeile auf der Rechnung zieht {m} ab. Was zu viel bezahlt ist, wartet dann als Guthaben.",
+  "mo.diff.more": "Eine Zeile auf der Rechnung kommt mit {m} dazu. Wer zahlt, sieht sie dort; abgebucht wird sie erst, wenn sie angesagt ist.",
+  "mo.diff.whyHint": "Das steht auf der Rechnung, oder bei dem Betrag, der bleibt.",
+  "mo.diff.right": "Rechnung korrigieren",
+  "mo.diff.keep": "So lassen wie berechnet",
+  "mo.diff.rightDone": "Die Zeile steht auf der Rechnung von {who}.",
+  "mo.diff.keepDone": "Es bleibt wie berechnet.",
   "mo.runs.due": {
     "one": "{n} Rechnung, fällig {d}",
     "other": "{n} Rechnungen, fällig {d}"

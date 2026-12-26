@@ -55,6 +55,13 @@ describe("open sums of an old list", () => {
   it("are read in every form a list writes them", () => {
     expect(["1.200", "1.200,50", "1,200.50", "12,5", "12.5", "60", "60,00 €", "EUR 60", "-24,00", "24,00-", "1'200.00", "60,--", "abc", "12,345"].map(readSum)).toEqual([1200_00, 1200_50, 1200_50, 12_50, 12_50, 60_00, 60_00, 60_00, -24_00, -24_00, 1200_00, 60_00, null, 12345_00]);
   });
+  it("ask what \"12.375\" is, unless the list says it itself", () => {
+    const one = `${HEAD}Mia;Berg;1.2.1990;1.1.2020;Turnen;12.375\n`;
+    expect(asked(look(one))).toEqual(["thousands"]);
+    expect([true, false].map((thousands) => openOf(look(one, { answers: { thousands } })))).toEqual([12375_00, 12_38]);
+    const with_ = (other: string) => look(`${one}Tim;Falk;1.2.1991;1.1.2020;Turnen;${other}\n`);
+    expect([with_("60,00"), with_("60.00"), with_("60")].map((c) => [asked(c), openOf(c)])).toEqual([[[], 12435_00], [[], 72_38], [["thousands"], 12435_00]]);
+  });
   it("and days in strange forms are read as they are, or not at all", () => {
     const r = (x: string) => { const d = readDay(x, { monthFirst: false }, 2027); return "day" in d ? d.day : "month" in d ? d.month : "year" in d ? String(d.year) : d.fault; };
     expect(["29.2.2023", "29.2.2024", "31.4.2020", "1.1.27", "1.1.28", "42164", "2015-6-9", "9. Juni 2015", "Juni 2015", "2015", "32.1.2020", "00.00.0000"].map(r)).toEqual(["day", "2024-02-29", "day", "2027-01-01", "1928-01-01", "2015-06-09", "2015-06-09", "2015-06-09", "2015-06", "2015", "day", "day"]);

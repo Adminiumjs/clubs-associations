@@ -11,6 +11,9 @@ import { day, preview, sheetOf } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useState } from "react";
+import { readNames, type Names } from "./Bills.tsx";
+import { ChangedBills } from "./Changed.tsx";
+import { changedSince, type Changed } from "./logic/changed.ts";
 import { usualDue } from "./CheckRun.tsx";
 import { Head, MoneyPage, Note, NotYet, Sect, useRows } from "./parts.tsx";
 
@@ -22,14 +25,17 @@ export function termsNow(sheet: readonly FeeRule[], now: string, startMonth: num
   const term = termAt(every, now, startMonth);
   return [term, termAt(every, next(spanOf(term, startMonth)!.to), startMonth)];
 }
-interface Read { runs: Row[]; terms: string[]; hours: boolean; missing: number }
+interface Read { runs: Row[]; terms: string[]; hours: boolean; missing: number; changed: Changed[]; names: Names | null }
 async function readRuns(port: StaffPort, club: Row): Promise<Read> {
   const [runs, sheet] = await Promise.all([port.rows("fee_runs", { order: "id.desc" }), sheetOf(port)]);
   const terms = termsNow(sheet, today(port), num(club["year_starts_month"]) ?? 1);
   const billed = runs.some((r) => r["term"] === terms[0] && ["announced", "closed"].includes(String(r["state"])));
   // Whoever joined since the run has no bill yet: counted here, so that nobody is forgotten until next year.
   const missing = billed && port.me().can("fee_runs", "create") ? await preview(port, { term: terms[0]!, dueOn: usualDue(port, club, terms[0]!) }).then((r) => r.bills.length, () => 0) : 0;
-  return { runs, terms, missing, hours: sheet.some((r) => r.for === "hours") };
+  // And whose bill would be another one by now.
+  const told = runs.some((r) => ["announced", "closed"].includes(String(r["state"])));
+  const changed = told && port.me().can("dues", "create") ? await changedSince(port, num(club["year_starts_month"]) ?? 1).catch(() => []) : [];
+  return { runs, terms, missing, changed, names: changed.length === 0 ? null : await readNames(port), hours: sheet.some((r) => r.for === "hours") };
 }
 export default function Runs({ port }: ScreenProps) {
   const { t } = useI18n();
@@ -39,7 +45,7 @@ export default function Runs({ port }: ScreenProps) {
   const [term, setTerm] = useState<string | null>(null);
   const title = t(port.me().can("fee_runs", "create") ? "nav.runs" : "nav.money");
   if (read.status !== "ready") return <NotYet title={title} read={read} />;
-  const { runs, terms, missing, hours } = read.value;
+  const { runs, terms, missing, hours, changed, names } = read.value;
   const me = port.me();
   const treasurer = me.can("fee_runs", "create");
   const open = runs.find((r) => ["writing", "checked"].includes(String(r["state"])));
@@ -65,6 +71,7 @@ export default function Runs({ port }: ScreenProps) {
         <Head name={String(shown["title"])} no={num(shown["payers"]) ?? 0} {...(open === undefined ? {} : { hollow: true })} icon={open === undefined ? "mail-check" : "eye"} note={open === undefined ? t("mo.runs.toldOn", { d: f.day(String(shown["announced_at"] ?? shown["created_at"])) }) : t(open["state"] === "checked" ? "runs.checked" : "mo.run.nothingMailed")}>{t("mo.runs.sum", { n: num(shown["payers"]) ?? 0, m: f.money(num(shown["wanted"]) ?? 0), d: f.day(day(shown["due_on"])!) })}</Head>
       )}
       {!treasurer && open === undefined ? <Note icon="info">{t("mo.runs.board")}</Note> : null}
+      {names === null ? null : <ChangedBills port={port} list={changed} names={names} />}
       {runs.length === 0 ? null : (
         <Sect title={t("mo.runs.all")}>
           <ul className="mo-rows far">

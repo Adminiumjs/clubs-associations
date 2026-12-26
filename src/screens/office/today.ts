@@ -27,6 +27,8 @@ export interface TodayRows {
   nobody: number;
   /** Trainers of children without a certificate that counts, and what they are called. */
   uncertain: Uncertain[];
+  /** Whether the club has any fee: asked for whoever makes the bills. */
+  fees: boolean;
   signIns: ReadonlyMap<string, string>;
 }
 /** Everything the day's list is made of; what somebody may not read is not asked for, and what is switched off is not there. */
@@ -68,7 +70,7 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
   const uncertain = watch ? ((await withoutCertificate(port, { groups: [...people.groups.values()], staff: groupStaff, next, list: [...people.inGroups.values()].flat() })) ?? []) : [];
   const signIns = (uncertain.length === 0 ? null : await namesOf(port)) ?? new Map<string, string>();
   const firstMonth = Number(on.slice(5, 7)) === (num(people.club["year_starts_month"]) ?? 1);
-  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost: byPost.filter((r) => r["posted_on"] == null), notSent, closures, runs, bills, files, returned, ready, arrears, forBoard, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0, uncertain, signIns };
+  return { all: people, applications, applicants, notices, proofs, ties, groupStaff, terms, offices, meetings, byPost: byPost.filter((r) => r["posted_on"] == null), notSent, closures, runs, bills, files, returned, ready, arrears, forBoard, fees: !money || !me.can("fee_rules", "read") || (await port.rows("fee_rules")).length > 0, nobody: office && firstMonth ? (await notNeeded(port, people)).length : 0, uncertain, signIns };
 }
 
 export interface Waits {
@@ -100,6 +102,20 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list, gap }: Pick
 
   // ── the club itself ──
   if (opens("setup") && (str(all.club["club_name"]) === null || all.kinds.size === 0)) out.push({ key: "setup", at: "0", since: t("office.today.first"), title: t("office.today.setup"), sub: t("office.today.setupSub"), act: { label: t("office.today.setupGo"), icon: "arrow-right", go: ["setup"] } });
+
+  // ── what the money needs before the first bill ──
+  if (me.roles.includes("treasurer")) {
+    const has = (...columns: string[]) => columns.every((c) => str(all.club[c]) !== null || typeof all.club[c] === "number");
+    const missing = (what: "club" | "bank" | "book" | "fees" | "tax", ...go: [StaffView, string?]) => out.push({ key: `money-${what}`, at: "0", since: t("office.today.first"), title: t(`office.today.no.${what}`), sub: t(`office.today.no.${what}Sub`), act: { label: t(what === "club" ? "office.today.look" : "office.today.fillIn"), icon: "arrow-right", go } });
+    // Without a name there is nothing yet to write the rest beside, and that is the board's to say.
+    if (!has("club_name")) { if (!opens("setup")) missing("club", "settings"); }
+    else {
+      if (!has("creditor_name", "creditor_id", "creditor_iban")) missing("bank", "settings", "bank");
+      if (opens("book") && !has("open_year_id", "dues_category_id", "main_account_id")) missing("book", "settings", "book");
+      if (!rows.fees) missing("fees", "fees");
+      if (opens("gifts") && all.club["country"] === "DE" && !has("tax_office", "tax_number", "tax_notice_on")) missing("tax", "settings", "gifts");
+    }
+  }
 
   // ── who comes, and who goes ──
   const wanting = groupBy(rows.applicants, "application_id");

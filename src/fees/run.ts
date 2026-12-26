@@ -145,6 +145,8 @@ export function workOutFor(input: FeeInput, again?: Again): FeeResult {
     if (item.member.joinedOn > scope.from && item.member.joinedOn <= scope.to) tell({ kind: "joined", level: "note", ...about, day: item.member.joinedOn }, item.member.id);
     if (item.member.leavesOn && item.member.leavesOn < scope.to) tell({ kind: "left", level: "note", ...about, day: item.member.leavesOn }, item.member.id);
   }
+  const billedTo = new Set((input.charges ?? []).flatMap((charge) => { const key = readChargeKey(charge.key); return key?.term === run.term ? [key.memberId] : []; }));
+  for (const one of input.died ?? []) if (one.day !== null && one.day >= scope.from && one.day <= scope.to && !billedTo.has(one.memberId)) tell({ kind: "died", level: "note", memberId: one.memberId, day: one.day }, one.memberId);
   for (const one of input.exceptions ?? []) {
     if (one.reason.trim() === "") tell({ kind: "exception_without_reason", level: "look", memberId: one.memberId }, one.id);
     else if (!one.code && (one.amount ?? null) !== null) tell({ kind: "exception_without_fee", level: "look", memberId: one.memberId, amount: one.amount! }, one.id);

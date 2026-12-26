@@ -209,7 +209,7 @@ describe("the evening", () => {
     await count(page, 5, 4, 2, 0, 1);
     expect(textOf(page)).toMatch(/Nobody has more than half: 6 of 11 are needed\. These stand again: Nils Roth, Karim Haddad/);
     await press(nextIn(page));
-    expect(results(world).map((r) => [r["yes"], r["no"], r["abstained"]])).toEqual([[5, 6, 1], [4, 7, 1], [2, 9, 1]]);
+    expect(results(world).map((r) => [r["yes"], r["no"], r["abstained"]]).sort((a, b) => Number(b[0]) - Number(a[0]))).toEqual([[5, 6, 1], [4, 7, 1], [2, 9, 1]]);
     await press(control(page, /Vote again$/));
     expect(page.querySelectorAll(".gm-cands li")).toHaveLength(4);
     await count(page, 7, 4, 0, 1);

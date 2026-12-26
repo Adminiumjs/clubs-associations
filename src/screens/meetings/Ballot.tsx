@@ -8,7 +8,7 @@ import { idOf, str, wordsIn, type Row } from "../../data/rows.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { Already, TooMany, writeResult, type Evening } from "../../staff/ports/meetings.ts";
+import { Already, TooMany, writeElection, writeResult, type Evening } from "../../staff/ports/meetings.ts";
 import { kept, keepHere } from "../money/parts.tsx";
 import type { Desk } from "./desk.ts";
 import { castOf, electionOf, faultOf, isPassed, neededOf, quorumOf, type Count } from "./logic/count.ts";
@@ -86,7 +86,7 @@ export function Ballot(props: Props) {
       // The count is held against the list as Adminium has it: what the door still holds goes first.
       if (!(await desk.settled())) throw new TypeError("offline");
       const same = { item, needs: election ? "simple" as const : needs, secret, round };
-      if (several) for (const p of per) await writeResult(port, rules, { ...same, question: asks(p.id), yes: p.votes!, no: sum.yes! + sum.no! - p.votes!, abstained: sum.abstained!, elected: p.id });
+      if (several) await writeElection(port, rules, per.map((p) => ({ ...same, question: asks(p.id), yes: p.votes!, no: sum.yes! + sum.no! - p.votes!, abstained: sum.abstained!, elected: p.id })));
       else await writeResult(port, rules, { ...same, question, ...(typed as Count), elected: election ? who[0]! : null, accepted: election && accepts ? true : null });
       keepHere(key, null);
       onDone();

@@ -387,6 +387,14 @@ export async function writeResult(port: StaffPort, rules: Rules, t: Typed): Prom
   }
   return put(port, t, [t.round ?? 1, ...(t.elected == null ? [] : [t.elected])].join("-"), valuesOf(rules, t, here));
 }
+/**
+ * One ballot with several candidates, a row for each. Always in the order of the persons, whatever order they were typed in: of two
+ * who write it down at once the second stops at the first row, and no count is put together from both.
+ */
+export async function writeElection(port: StaffPort, rules: Rules, rows: readonly Typed[]): Promise<void> {
+  const no = (t: Typed) => Number(t.elected ?? 0);
+  for (const t of [...rows].sort((a, b) => no(a) - no(b))) await writeResult(port, rules, t);
+}
 /** A wrong count stays where it is; the right one names it and says why. Two corrections of one count cannot both stand. */
 export async function correct(port: StaffPort, rules: Rules, old: Row, t: Typed, why: string): Promise<Row> {
   const here = num(old["votes_here"]) ?? (await votesNow(port, String(t.item["meeting_id"])));

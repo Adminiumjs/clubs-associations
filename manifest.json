@@ -225,7 +225,7 @@
     "suggests": [
       {
         "key": "payments-stripe",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Bills paid online by card",
@@ -240,7 +240,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Bills paid online through PayPal",
@@ -255,7 +255,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.56",
+        "range": "^1.0.58",
         "checked": false,
         "reason": {
           "en-US": "Public holidays without training",

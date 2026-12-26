@@ -2,7 +2,7 @@
  * The staff side's frame, and `Page`: each screen's title, a line under it, what is done from it, and its main act at the
  * bottom. On a phone the bar on top is the page's own, and the menu is behind the face.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import "./staff.css";
 
@@ -92,22 +92,41 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
   );
 }
 
+/** How many of the pages stand in the bar: where the window is too narrow for all, the last of them go behind "More", never the name. */
+function useFitting(count: number, locale: string): { ref: RefObject<HTMLElement | null>; fits: number } {
+  const ref = useRef<HTMLElement>(null);
+  const [fits, setFits] = useState(count);
+  useEffect(() => {
+    const anew = () => setFits(count);
+    anew();
+    window.addEventListener("resize", anew);
+    return () => window.removeEventListener("resize", anew);
+  }, [count, locale]);
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (bar !== null && bar.scrollWidth > bar.clientWidth + 1 && fits > 2) setFits(fits - 1);
+  });
+  return { ref, fits };
+}
+
 export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
   const { t, locale, dir } = useI18n();
   const { port, view, embedded, theme, menuOpen, club } = useStaff((s) => s);
   const menu = menuOf(me.roles, port ?? NO_PARTS);
   const at = underOf(me.roles, port ?? NO_PARTS, view);
+  const { ref, fits } = useFitting(menu.bar.length, locale);
+  const [bar, more] = [menu.bar.slice(0, fits), [...menu.bar.slice(fits), ...menu.more]];
   return (
     <div className="jy of staff" data-side="staff" data-role={me.roles[0]} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale} style={clubStyle(club["color"])}>
       {embedded ? null : (
-        <header className="top">
+        <header className="top" ref={ref}>
           <Brand />
           {menu.bar.length > 0 ? (
             <nav aria-label={t("common.menu")}>
-              {menu.bar.map((i) => (
+              {bar.map((i) => (
                 <Entry key={i.view} item={i} here={i.view === at} />
               ))}
-              {menu.more.length > 0 ? <More label={t("nav.more")} items={menu.more} at={at} /> : null}
+              {more.length > 0 ? <More label={t("nav.more")} items={more} at={at} /> : null}
             </nav>
           ) : null}
           <span className="grow" />

@@ -17,6 +17,8 @@ for (const [engine, there] of ENGINES)
       const { jobId } = ok(await co.root.post<{ jobId: string }>(`/api/v1/apps/${KEY}/sample-data`, {}));
       const job = await until(async () => { const r = await co.root.get<{ data: { status: string; lastError?: string } }>(`/api/v1/jobs/${jobId}`).catch(() => null); return r !== null && ["succeeded", "failed"].includes(ok(r).data.status) ? ok(r).data : undefined; }, "the sample to be added", 600_000, 1_000);
       expect(job.lastError ?? null).toBeNull();
+      // A code of the second factor counts once.
+      await co.later(co.now() + 31_000);
       await co.again("board");
       await co.again("treasurer");
     };

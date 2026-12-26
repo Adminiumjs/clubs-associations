@@ -12,12 +12,15 @@ import { readyFor } from "../screens/money/logic/file.ts";
 import { paidIn } from "../staff/ports/book.ts";
 import { rulesOf } from "../staff/ports/meetings.ts";
 import { announce, cents, correct, noteRefund, preview, readyForLook, refundPaid, saveRun } from "../staff/ports/money.ts";
+import { refOf } from "../data/public/doors.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { clubOn, missingAddOns, until, why } from "../testing/club.ts";
-import { ENGINES, ok } from "../testing/contract-harness.ts";
+import { ENGINES, ok, worksHere } from "../testing/contract-harness.ts";
 
-const WITH = [HOLIDAYS, "payments-stripe", "payments-paypal"];
-const absent = missingAddOns(...WITH);
+const absent = missingAddOns(HOLIDAYS, "payments-stripe", "payments-paypal");
+/** The public holidays join in with the first release of theirs that names this app. */
+const holidays = absent === null && worksHere(HOLIDAYS);
+const WITH = [...(holidays ? [HOLIDAYS] : []), "payments-stripe", "payments-paypal"];
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || absent !== null || !there)(engine, () => {
@@ -55,13 +58,16 @@ for (const [engine, there] of ENGINES)
       await on("");
       await announced("First half of 2027", "2027-H1", "2027-02-15");
       bill = await co.find("bills", (b) => String(b["payer_id"]) === String(ada.person["id"]));
-      const till = await co.checkout("bill", "bills", String(bill["id"]), String(bill["link_token"]));
+      const till = await co.checkout("bill", refOf("bill"), String(bill["id"]), String(bill["link_token"]));
       ok(await till.finish("succeeds"));
       await until(async () => (cents((await murat.row("bills", String(bill["id"])))!["paid"]) === 60_00 ? true : null), "the bill paid online", 60_000, 500);
-      const schema = ok(await co.root.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${co.connection()}/schema`));
-      const table = schema.model.tables.find((t) => t.name.endsWith("holidays"))!;
-      const [holiday] = ok(await co.root.get<{ data: Row[] }>(`/api/v1/data/${co.connection()}/${encodeURIComponent(table.id)}?limit=1`)).data;
-      await co.make("closures", { from_on: DAY, to_on: DAY, reason: "Whit Monday", holiday_id: holiday!["id"] });
+      let holiday: unknown = null;
+      if (holidays) {
+        const schema = ok(await co.root.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${co.connection()}/schema`));
+        const table = schema.model.tables.find((t) => t.name.endsWith("holidays"))!;
+        holiday = ok(await co.root.get<{ data: Row[] }>(`/api/v1/data/${co.connection()}/${encodeURIComponent(table.id)}?limit=1`)).data[0]!["id"];
+      }
+      await co.make("closures", { from_on: DAY, to_on: DAY, reason: "Whit Monday", holiday_id: holiday });
       await on("2027-01-20");
     }, 600_000);
 

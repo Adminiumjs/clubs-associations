@@ -69,6 +69,9 @@ export function missingAddOns(...keys: string[]): string | null {
   const absent = keys.filter((key) => addOnDir(key) === null);
   return absent.length === 0 ? null : `ADD_ONS_REPO has no built ${absent.join(", ")}`;
 }
+/** Whether an add-on says it works with this app: one release of it may not yet. */
+export const worksHere = (key: string): boolean =>
+  ((JSON.parse(readFileSync(join(addOnDir(key)!, "manifest.json"), "utf8")) as { addOn?: { attaches?: { app: string }[] } }).addOn?.attaches ?? []).some((x) => x.app === "*" || x.app === "clubs");
 /** An add-on at the version this app asks for: a checkout carries the release's code before its number. */
 export function addOnBundle(key: string): Bundle {
   const dir = addOnDir(key)!;

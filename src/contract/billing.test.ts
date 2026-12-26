@@ -163,6 +163,6 @@ for (const [engine, there] of ENGINES)
       await co.set("members", struck.member["id"], { state: "struck", leaves_on: "2027-01-10", left_reason: "Three reminders" });
       const now = await preview(murat, { term: H1.term, dueOn: "2027-03-15" });
       const of = (p: Row) => now.bills.find((b) => b.payerId === String(p["id"]))?.total ?? null;
-      expect({ struck: of(struck.person), left: of(left.person), said: now.findings.some((f) => f.memberId === String(struck.member["id"])) }).toEqual({ struck: 60_00, left: 60_00, said: false });
+      expect({ struck: of(struck.person), left: of(left.person), said: now.findings.filter((f) => f.memberId === String(struck.member["id"])).map((f) => f.kind) }).toEqual({ struck: 60_00, left: 60_00, said: ["left"] });
     });
   });

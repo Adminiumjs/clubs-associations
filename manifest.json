@@ -40409,7 +40409,7 @@
                   },
                   {
                     "label": "Reference",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -40513,7 +40513,7 @@
                   },
                   {
                     "label": "Verwendungszweck",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -40617,7 +40617,7 @@
                   },
                   {
                     "label": "Référence",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -40721,7 +40721,7 @@
                   },
                   {
                     "label": "Reference",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -40825,7 +40825,7 @@
                   },
                   {
                     "label": "Označení platby",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -40929,7 +40929,7 @@
                   },
                   {
                     "label": "المرجع",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -41033,7 +41033,7 @@
                   },
                   {
                     "label": "附言",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }
@@ -41137,7 +41137,7 @@
                   },
                   {
                     "label": "備註",
-                    "amount": "{{bill.number_seq}}"
+                    "amount": "B-{{bill.number_seq}}"
                   }
                 ]
               }

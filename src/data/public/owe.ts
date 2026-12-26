@@ -1,7 +1,7 @@
 /** What is owed: a bill as it stands today, where the money comes from or goes to, and paying it online. */
 import { bankDayFrom, dueAfterNotice, NOTICE_DAYS } from "../../sepa/days.ts";
 import { checkIban, type IbanFault } from "../../sepa/iban.ts";
-import { groupBy, idOf, num, str, yes, type Row } from "../rows.ts";
+import { groupBy, idOf, num, yes, type Row } from "../rows.ts";
 import { dayOf, today } from "./people.ts";
 import type { Door, PublicPort } from "./port.ts";
 
@@ -76,7 +76,7 @@ export function first(bills: readonly BillOf[]): BillOf | null {
   return open[0] ?? bills.find((b) => b.standing === "credit") ?? bills.find((b) => b.standing === "paid") ?? null;
 }
 /** What a transfer says, so that the club's list finds the bill. */
-export const referenceOf = (bill: Row): string => `B-${str(bill["number_seq"]) ?? ""}`;
+export { referenceOf } from "../../lib/reference.ts";
 export const yearOfBill = (b: Pick<BillOf, "due">): string => b.due.slice(0, 4);
 
 // ── another account ──

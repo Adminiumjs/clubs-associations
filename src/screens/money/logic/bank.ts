@@ -6,6 +6,7 @@
  */
 import { compare, match, readBankList, reasonOf, type AccountList, type Booking, type BankList, type CsvWish, type OpenBill, type Part, type Proposal, type Reason, type SentFile } from "../../../bank-list/index.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
+import { referenceOf } from "../../../lib/reference.ts";
 import { addDays, dueAfterNotice } from "../../../sepa/index.ts";
 import { booked, cameBack, cents, day, keyOf, moveDue, noteRefund } from "../../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../../staff/port.ts";
@@ -65,9 +66,10 @@ export async function known(port: StaffPort): Promise<Known> {
     people: persons,
     lines,
     bills: near.map((b) => ({
-      id: id(b["id"]), number: id(b["number_seq"]), openCents: Math.max(0, cents(b["balance"])), payerId: id(b["payer_id"]), payerName: str(persons.get(id(b["payer_id"]))?.["name"]) ?? "",
+      id: id(b["id"]), number: referenceOf(b), openCents: Math.max(0, cents(b["balance"])), payerId: id(b["payer_id"]), payerName: str(persons.get(id(b["payer_id"]))?.["name"]) ?? "",
       ibans: (mandatesOf.get(id(b["payer_id"])) ?? []).flatMap((m) => str(m["iban"]) ?? []),
       memberNumbers: [...new Set((duesOf.get(id(b["id"])) ?? []).flatMap((d) => str(member.get(id(d["member_id"]))?.["number_seq"]) ?? []))],
+      memberNames: [...new Set((duesOf.get(id(b["id"])) ?? []).flatMap((d) => str(persons.get(id(member.get(id(d["member_id"]))?.["person_id"]))?.["name"]) ?? []))],
       dueOn: day(b["due_on"])!, inFile: yes(b["in_file"]) || (num(b["in_file"]) ?? 0) > 0,
     })),
     files: files.map((f) => ({

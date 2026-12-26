@@ -527,7 +527,7 @@
   "mo.letter.transfer": "Bitte überweisen Sie {m} so, dass das Geld am {d} da ist.",
   "mo.letter.to": "An: {who}",
   "mo.letter.askIban": "Bitte fragen Sie uns nach der Kontonummer.",
-  "mo.letter.ref": "Verwendungszweck: Rechnung {n}",
+  "mo.letter.ref": "Verwendungszweck: {n}",
   "mo.letter.wrong": "Stimmt etwas nicht? Bitte sagen Sie uns vor diesem Tag Bescheid, dann bringen wir es gemeinsam in Ordnung.",
   "mo.letter.bye": "Freundliche Grüße, {club}",
   "mo.know.more": {
@@ -820,6 +820,14 @@
   "mo.bank.lookTitle": {
     "one": "Eine zum Ansehen",
     "other": "{n} zum Ansehen"
+  },
+  "mo.bank.likely": {
+    "one": "{n} davon passt nach Name und Betrag, nur die Rechnungsnummer fehlt.",
+    "other": "{n} davon passen nach Name und Betrag, nur die Rechnungsnummer fehlt."
+  },
+  "mo.bank.takeLikely": {
+    "one": "Wie vorgeschlagen übernehmen",
+    "other": "Alle {n} wie vorgeschlagen übernehmen"
   },
   "mo.bank.otherTitle": {
     "one": "Eine ist kein Beitrag",

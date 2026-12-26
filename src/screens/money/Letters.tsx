@@ -6,6 +6,7 @@ import { Btn } from "../../components/ui.tsx";
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { referenceOf } from "../../lib/reference.ts";
 import { inFours } from "../../sepa/index.ts";
 import { cents, day } from "../../staff/ports/money.ts";
 import { useStaff } from "../../staff/state.ts";
@@ -36,7 +37,7 @@ export function PayTo({ bill }: { bill: Row }) {
     <p>
       {t("mo.letter.to", { who: str(club["creditor_name"]) ?? str(club["club_name"]) ?? "" })}<br />
       {iban === null ? t("mo.letter.askIban") : <span className="m">{inFours(iban)}</span>}<br />
-      {t("mo.letter.ref", { n: String(bill["number_seq"]) })}
+      {t("mo.letter.ref", { n: referenceOf(bill) })}
     </p>
   );
 }

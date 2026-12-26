@@ -50,7 +50,7 @@ const LINES: Block = { block: "email.rows", id: "lines", data: { from: { link: "
 const total = ({ label }: Words): Block => facts("total", [[label("total"), "{{bill.total.money}}"]]);
 /** Where a transfer goes. Only what the club has filled in is printed. */
 const account = ({ label, own }: Words): Block[] => [
-  facts("account", [[label("holder"), own("{{practice.creditor_name|}}")], [label("iban"), own("{{practice.creditor_iban|}}")], [label("bank"), own("{{practice.bank_name|}}")], [label("reference"), "{{bill.number_seq}}"]]),
+  facts("account", [[label("holder"), own("{{practice.creditor_name|}}")], [label("iban"), own("{{practice.creditor_iban|}}")], [label("bank"), own("{{practice.bank_name|}}")], [label("reference"), "B-{{bill.number_seq}}"]]),
 ];
 const OF_MEETING: Marks = { "{MEETING}": "{{meeting.title}}", "{WHEN}": day("meeting.starts_at"), "{PLACE}": "{{meeting.place|-}}" };
 const MEETING_FACTS: Fact[] = [["meeting", "{MEETING}"], ["when", "{WHEN}"], ["where", "{PLACE}"]];

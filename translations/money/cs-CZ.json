@@ -591,7 +591,7 @@
   "mo.letter.transfer": "Pošlete prosím {m} tak, aby byly na účtu {d}.",
   "mo.letter.to": "Komu: {who}",
   "mo.letter.askIban": "Na číslo účtu se nás prosím zeptejte.",
-  "mo.letter.ref": "Označení platby: výzva {n}",
+  "mo.letter.ref": "Označení platby: {n}",
   "mo.letter.wrong": "Něco nesedí? Dejte nám prosím vědět před tímto dnem a společně to vyřešíme.",
   "mo.letter.bye": "Se srdečným pozdravem {club}",
   "mo.know.more": {
@@ -921,6 +921,16 @@
     "one": "Jeden ke kontrole",
     "few": "{n} ke kontrole",
     "other": "{n} ke kontrole"
+  },
+  "mo.bank.likely": {
+    "one": "{n} z nich odpovídá jménem i částkou, jen chybí číslo výzvy.",
+    "few": "{n} z nich odpovídají jménem i částkou, jen chybí číslo výzvy.",
+    "other": "{n} z nich odpovídá jménem i částkou, jen chybí číslo výzvy."
+  },
+  "mo.bank.takeLikely": {
+    "one": "Přijmout návrh",
+    "few": "Přijmout všechny {n} návrhy",
+    "other": "Přijmout všech {n} návrhů"
   },
   "mo.bank.otherTitle": {
     "one": "Jeden není příspěvek",

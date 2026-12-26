@@ -527,7 +527,7 @@
   "mo.letter.transfer": "Please transfer {m} so that it is there on {d}.",
   "mo.letter.to": "To: {who}",
   "mo.letter.askIban": "Please ask us for the account number.",
-  "mo.letter.ref": "Reference: bill {n}",
+  "mo.letter.ref": "Reference: {n}",
   "mo.letter.wrong": "Is something not right? Please tell us before that day, and we will put it in order together.",
   "mo.letter.bye": "Kind regards, {club}",
   "mo.know.more": {
@@ -820,6 +820,14 @@
   "mo.bank.lookTitle": {
     "one": "One to look at",
     "other": "{n} to look at"
+  },
+  "mo.bank.likely": {
+    "one": "{n} of these fits by name and sum, but the number of the bill is missing.",
+    "other": "{n} of these fit by name and sum, but the number of the bill is missing."
+  },
+  "mo.bank.takeLikely": {
+    "one": "Take it as proposed",
+    "other": "Take all {n} as proposed"
   },
   "mo.bank.otherTitle": {
     "one": "One is no fee",

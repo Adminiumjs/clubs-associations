@@ -20,7 +20,7 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { Columns } from "./Columns.tsx";
 import { fileNow } from "./FileList.tsx";
 import { LineAsk } from "./LineAsk.tsx";
-import { answerOf, placeOf, type Place } from "./logic/answers.ts";
+import { answerOf, likely, placeOf, type Place } from "./logic/answers.ts";
 import { addAccount, againOn, bankAccounts, keep, known, readFor, readUntil, takeBackLine, waiting, type Answer, type Found, type Read } from "./logic/bank.ts";
 import { waitsFor } from "./logic/file.ts";
 import { Going, Head, joined, MoneyPage, Note, NotYet, Sect, useRows, useStay } from "./parts.tsx";
@@ -102,6 +102,11 @@ export default function Bank({ port }: ScreenProps) {
   const undo = (line: Row) => void saving.run(async () => { setTold(null); setUndone(await takeBackLine(port, String(line["id"]))); changed(); });
   const bookOpen = idOf(club["open_year_id"]) !== null;
   const ask = (one: Found) => <LineAsk key={one.booking.mark} one={one} know={know} club={club} again={againOn(port, club)} said={said.get(one.booking.mark)} say={(a) => answer(one.booking.mark, a)} onNew={() => setNews(new Set([...news, one.booking.mark]))} bookOpen={bookOpen} />;
+  /** Asked line by line, or taken in one press where name and sum fit: each stays on the page with its answer, to be changed. */
+  const proposed = (lines: readonly Found[]): ReactNode => {
+    const some = lines.flatMap((x) => { const a = said.has(x.booking.mark) ? null : likely(x); return a === null ? [] : [[x.booking.mark, a] as const]; });
+    return some.length < 2 ? null : <Say tone="info" icon="circle-check" title={t("mo.bank.likely", { n: some.length })} act={<Btn onClick={() => setSaid(new Map([...said, ...some]))}>{t("mo.bank.takeLikely", { n: some.length })}</Btn>} />;
+  };
   const progress = part === null ? null : <Going done={part.done} of={part.of} />;
 
   const names = joined([...mails].slice(0, 3).map((id) => <bdi key={id}>{str(know.people.get(id)?.["first_name"]) ?? str(know.people.get(id)?.["name"])}</bdi>), comma);
@@ -123,7 +128,7 @@ export default function Bank({ port }: ScreenProps) {
         {got.account.pending + got.account.foreign > 0 ? <Note icon="info">{[got.account.pending > 0 ? t("mo.bank.pending", { n: got.account.pending }) : "", got.account.foreign > 0 ? t("mo.bank.foreign", { n: got.account.foreign }) : ""].filter((x) => x !== "").join(gap)}</Note> : null}
         <div ref={asks} className="mo-main">
           {back.length === 0 ? null : <Sect title={t("mo.bank.backTitle", { n: back.length })}><ul className="mo-lines">{back.map(ask)}</ul></Sect>}
-          {look.length === 0 ? null : <Sect title={t("mo.bank.lookTitle", { n: look.length })}><ul className="mo-lines">{look.map(ask)}</ul></Sect>}
+          {look.length === 0 ? null : <Sect title={t("mo.bank.lookTitle", { n: look.length })}>{proposed(look)}<ul className="mo-lines">{look.map(ask)}</ul></Sect>}
         </div>
         {other.length === 0 ? null : (
           <Sect title={t("mo.bank.otherTitle", { n: other.length })}>
@@ -168,7 +173,7 @@ export default function Bank({ port }: ScreenProps) {
       <Note icon="lock">{t("mo.bank.moves")}</Note>
       {unanswered === 0 ? null : <Say tone="info" icon="undo-2" title={t("mo.bank.backOpen", { n: unanswered })} act={<Go className="btn" href={hrefOf("returned", "all")} onGo={() => goStaff("returned", "all")}>{t("mo.back.decide")}</Go>} />}
       {file === null ? null : <Say tone="info" icon="landmark" title={t(`mo.files.${file.what}Say`, { n: file.count, d: f.day(file.due) })} act={<Go className="btn" href={hrefOf("bankfile", file.rest)} onGo={() => goStaff("bankfile", file.rest)}>{t(`mo.files.${file.what}`)}</Go>} />}
-      {old.length === 0 ? null : <Sect title={t("mo.bank.waitTitle", { n: old.length })}><ul className="mo-lines">{old.map(ask)}</ul></Sect>}
+      {old.length === 0 ? null : <Sect title={t("mo.bank.waitTitle", { n: old.length })}>{proposed(old)}<ul className="mo-lines">{old.map(ask)}</ul></Sect>}
       {taken.length === 0 ? null : (
         <Sect title={t("mo.bank.before")}>
           <ul className="mo-rows">{taken.slice(0, all ? 60 : 8).map((r) => <li key={String(r["id"])}><span className="when">{f.day(day(r["day"])!)}</span><span className="grow"><b><bdi>{str(r["name"])}</bdi></b><br /><span className="mut">{listed([...new Set((payments.get(String(r["id"])) ?? []).map((p) => str(know.people.get(String(know.rows.get(String(p["bill_id"]))?.["payer_id"]))?.["name"]) ?? t("mo.bank.oldBill")))])}</span></span><Sum of={num(r["amount"]) ?? 0} /><Btn kind="quiet" busy={saving.busy} onClick={() => undo(r)}>{t("mo.bank.takeBack")}</Btn></li>)}</ul>

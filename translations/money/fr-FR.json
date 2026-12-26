@@ -527,7 +527,7 @@
   "mo.letter.transfer": "Faites un virement de {m}, pour qu’il arrive au plus tard le {d}.",
   "mo.letter.to": "À : {who}",
   "mo.letter.askIban": "Demandez-nous le numéro de compte.",
-  "mo.letter.ref": "Référence : facture {n}",
+  "mo.letter.ref": "Référence : {n}",
   "mo.letter.wrong": "Quelque chose n’est pas juste ? Dites-le-nous avant ce jour, et nous réglerons cela ensemble.",
   "mo.letter.bye": "Bien cordialement, {club}",
   "mo.know.more": {
@@ -820,6 +820,14 @@
   "mo.bank.lookTitle": {
     "one": "{n} à regarder",
     "other": "{n} à regarder"
+  },
+  "mo.bank.likely": {
+    "one": "{n} de ces lignes correspond par le nom et la somme, mais le numéro de la facture manque.",
+    "other": "{n} de ces lignes correspondent par le nom et la somme, mais le numéro de la facture manque."
+  },
+  "mo.bank.takeLikely": {
+    "one": "Accepter la proposition",
+    "other": "Accepter les {n} propositions"
   },
   "mo.bank.otherTitle": {
     "one": "{n} sans lien avec une cotisation",

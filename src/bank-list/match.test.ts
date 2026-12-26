@@ -19,23 +19,34 @@ const file = (lines: SentLine[], more: Partial<SentFile> = {}): SentFile => ({ i
 const one = (what: Partial<Booking>, bills: OpenBill[], files: SentFile[] = []): Proposal => match([booking(what)], bills, files)[0]!;
 
 describe("transfers", () => {
-  const bills = [bill(1042), bill(1043, { openCents: 3_000 }), bill(12, { openCents: 5_000 })];
+  const bills = [bill(1042), bill(1043, { openCents: 3_000, payerId: "p1042", payerName: "Person Nummer1042" }), bill(12, { openCents: 5_000 })];
+  const name = "Person Nummer1042";
 
   it("finds the number of a bill however it is written", () => {
-    for (const text of ["B-1042", "b 1042", "Rechnung B1042.", "Beitrag/B-01042/2027", "B – 1042", "RE B.1042 Person"])
-      expect(one({ text }, bills), text).toMatchObject({ kind: "bills", sure: true, parts: [{ billId: "b1042", cents: 12_000 }], leftCents: 0 });
-    for (const text of ["B-10421", "AB-1042", "1042", "B-104"]) expect(one({ text }, bills), text).toEqual({ kind: "none" });
+    for (const text of ["B-1042", "b 1042", "Rechnung B1042.", "Rechnung 1042", "RECHNUNG NR. 1042", "Facture n 1042 B-1042", "vyzva 1042", "账单1042", "会费B-1042", "الفاتورة 1042", "Beitrag/B-01042/2027", "B – 1042", "RE B.1042 Person"])
+      expect(one({ text, name }, bills), text).toMatchObject({ kind: "bills", sure: true, parts: [{ billId: "b1042", cents: 12_000 }], leftCents: 0 });
+    for (const text of ["B-10421", "AB-1042", "1042", "B-104", "Beitrag 12/2027", "Abrechnung 1042", "12. Mai"]) expect(one({ text }, bills), text).toEqual({ kind: "none" });
   });
   it("puts a number together that the bank broke in two, but asks", () => {
-    expect(one({ text: "Beitrag B-10 42" }, bills)).toMatchObject({ kind: "bills", sure: false, parts: [{ billId: "b1042", cents: 12_000 }] });
+    expect(one({ text: "Beitrag B-10 42", name }, bills)).toMatchObject({ kind: "bills", sure: false, parts: [{ billId: "b1042", cents: 12_000 }] });
   });
   it("splits one transfer for several bills", () => {
     for (const text of ["B-1042 und B-1043", "B-1042, 1043", "B-1042/1043"])
-      expect(one({ text, cents: 15_000 }, bills), text).toMatchObject({ kind: "bills", sure: true, parts: [{ billId: "b1042", cents: 12_000 }, { billId: "b1043", cents: 3_000 }], leftCents: 0 });
+      expect(one({ text, name, cents: 15_000 }, bills), text).toMatchObject({ kind: "bills", sure: true, parts: [{ billId: "b1042", cents: 12_000 }, { billId: "b1043", cents: 3_000 }], leftCents: 0 });
   });
   it("never gives money to a stranger's bill because of a bare number", () => {
     const some = [bill(1042), bill(2027, { dueOn: "2026-01-01" })];
-    expect(one({ text: "B-1042, 2027", cents: 8_000, iban: madeUpIban(1042) }, some)).toMatchObject({ sure: true, parts: [{ billId: "b1042", cents: 8_000 }] });
+    expect(one({ text: "B-1042, 2027", cents: 8_000, iban: madeUpIban(1042) }, some)).toMatchObject({ sure: false, parts: [{ billId: "b1042", cents: 8_000 }] });
+  });
+  it("asks when the number is somebody else's, with the payer's own bill first", () => {
+    const two = [bill(1024), bill(1042)];
+    expect(one({ text: "Beitrag B-1024", name, iban: madeUpIban(1042) }, two)).toEqual({ kind: "choose", sure: false, why: ["bill-number"], billIds: ["b1042", "b1024"], leftCents: 12_000 });
+    expect(one({ text: "B-1042", name: "Oma Krug" }, two)).toMatchObject({ kind: "bills", sure: false, why: ["bill-number", "amount"] });
+  });
+  it("knows a bill by the member it is for, when somebody else pays it", () => {
+    const some = [bill(1042, { memberNames: ["Mia Berg"] })];
+    for (const text of ["B-1042 Mia Berg", "B-1042 Mitglied 6042"]) expect(one({ text, name: "Oma Krug" }, some), text).toMatchObject({ kind: "bills", sure: true });
+    expect(one({ text: "B-1042", name: "Berg, Mia" }, some)).toMatchObject({ sure: true });
   });
   it("doesn't trust a number by chance", () => {
     expect(one({ text: "Haus B 12", cents: 2_000 }, bills)).toMatchObject({ kind: "bills", sure: false });
@@ -44,13 +55,13 @@ describe("transfers", () => {
     expect(one({ text: "B-1042", cents: 14_400, iban: madeUpIban(1042) }, bills)).toMatchObject({ sure: false, parts: [{ billId: "b1042", cents: 12_000 }], leftCents: 2_400 });
   });
   it("sees a second payment for the same bill", () => {
-    const [first, second] = match([booking({ text: "B-1042" }), booking({ text: "B-1042" })], bills, []);
+    const [first, second] = match([booking({ text: "B-1042", name }), booking({ text: "B-1042", name })], bills, []);
     expect(first).toMatchObject({ kind: "bills", sure: true });
     expect(second).toEqual({ kind: "paid-already", sure: false, why: ["bill-number"], billIds: ["b1042"], leftCents: 12_000 });
   });
-  it("goes by the member's number, the account and, asking, by the name", () => {
-    expect(one({ text: "Beitrag Mitglied Nr. 6042" }, bills)).toMatchObject({ sure: true, why: ["member-number", "amount"], parts: [{ billId: "b1042" }] });
-    expect(one({ iban: madeUpIban(1042) }, bills)).toMatchObject({ sure: true, why: ["account", "amount"], parts: [{ billId: "b1042" }] });
+  it("proposes by the member's number, the account and the name, and asks", () => {
+    expect(one({ text: "Beitrag Mitglied Nr. 6042" }, bills)).toMatchObject({ sure: false, why: ["member-number", "amount"], parts: [{ billId: "b1042" }] });
+    expect(one({ iban: madeUpIban(1042) }, bills)).toMatchObject({ sure: false, why: ["account", "amount"], parts: [{ billId: "b1042" }] });
     const named = [bill(1, { payerName: "Jörg Müller", ibans: [] })];
     for (const name of ["MUELLER, JOERG", "Joerg Mueller und Anna Mueller", "Herr Jörg Müller"]) expect(one({ name }, named), name).toMatchObject({ kind: "bills", sure: false, why: ["name", "amount"] });
   });
@@ -69,12 +80,12 @@ describe("transfers", () => {
   it("finds the only bills of a payer that make the amount, else lets a person choose", () => {
     const mine = { payerId: "p", ibans: [madeUpIban(1)] };
     const some = [bill(1, { ...mine, openCents: 1_000 }), bill(2, { ...mine, openCents: 2_000 }), bill(3, { ...mine, openCents: 4_000 })];
-    expect(one({ iban: madeUpIban(1), cents: 5_000 }, some)).toMatchObject({ kind: "bills", sure: true, parts: [{ billId: "b1", cents: 1_000 }, { billId: "b3", cents: 4_000 }] });
+    expect(one({ iban: madeUpIban(1), cents: 5_000 }, some)).toMatchObject({ kind: "bills", sure: false, parts: [{ billId: "b1", cents: 1_000 }, { billId: "b3", cents: 4_000 }] });
     expect(one({ iban: madeUpIban(1), cents: 4_500 }, some)).toMatchObject({ kind: "choose", billIds: ["b1", "b2", "b3"] });
     expect(one({ iban: madeUpIban(1), cents: 1_000 }, [...some, bill(4, { ...mine, openCents: 1_000 })])).toMatchObject({ kind: "choose", billIds: ["b1", "b4"] });
   });
   it("warns when the bill is being debited as well", () => {
-    expect(one({ text: "B-1042" }, [bill(1042, { inFile: true })])).toMatchObject({ kind: "bills", sure: false, alsoInFile: true });
+    expect(one({ text: "B-1042", name }, [bill(1042, { inFile: true })])).toMatchObject({ kind: "bills", sure: false, alsoInFile: true });
   });
   it("never shares out more than came in or than is open", () => {
     const some = Array.from({ length: 60 }, (_, i) => bill(i + 1, { openCents: 100 * (1 + (i % 7)), payerId: `p${i % 9}`, ibans: [madeUpIban(i % 9)] }));

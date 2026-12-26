@@ -527,7 +527,7 @@
   "mo.letter.transfer": "Overfør {m}, så pengene er der {d}.",
   "mo.letter.to": "Til: {who}",
   "mo.letter.askIban": "Spørg os om kontonummeret.",
-  "mo.letter.ref": "Reference: regning {n}",
+  "mo.letter.ref": "Reference: {n}",
   "mo.letter.wrong": "Er der noget, der ikke passer? Sig det til os før den dag, så får vi det på plads sammen.",
   "mo.letter.bye": "Venlig hilsen {club}",
   "mo.know.more": {
@@ -820,6 +820,14 @@
   "mo.bank.lookTitle": {
     "one": "Én at se på",
     "other": "{n} at se på"
+  },
+  "mo.bank.likely": {
+    "one": "{n} af dem passer på navn og beløb, men regningens nummer mangler.",
+    "other": "{n} af dem passer på navn og beløb, men regningens nummer mangler."
+  },
+  "mo.bank.takeLikely": {
+    "one": "Brug forslaget",
+    "other": "Brug alle {n} forslag"
   },
   "mo.bank.otherTitle": {
     "one": "Én er ikke kontingent",

@@ -20,6 +20,8 @@ export interface OpenBill {
   ibans: readonly string[];
   /** membership numbers on this bill */
   memberNumbers: readonly string[];
+  /** whom the bill is for: a grandfather may pay for them */
+  memberNames?: readonly string[];
   dueOn: string;
   /** it stands in a file the bank has or will get */
   inFile: boolean;
@@ -111,26 +113,37 @@ function sameName(a: readonly string[], b: readonly string[]): boolean {
   return few.length > 1 && few.every((word) => many.includes(word));
 }
 
+/** What the app calls a bill in the languages it writes, before its number. A bank drops accents: "Vyzva". */
+export const BILL_WORDS = ["Bill", "Rechnung", "Facture", "Regning", "Výzva", "الفاتورة", "账单", "帳單"] as const;
+const bare = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const WORDS = [...new Set(BILL_WORDS.flatMap((word) => [word.toLowerCase(), bare(word), word.toLowerCase().normalize("NFD")]))];
+
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
 
-/** Finds bill numbers in what people type: "B-1042", "b 1042", "B1042", "Rechnung B-1042, 1043", "B–01042". */
+/**
+ * Finds bill numbers in what people type: "B-1042", "b 1042", "B1042", "Rechnung 1042", "Rechnung B-1042, 1043", "B–01042".
+ * A figure without the letters or the word in front is never one: "Beitrag 1. Halbjahr 2027" names no bill.
+ */
 class Numbers {
   private readonly byNumber = new Map<string, OpenBill>();
   private readonly spaced: RegExp | null;
   private readonly joined: RegExp | null;
+  /** The letters a bill's number has in front, for a number that has the word there instead. */
+  private readonly starts: readonly string[];
 
   constructor(bills: readonly OpenBill[]) {
     const starts = new Set<string>();
     for (const bill of bills) {
       const parts = /^([A-Za-z]{0,10})[^A-Za-z0-9]*0*(\d{1,12})$/.exec(bill.number);
-      if (!parts) continue;
+      if (!parts || parts[1] === "") continue;
       const start = parts[1]!.toLowerCase();
       starts.add(start);
       this.byNumber.set(`${start}${parts[2]!}`, bill);
     }
-    const start = [...starts].sort((a, b) => b.length - a.length).map(escaped).join("|");
-    this.spaced = starts.size > 0 ? new RegExp(`(?<![A-Za-z0-9])(${start})[\\s.:#/\\u2010-\\u2015-]{0,3}0*(\\d{1,12})(?![0-9])`, "gi") : null;
-    this.joined = starts.size > 0 && !starts.has("") ? new RegExp(`(${start})[-\\u2010-\\u2015]0*(\\d{1,12})(?![0-9])`, "gi") : null;
+    this.starts = [...starts];
+    const start = [...starts, ...(starts.size > 0 ? WORDS : [])].sort((a, b) => b.length - a.length).map(escaped).join("|");
+    this.spaced = starts.size > 0 ? new RegExp(`(?<![\\p{sc=Latin}\\p{sc=Arabic}\\p{M}0-9])(${start})(?:\\s?(?:nr|no|nummer|number|č)(?![\\p{L}])\\.?)?[\\s.:#/\\u2010-\\u2015-]{0,3}0*(\\d{1,12})(?![0-9])`, "giu") : null;
+    this.joined = starts.size > 0 ? new RegExp(`(${[...starts].sort((a, b) => b.length - a.length).map(escaped).join("|")})[-\\u2010-\\u2015]0*(\\d{1,12})(?![0-9])`, "gi") : null;
   }
 
   /** `named` carry the letters in front; `more` are bare numbers behind them, which may as well be a year. */
@@ -141,7 +154,8 @@ class Numbers {
     for (const hit of text.matchAll(pattern)) {
       // Whole in the first text, and refused there: part of another word.
       if (unless.includes(hit[0])) continue;
-      const start = hit[1]!.toLowerCase();
+      const said = hit[1]!.toLowerCase();
+      const start = this.starts.includes(said) ? said : (this.starts.find((one) => this.byNumber.has(`${one}${hit[2]!}`)) ?? "");
       const bill = this.byNumber.get(`${start}${hit[2]!}`);
       if (bill) found.add(bill);
       // "B-1042, 1043 und 1044"
@@ -205,12 +219,46 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     some.map((bill) => ({ bill, open: open.get(bill.id) ?? 0 })).filter((one) => one.open > 0);
 
   const names = new Map(bills.map((bill) => [bill.id, wordsOf(bill.payerName)]));
+  const byMember = new Map<string, OpenBill[]>();
+  const byAccount = new Map<string, OpenBill[]>();
+  const byWord = new Map<string, OpenBill[]>();
+  const put = (map: Map<string, OpenBill[]>, key: string, bill: OpenBill): void => {
+    const some = map.get(key);
+    if (some) some.push(bill);
+    else map.set(key, [bill]);
+  };
+  for (const bill of bills) {
+    for (const number of bill.memberNumbers) put(byMember, number.replace(/^0+/, ""), bill);
+    for (const iban of new Set(bill.ibans)) put(byAccount, iban, bill);
+    for (const word of names.get(bill.id)!) put(byWord, word, bill);
+  }
+  /** Bills of the members whose number stands in the words: "Mitglied Nr. 6042". */
+  const membersIn = (text: string): Set<OpenBill> => {
+    const mine = new Set<OpenBill>();
+    for (const hit of text.matchAll(/(?:mitglied|member)[a-z]{0,12}[\s.:#-]{0,3}(?:nr|no|nummer)?[\s.:#-]{0,3}(\d{1,12}(?:\s?[,/&+]\s?\d{1,12}){0,12})/gi))
+      for (const number of hit[1]!.match(/\d+/g) ?? []) byMember.get(number.replace(/^0+/, ""))?.forEach((bill) => mine.add(bill));
+    return mine;
+  };
   const isPayer = (booking: Booking, bill: OpenBill): Why | null => {
     if (booking.iban !== null && bill.ibans.includes(booking.iban)) return "account";
     return sameName(wordsOf(booking.name), names.get(bill.id)!) ? "name" : null;
   };
+  /** The payer, or whoever the bill is for: by the account, a name before or in the words, or the member's number. */
+  const fits = (booking: Booking, bill: OpenBill): Why | null => {
+    const payer = isPayer(booking, bill);
+    if (payer !== null) return payer;
+    if (membersIn(booking.text).has(bill)) return "member-number";
+    const [from, said] = [wordsOf(booking.name), new Set(wordsOf(booking.text))];
+    return [names.get(bill.id)!, ...(bill.memberNames ?? []).map(wordsOf)].some((words) => sameName(from, words) || (words.length > 1 && words.every((word) => said.has(word)))) ? "name" : null;
+  };
+  /** The open bills of whoever paid, as far as account or name tell. */
+  const ofPayer = (booking: Booking): OpenBill[] => {
+    const near = new Set([...(booking.iban === null ? [] : (byAccount.get(booking.iban) ?? [])), ...wordsOf(booking.name).flatMap((word) => byWord.get(word) ?? [])]);
+    return [...near].filter((bill) => isPayer(booking, bill) !== null);
+  };
 
-  // 1. The payer wrote the number of the bill.
+  // 1. The payer wrote the number of the bill. It counts by itself only with payer or member and with the sum: a number has a slip
+  //    of the pen in it as often as not, and money on a stranger's bill is found when somebody is reminded who has paid.
   for (const [booking, i] of waiting()) {
     const { named, more, broken } = numbers.in(`${booking.text} ${booking.endToEnd ?? ""}`);
     if (named.length === 0) continue;
@@ -218,65 +266,57 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     const wide = openOf([...named, ...more]);
     const still = openOf(named);
     const exact = [still, wide].find((some) => some.length > 0 && sumOf(some.map((one) => one.open)) === booking.cents);
+    const known = exact?.map((one) => fits(booking, one.bill));
+    if (exact && known!.every((one) => one !== null)) {
+      result[i] = pay(booking.cents, exact.map((one) => one.bill), [...why, "amount", known![0]!], !broken);
+      continue;
+    }
+    // Somebody else's number, and a bill of their own with this very sum: a person says which of the two was meant.
+    const own = openOf(ofPayer(booking)).filter((one) => one.open === booking.cents && !named.includes(one.bill));
+    if (own.length > 0 && !named.some((bill) => fits(booking, bill) !== null)) {
+      result[i] = { kind: "choose", sure: false, why, billIds: [...own, ...still].slice(0, 5).map((one) => one.bill.id), leftCents: booking.cents };
+      continue;
+    }
     if (exact) {
-      result[i] = pay(booking.cents, exact.map((one) => one.bill), [...why, "amount"], !broken);
+      result[i] = pay(booking.cents, exact.map((one) => one.bill), [...why, "amount"], false);
       continue;
     }
     if (still.length === 0) {
       result[i] = { kind: "paid-already", sure: false, why, billIds: named.map((bill) => bill.id), leftCents: booking.cents };
       continue;
     }
-    // A number may be there by chance ("Haus B 12"): with another amount it counts only for a payer who is known.
-    const mine = wide.filter((one) => isPayer(booking, one.bill) !== null);
-    if (mine.length > 0) result[i] = pay(booking.cents, mine.map((one) => one.bill), [...why, isPayer(booking, mine[0]!.bill)!], mine.length === 1 && !broken);
+    const mine = wide.filter((one) => fits(booking, one.bill) !== null);
+    if (mine.length > 0) result[i] = pay(booking.cents, mine.map((one) => one.bill), [...why, fits(booking, mine[0]!.bill)!], false);
     else result[i] = pay(booking.cents, still.map((one) => one.bill), why, false);
   }
 
-  // 2. The member's number, then the payer's account, then the name.
-  const byPayer = (booking: Booking, i: number, mine: readonly OpenBill[], reason: Why, sure: boolean): void => {
+  // 2. The member's number, then the payer's account, then the name: a proposal, never more. Father and son may share a name, and
+  //    the sum is the same for half the club.
+  const byPayer = (booking: Booking, i: number, mine: readonly OpenBill[], reason: Why): void => {
     const still = openOf(mine);
     if (still.length === 0) return;
     const same = still.filter((one) => one.open === booking.cents);
     const total = sumOf(still.map((one) => one.open));
     const why: Why[] = [reason];
     const payers = new Set(still.map((one) => one.bill.payerId));
-    if (same.length === 1) result[i] = pay(booking.cents, [same[0]!.bill], [...why, "amount"], sure);
+    if (same.length === 1) result[i] = pay(booking.cents, [same[0]!.bill], [...why, "amount"], false);
     else if (same.length > 1) result[i] = { kind: "choose", sure: false, why: [...why, "amount"], billIds: same.map((one) => one.bill.id), leftCents: booking.cents };
-    else if (still.length > 1 && total === booking.cents) result[i] = pay(booking.cents, still.map((one) => one.bill), [...why, "amount"], sure);
+    else if (still.length > 1 && total === booking.cents) result[i] = pay(booking.cents, still.map((one) => one.bill), [...why, "amount"], false);
     else if (payers.size === 1) {
       const set = onlySum(still, booking.cents);
-      if (set) result[i] = pay(booking.cents, set, [...why, "amount"], sure);
+      if (set) result[i] = pay(booking.cents, set, [...why, "amount"], false);
       else if (still.length === 1 || booking.cents >= total) result[i] = pay(booking.cents, still.map((one) => one.bill), why, false);
       else result[i] = { kind: "choose", sure: false, why, billIds: still.map((one) => one.bill.id), leftCents: booking.cents };
     } else result[i] = { kind: "choose", sure: false, why, billIds: still.slice(0, 20).map((one) => one.bill.id), leftCents: booking.cents };
   };
 
-  const byMember = new Map<string, OpenBill[]>();
-  const byAccount = new Map<string, OpenBill[]>();
-  for (const bill of bills) {
-    for (const number of bill.memberNumbers) byMember.set(number.replace(/^0+/, ""), [...(byMember.get(number.replace(/^0+/, "")) ?? []), bill]);
-    for (const iban of new Set(bill.ibans)) byAccount.set(iban, [...(byAccount.get(iban) ?? []), bill]);
-  }
-  for (const [booking, i] of waiting()) {
-    const mine = new Set<OpenBill>();
-    for (const hit of booking.text.matchAll(/(?:mitglied|member)[a-z]{0,12}[\s.:#-]{0,3}(?:nr|no|nummer)?[\s.:#-]{0,3}(\d{1,12}(?:\s?[,/&+]\s?\d{1,12}){0,12})/gi))
-      for (const number of hit[1]!.match(/\d+/g) ?? []) byMember.get(number.replace(/^0+/, ""))?.forEach((bill) => mine.add(bill));
-    if (mine.size > 0) byPayer(booking, i, [...mine], "member-number", true);
-  }
-  for (const [booking, i] of waiting()) if (booking.iban !== null) byPayer(booking, i, byAccount.get(booking.iban) ?? [], "account", true);
-  // Father and son may share a name, so a name alone is never sure.
-  const byWord = new Map<string, OpenBill[]>();
-  for (const bill of bills)
-    for (const word of names.get(bill.id)!) {
-      const some = byWord.get(word);
-      if (some) some.push(bill);
-      else byWord.set(word, [bill]);
-    }
+  for (const [booking, i] of waiting()) byPayer(booking, i, [...membersIn(booking.text)], "member-number");
+  for (const [booking, i] of waiting()) if (booking.iban !== null) byPayer(booking, i, byAccount.get(booking.iban) ?? [], "account");
   for (const [booking, i] of waiting()) {
     const words = wordsOf(booking.name);
     if (words.length < 2) continue;
     const near = new Set(words.flatMap((word) => byWord.get(word) ?? []));
-    byPayer(booking, i, [...near].filter((bill) => sameName(words, names.get(bill.id)!)), "name", false);
+    byPayer(booking, i, [...near].filter((bill) => sameName(words, names.get(bill.id)!)), "name");
   }
   // One transfer for two, with both names in the text: "Beitrag Schäfer und Möller". Only when exactly one set of bills makes the sum.
   for (const [booking, i] of bookings.map((booking, i): [Booking, number] => [booking, i])) {

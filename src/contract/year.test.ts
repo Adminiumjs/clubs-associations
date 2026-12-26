@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { readFamily } from "../data/public/people.ts";
 import { readOwing } from "../data/public/owe.ts";
 import { idOf, num, str, yes, type Row } from "../data/rows.ts";
-import { SAMPLE_MOMENT } from "../data/sample/index.ts";
+import { memoryRows, SAMPLE_MOMENT, sampleRows } from "../data/sample/index.ts";
 import { figuresOn } from "../figures/index.ts";
 import { formatFor } from "../i18n/format.ts";
 import { KEY } from "../manifest/build.ts";
@@ -184,6 +184,17 @@ for (const [engine, there] of ENGINES)
       }, "the sample to be added", 600_000, 1_000);
       expect(job.lastError ?? null).toBeNull();
       expect((await co.rows("book_years")).map((y) => [y["name"], day(y["from_on"])])).toEqual([["2025", "2025-01-01"], ["2026", "2026-01-01"], ["2027", "2027-01-01"]]);
+      // What the club says of itself is no part of the sample: its board writes it once, here as the made-up club has it.
+      const words = memoryRows("en-US");
+      const said = words.get("settings")![0]!;
+      const LISTS: Record<string, string> = { open_year_id: "book_years", main_account_id: "accounts", online_account_id: "accounts", dues_category_id: "categories", gifts_category_id: "categories" };
+      const values: Row = {};
+      for (const column of Object.keys(sampleRows().tables.get("settings")![0]!.row)) {
+        const list = LISTS[column];
+        const name = list === undefined ? null : words.get(list)!.find((r) => r["id"] === said[column])!["name"];
+        values[column] = list === undefined ? said[column] : (await co.find(list, (r) => r["name"] === name))["id"];
+      }
+      await co.make("settings", values);
       // Who pays by debit: a person and their mandate name each other, and a file of made-up rows can write only one of the two.
       for (const m of (await co.rows("mandates")).filter((x) => x["state"] === "active")) await co.set("people", m["payer_id"], { mandate_id: m["id"] });
       await on(SAMPLE_MOMENT + 60_000);

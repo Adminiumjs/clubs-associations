@@ -34,12 +34,10 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.k
 /** Tables in the order their rows can point at each other: whoever is named comes first. */
 const ORDER = [
   "book_years", "book_months", "accounts", "categories", "year_balances", "auditors", "settings", "member_kinds", "departments", "department_staff", "groups", "group_staff", "training_slots", "closures", "offices", "fee_rules", "fee_bands",
-  "people", "households", "household_people", "guardian_links", "consents", "certificate_notes", "applications", "application_people", "mandates", "members", "department_members", "group_members", "pickups", "notices", "proofs", "fee_exceptions",
+  "people", "households", "household_people", "guardian_links", "certificate_notes", "applications", "application_people", "mandates", "members", "consents", "department_members", "group_members", "pickups", "notices", "proofs", "fee_exceptions",
   "trainings", "attendance", "training_guests", "duties", "duty_people", "hours", "meetings", "agenda_items", "meeting_people", "results", "minutes", "motions", "office_terms", "fee_runs", "fee_run_parts", "bills", "dues", "debit_files", "debit_lines", "bank_lines",
   "payments", "refunds", "reminder_rounds", "reminders", "donations", "receipts", "receipt_lines", "entries",
 ];
-/** Two rows that point at each other: the file names the one that is written first, and this column stays open in it. */
-const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "dues.reminder_id"];
 /** Days Adminium counts from another day the moment a row is written (the day of a payment, the end of a mandate). It takes made-up rows as they are, so they bring them along. */
 function countedDays(s: Sample): void {
   const rowOf = new Map([...s.tables.values()].flatMap((list) => list.map(({ label, row }) => [label, row] as const)));
@@ -146,7 +144,6 @@ export function buildSample(): SampleBundle {
       const out: Record<string, unknown> = named.has(label) ? { "@label": labelled(label) } : {};
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
-        if (POINTS_AHEAD.includes(`${ref}.${key}`)) continue;
         // A series without gaps gives its numbers itself: a made-up row takes none.
         if ((c.rules?.["sequence"] as { gapless?: boolean } | undefined)?.gapless === true) { out[key] = null; continue; }
         if (v === undefined || v === null || (v === c.default && c.type !== "bool")) continue;

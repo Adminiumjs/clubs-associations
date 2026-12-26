@@ -58,7 +58,7 @@ export function sportRows(s: Sample): void {
     if (p.endsWith("Mila Brandt") || NO_PHOTOS.includes(p.split(":")[2]!)) continue;
     s.change(who, { photo_website: true, photo_press: true, photo_social: true });
     const home = HOUSEHOLDS.find((h) => h.people.includes(child))!;
-    for (const purpose of ["photo_website", "photo_press", "photo_social"]) s.add("consents", { person_id: named(child), purpose, state: "given", given_at: "2026-09-08 18:40", given_by_id: named(home.payer), text_version: "2026-1" });
+    for (const purpose of ["photo_website", "photo_press", "photo_social"]) s.add("consents", { person_id: named(child), member_id: member(child), purpose, state: "given", given_at: "2026-09-08 18:40", given_by_id: named(home.payer), text_version: "2026-1" });
   }
   // Karl came to the swimmers at New Year.
   s.change("in:swim:Karl Maier", { from_on: "2027-01-01" });

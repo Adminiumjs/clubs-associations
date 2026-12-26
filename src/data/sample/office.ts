@@ -21,7 +21,7 @@ export function officeRows(s: Sample): void {
   s.add("guardian_links", { guardian_id: named(grace), person_id: named(daniel), state: "active", guardian_proved_at: "2026-09-08 19:12", office_confirmed_at: "2026-09-10 18:30" });
   s.add("notices", { person_id: named(daniel), member_id: member(daniel), received_on: "2027-03-01", from_whom: "guardian", guardian_id: named(grace), wanted_on: "2027-12-31", last_day: "2027-12-31" });
   s.change("member:Daniel Okafor", { trainer_phone: "+49 40 5550 0166", photo_website: true, photo_press: true });
-  for (const purpose of ["photo_website", "photo_press"]) s.add("consents", { person_id: named(daniel), purpose, state: "given", given_at: "2026-09-08 19:14", given_by_id: named(grace), text_version: "2026-1" });
+  for (const purpose of ["photo_website", "photo_press"]) s.add("consents", { person_id: named(daniel), member_id: member(daniel), purpose, state: "given", given_at: "2026-09-08 19:14", given_by_id: named(grace), text_version: "2026-1" });
 
   // A student's proof has run out, and a grandmother's mails come back.
   const [proof] = [...s.tables.get("proofs")!].filter(({ row }) => row["member_id"] instanceof Object && (row["member_id"] as { to: string }).to === "member:Carla Bruns");

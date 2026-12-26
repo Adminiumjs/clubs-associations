@@ -108,6 +108,8 @@ const MEMBER_DOORS: Word[] = [
     select: ["id", "purpose", "state", "given_at", "withdrawn_at", "text_version"],
     writable: ["purpose", "member_id", "state", "text_version"],
     writableValues: { state: ["given"], purpose: Object.keys(PHOTO_PURPOSES) },
+    // Without the membership it was said for, a yes would not end with it.
+    requires: ["member_id", "purpose"],
   },
   { table: "consents", name: "take_back", methods: ["PATCH"], ...mine("person_id"), ...parentWrites("taken_by_id", "PATCH"), select: ["id"], writable: ["state"], writableValues: { state: ["withdrawn"] } },
   {

@@ -43,7 +43,7 @@ const trainsNobody = ["group_staff", "department_staff"].flatMap((table) => NOW_
 const OFFICE = [SECRETARY, BOARD];
 export const AUTOMATIONS = [
   // A trainer sees nobody any more who has left the department.
-  rule("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }], once: "per-spell" } }, "End the place", { kind: "record.update", values: { active: "false" } }),
+  rule("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }], once: "per-spell" } }, "End the place", { kind: "record.update", values: { active: "false", left_on: { now: true } } }),
   rule("left-group", "Somebody leaves a group", updated("group_members", "active", is("active", "false"), empty("left_on")), "Write down the day", write({ left_on: { now: true } })),
   // Back in the group: whom to call for the child is not deleted because of the day they once left.
   rule("back-in-group", "Back in a group", updated("group_members", "active", is("active", "true")), "Empty the day they left", write({ left_on: NONE })),

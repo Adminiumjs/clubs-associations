@@ -102,9 +102,20 @@ function useFitting(count: number, locale: string): { ref: RefObject<HTMLElement
     window.addEventListener("resize", anew);
     return () => window.removeEventListener("resize", anew);
   }, [count, locale]);
-  useLayoutEffect(() => {
+  // Looked at after each change, and once more when the letters have arrived or a name has come in.
+  const less = () => {
     const bar = ref.current;
-    if (bar !== null && bar.scrollWidth > bar.clientWidth + 1 && fits > 2) setFits(fits - 1);
+    if (bar === null) return;
+    const [all, last, pad] = [bar.getBoundingClientRect(), bar.lastElementChild!.getBoundingClientRect(), Number.parseFloat(getComputedStyle(bar).paddingInlineEnd) || 0];
+    if (all.width > 0 && Math.max(last.right - (all.right - pad), all.left + pad - last.left) > 1) setFits((n) => Math.max(Math.min(n, fits) - 1, 2));
+  };
+  useLayoutEffect(less);
+  useEffect(() => {
+    const bar = ref.current;
+    if (bar === null || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(less);
+    for (const part of bar.children) watch.observe(part);
+    return () => watch.disconnect();
   });
   return { ref, fits };
 }

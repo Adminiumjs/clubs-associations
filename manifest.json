@@ -34978,7 +34978,11 @@
           "photo_press",
           "photo_social"
         ]
-      }
+      },
+      "requires": [
+        "member_id",
+        "purpose"
+      ]
     },
     {
       "table": "consents",
@@ -54596,7 +54600,10 @@
             "action": {
               "kind": "record.update",
               "values": {
-                "active": "false"
+                "active": "false",
+                "left_on": {
+                  "now": true
+                }
               }
             }
           }

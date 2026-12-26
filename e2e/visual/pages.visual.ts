@@ -141,3 +141,44 @@ STAFF.forEach(([name, who, path, size, row, before = ""], i) =>
     });
   }),
 );
+
+test.describe("a narrow window", () => {
+  /** All of an element inside the window, and nothing lying over its middle. */
+  const free = (page: Page) =>
+    page.evaluate(() => {
+      const el = document.activeElement!;
+      const box = el.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
+      return { what: (el.textContent ?? "").trim().slice(0, 40), free: box.bottom <= window.innerHeight + 1 && (top === el || el.contains(top) || (top?.contains(el) ?? false)) };
+    });
+  for (const width of [1366, 1200, 1024, 920])
+    test(`frame: the bar of whoever sets the club up holds their own name at ${String(width)}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await holdClock(page);
+      await page.addInitScript(() => {
+        let kept: World | undefined;
+        Object.defineProperty(window, "world", { get: () => kept, set: (world: World) => { kept = world; Object.assign(world.rows.get("settings")![0]!, { short_name: null, club_name: "Turn- und Sportverein Ahornfeld von 1921 e.V." }); } });
+      });
+      await page.goto("/set-up?side=staff&as=nils,petra,murat,lena,ines,goran");
+      await drawn(page);
+      const me = await page.locator("header.top .me").boundingBox();
+      expect(me!.x + me!.width).toBeLessThanOrEqual(width);
+      await page.locator("header.top nav").getByRole("button", { name: "More" }).click();
+      const menu = await page.locator("header.top .menu").boundingBox();
+      expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+      expect(await page.locator("header.top .menu a").count()).toBeGreaterThan(1);
+    });
+  test("frame: what the keyboard goes to on a phone is never behind the bar", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await holdClock(page);
+    for (const path of ["", "training", "account"]) {
+      await page.goto(`/${path}?as=Selin+Brandt`);
+      await drawn(page);
+      for (let i = 0; i < 30; i += 1) {
+        await page.keyboard.press("Tab");
+        const at = await free(page);
+        expect.soft(at.free, `${path}: ${at.what}`).toBe(true);
+      }
+    }
+  });
+});

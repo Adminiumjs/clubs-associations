@@ -14,7 +14,12 @@ export function openWorld(ask: URLSearchParams): World {
   (window as unknown as { world?: World }).world = world;
   return world;
 }
-export const personAt = (as: string | null): SamplePerson => SAMPLE_PEOPLE.find((p) => p.name.split(" ")[0]!.toLowerCase() === as?.toLowerCase()) ?? SAMPLE_PEOPLE[0]!;
+const named = (as: string | undefined): SamplePerson => SAMPLE_PEOPLE.find((p) => p.name.split(" ")[0]!.toLowerCase() === as?.toLowerCase()) ?? SAMPLE_PEOPLE[0]!;
+/** `?as=nils`, or `?as=nils,petra`: the first of them, with the roles of all. */
+export function personAt(as: string | null): SamplePerson {
+  const all = (as ?? "").split(",").map(named);
+  return { ...all[0]!, roles: [...new Set(all.flatMap((p) => p.roles))] };
+}
 /** The person a member's page is opened as; null, and one signs in as everybody does. */
 export function memberAt(world: World, as: string | null): string | null {
   const wanted = as?.toLowerCase();

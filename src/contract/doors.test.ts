@@ -178,7 +178,7 @@ for (const [engine, there] of ENGINES)
     });
     it("takes a notice for oneself, and for nobody else", async () => {
       const page = pages.member;
-      const notice = (m: Row): Row => ({ member_id: m["id"], received_on: "2027-01-11", from_whom: "member", wanted_on: "2027-12-31", last_day: "2027-12-31" });
+      const notice = (m: Row): Row => ({ member_id: m["id"], from_whom: "member", wanted_on: "2027-12-31", last_day: "2027-12-31" });
       ok(await page.make(refOf("notices"), notice(the.jana.member)), 201);
       never(await page.make(refOf("notices"), notice(the.olaf.member)));
       never(await page.make(refOf("notices"), { ...notice(the.jana.member), state: "confirmed" }));
@@ -193,8 +193,11 @@ for (const [engine, there] of ENGINES)
       await co.set("hours", made["id"], { state: "refused", refused_why: "That was the training" }, co.staff.secretary.caller);
       expect((await page.list(refOf("hours"))).find((h) => String(h["id"]) === String(made["id"]))).toMatchObject({ state: "refused", refused_why: "That was the training" });
       never(await page.make(refOf("hours"), { ...work, member_id: the.olaf.member["id"] }));
-      never(await page.make(refOf("consents"), { purpose: "photo_press", state: "given", person_id: the.olaf.person["id"] }));
-      ok(await page.make(refOf("consents"), { purpose: "photo_press", state: "given", text_version: "1" }), 201);
+      const said = { purpose: "photo_press", state: "given", text_version: "1" };
+      never(await page.make(refOf("consents"), { ...said, member_id: the.jana.member["id"], person_id: the.olaf.person["id"] }));
+      never(await page.make(refOf("consents"), { ...said, member_id: the.olaf.member["id"] }));
+      never(await page.make(refOf("consents"), said), "for no membership");
+      ok(await page.make(refOf("consents"), { ...said, member_id: the.jana.member["id"] }), 201);
     });
 
     // ── links that are passed on ──

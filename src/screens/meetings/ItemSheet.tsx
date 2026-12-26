@@ -30,7 +30,7 @@ export function ItemSheet({ port, meeting, item, motion = null, offices, late = 
     const typed: Row = {
       title: title.trim(), kind, needs: kind === "report" ? "simple" : wants, question: kind === "report" || question.trim() === "" ? null : question.trim(),
       text: kind === "statutes" ? wordingText({ old, new: now }, { today: t("gm.wording.today"), proposed: t("gm.wording.proposed") }) : text.trim() === "" ? null : text.trim(),
-      office_id: kind === "election" && office !== "" ? office : null, until_on: kind === "election" && until !== "" ? until : null, ...(late ? { late: true } : {}),
+      office_id: kind === "election" && office !== "" ? office : null, until_on: kind === "election" && until !== "" ? until : null,
     };
     if (motion !== null) await takeMotion(port, motion, typed);
     else await saveItem(port, meeting, item, typed);

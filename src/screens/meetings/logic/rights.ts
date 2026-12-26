@@ -39,30 +39,32 @@ export interface Club {
   kinds: ReadonlyMap<string, Row>;
   /** Checked parents, by the child. */
   parents: ReadonlyMap<string, readonly string[]>;
-  /** Who pays for the household somebody lives in, by the person. */
-  payer: ReadonlyMap<string, string>;
-  /** The oldest day on which something still owed was due, by who pays. */
-  owes: ReadonlyMap<string, string>;
+  /** Who pays for the households somebody lives or lived in, and until when, by the person. */
+  homes: ReadonlyMap<string, readonly { payer: string; to: string | null }[]>;
+  /** What is still owed for a member: when it was due and who the bill went to, by the member. */
+  owes: ReadonlyMap<string, readonly { due: string; payer: string }[]>;
 }
-export function clubOf(rows: { members: readonly Row[]; people: readonly Row[]; kinds: readonly Row[]; links: readonly Row[]; households: readonly Row[]; householdPeople: readonly Row[]; bills: readonly Row[] }): Club {
+export function clubOf(rows: { members: readonly Row[]; people: readonly Row[]; kinds: readonly Row[]; links: readonly Row[]; households: readonly Row[]; householdPeople: readonly Row[]; bills: readonly Row[]; dues: readonly Row[] }): Club {
   const payers = new Map(rows.households.map((h) => [String(h["id"]), idOf(h["payer_id"])]));
-  const owes = new Map<string, string>();
-  for (const bill of rows.bills) {
-    const who = idOf(bill["payer_id"]);
-    const due = str(bill["due_on"])?.slice(0, 10);
-    if (who === null || due === undefined || bill["state"] !== "announced" || yes(bill["is_paid"])) continue;
-    if (!owes.has(who) || owes.get(who)! > due) owes.set(who, due);
+  const open = byId(rows.bills.filter((b) => b["state"] === "announced" && !yes(b["is_paid"]) && idOf(b["payer_id"]) !== null && str(b["due_on"]) !== null));
+  const owes = new Map<string, { due: string; payer: string }[]>();
+  // Only what stands on a bill for the member themselves is theirs: what a payer owes for others costs nobody else a vote.
+  for (const line of rows.dues) {
+    const [bill, member] = [open.get(String(line["bill_id"])), idOf(line["member_id"])];
+    if (bill !== undefined && member !== null) owes.set(member, [...(owes.get(member) ?? []), { due: String(bill["due_on"]).slice(0, 10), payer: String(bill["payer_id"]) }]);
   }
   return {
     members: rows.members,
     people: byId(rows.people),
     kinds: byId(rows.kinds),
     parents: new Map([...groupBy(rows.links.filter((l) => l["state"] === "active"), "person_id")].map(([child, links]) => [child, links.map((l) => String(l["guardian_id"]))])),
-    payer: new Map(rows.householdPeople.flatMap((p) => { const payer = payers.get(String(p["household_id"])); return payer === null || payer === undefined ? [] : [[String(p["person_id"]), payer] as const]; })),
+    homes: new Map([...groupBy(rows.householdPeople, "person_id")].map(([person, lines]) => [person, lines.flatMap((p) => { const payer = payers.get(String(p["household_id"])); return payer === null || payer === undefined ? [] : [{ payer, to: str(p["to_on"])?.slice(0, 10) ?? null }]; })])),
     owes,
   };
 }
 
+/** Who pays for the household somebody lives in on a day: whoever moved out of it has nothing to do with its payer any more. */
+export const payerOn = (club: Club, person: string, day: string): string | undefined => club.homes.get(person)?.find((h) => h.to === null || h.to >= day)?.payer;
 const canMail = (person: Row | undefined): boolean => person !== undefined && str(person["email"]) !== null && idOf(person["no_mail_since"]) === null && idOf(person["bounced_at"]) === null;
 /** Years on a day; null when nobody wrote down when they were born. With the year alone, the birthday is taken as still to come. */
 export function yearsOn(person: Row | undefined, day: string): number | null {
@@ -92,8 +94,8 @@ export function rightOf(club: Club, member: Row, rules: VoteRules, day: string):
   const young = !unsure && years < from;
   if (young && rules.parents !== true) return no("age");
   if (rules.lostAfter !== null) {
-    const due = club.owes.get(idOf(member["payer_id"]) ?? club.payer.get(person) ?? person);
-    if (due !== undefined && addDays(due, rules.lostAfter) < day) return no("owes");
+    const payer = idOf(member["payer_id"]) ?? payerOn(club, person, day) ?? person;
+    if ((club.owes.get(String(member["id"])) ?? []).some((o) => o.payer === payer && addDays(o.due, rules.lostAfter!) < day)) return no("owes");
   }
   return { vote: true, why: null, through: young ? (club.parents.get(person) ?? []) : [], unknown: unsure };
 }
@@ -111,7 +113,7 @@ export function toldOf(club: Club, member: Row, way: InviteWay, day: string): To
   const own = String(member["person_id"]);
   const years = yearsOn(club.people.get(own), day);
   const child = years !== null && years < 18;
-  const grown = [...(club.parents.get(own) ?? []), club.payer.get(own)].filter((p): p is string => p !== undefined && p !== own);
+  const grown = [...(club.parents.get(own) ?? []), payerOn(club, own, day)].filter((p): p is string => p !== undefined && p !== own && club.people.get(p)?.["no_mail_reason"] !== "died");
   // Who answers for a child comes first, its own address last.
   const list = child ? [...grown, own] : [own];
   const mail = list.find((p) => canMail(club.people.get(p)));

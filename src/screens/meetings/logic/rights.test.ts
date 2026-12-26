@@ -16,6 +16,7 @@ const club = (more: Partial<Parameters<typeof clubOf>[0]> = {}) =>
     households: [{ id: "h1", payer_id: "ben" }],
     householdPeople: [{ household_id: "h1", person_id: "tom" }, { household_id: "h1", person_id: "teen" }, { household_id: "h1", person_id: "ben" }],
     bills: [],
+    dues: [],
     ...more,
   });
 const RULES: VoteRules = { fromAge: 16, parents: false, lostAfter: null, proxies: 0, quorum: null, abstentions: false, way: "mail" };
@@ -38,7 +39,9 @@ describe("who may vote on the day", () => {
     expect(rightOf(club(), member(who, more), { ...RULES, ...rules }, DAY)).toEqual(right);
   });
 
-  const bill = (payer: string, due: string, more: Row = {}): Row => ({ payer_id: payer, due_on: due, state: "announced", is_paid: 0, ...more });
+  let made = 0;
+  const FOR: Record<string, string[]> = { ann: ["ann"], ben: ["ben", "tom"], gran: ["tom"] };
+  const bill = (payer: string, due: string, more: Row = {}): Row => ({ id: `b${String((made += 1))}`, payer_id: payer, due_on: due, state: "announced", is_paid: 0, ...more });
   it.each([
     ["nobody loses a vote where the statutes do not say so", null, [bill("ann", "2026-01-01")], "ann", true],
     ["ninety-one days late", 90, [bill("ann", "2026-12-18")], "ann", false],
@@ -47,17 +50,37 @@ describe("who may vote on the day", () => {
     ["a bill nobody was told of", 90, [bill("ann", "2026-01-01", { state: "draft" })], "ann", true],
     ["cancelled", 90, [bill("ann", "2026-01-01", { state: "cancelled" })], "ann", true],
     ["the oldest one counts", 90, [bill("ann", "2027-03-01"), bill("ann", "2026-01-01")], "ann", false],
-    ["whoever pays for the household owes for all of it", 0, [bill("ben", "2026-01-01")], "tom", false],
+    ["the household's bill with a line for the child", 0, [bill("ben", "2026-01-01")], "tom", false],
     ["somebody else's bill", 90, [bill("ben", "2026-01-01")], "ann", true],
   ] as [string, number | null, Row[], string, boolean][])("owing: %s", (_, lostAfter, bills, who, vote) => {
-    expect(rightOf(club({ bills }), member(who), { ...RULES, lostAfter }, DAY)).toMatchObject({ vote, why: vote ? null : "owes" });
+    // A bill has a line for each member it is for.
+    const lines = bills.flatMap((b) => FOR[String(b["payer_id"])]!.map((m) => ({ bill_id: b["id"], member_id: `m-${m}` })));
+    expect(rightOf(club({ bills, dues: lines }), member(who), { ...RULES, lostAfter }, DAY)).toMatchObject({ vote, why: vote ? null : "owes" });
   });
   it("asks the payer named on the member before the household's", () => {
-    expect(rightOf(club({ bills: [bill("gran", "2026-01-01")] }), member("tom", { payer_id: "gran" }), { ...RULES, lostAfter: 0 }, DAY).why).toBe("owes");
+    const one = bill("gran", "2026-01-01");
+    expect(rightOf(club({ bills: [one], dues: [{ bill_id: one["id"], member_id: "m-tom" }] }), member("tom", { payer_id: "gran" }), { ...RULES, lostAfter: 0 }, DAY).why).toBe("owes");
+  });
+  describe("a debt that is not one's own", () => {
+    const one = { id: "b", payer_id: "ben", due_on: "2026-01-01", state: "announced", is_paid: 0 };
+    const vote = (more: Partial<Parameters<typeof clubOf>[0]>, row = member("tom"), day = DAY) => rightOf(club({ bills: [one], dues: [{ bill_id: "b", member_id: "m-tom" }], ...more }), row, { ...RULES, lostAfter: 0 }, day).vote;
+    const lives = (to: string | null) => [{ household_id: "h1", person_id: "tom", to_on: to }];
+    it("counts while they live there, and no longer once they have moved out", () => {
+      expect([vote({}), vote({ householdPeople: lives("2027-03-19") }), vote({ householdPeople: lives("2027-03-18") })]).toEqual([false, false, true]);
+    });
+    it("is judged for the day of the meeting", () => expect(vote({ householdPeople: lives("2027-04-30") }, member("tom"), "2027-05-01")).toBe(true));
+    it("is not theirs when the bill is for others of the household", () => expect(vote({ dues: [{ bill_id: "b", member_id: "m-ben" }] })).toBe(true));
+    it("stays with a former payer when somebody else pays now", () => expect(vote({}, member("tom", { payer_id: "gran" }))).toBe(true));
   });
 });
 
 describe("how everybody is told", () => {
+  it("tells a child who moved through whoever pays now, and nobody who has died", () => {
+    const moved = [{ household_id: "h1", person_id: "tom", to_on: "2027-01-31" }];
+    expect(toldOf(club({ householdPeople: moved }), member("tom"), "mail", DAY)).toEqual({ person: "tom", how: "post" });
+    const people = [person("ben", { no_mail_since: "2027-01-02", no_mail_reason: "died" }), child("tom", "2010-06-01")];
+    expect(toldOf(club({ people }), member("tom"), "mail", DAY)).toEqual({ person: "tom", how: "post" });
+  });
   it.each([
     ["by mail", "ann", "mail", { person: "ann", how: "mail" }],
     ["no address: a letter", "old", "mail", { person: "old", how: "post" }],

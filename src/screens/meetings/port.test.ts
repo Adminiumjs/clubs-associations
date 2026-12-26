@@ -269,7 +269,7 @@ describe("the evening", () => {
     expect(await Promise.all([
       code(lena.update("minutes", String(sheet["id"]), { text: "# Other" })), code(lena.update("results", String(result["id"]), { yes: 8 })), code(lena.save("results", { agenda_item_id: t.item["id"], question: "?", yes: 1, no: 0, abstained: 0 })),
       code(lena.update("meeting_people", String(evening["id"]), { votes_here: false })), code(as(world, "petra").update("meetings", id, { title: "Other" })), code(as(world, "petra").remove("minutes", String(sheet["id"]))),
-    ])).toEqual(["RECORD_LOCKED", "RECORD_LOCKED", "RECORD_LOCKED", "RECORD_LOCKED", "RECORD_LOCKED", "TABLE_FORBIDDEN"]);
+    ])).toEqual(["RECORD_LOCKED", "COLUMN_FORBIDDEN", "RECORD_LOCKED", "RECORD_LOCKED", "RECORD_LOCKED", "TABLE_FORBIDDEN"]);
     const second = await nextSheet(lena, (await minutesOf(lena, id))[0]!);
     expect((await minutesOf(lena, id)).map((r) => r["id"])).toEqual([sheet["id"], second["id"]]);
     const terms = (await lena.rows("office_terms")).filter((x) => x["office_id"] === t.item["office_id"]);

@@ -161,6 +161,16 @@ describe("saving", () => {
     await keep(murat, [{ found: (await waiting(murat, await known(murat)))[0]!, answer }], { club, account, words });
     expect(await refunds()).toEqual([["dropped", 24_00], ["noted", 24_00]]);
   });
+  it("still notes what is to be paid back when the answer to the payment got lost", async () => {
+    const ulla = line(await list(), "Ulla Haas");
+    const bill = String(billOf(world, "Ulla Haas")["id"]);
+    const all = [{ found: ulla, answer: { do: "pay", parts: [{ billId: bill, cents: 120_00 }], back: { billId: bill, cents: 24_00 } } satisfies Answer }];
+    await expect(keep(losing(murat, "payments"), all, { club, account, words })).rejects.toThrow();
+    await keep(murat, all, { club, account, words });
+    expect((await murat.rows("refunds", { where: [{ column: "bill_id", op: "eq", value: bill }] })).map((r) => [r["state"], cents(r["amount"])])).toEqual([["noted", 24_00]]);
+    expect((await murat.rows("payments", { where: [{ column: "bill_id", op: "eq", value: bill }] })).map((p) => cents(p["amount"]))).toEqual([120_00]);
+    expect((await murat.rows("bank_lines"))[0]!["state"]).toBe("matched");
+  });
 });
 
 describe("money that was put down by hand before the list came", () => {

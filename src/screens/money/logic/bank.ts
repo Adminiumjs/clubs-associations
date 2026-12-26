@@ -251,10 +251,12 @@ export interface Keep {
  * finds its file booked. Broken off, the rest is still there: a line that has its row and its place is passed over.
  */
 export async function keep(port: StaffPort, lines: readonly { found: Found; answer: Answer }[], { club, account, words, onLine }: Keep): Promise<void> {
-  // Placed whole, and the last step broke off: nothing is left of it but its mark.
+  // Placed whole, and the last step broke off: nothing is left of it but its mark. One that is placed by this press goes its whole
+  // way below, or what was too much on it would never be paid back.
+  const pressed = new Set(lines.filter((l) => l.answer.do === "pay").map((l) => l.found.booking.mark));
   const open = await port.rows("bank_lines", { where: [{ column: "state", op: "eq", value: "new" }, { column: "amount", op: "gt", value: 0 }] });
   const placed = await placedOf(port, open.map((r) => r["id"]));
-  for (const r of open) if (placed.get(id(r["id"])) === cents(r["amount"])) await port.update("bank_lines", id(r["id"]), { state: "matched" });
+  for (const r of open) if (!pressed.has(id(r["mark"])) && placed.get(id(r["id"])) === cents(r["amount"])) await port.update("bank_lines", id(r["id"]), { state: "matched" });
   const rank = { file: 0, debit: 1, returned: 2, pay: 3, noted: 4, ignore: 5, charge: 6, entry: 7, later: 8 } as const;
   const order = [...lines].sort((a, b) => rank[a.answer.do] - rank[b.answer.do]);
   let done = 0;

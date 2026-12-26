@@ -420,7 +420,7 @@
   "mo.file.make": "生成文件",
   "mo.file.makeTwo": "生成 {n} 个文件",
   "mo.file.makeMore": "再为 {n} 笔扣款生成一个文件",
-  "mo.file.making": "正在生成文件。扣款多的时候可能需要两分钟。",
+  "mo.file.making": "正在生成文件。扣款多的时候可能需要几分钟。",
   "mo.file.looking": "还没有响应。",
   "mo.file.lookingSub": "扣款多的时候会这样。应用正在查看文件是否已生成。请不要关闭页面。",
   "mo.file.unknown": "现在还不能确定文件是否已生成。",

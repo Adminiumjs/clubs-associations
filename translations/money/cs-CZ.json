@@ -740,7 +740,7 @@
     "few": "Vytvořit další soubor pro {n} inkasa",
     "other": "Vytvořit další soubor pro {n} inkas"
   },
-  "mo.file.making": "Soubor se vytváří. U mnoha inkas to může trvat dvě minuty.",
+  "mo.file.making": "Soubor se vytváří. U mnoha inkas to může trvat několik minut.",
   "mo.file.looking": "Zatím bez odpovědi.",
   "mo.file.lookingSub": "U mnoha inkas se to stává. Aplikace zjišťuje, jestli soubor vznikl. Nechte prosím tuto stránku otevřenou.",
   "mo.file.unknown": "Zatím nevíme, jestli soubor vznikl.",

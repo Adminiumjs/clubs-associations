@@ -660,7 +660,7 @@
     "one": "Lav en fil mere til {n} debitering",
     "other": "Lav en fil mere til {n} debiteringer"
   },
-  "mo.file.making": "Filen bliver lavet. Med mange debiteringer kan det tage to minutter.",
+  "mo.file.making": "Filen bliver lavet. Med mange debiteringer kan det tage et par minutter.",
   "mo.file.looking": "Intet svar endnu.",
   "mo.file.lookingSub": "Det sker med mange debiteringer. Appen ser efter, om filen er der. Lad siden være åben.",
   "mo.file.unknown": "Vi kan ikke sige endnu, om filen blev lavet.",

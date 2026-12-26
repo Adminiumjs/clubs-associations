@@ -660,7 +660,7 @@
     "one": "Créer un autre fichier pour {n} prélèvement",
     "other": "Créer un autre fichier pour {n} prélèvements"
   },
-  "mo.file.making": "Le fichier est en cours de création. Avec beaucoup de prélèvements, cela peut prendre deux minutes.",
+  "mo.file.making": "Le fichier est en cours de création. Avec beaucoup de prélèvements, cela peut prendre quelques minutes.",
   "mo.file.looking": "Pas encore de réponse.",
   "mo.file.lookingSub": "Cela arrive avec beaucoup de prélèvements. L’application vérifie si le fichier est là. Laissez cette page ouverte.",
   "mo.file.unknown": "On ne peut pas encore dire si le fichier a été créé.",

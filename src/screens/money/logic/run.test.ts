@@ -217,6 +217,15 @@ describe("telling, on a server that is slow", () => {
     expect(heard).toEqual([...heard].sort((a, b) => a - b));
     expect(heard.at(-1)).toBeLessThanOrEqual(1);
   });
+  it("believes the run itself where the first answer never came", async () => {
+    const { world, it: run } = await evenings.saved();
+    const petra = as(world, "petra");
+    const mute = (kept: boolean): StaffPort => ({ ...petra, update: async (table, id, patch, ...more) => { if (kept) await petra.update(table, id, patch, ...more); throw new Error("No answer from Adminium within 20 s."); } });
+    await expect(announce(mute(false), run, undefined, looks)).rejects.toThrow("No answer");
+    expect((await petra.row("fee_runs", run))!["state"]).toBe("checked");
+    await announce(mute(true), run, undefined, looks);
+    expect(await unsent(petra, run)).toBe(0);
+  });
   it("sends a part again that never arrived", async () => {
     const { world, it: run } = await evenings.saved();
     const petra = as(world, "petra");

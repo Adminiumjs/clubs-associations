@@ -660,7 +660,7 @@
     "one": "Make another file for {n} debit",
     "other": "Make another file for {n} debits"
   },
-  "mo.file.making": "The file is being made. With many debits this can take two minutes.",
+  "mo.file.making": "The file is being made. With many debits this can take a few minutes.",
   "mo.file.looking": "No answer yet.",
   "mo.file.lookingSub": "That happens with many debits. The app is looking whether the file is there. Please leave this page open.",
   "mo.file.unknown": "We can't say yet whether the file was made.",

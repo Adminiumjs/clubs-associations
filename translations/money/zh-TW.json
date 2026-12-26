@@ -420,7 +420,7 @@
   "mo.file.make": "產生檔案",
   "mo.file.makeTwo": "產生 {n} 個檔案",
   "mo.file.makeMore": "再為 {n} 筆扣款產生一個檔案",
-  "mo.file.making": "正在產生檔案。扣款多的時候可能需要兩分鐘。",
+  "mo.file.making": "正在產生檔案。扣款多的時候可能需要幾分鐘。",
   "mo.file.looking": "還沒有回應。",
   "mo.file.lookingSub": "扣款多的時候會這樣。應用程式正在查看檔案是否已產生。請不要關閉頁面。",
   "mo.file.unknown": "現在還不能確定檔案是否已產生。",

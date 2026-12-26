@@ -660,7 +660,7 @@
     "one": "Weitere Datei für {n} Lastschrift erstellen",
     "other": "Weitere Datei für {n} Lastschriften erstellen"
   },
-  "mo.file.making": "Die Datei wird erstellt. Bei vielen Lastschriften kann das zwei Minuten dauern.",
+  "mo.file.making": "Die Datei wird erstellt. Bei vielen Lastschriften kann das ein paar Minuten dauern.",
   "mo.file.looking": "Noch keine Antwort.",
   "mo.file.lookingSub": "Das kommt bei vielen Lastschriften vor. Die App sieht nach, ob die Datei da ist. Bitte lass diese Seite offen.",
   "mo.file.unknown": "Wir können noch nicht sagen, ob die Datei erstellt wurde.",

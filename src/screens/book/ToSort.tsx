@@ -212,7 +212,7 @@ function WrongYear({ port, book, list, goes, write, busy, slim }: { port: StaffP
           const to = goes(e);
           return (
             <li key={e.id} className="col">
-              <div className="row bk-line"><span className="when"><Day>{f.dayYear(e.day)}</Day></span><span className="grow"><b className="big"><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad"><b>{t("bk.wrong.stands", { d: f.date(e.day), year })}</b></span></span><Amt of={e.cents} /></div>
+              <div className="row wrap bk-line"><span className="when"><Day>{f.dayYear(e.day)}</Day></span><span className="grow"><b className="big"><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad"><b>{t("bk.wrong.stands", { d: f.date(e.day), year })}</b></span></span><Amt of={e.cents} /></div>
               <p>{to === null ? t("bk.wrong.noYear") : t("bk.wrong.why", { year: str(to["name"]) ?? "" })}</p>
               <div className="row wrap">
                 {to === null || (i === 0 && !slim) ? null : <Btn busy={busy} onClick={() => write(async () => void (await moveToYear(port, e.id, String(to["id"]))))}>{t("bk.wrong.move", { year: str(to["name"]) ?? "" })}</Btn>}
@@ -237,7 +237,7 @@ function Halves({ port, book, list, write, busy }: { port: StaffPort; book: Book
           const from = nameOfRow(book.accounts, e.accountId);
           return (
             <li key={h.key} className="col">
-              <div className="row bk-line"><span className="when"><Day>{f.dayYear(e.day)}</Day></span><span className="grow"><b className="big"><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad"><b>{t(h.cents < 0 ? "bk.half.left" : "bk.half.reached", { from, m: m(Math.abs(h.cents)) })}</b></span></span><Amt of={h.cents} /></div>
+              <div className="row wrap bk-line"><span className="when"><Day>{f.dayYear(e.day)}</Day></span><span className="grow"><b className="big"><bdi>{titleOf(t, book, e)}</bdi></b><br /><span className="bad"><b>{t(h.cents < 0 ? "bk.half.left" : "bk.half.reached", { from, m: m(Math.abs(h.cents)) })}</b></span></span><Amt of={h.cents} /></div>
               <p>{t(h.cents < 0 ? "bk.half.why" : "bk.half.whyIn")}</p>
               {e.from !== null || e.bankLineId !== null ? null : <div className="row wrap"><Btn busy={busy} onClick={() => write(() => putRight(port, book, e, null, t("bk.half.back")))}>{t("bk.half.never")}</Btn></div>}
             </li>

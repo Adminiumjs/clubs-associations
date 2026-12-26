@@ -3,11 +3,12 @@ import { useState } from "react";
 
 import { Facts, Next } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Empty, Say, TextField } from "../../components/ui.tsx";
+import { Empty, Say, SelectField, TextField } from "../../components/ui.tsx";
 import { idOf } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
+import { accountOfGift, inHand } from "../../staff/ports/accounts.ts";
 import { returnGift, withdraw, type Gifts } from "../../staff/ports/book.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { MoneyPage } from "../money/parts.tsx";
@@ -25,6 +26,7 @@ export function ReturnGift({ port, all, id }: { port: StaffPort; all: Gifts; id:
   const gift = all.gifts.find((g) => String(g["id"]) === id);
   const [on, setOn] = useState(all.today);
   const [why, setWhy] = useState("");
+  const [out, setOut] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   if (gift === undefined || gift["state"] === "returned") return <MoneyPage title={t("gf.back")} shown onBack={toGifts}><Empty>{t("gf.back.done")}</Empty></MoneyPage>;
   const live = receiptsOf(all, id).find((r) => r["state"] !== "withdrawn");
@@ -34,12 +36,14 @@ export function ReturnGift({ port, all, id }: { port: StaffPort; all: Gifts; id:
   const bad = !/^\d{4}-\d{2}-\d{2}$/.test(on) || on > all.today || on < dateOf(gift);
   const at = listed?.day ?? on;
   const moved = MOVED.includes(String(gift["way"]));
+  const from = moved && listed === undefined ? inHand(all.accounts) : [];
+  const account = out ?? idOf(gift["account_id"]) ?? accountOfGift(all.accounts, all.settings, String(gift["way"]));
   const save = () => {
     setTried(true);
     if (why.trim() === "" || (listed === undefined && bad)) return;
     void saving.run(async () => {
       if (live !== undefined) await withdraw(port, String(live["id"]), why.trim());
-      await returnGift(port, id, at, listed ?? null);
+      await returnGift(port, id, at, listed ?? null, from.length === 0 || account === null ? undefined : account);
       tell(t("gf.back.saved"));
       changed();
       toGifts();
@@ -52,6 +56,7 @@ export function ReturnGift({ port, all, id }: { port: StaffPort; all: Gifts; id:
       {live === undefined ? null : <Say tone="warn" icon="triangle-alert" title={t("gf.back.receipt", { n: numberOf(live, all.today) })}>{t(more > 1 ? "gf.back.receiptMore" : "gf.back.receiptSub", { n: more })}</Say>}
       <div className="col bk-form">
         {listed === undefined ? <TextField label={t("gf.back.on")} type="date" min={dateOf(gift)} max={all.today} value={on} onChange={(e) => setOn(e.target.value)} error={bad ? t("bk.day.ahead") : undefined} /> : <Say tone="info" icon="landmark" title={t("gf.back.listed", { d: f.day(listed.day) })}>{t("gf.back.listedSub")}</Say>}
+        {from.length < 2 ? null : <SelectField label={t("gf.back.from")} value={account ?? ""} options={from.map((a) => ({ value: String(a["id"]), label: String(a["name"]) }))} onChange={(e) => setOut(e.target.value)} />}
         <TextField label={t("bk.fix.why")} value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} error={tried && why.trim() === "" ? t("bk.fix.whyNone") : undefined} />
         <p className="mut">{t("gf.back.money")}</p>
       </div>

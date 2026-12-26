@@ -783,6 +783,7 @@
   "office.mail.proof_ends": "إثبات تنتهي صلاحيته",
   "office.mail.turn_18": "قرب بلوغ سن الرشد",
   "office.mail.notice": "إشعار قبل الخصم",
+  "office.mail.notice_again": "إشعار بيوم أو مبلغ جديد",
   "office.mail.owe": "المبلغ المستحق",
   "office.mail.returned": "ارتدّت عملية خصم",
   "office.mail.try_again": "نحاول الخصم مرة أخرى",

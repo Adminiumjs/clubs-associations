@@ -6,6 +6,7 @@ import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { chargeKey, checkSheet, fromCents, goOn, inParts, nextSheet, readChargeKey, spanOf, textsOf, toCents, workOut, type Answers, type Bill, type Charge, type FeeInput, type FeeResult, type FeeRule, type HouseholdPerson, type Line, type Part, type Raise, type Run, type SheetProblem } from "../../fees/index.ts";
 import { addDays, centsOf, checkIban, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
 import { refusalOf, today, type StaffPort } from "../port.ts";
+import { accountOfRefund, clubAccounts } from "./accounts.ts";
 
 export const cents = (v: unknown): number => (v === null || v === undefined || v === "" ? 0 : (centsOf(Number(v).toFixed(2)) ?? 0));
 export const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
@@ -58,6 +59,17 @@ function chargesOf(dues: readonly Row[]): Charge[] {
     return { key: key === null || member === null ? id(d["charge_key"]) : chargeKey(member, key.code, key.term), amount: cents(d["amount"]), corrected, runId: idOf(d["run_id"]), payerId: idOf(d["payer_id"]) };
   });
 }
+/** The lines of bills that were cancelled: nobody owes them, whether their keys are free yet or not. */
+async function linesOff(port: StaffPort, dues: readonly Row[]): Promise<{ lines: Set<string>; held: Row[] }> {
+  const off = new Set((await port.rows("bills", { where: [{ column: "state", op: "eq", value: "cancelled" }] })).map((b) => id(b["id"])));
+  const lines = dues.filter((d) => off.has(id(d["bill_id"])));
+  return { lines: new Set(lines.map((d) => id(d["id"]))), held: lines.filter((d) => str(d["charge_key"]) !== null) };
+}
+/** A cancelling that broke off between the bill and its lines is finished here, before the same fees are saved anew. */
+async function freeKeys(port: StaffPort): Promise<void> {
+  const dues = await port.rows("dues", { where: [{ column: "charge_key", op: "not_null" }] });
+  for (const d of (await linesOff(port, dues)).held) await port.update("dues", id(d["id"]), { charge_key: null });
+}
 /** Everything a run is worked out from, read once. */
 export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Promise<FeeInput> {
   const read = (table: string) => port.rows(table);
@@ -71,7 +83,7 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
     const mandate = mandateOf.get(id(p["mandate_id"]));
     return mandate?.["state"] === "active" ? mandate : null;
   };
-  const last = await lastBills(port, run, dues);
+  const [last, off] = await Promise.all([lastBills(port, run, dues), linesOff(port, dues)]);
   return {
     club: { yearStartsMonth: num(settings[0]?.["year_starts_month"]) ?? 1, joiningFrom: day(settings[0]?.["joining_from"]) },
     sheet,
@@ -84,7 +96,7 @@ export async function feeInput(port: StaffPort, run: Run, answers?: Answers): Pr
     proofs: proofs.map((p) => ({ memberId: id(p["member_id"]), what: p["what"] as "student", validUntil: day(p["valid_until"])! })),
     exceptions: exceptions.map((e) => ({ id: id(e["id"]), memberId: id(e["member_id"]), code: codeOf(e["rule_id"]), term: str(e["term"]), until: day(e["until"]), amount: e["amount"] === null ? null : cents(e["amount"]), reason: id(e["reason"]) })),
     hours: hours.filter((h) => h["state"] === "confirmed").map((h) => ({ memberId: id(h["member_id"]), day: day(h["day"])!, minutes: num(h["minutes"]) ?? 0, departmentId: idOf(h["department_id"]) })),
-    charges: chargesOf(dues),
+    charges: chargesOf(dues.filter((d) => !off.lines.has(id(d["id"])))),
     payers: people.map((p) => ({ personId: id(p["id"]), email: str(p["email"]) !== null, noMail: str(p["no_mail_reason"]), mandate: good(p) === null ? null : { lapsesOn: day(good(p)!["lapses_on"]) } })),
     run,
     ...(last === undefined ? {} : { last }),
@@ -122,6 +134,7 @@ export async function saveRun(port: StaffPort, days: RunDays, result: FeeResult,
   return (await port.row("fee_runs", id(run["id"])))!;
 }
 async function saveParts(port: StaffPort, run: Row, parts: readonly Part[], result: FeeResult, onPart?: (saved: number, of: number) => void, before = 0): Promise<void> {
+  await freeKeys(port);
   const texts = await lineTexts(port, result);
   let saved = before;
   for (const part of parts) {
@@ -239,10 +252,26 @@ export async function announce(port: StaffPort, run: string, onPart?: OnPart, lo
   await moveAll(port, "bills", open.map((b) => id(b["id"])), { state: "announced" }, "draft", { onPart, looks });
 }
 
+/** What the next debit of a bill may take: what is open, and never more than the payer was told. */
+export const toDebit = (bill: Row): number => (num(bill["to_debit"]) === null ? cents(bill["balance"]) : cents(bill["to_debit"]));
+/**
+ * Bills whose last debit is over and about whose rest nobody has said yet what follows: it came back, or it was booked and the bill
+ * had grown since the payer was told. They go into no file: whoever tries again gives the bill a new day first.
+ */
+export async function undecided(port: StaffPort, bills: readonly Row[]): Promise<Set<string>> {
+  const tried = bills.filter((b) => (num(b["tries"]) ?? 0) > 0);
+  if (tried.length === 0) return new Set();
+  const over = await port.rows("debit_lines", { where: [{ column: "bill_id", op: "in", value: tried.map((b) => b["id"]) }, { column: "state", op: "in", value: ["booked", "returned", "refused"] }] });
+  const last = new Map<string, string>();
+  for (const l of over) if ((last.get(id(l["bill_id"])) ?? "") < day(l["due_on"])!) last.set(id(l["bill_id"]), day(l["due_on"])!);
+  return new Set(tried.filter((b) => (last.get(id(b["id"])) ?? "") >= day(b["due_on"])!).map((b) => id(b["id"])));
+}
 /** The bills a bank file for this day would take: announced, by debit, with something open, told in time, on a mandate that is good. */
 export async function openForFile(port: StaffPort, dueOn: string): Promise<Row[]> {
   const bills = await port.rows("bills", { where: [{ column: "way", op: "eq", value: "debit" }, { column: "state", op: "eq", value: "announced" }] });
-  return bills.filter((b) => yes(b["can_pay"]) && idOf(b["mandate_id"]) !== null && day(b["due_on"])! <= dueOn);
+  const fit = bills.filter((b) => yes(b["can_pay"]) && idOf(b["mandate_id"]) !== null && day(b["due_on"])! <= dueOn);
+  const over = await undecided(port, fit);
+  return fit.filter((b) => !over.has(id(b["id"])));
 }
 /** Nobody can say yet whether a save went through: the page must not call it a failure, nor press again. */
 export class NoAnswer extends Error {
@@ -319,10 +348,17 @@ export async function withdrawFile(port: StaffPort, file: string, onPart?: (done
   await moveAll(port, "debit_lines", lines.map((l) => id(l["id"])), { state: "withdrawn" }, "sent", { onPart });
   return moveOne(port, "debit_files", file, { state: "withdrawn" });
 }
-/** A new day for bills that were told already: each payer by debit gets a new mail with it. Those that have the day are left alone, so it goes on after a stop. */
+/** A new day for bills that were told already: each payer by debit gets a new mail with it, and a letter that went names a day that is over. Those that have the day are left alone, so it goes on after a stop. */
 export async function moveDue(port: StaffPort, bills: readonly Row[], dueOn: string, onPart?: (done: number, of: number) => void): Promise<void> {
-  await port.updateMany("bills", bills.filter((b) => day(b["due_on"]) !== dueOn).map((b) => id(b["id"])), { due_on: dueOn }, onPart === undefined ? {} : { onPart });
+  await port.updateMany("bills", bills.filter((b) => day(b["due_on"]) !== dueOn).map((b) => id(b["id"])), { due_on: dueOn, posted_on: null }, onPart === undefined ? {} : { onPart });
 }
+/** The payer is told once more, about the sum and the account as they stand now: with another day, or for the same one. */
+export async function tellAnew(port: StaffPort, bill: Row, dueOn: string): Promise<void> {
+  if (day(bill["due_on"]) !== dueOn) return moveDue(port, [bill], dueOn);
+  await port.update("bills", id(bill["id"]), { told_again_at: new Date(port.now()).toISOString(), posted_on: null });
+}
+/** Letters about these bills are in the post since this day. */
+export const lettersPosted = (port: StaffPort, bills: readonly Row[], on: string): Promise<void> => port.updateMany("bills", bills.map((b) => id(b["id"])), { posted_on: on });
 /** An account number without its spaces, however somebody wrote it down; one that is wrong stays as it is. */
 export const cleanIban = (v: unknown): string => {
   const found = checkIban(str(v) ?? "");
@@ -359,9 +395,9 @@ async function mandatesUsed(port: StaffPort, lines: readonly Row[]): Promise<voi
 }
 /** Money the bank took back, with its reason. */
 export const cameBack = (port: StaffPort, line: string, reason: string, on: string, charge?: number): Promise<Row> => port.update("debit_lines", line, { state: "returned", reason, returned_on: on, ...(charge === undefined ? {} : { bank_charge: fromCents(charge) }) });
-/** Money that came in some other way, on the bill it is for. `sum` as somebody typed it. */
-export const pay = (port: StaffPort, bill: string, sum: string, method: "bank" | "till", account: string, clientKey: string): Promise<Row> =>
-  port.save("payments", { bill_id: bill, amount: fromCents(toCents(sum)), method, paid_at: new Date(port.now()).toISOString(), account_id: account }, { clientKey });
+/** Money that came in some other way, on the bill it is for and on the day it came. */
+export const pay = (port: StaffPort, bill: string, sum: string, method: "bank" | "till", account: string, clientKey: string, on = today(port)): Promise<Row> =>
+  port.save("payments", { bill_id: bill, amount: fromCents(toCents(sum)), method, paid_on: on, paid_at: on === today(port) ? new Date(port.now()).toISOString() : `${on}T12:00:00.000Z`, account_id: account }, { clientKey });
 
 // ── a price by hand, a bill put right ──
 /** A price by hand for one member, one fee and one time, with its reason. Set again, the same row is changed. */
@@ -371,16 +407,26 @@ export async function setPrice(port: StaffPort, one: { member: string; rule: str
   return mine[0] === undefined ? port.save("fee_exceptions", { member_id: one.member, rule_id: one.rule, term: one.term, ...values }) : port.update("fee_exceptions", id(mine[0]["id"]), values);
 }
 /** A line that puts a bill right after it was told: the bill itself is never written over. `amount` with its sign. */
-export const correct = (port: StaffPort, line: { bill: string; member?: string | null; rule?: string | null; amount: number; text: string }): Promise<Row> =>
-  port.save("dues", { bill_id: line.bill, kind: "correction", member_id: line.member ?? null, rule_id: line.rule ?? null, amount: fromCents(line.amount), text: line.text.slice(0, 160) });
-/** Cancelled with its reason; its lines let go of their keys, so that whoever is billed anew is not billed twice. */
+export const correct = (port: StaffPort, line: { bill: string; member?: string | null; rule?: string | null; amount: number; text: string }, clientKey: string): Promise<Row> =>
+  port.save("dues", { bill_id: line.bill, kind: "correction", member_id: line.member ?? null, rule_id: line.rule ?? null, amount: fromCents(line.amount), text: line.text.slice(0, 160) }, { clientKey });
+/**
+ * Cancelled with its reason; its lines let go of their keys, so that the same fees can be billed anew. Broken off in between, a run
+ * looks past the lines of a cancelled bill and frees them itself (`freeKeys`). Adminium refuses it while money lies on the bill.
+ */
 export async function cancelBill(port: StaffPort, bill: string, reason: string): Promise<void> {
   if ((await port.row("bills", bill))?.["state"] !== "cancelled") await port.update("bills", bill, { state: "cancelled", cancel_reason: reason });
   for (const d of await port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: bill }, { column: "charge_key", op: "not_null" }] })) await port.update("dues", id(d["id"]), { charge_key: null });
 }
-/** Paid too much: noted first, paid out by hand at the bank, and said so with the day. */
+/** Paid too much: noted first, paid out by hand, and said so with the day and the account it came out of. */
 export const noteRefund = (port: StaffPort, bill: string, amount: number, reason: string, clientKey: string): Promise<Row> => port.save("refunds", { bill_id: bill, amount: fromCents(amount), reason }, { clientKey });
-export const refundPaid = (port: StaffPort, refund: string, on: string): Promise<Row> => port.update("refunds", refund, { state: "paid", paid_on: on });
+export async function refundPaid(port: StaffPort, refund: string, on: string, account?: string): Promise<Row> {
+  let from = account ?? null;
+  if (from === null) {
+    const [{ accounts, club }, row] = await Promise.all([clubAccounts(port), port.row("refunds", refund)]);
+    from = accountOfRefund(accounts, club, await port.rows("payments", { where: [{ column: "bill_id", op: "eq", value: row?.["bill_id"] ?? "0" }] }));
+  }
+  return port.update("refunds", refund, { state: "paid", paid_on: on, ...(from === null ? {} : { account_id: from }) });
+}
 /** A credit set against another bill of the same payer: the one line takes it out, the other puts it in. The words name both bills: broken off between the two, the second press finds the first line by them. */
 export async function setAgainst(port: StaffPort, from: Row, to: Row, words: { out: string; in: string }): Promise<number> {
   const credit = -cents(from["balance"]);
@@ -388,8 +434,8 @@ export async function setAgainst(port: StaffPort, from: Row, to: Row, words: { o
   const [half] = await port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: to["id"] }, { column: "kind", op: "eq", value: "correction" }, { column: "text", op: "eq", value: words.in }] });
   const sum = half === undefined ? Math.min(credit, cents(to["balance"])) : -cents(half["amount"]);
   if (sum <= 0) return 0;
-  if (half === undefined) await correct(port, { bill: id(to["id"]), amount: -sum, text: words.in });
-  await correct(port, { bill: id(from["id"]), amount: sum, text: words.out });
+  if (half === undefined) await correct(port, { bill: id(to["id"]), amount: -sum, text: words.in }, keyOf("set-in", from["id"], to["id"], from["balance"], to["balance"]));
+  await correct(port, { bill: id(from["id"]), amount: sum, text: words.out }, keyOf("set-out", from["id"], to["id"], from["balance"]));
   return sum;
 }
 

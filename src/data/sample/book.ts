@@ -53,14 +53,14 @@ export function bookRows(s: Sample): void {
   giver("Metzgerei Grün", "Metzgerei Grün", null, "Marktplatz 7");
   giver("Dora Lang", "Lang", "Dora", "Ahornallee 21");
   giver("Optik Schreiber", "Optik Schreiber", null, "Marktplatz 3");
-  const gift = (label: string, who: string, day: string, cents: number, more: Made = {}) => s.add("donations", { person_id: link(`person:${who}`), day, amount: euros(cents), way: "bank", created_at: `${day} 20:00`, ...more }, `gift:${label}`);
+  const gift = (label: string, who: string, day: string, cents: number, more: Made = {}) => s.add("donations", { person_id: link(`person:${who}`), day, amount: euros(cents), way: "bank", account_id: link(BANK), created_at: `${day} 20:00`, ...more }, `gift:${label}`);
   for (const month of ["03", "06", "09", "12"]) gift(`optik ${month}`, "Optik Schreiber", `2026-${month}-15`, 50_00);
   gift("summer", "Metzgerei Grün", "2026-08-12", 560_00, { purpose: ["Summer camp", "Sommerlager"] });
   gift("christmas", "Dora Lang", "2026-12-22", 100_00);
   const noted = { created_at: "2027-02-24 20:30" };
   gift("butcher", "Metzgerei Grün", "2027-01-09", 200_00, { bank_line_id: link("line:1"), ...noted });
   gift("dora", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:4"), ...noted });
-  gift("dora twice", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:5"), state: "returned", returned_on: "2027-02-02", back_line_id: link("line:8"), ...noted });
+  gift("dora twice", "Dora Lang", "2027-01-30", 50_00, { bank_line_id: link("line:5"), state: "returned", returned_on: "2027-02-02", back_account_id: link(BANK), back_line_id: link("line:8"), ...noted });
   const receipt = (no: number, name: string, state: "issued" | "withdrawn", reason: string | Both | null) => {
     s.add("receipts", { number_seq: no, person_id: link("person:Metzgerei Grün"), name, address: "Marktplatz 7, 99999 Ahornfeld", form: "de_single", issued_on: "2027-02-25", signer_id: link("person:Murat Aydin"), state, settings_id: link("club"), printed: { ...printedOf(s.of("club") as Row, "de_single", 200_00, "Murat Aydin", GERMAN.office) }, ...(reason === null ? {} : { reason }), created_at: "2027-02-25 19:10" }, `receipt:${String(no)}`);
     s.add("receipt_lines", { receipt_id: link(`receipt:${String(no)}`), ...(state === "issued" ? { donation_id: link("gift:butcher") } : {}), day: "2027-01-09", amount: euros(200_00), created_at: "2027-02-25 19:10" });
@@ -108,7 +108,7 @@ export function bookRows(s: Sample): void {
     const { account = BANK, category = "fees", ...rest } = more;
     NOW.push({ day, cents: sum, category, text: "", account, more: { text: null, ...from, ...rest } });
   };
-  for (const p of s.tables.get("payments")!) if (String(p.row["paid_at"]).startsWith("2027")) add({ payment_id: link(p.label) }, String(p.row["paid_at"]).slice(0, 10), cents(p.row), p.row["method"] === "online" ? { account: CARDS } : {});
+  for (const p of s.tables.get("payments")!) if (String(p.row["paid_on"]).startsWith("2027")) add({ payment_id: link(p.label) }, String(p.row["paid_on"]), cents(p.row), p.row["method"] === "online" ? { account: CARDS } : {});
   const lines = s.tables.get("debit_lines")!;
   for (const f of s.tables.get("debit_files")!.filter((x) => x.row["state"] === "booked")) {
     const mine = lines.filter((l) => String((l.row["file_id"] as Link).to) === f.label && ["booked", "returned"].includes(String(l.row["state"])));

@@ -21,8 +21,8 @@ export const ISSUES = [
   entry("entry-of-voided-payment", "payments", "voided", [true], "voided_id", { day: "paid_on", amount: "back", text: "till_receipt", account_id: "account_id" }),
   entry("entry-of-file", "debit_files", "state", ["booked"], "file_id", { day: "due_on", amount: "booked_total", text: "bank_ref" }),
   entry("entry-of-returned-debit", "debit_lines", "state", ["returned"], "line_id", { day: "returned_on", amount: "back", text: "end_to_end" }),
-  entry("entry-of-refund", "refunds", "state", ["paid"], "refund_id", { day: "paid_on", amount: "back", text: "reason" }),
+  entry("entry-of-refund", "refunds", "state", ["paid"], "refund_id", { day: "paid_on", amount: "back", text: "reason", account_id: "account_id" }),
   entry("entry-of-online-refund", "money_events", "kind", ["refund", "refund_undone", "dispute_lost"], "event_id", { day: "day", amount: "into_book", text: "ref", account_id: "online_account_id" }),
-  entry("entry-of-gift", "donations", "state", ["received"], "donation_id", { day: "day", amount: "amount", text: "purpose" }, moneyBy("listed")),
-  entry("entry-of-returned-gift", "donations", "state", ["returned"], "donation_back_id", { day: "returned_on", amount: "back", text: "purpose" }, moneyBy("back_listed")),
+  entry("entry-of-gift", "donations", "state", ["received"], "donation_id", { day: "day", amount: "amount", text: "purpose", account_id: "account_id" }, moneyBy("listed")),
+  entry("entry-of-returned-gift", "donations", "state", ["returned"], "donation_back_id", { day: "returned_on", amount: "back", text: "purpose", account_id: "back_account_id" }, moneyBy("back_listed")),
 ];

@@ -4,19 +4,22 @@ import { useState, type ReactNode } from "react";
 import { hrefOf } from "../../app/address.ts";
 import { Next, NextTo, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Btn, Go, Say, Tick } from "../../components/ui.tsx";
+import { Sheet } from "../../components/Sheet.tsx";
+import { Btn, Go, Say, TextField, Tick } from "../../components/ui.tsx";
 import { num, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { fileDays, fileMoment, LINES_IN_A_FILE } from "../../sepa/index.ts";
-import { cents, makeFiles, moveDue, NoAnswer, openForFile } from "../../staff/ports/money.ts";
+import { cents, lettersPosted, makeFiles, moveDue, NoAnswer, openForFile, tellAnew } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff } from "../../staff/state.ts";
 import { Checked, FileSteps, FileSums } from "./FileSteps.tsx";
-import { clubAccount, installOf, newDay, readyFor, type Apart } from "./logic/file.ts";
+import { clubAccount, installOf, newDay, readyFor, type Apart, type Raised } from "./logic/file.ts";
+import { LettersOf } from "./Letters.tsx";
 import { BigDay, Ends, Going, Head, MoneyPage, nameOf, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
 import { RunWay } from "./steps.tsx";
 
+const WHY = { account: "mo.file.newAccount", notice: "mo.file.shortNotice", unsent: "mo.file.unsent", letter: "mo.file.letter" } as const satisfies Record<Apart["why"], string>;
 export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: string; due?: string } }) {
   const { t, rich, list } = useI18n();
   const f = useFormat();
@@ -30,6 +33,8 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   const [sure, setSure] = useState(false);
   const [tried, setTried] = useState(false);
   const [quiet, setQuiet] = useState<"looking" | "unknown" | "changed" | null>(null);
+  const [letters, setLetters] = useState(false);
+  const [posting, setPosting] = useState<Apart | null>(null);
   const [moving, setMoving] = useState<{ done: number; of: number } | null>(null);
   useStay(saving.busy);
   if (read.status !== "ready") return <NotYet title={t("nav.bankfile")} read={read} />;
@@ -45,10 +50,13 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
         {ready === null || ready.others.length === 0 ? null : <ul className="mo-rows">{ready.others.map((o) => <li key={o.due}><Go className="grow" {...to(`due-${o.due}`)}>{t("mo.files.for", { d: f.day(o.due) })}</Go><Sum of={o.total / 100} /></li>)}</ul>}
       </MoneyPage>
     );
-  const { due, bills, total, apart, unfit, people, written } = ready;
+  const { due, bills, total, apart, raised, unfit, people, written } = ready;
   const days = fileDays(due);
   const moment = fileMoment(due, today(port));
-  const move = (some: readonly Apart[]) => async () => {
+  // A letter that may still be in time today keeps its day.
+  const toMove = (some: readonly Apart[]) => some.filter((a) => a.due !== due);
+  const move = (list: readonly Apart[]) => async () => {
+    const some = toMove(list);
     let done = 0;
     for (const day of new Set(some.map((a) => a.due))) {
       const mine = some.filter((a) => a.due === day).map((a) => a.bill);
@@ -73,7 +81,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
       try {
         const files = await makeFiles(port, due, now, { lead: ready.run === null ? t("nav.fees") : String(ready.run["title"]), install: installOf(club), ...(ready.run === null ? {} : { run: String(ready.run["id"]) }), onSilence: () => setQuiet("looking") });
         // Only now, so that nobody hears of a second day for a file that was never made.
-        if (apart.length > 0) await move(apart)();
+        if (toMove(apart).length > 0) await move(apart)();
         changed();
         if (files[0] !== undefined) goStaff("bankfile", String(files[0]["id"]));
       } catch (error) {
@@ -86,6 +94,9 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   const allLate = bills.map((bill): Apart => ({ bill, why: "notice", since: due, due: next })).concat(apart.map((a) => ({ ...a, due: a.due > next ? a.due : next })));
   const late = () => void saving.run(async () => { await move(allLate)(); changed(); goStaff("bankfile", `due-${next}`); });
   const onlyMove = () => void saving.run(async () => { await move(apart)(); changed(); });
+  const raise = (r: Raised) => void saving.run(async () => { await tellAnew(port, r.bill, r.due); changed(); });
+  const byLetter = apart.filter((a) => a.why === "letter");
+  if (letters && byLetter.length > 0) return <MoneyPage title={title} onBack={() => setLetters(false)}><LettersOf port={port} bills={byLetter.map((a) => a.bill)} onClose={() => setLetters(false)} /></MoneyPage>;
   const all = [...bills, ...apart.map((a) => a.bill), ...unfit.map((u) => u.bill)];
   const sums = <FileSums lines={[{ key: "in", text: rich("mo.file.inThis", { n: <b>{bills.length}</b> }), cents: total }, ...(apart.length === 0 ? [] : [{ key: "apart", text: rich("mo.file.inSecond", { n: <b>{apart.length}</b> }), cents: apart.reduce((n, a) => n + cents(a.bill["balance"]), 0) }]), ...ready.others.map((o) => ({ key: o.due, text: rich("mo.file.onOther", { n: <b>{o.count}</b>, d: f.day(o.due) }), cents: o.total }))]} total={{ text: t("mo.file.byDebit", { n: all.length + ready.others.reduce((n, o) => n + o.count, 0) }), cents: all.reduce((n, b) => n + cents(b["balance"]), 0) + ready.others.reduce((n, o) => n + o.total, 0) }} />;
   const shell = (one: { head: ReactNode; act?: ReactNode; body?: ReactNode; dayLabel?: string; dayNote?: string }) => (
@@ -94,16 +105,23 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
       <Failed saving={saving} onRetry={moment === "too-late" ? late : make} />
       {moving === null ? null : <Going done={moving.done} of={moving.of} />}
       {one.body}
+      {posting === null ? null : <Posted port={port} one={posting} who={nameOf(people, posting.bill["payer_id"])} onClose={() => setPosting(null)} />}
     </MoneyPage>
   );
   const aparts = apart.length === 0 ? null : (
       <Sect small title={t("mo.file.apart", { n: apart.length })}>
-        <ul className="mo-rows">{apart.map((a) => <li key={String(a.bill["id"])}><b className="when"><bdi>{nameOf(people, a.bill["payer_id"])}</bdi></b><span className="grow" style={{ flexBasis: 260 }}>{t(a.why === "account" ? "mo.file.newAccount" : "mo.file.shortNotice", { a: f.day(a.since), d: f.day(a.due), b: f.day(fileDays(a.due).until) })}</span><Sum of={a.bill["balance"]} /></li>)}</ul>
+        <ul className="mo-rows">{apart.map((a) => <li key={String(a.bill["id"])}><b className="when"><bdi>{nameOf(people, a.bill["payer_id"])}</bdi></b><span className="grow" style={{ flexBasis: 260 }}>{t(WHY[a.why], { a: f.day(a.since), d: f.day(a.due), b: f.day(fileDays(a.due).until) })}</span><Sum of={a.bill["balance"]} />{a.why === "unsent" || a.why === "letter" ? <Btn onClick={() => setPosting(a)}>{t("mo.file.posted")}</Btn> : null}</li>)}</ul>
+        {byLetter.length === 0 ? null : <div style={{ paddingTop: 12 }}><Btn icon="printer" onClick={() => setLetters(true)}>{t("mo.after.print", { n: byLetter.length })}</Btn></div>}
       </Sect>
   );
   const unfits = unfit.length === 0 ? null : (
       <Sect small title={t("mo.file.unfit", { n: unfit.length })}>
         <ul className="mo-rows">{unfit.map((u) => <li key={String(u.bill["id"])}><b className="when"><bdi>{nameOf(people, u.bill["payer_id"])}</bdi></b><span className="grow" style={{ flexBasis: 260 }}>{t(`mo.file.${u.why}`)}</span><Go href={hrefOf("returned", `payer-${String(u.bill["payer_id"])}`)} onGo={() => goStaff("returned", `payer-${String(u.bill["payer_id"])}`)}>{t("mo.file.newMandate")}</Go></li>)}</ul>
+      </Sect>
+  );
+  const raises = raised.length === 0 ? null : (
+      <Sect small title={t("mo.file.raised", { n: raised.length })}>
+        <ul className="mo-rows">{raised.map((r) => <li key={String(r.bill["id"])}><b className="when"><bdi>{nameOf(people, r.bill["payer_id"])}</bdi></b><span className="grow" style={{ flexBasis: 260 }}>{t("mo.file.raisedSub", { a: f.money(r.told / 100), b: f.money(r.now / 100) })}</span><Btn busy={saving.busy} onClick={() => raise(r)}>{t("mo.file.raisedTell", { b: f.money(r.now / 100), d: f.day(r.due) })}</Btn></li>)}</ul>
       </Sect>
   );
   if (moment === "too-early")
@@ -117,7 +135,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
   if (bills.length === 0)
     return shell({
       head: <Head name={title} no={all.length} hollow icon="info" note={t("mo.file.nothingMoves")}>{t(apart.length > 0 ? "mo.file.onlyApart" : "mo.file.onlyUnfit")}</Head>, body: <>{aparts}{unfits}</>,
-      act: apart.length > 0 ? <Next line={t("mo.file.newMails", { n: apart.length })} busy={saving.busy} onPress={onlyMove}>{t("mo.day.take", { d: f.day(apart[0]!.due) })}</Next> : undefined,
+      act: toMove(apart).length > 0 ? <Next line={t("mo.file.newMails", { n: toMove(apart).length })} busy={saving.busy} onPress={onlyMove}>{t("mo.day.take", { d: f.day(toMove(apart)[0]!.due) })}</Next> : undefined,
     });
 
   const by = who.get(account.changedBy ?? "");
@@ -146,6 +164,7 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
             {tried && !sure ? <p className="err">{t("mo.file.changedAsk")}</p> : null}
           </Say>
         ) : null}
+        {raises}
         {aparts}
         {unfits}
       </>
@@ -156,4 +175,22 @@ export function FilePlan({ port, asked }: { port: StaffPort; asked: { run?: stri
     : account.missing.length > 0 ? <NextTo href={hrefOf("settings")} onGo={() => goStaff("settings")} line={t("mo.file.before")}>{t("mo.file.fill")}</NextTo>
       : <Next line={t(quiet === "looking" && saving.busy ? "mo.file.looking" : "mo.file.thenFixed")} busy={saving.busy} onPress={make}>{t(parts > 1 ? "mo.file.makeTwo" : "mo.file.make", { n: parts })}</Next>;
   return shell({ head: <Head name={title} no={bills.length} hollow icon="landmark" note={t("mo.file.nothingMoves")}>{rich("mo.file.sum", { n: bills.length, m: <b>{f.money(total / 100)}</b>, d: f.day(due), u: <b>{f.day(days.until)}</b> })}</Head>, act, body, dayNote: t("mo.file.untilThen") });
+}
+/** Told on paper: the day the letter went counts as the day of a mail. */
+function Posted({ port, one, who, onClose }: { port: StaffPort; one: Apart; who: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const [on, setOn] = useState(today(port));
+  const wrong = !/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today(port) || on < one.since;
+  const save = () => {
+    if (wrong) return;
+    void saving.run(async () => { await lettersPosted(port, [one.bill], on); changed(); onClose(); });
+  };
+  return (
+    <Sheet title={t("mo.file.postedTitle", { who })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.file.postedSave")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
+      <p>{t("mo.file.postedSub")}</p>
+      <TextField type="date" label={t("mo.file.postedOn")} min={one.since} max={today(port)} value={on} onChange={(e) => setOn(e.target.value)} error={wrong ? t("bk.day.ahead") : null} />
+      <Failed saving={saving} onRetry={save} />
+    </Sheet>
+  );
 }

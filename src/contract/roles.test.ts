@@ -117,7 +117,7 @@ for (const [engine, there] of ENGINES)
       for (const m of await co.rows("mandates", as("board"))) hides(m, "iban", "holder", "typed_iban", "typed_holder", "form_iban");
       no(await as("board").get(co.url("bank_lines")));
       no(await co.change(as("board"), "dues", line!["id"], { amount: "1.00" }));
-      no(await co.save(as("board"), "payments", { bill_id: bill!["id"], amount: "60.00", method: "bank", paid_at: "2027-01-11T08:00:00Z" }));
+      no(await co.save(as("board"), "payments", { bill_id: bill!["id"], amount: "60.00", method: "bank", paid_on: "2027-01-11", paid_at: "2027-01-11T08:00:00Z" }));
       ok(await co.change(as("board"), "settings", co.at.settings["id"], { phone: "030 0000 43" }));
     });
     it("the board takes back that a name was struck off, within four weeks, and nobody else does", async () => {

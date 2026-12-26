@@ -217,7 +217,8 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
       head: <Head name={title} no={payers} fill={payers === 0 ? 0 : (payers - unsent) / payers} note={t("mo.tell.stopSub")} icon="info">{rich("mo.tell.of", { a: payers - unsent, b: payers })}{gap}{t("mo.tell.stopped")}</Head>,
       side, act: <Next line={t("mo.tell.missing", { n: unsent })} busy={saving.busy} onPress={tellAll}>{t("mo.run.goOn")}</Next>, children: all,
     });
-  if (letters) return <MoneyPage title={title} onBack={() => setLetters(false)}><BillLetters bills={post} names={names} last4={read.last4} on={today(port)} onClose={() => setLetters(false)} /></MoneyPage>;
+  const unposted = post.filter((b) => (day(b.row?.["posted_on"]) ?? "") < (day(b.row?.["noticed_on"]) ?? "9999"));
+  if (letters) return <MoneyPage title={title} onBack={() => setLetters(false)}><BillLetters port={port} bills={post} names={names} last4={read.last4} on={today(port)} onClose={() => setLetters(false)} /></MoneyPage>;
   const announcer = who.get(String(run["announced_by"]));
   const file = read.files.find((x) => x["state"] !== "withdrawn");
   const moment = fileMoment(due, today(port));
@@ -226,11 +227,11 @@ function Stage({ port, read }: { port: StaffPort; read: Read }) {
   const open = live.filter((b) => (num(b.row?.["balance"]) ?? 0) > 0);
   const told = str(run["announced_at"]);
   const act = fileReady ? <NextTo href={hrefOf("bankfile", toFile)} onGo={() => goStaff("bankfile", toFile)} line={file === undefined ? t("mo.after.fileUntil", { d: f.day(day(run["file_until"])!) }) : t("mo.after.fileThere")}>{t(file === undefined ? "mo.after.makeFile" : "mo.after.openFile")}</NextTo>
-    : post.length > 0 && treasurer && due >= today(port) ? <><Next icon="printer" line={t("mo.after.inTime")} onPress={() => setLetters(true)}>{t("mo.after.print", { n: post.length })}</Next><p className="sm">{t("mo.after.for", { who: post.slice(0, 6).map((b) => nameOf(names.people, b.payer)).join(comma) + (post.length > 6 ? " …" : "") })}</p></>
+    : unposted.length > 0 && treasurer && due >= today(port) ? <><Next icon="printer" line={t("mo.after.inTime")} onPress={() => setLetters(true)}>{t("mo.after.print", { n: unposted.length })}</Next><p className="sm">{t("mo.after.for", { who: unposted.slice(0, 6).map((b) => nameOf(names.people, b.payer)).join(comma) + (unposted.length > 6 ? " …" : "") })}</p></>
       : treasurer && open.length > 0 && due < today(port) ? <NextTo href={hrefOf("behind")} onGo={() => goStaff("behind")} line={t("mo.after.openLine", { n: open.length })}>{t("mo.after.behind")}</NextTo> : undefined;
   return page({
     head: <Head name={title} no={payers} icon="mail-check" note={t("mo.after.how", { a: mails, b: post.length })}>{told === null ? t("mo.after.told", { n: payers }) : t(announcer === undefined ? "mo.after.toldOn" : "mo.after.toldBy", { n: payers, who: announcer ?? "", d: f.day(told) })}</Head>,
-    side: <>{side}{treasurer && post.length > 0 && (fileReady || due < today(port)) ? <Btn icon="printer" onClick={() => setLetters(true)}>{t("mo.after.print", { n: post.length })}</Btn> : null}</>,
+    side: <>{side}{treasurer && post.length > 0 && (fileReady || unposted.length === 0 || due < today(port)) ? <Btn icon="printer" onClick={() => setLetters(true)}>{t("mo.after.print", { n: post.length })}</Btn> : null}</>,
     act,
     children: (
       <>

@@ -14,11 +14,13 @@ export const DONATIONS: Table = table(
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     turned("Out of the book"),
     choice("way", "Came by", { bank: "Transfer", online: "Online", cash_counted: "Cash, counted", thing: "A thing", waived_expense: "Expense not claimed" }, { default: "bank" }),
+    fk("account_id", "accounts", "Into account", true, { rules: askedWhen("way", "cash_counted") }),
     text("purpose", 160, "What for", opt),
     // Without it nobody can check what a thing was worth.
     text("value_source", 80, "Where the value comes from", { ...opt, rules: askedWhen("way", "thing") }),
     choice("state", "State", { received: "Received", returned: "Sent back" }, { default: "received", tones: { received: "pos", returned: "neutral" } }),
     date("returned_on", "Sent back on", { ...opt, rules: askedWhen("state", "returned") }),
+    fk("back_account_id", "accounts", "Out of account", true),
     fk("bank_line_id", "bank_lines", "Line of the bank", true, { unique: true }),
     fk("back_line_id", "bank_lines", "Line of the bank, sent back", true, { unique: true }),
     decided("listed", "The bank's list has it", { if: [{ isNull: "bank_line_id" }, 0, 1] }),

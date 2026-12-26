@@ -14,6 +14,7 @@ import { byId, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { addDays } from "../../sepa/index.ts";
+import { accountOfRefund, clubAccounts, inHand } from "../../staff/ports/accounts.ts";
 import { cents, day, keyOf, noteRefund, refundPaid, setAgainst } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -199,10 +200,9 @@ function Credit({ port, one, mine }: { port: StaffPort; one: Who["credits"][numb
   const { t } = useI18n();
   const f = useFormat();
   const saving = useSaving();
-  const m = f.money(one.sum / 100);
   const id = String(one.bill["id"]);
   const note = () => void saving.run(async () => { await noteRefund(port, id, one.sum, t("mo.back.tooMuch"), keyOf("credit", id, one.bill["owed"], one.sum)); changed(); });
-  const paid = () => void saving.run(async () => { await refundPaid(port, String(one.refund!["id"]), today(port)); changed(); tell(t("mo.late.paidBack", { m, who: str(one.payer["name"]) ?? "" })); });
+  const [paying, setPaying] = useState(false);
   const against = () => void saving.run(async () => {
     const [a, b] = [String(one.bill["number_seq"]), String(one.other!["number_seq"])];
     await setAgainst(port, one.bill, one.other!, { out: t("mo.late.setOut", { a, b }), in: t("mo.late.setIn", { a, b }) });
@@ -213,12 +213,45 @@ function Credit({ port, one, mine }: { port: StaffPort; one: Who["credits"][numb
       <div><h3><bdi>{str(one.payer["name"])}</bdi></h3><p style={{ marginTop: 3 }}>{one.refund === null ? t("mo.late.creditSub", { n: String(one.bill["number_seq"]) }) : t("mo.late.toPayBack", { m: f.money(num(one.refund["amount"]) ?? 0) })}</p></div>
       <div className="sum"><Sum of={one.sum / 100} /></div>
       {!mine ? null : <div className="answers">
-        {one.refund === null ? <Btn busy={saving.busy} onClick={note}>{t("mo.late.payBack")}</Btn> : <Btn busy={saving.busy} icon="check" onClick={paid}>{t("mo.late.isPaid")}</Btn>}
+        {one.refund === null ? <Btn busy={saving.busy} onClick={note}>{t("mo.late.payBack")}</Btn> : <Btn busy={saving.busy} icon="check" onClick={() => setPaying(true)}>{t("mo.late.isPaid")}</Btn>}
         {one.other !== null && one.refund === null ? <Btn busy={saving.busy} onClick={against}>{t("mo.late.against", { n: String(one.other["number_seq"]) })}</Btn> : null}
         {one.refund === null ? <span className="mut" style={{ alignSelf: "center" }}>{t("mo.late.orKeep")}</span> : null}
       </div>}
       <div style={{ gridColumn: "1 / -1" }}><Failed saving={saving} onRetry={changed} /></div>
+      {paying && one.refund !== null ? <PaidBack port={port} bill={id} refund={one.refund} who={str(one.payer["name"]) ?? ""} onClose={() => setPaying(false)} /> : null}
     </li>
+  );
+}
+/** Out of which account it went, and on which day: the account the payment came into, unless somebody says another. */
+function PaidBack({ port, bill, refund, who, onClose }: { port: StaffPort; bill: string; refund: Row; who: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const saving = useSaving();
+  const [on, setOn] = useState(today(port));
+  const [account, setAccount] = useState<string | null>(null);
+  const read = useRows(async () => {
+    const [{ accounts, club }, payments] = await Promise.all([clubAccounts(port), port.rows("payments", { where: [{ column: "bill_id", op: "eq", value: bill }] })]);
+    return { list: inHand(accounts), from: accountOfRefund(accounts, club, payments) };
+  }, [port, bill]);
+  const m = f.money(num(refund["amount"]) ?? 0);
+  const list = read.status === "ready" ? read.value.list : [];
+  const from = account ?? (read.status === "ready" ? read.value.from : null);
+  const wrong = !/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today(port);
+  const save = () => {
+    if (wrong || read.status !== "ready") return;
+    void saving.run(async () => {
+      await refundPaid(port, String(refund["id"]), on, from ?? undefined);
+      changed();
+      tell(t("mo.late.paidBack", { m, who }));
+      onClose();
+    });
+  };
+  return (
+    <Sheet title={t("mo.late.paidTitle", { m, who })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.late.paidSave")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
+      <TextField type="date" label={t("gf.back.on")} max={today(port)} value={on} onChange={(e) => setOn(e.target.value)} error={wrong ? t("bk.day.ahead") : null} />
+      {list.length === 0 ? null : <SelectField label={t("gf.back.from")} value={from ?? ""} options={list.map((a) => ({ value: String(a["id"]), label: String(a["name"]) }))} onChange={(e) => setAccount(e.target.value)} />}
+      <Failed saving={saving} onRetry={save} />
+    </Sheet>
   );
 }
 /** The reminders of today for whoever has no mail address. */

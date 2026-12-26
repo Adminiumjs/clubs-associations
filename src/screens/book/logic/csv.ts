@@ -4,7 +4,7 @@
  * without a sign in front.
  */
 import { csvCell } from "../../../bank-list/index.ts";
-import { plainSum } from "./amount.ts";
+import { plainSum } from "../../../i18n/sums.ts";
 
 /** Where the page writes a comma in a sum, a spreadsheet reads one, and the cells are parted by a semicolon. */
 export const partedBy = (locale: string): ";" | "," => (new Intl.NumberFormat(locale).format(1.5).includes(",") ? ";" : ",");

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { hrefOf } from "../../app/address.ts";
 import { Next, NextTo, StateChip, Sum } from "../../components/club.tsx";
 import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { useTyping } from "../../components/sums.ts";
 import { Btn, Empty, Go, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { byId, idOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -13,7 +14,6 @@ import { canComeBackUntil, fileDays, fileMoment } from "../../sepa/index.ts";
 import { booked, cents, day, moveDue, textOf, uploaded, withdrawFile } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
-import { centsIn } from "./CheckRun.tsx";
 import { FileSteps, FileSums } from "./FileSteps.tsx";
 import { nameOfFile, newDay } from "./logic/file.ts";
 import { settleBy } from "./logic/settle.ts";
@@ -180,7 +180,8 @@ function Missing({ lines, total, people, busy, onDone, onBack }: { lines: readon
   const [out, setOut] = useState<string[]>([]);
   const [asked, setAsked] = useState(false);
   const wait = lines.filter((l) => l["state"] === "sent");
-  const shows = centsIn(sum);
+  const typing = useTyping();
+  const shows = typing.read(sum);
   const says = shows === null ? null : settleBy(wait, shows);
   const gone = wait.filter((l) => out.includes(String(l["id"]))).reduce((n, l) => n + cents(l["amount"]), 0);
   const name = (l: Row) => str(people.get(String(l["payer_id"]))?.["name"]) ?? str(l["holder"]) ?? "";
@@ -190,7 +191,7 @@ function Missing({ lines, total, people, busy, onDone, onBack }: { lines: readon
   return (
     <Sect title={t("mo.short.title")}>
       <div className="col" style={{ gap: 16, maxWidth: 640 }}>
-        <TextField label={t("mo.short.shows")} inputMode="decimal" mono value={sum} onChange={(e) => { setSum(e.target.value); setOut([]); }} error={says?.state === "over" ? t("mo.short.over", { m: f.money(total / 100) }) : asked && shows === null ? t("mo.price.noSum") : null} />
+        <TextField label={t("mo.short.shows")} inputMode="decimal" mono value={sum} onChange={(e) => { setSum(e.target.value); setOut([]); }} error={says?.state === "over" ? t("mo.short.over", { m: f.money(total / 100) }) : asked ? typing.wrong(sum) : typing.asks(sum)} />
         {says?.state === "short" ? <p role="status">{t("mo.short.gap", { m: f.money(says.missingCents / 100) })}{gap}{likely.length > 0 ? t("mo.short.likely", { n: likely.length }) : t("mo.short.search")}</p> : says?.state === "whole" ? <p role="status">{t("mo.short.whole")}</p> : null}
         <TextField label={t("mo.bills.find")} type="search" value={find} onChange={(e) => setFind(e.target.value)} />
         {list.length === 0 ? null : <ul className="mo-rows">{list.map((l) => { const id = String(l["id"]); return <li key={id}><span className="grow"><Tick label={<bdi>{name(l)}</bdi>} on={out.includes(id)} onChange={(on) => setOut(on ? [...out, id] : out.filter((x) => x !== id))} /></span><Sum of={l["amount"]} /></li>; })}</ul>}

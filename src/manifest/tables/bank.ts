@@ -97,7 +97,7 @@ export const DEBIT_LINES: Table = table(
     date("signed_on", "Mandate signed on", { ...opt, rules: taken("mandate_id", "signed_on") }),
     text("holder", 70, "Account holder", { ...opt, rules: { ...taken("mandate_id", "holder"), ...personal } }),
     text("iban", 34, "IBAN", { ...opt, rules: { ...taken("mandate_id", "iban"), ...personal } }),
-    money("amount", "Amount", { ...opt, rules: taken("bill_id", "balance") }),
+    money("amount", "Amount", { ...opt, rules: taken("bill_id", "to_debit") }),
     text("end_to_end", 35, "Reference of the debit", { unique: true }),
     text("text", 140, "Text on the statement", opt),
     choice("state", "State", { sent: "In the file", booked: "Booked", refused: "Refused", returned: "Came back", withdrawn: "Withdrawn" }, { default: "sent", tones: { sent: "info", booked: "pos", refused: "danger", returned: "danger", withdrawn: "neutral" } }),

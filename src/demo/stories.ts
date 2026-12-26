@@ -73,7 +73,13 @@ async function saved(s: Before): Promise<Row> {
 }
 async function announced(s: Before): Promise<void> {
   const row = await saved(s);
-  if (!told(s)) await (await import("../staff/ports/money.ts")).announce(await s.as("petra"), id(row));
+  const { announce, lettersPosted } = await import("../staff/ports/money.ts");
+  if (!told(s)) await announce(await s.as("petra"), id(row));
+  // The letters to whoever has no mail are in the post too.
+  const { byPost } = await import("../screens/money/logic/behind.ts");
+  const people = new Map(all(s, "people").map((p) => [id(p), p]));
+  const wait = all(s, "bills").filter((b) => idOf(b["run_id"]) === id(row) && b["way"] === "debit" && b["posted_on"] == null && byPost(people.get(String(b["payer_id"]))));
+  if (wait.length > 0) await lettersPosted(await s.as("murat"), wait, String(wait[0]!["noticed_on"]).slice(0, 10));
 }
 
 // ── a debit that came back ──

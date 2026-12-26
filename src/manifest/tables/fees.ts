@@ -5,7 +5,7 @@
  * balance is what is owed less what was debited and paid. `charge_key` is one a member, fee and term in the whole club, so
  * nobody is billed twice for the same half-year, in whatever run.
  */
-import { asked, askedWhen, at, bool, choice, count, createdAt, date, decimal, daysAfter, fk, flag, followed, fromSettings, id, int, json, money, opt, pressKey, running, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, worked, type Table } from "../columns.ts";
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, decimal, fk, flag, followed, fromSettings, id, int, json, money, opt, pressKey, running, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, worked, type Table } from "../columns.ts";
 
 /** Never what a proof is about when that would say something about health: the club gives such a price its own name. */
 export const PROOF_KINDS = { student: "Student or trainee", unemployed: "Without work", other: "Other proof" };
@@ -106,6 +106,8 @@ export const FEE_RUNS: Table = table(
 export const FEE_RUN_PARTS: Table = table("fee_run_parts", "Part of a run", "Parts of a run", [id, createdAt, fk("run_id", "fee_runs", "Run"), int("part_no", "Part"), pressKey], { unique: [["run_id", "part_no"]] });
 
 export const BILL_STATES = { draft: "Draft", announced: "Announced", cancelled: "Cancelled" };
+/** What brings the payer a word: that it is told, another day, or telling it once more. */
+const TOLD = ["state", "due_on", "told_again_at"];
 export const BILLS: Table = table(
   "bills",
   "Bill",
@@ -121,7 +123,10 @@ export const BILLS: Table = table(
     choice("way", "How it is paid", { debit: "Debit", transfer: "Transfer" }),
     fk("mandate_id", "mandates", "Mandate", true, { rules: followed("payer_id", "mandate_id") }),
     date("due_on", "Due on"),
-    date("noticed_on", "Told on", { ...opt, rules: { stamp: { set: "today", on: { columns: ["state", "due_on"] } } } }),
+    date("noticed_on", "Told on", { ...opt, rules: { stamp: { set: "today", on: { columns: TOLD } } } }),
+    // A press that tells the payer once more where the day stays: another account, or the mail before it never went out.
+    at("told_again_at", "Told again", opt),
+    date("posted_on", "Letter posted on", opt),
     choice("state", "State", BILL_STATES, { default: "draft", tones: { draft: "neutral", announced: "info", cancelled: "neutral" } }),
     text("cancel_reason", 200, "Why cancelled", { ...opt, rules: askedWhen("state", "cancelled") }),
     fk("online_account_id", "accounts", "Account of online payments", true, { rules: fromSettings("online_account_id") }),
@@ -135,8 +140,14 @@ export const BILLS: Table = table(
     count("tries", "Debits tried", "debit_lines", "bill_id"),
     sum("paid", "Paid so far", "payments", "bill_id", "amount", { where: { column: "voided", eq: false }, balance: { column: "balance", of: "owed", minus: ["debited"] } }),
     money("balance", "Still open", { default: 0 }),
+    // What the payer was told last. A bill that grows afterwards is debited with this, and the rest stays open.
+    money("noticed_sum", "Sum told", { ...opt, rules: { stamp: { set: { copy: "balance" }, on: { columns: TOLD } } } }),
+    worked("to_debit", "To debit", { min: ["balance", { coalesce: ["noticed_sum", "balance"] }] }, opt),
     flag("is_paid", "Paid in full", { lte: ["balance", 0] }),
     flag("has_credit", "Paid too much", { lt: ["balance", 0] }),
+    // Total less what is open: what came in and was not given back.
+    flag("holds_money", "Money lies on it", { gt: [{ sub: ["total", "balance"] }, 0] }),
+    flag("tried", "Debited before", { gt: ["tries", 0] }),
     flag("can_pay", "Can be paid now", { and: [{ eq: ["state", "announced"] }, { eq: ["in_file", 0] }, { gt: ["balance", 0] }] }),
   ],
   { keyField: "number_seq", unique: [["run_id", "payer_id"]] },
@@ -159,6 +170,7 @@ export const DUES: Table = table("dues", "Line of a bill", "Lines of bills", [
   decimal("tax_rate", "Tax in percent", 2, opt),
   fk("returned_line_id", "debit_lines", "Returned debit", true, { unique: true }),
   fk("reminder_id", "reminders", "Reminder", true, { unique: true }),
+  pressKey,
 ]);
 
 export const PAYMENTS: Table = table("payments", "Payment", "Payments", [
@@ -170,7 +182,8 @@ export const PAYMENTS: Table = table("payments", "Payment", "Payments", [
   text("currency", 3, "Currency", { ...opt, rules: fromSettings("currency") }),
   choice("method", "How it is paid", { online: "Online", bank: "Transfer", till: "Cash box" }),
   at("paid_at", "Paid on", {}),
-  date("paid_on", "Day", { ...opt, rules: daysAfter("paid_at", 0) }),
+  // Said by whoever saves it: worked out from the moment it would be the server's day, not the club's.
+  date("paid_on", "Day", asked()),
   fk("account_id", "accounts", "Into account", true, { rules: { copy: { via: "bill_id", from: "online_account_id", mode: "default" } } }),
   text("till_receipt", 40, "Receipt number", { ...opt, rules: { personal: false } }),
   money("refunded", "Paid back", opt),
@@ -195,6 +208,7 @@ export const REFUNDS: Table = table("refunds", "Money given back", "Money given 
   text("reason", 200, "Why", { rules: { required: true } }),
   choice("state", "State", { noted: "To pay out", paid: "Paid out", dropped: "Dropped" }, { default: "noted", tones: { noted: "warn", paid: "pos", dropped: "neutral" } }),
   date("paid_on", "Paid out on", { ...opt, rules: askedWhen("state", "paid") }),
+  fk("account_id", "accounts", "Out of account", true),
   pressKey,
 ]);
 
@@ -227,7 +241,8 @@ export const MONEY_EVENTS: Table = table("money_events", "Word of the payment se
   money("amount", "Amount"),
   worked("into_book", "Into the book", { if: [{ eq: ["kind", "refund_undone"] }, "amount", { mul: ["amount", -1] }] }, opt),
   at("at", "When"),
-  date("day", "Day", { ...opt, rules: daysAfter("at", 0) }),
+  // Its own day by the club's clock: the service says it within minutes.
+  date("day", "Day", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
   text("currency", 3, "Currency", opt),
   choice("source", "Where it came from", { staff: "Staff", member: "The member", app: "The app", auto: "By itself", provider: "The service", dispute: "A dispute" }, opt),
   fk("bill_id", "bills", "Bill", true, { rules: taken("payment_id", "bill_id") }),

@@ -8,9 +8,10 @@ import { hrefOf } from "../../app/address.ts";
 import { Next, NextTo, Saving, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { useTyping } from "../../components/sums.ts";
 import { Btn, Go, Icon, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import { toCents, workOut, type FeeInput, type FeeResult, type Finding, type Run } from "../../fees/index.ts";
+import { workOut, type FeeInput, type FeeResult, type Finding, type Run } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { typed } from "../../i18n/format.ts";
@@ -250,7 +251,8 @@ export function PriceSheet({ port, bill, member, names, term, onClose }: { port:
   const [sum, setSum] = useState(() => (one === undefined ? "" : typed(one.cents / 100, locale)));
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
-  const cents = centsIn(sum);
+  const typing = useTyping();
+  const cents = typing.read(sum);
   const save = () => {
     setTried(true);
     if (one === undefined || cents === null || reason.trim() === "") return;
@@ -265,20 +267,11 @@ export function PriceSheet({ port, bill, member, names, term, onClose }: { port:
   return (
     <Sheet title={t("mo.price.title", { who: nameOf(names.people, bill?.payer) })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.price.save")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>
       <SelectField label={t("mo.price.which")} value={line} options={lines.map((l) => ({ value: l.key, label: `${firstOf(names.people, l.person)}: ${feeName(names, priceOf(l)!)}` }))} onChange={(e) => { setLine(e.target.value); const l = lines.find((x) => x.key === e.target.value); if (l !== undefined) setSum(typed(l.cents / 100, locale)); }} />
-      <TextField label={t("mo.price.sum")} inputMode="decimal" mono value={sum} onChange={(e) => setSum(e.target.value)} error={tried && cents === null ? t("mo.price.noSum") : null} />
+      <TextField label={t("mo.price.sum")} inputMode="decimal" mono value={sum} onChange={(e) => setSum(e.target.value)} error={tried ? typing.wrong(sum) : null} />
       <TextArea label={t("mo.price.why")} hint={t("mo.price.whyHint")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} error={tried && reason.trim() === "" ? t("mo.price.noWhy") : null} />
       <Failed saving={saving} onRetry={save} />
     </Sheet>
   );
-}
-/** "64", "64.00" or "64,00", as somebody here types it; null when it is no sum. */
-export function centsIn(text: string): number | null {
-  try {
-    const cents = toCents(text.trim().replace(/[\s\u00a0€]/g, "").replace(",", "."));
-    return cents >= 0 ? cents : null;
-  } catch {
-    return null;
-  }
 }
 function DaySheet({ port, due, onDay, onClose }: { port: StaffPort; due: string; onDay: (day: string) => void; onClose: () => void }) {
   const { t } = useI18n();

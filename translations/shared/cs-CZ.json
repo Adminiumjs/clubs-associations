@@ -201,6 +201,7 @@
   "common.menu": "Nabídka",
   "common.steps": "Kroky",
   "common.optional": "nepovinné",
+  "common.sumEither": "Může to být {a} nebo {b}. Napište prosím i haléře.",
   "common.today": "dnes",
   "staff.language": "Jazyk",
   "staff.look": "Vzhled",

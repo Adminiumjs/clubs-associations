@@ -10,6 +10,7 @@ import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type 
 import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
 import { bankLineOf, besideTheBank, expected, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
+import { accountOfGift, clubAccounts, mainOf } from "./accounts.ts";
 import { cents, day, keyOf } from "./money.ts";
 import { hasAll, makeMonths, makeYear } from "./months.ts";
 
@@ -91,7 +92,7 @@ export async function readBook(port: StaffPort, which: string | null = null): Pr
   const entries = withSlips([...rows, ...found.filter((r) => idOf(r["year_id"]) === id(year["id"]) && !rows.some((x) => x["id"] === r["id"]))].map(entryOf), slips);
   const balances = await livingOpenings(port, year, years, accounts, kept);
   const openings = openingsOf(balances, id(year["id"]));
-  const main = accounts.find((a) => id(a["id"]) === idOf(settings["main_account_id"])) ?? accounts.find((a) => a["kind"] === "bank") ?? null;
+  const main = mainOf(accounts, settings);
   const closed = closings(months);
   const people = may("people") ? byId(await byIds(port, "people", "id", [...(payments ?? []), ...(returned ?? [])].map((r) => r["payer_id"]).concat((sources.gifts ?? []).map((g) => g["person_id"])))) : new Map<string, Row>();
   return {
@@ -323,15 +324,15 @@ export async function letRead(port: StaffPort, year: string, person: string, fro
 }
 
 // ── gifts ──
-export interface Gifts { settings: Row; gifts: Row[]; receipts: Row[]; lines: Row[]; people: Map<string, Row>; entries: Entry[]; bank: Map<string, BankLine>; today: string }
+export interface Gifts { settings: Row; accounts: Row[]; gifts: Row[]; receipts: Row[]; lines: Row[]; people: Map<string, Row>; entries: Entry[]; bank: Map<string, BankLine>; today: string }
 /** Every gift with its receipts, and the lines of the book that say "gift" and name nobody. */
 export async function readGifts(port: StaffPort): Promise<Gifts> {
-  const [[settings = {}], gifts, receipts, receiptLines] = await Promise.all([port.rows("settings"), port.rows("donations", { order: "day.desc" }), port.rows("receipts"), port.rows("receipt_lines")]);
+  const [[settings = {}], accounts, gifts, receipts, receiptLines] = await Promise.all([port.rows("settings"), port.rows("accounts"), port.rows("donations", { order: "day.desc" }), port.rows("receipts"), port.rows("receipt_lines")]);
   const category = idOf(settings["gifts_category_id"]);
   const entries = category === null || !port.me().can("entries", "read") ? [] : (await port.rows("entries", { where: [{ column: "category_id", op: "eq", value: category }] })).map(entryOf);
   const unnamed = unnamedGifts(entries, gifts);
   const bank = port.me().can("bank_lines", "read") ? await byIds(port, "bank_lines", "id", unnamed.map((e) => e.bankLineId)) : [];
-  return { settings, gifts, receipts, lines: receiptLines, people: byId(await byIds(port, "people", "id", [...gifts.map((g) => g["person_id"]), ...receipts.flatMap((r) => [r["person_id"], r["signer_id"]])])), entries, bank: new Map(bank.map((l) => [id(l["id"]), bankLineOf(l)])), today: today(port) };
+  return { settings, accounts, gifts, receipts, lines: receiptLines, people: byId(await byIds(port, "people", "id", [...gifts.map((g) => g["person_id"]), ...receipts.flatMap((r) => [r["person_id"], r["signer_id"]])])), entries, bank: new Map(bank.map((l) => [id(l["id"]), bankLineOf(l)])), today: today(port) };
 }
 /** Sorted as gifts from the bank's list, with nobody's name on them: without one there is no receipt, and no thanks. */
 export function unnamedGifts(entries: readonly Entry[], gifts: readonly Row[]): Entry[] {
@@ -346,10 +347,12 @@ export const saveGiver = (port: StaffPort, one: { name: string; street: string; 
   // A shop has one name: it stands whole in the last one, and a dash would stand on its receipt.
   return port.save("people", named({ first_name: first?.slice(0, 80) ?? null, last_name: last.slice(0, 80), street: clean(one.street), zip: clean(one.zip), town: clean(one.town), email: clean(one.email), country: one.country, language: one.language }));
 };
-export interface Gift { person: string; day: string; cents: number; way: "bank" | "online" | "cash_counted" | "thing" | "waived_expense"; purpose: string | null; source?: string; bankLine?: string }
+export interface Gift { person: string; day: string; cents: number; way: "bank" | "online" | "cash_counted" | "thing" | "waived_expense"; purpose: string | null; source?: string; bankLine?: string; /** Where the money lies; without it the way it came says so. */ account?: string }
 /** A gift written down. Adminium writes its line into the book by itself, if money came and no line of the bank stands for it. */
 export async function noteGift(port: StaffPort, one: Gift, above: number): Promise<Row> {
-  const values = { person_id: one.person, day: one.day, amount: fromCents(one.cents), way: one.way, purpose: one.purpose, ...(one.source === undefined ? {} : { value_source: one.source }), ...(one.bankLine === undefined ? {} : { bank_line_id: one.bankLine }) };
+  const { accounts, club } = await clubAccounts(port);
+  const account = one.account ?? accountOfGift(accounts, club, one.way);
+  const values = { person_id: one.person, day: one.day, amount: fromCents(one.cents), way: one.way, purpose: one.purpose, ...(one.source === undefined ? {} : { value_source: one.source }), ...(one.bankLine === undefined ? {} : { bank_line_id: one.bankLine }), ...(account === null ? {} : { account_id: account }) };
   // A line of the bank is one gift, whoever notes it.
   const [there] = one.bankLine === undefined ? [] : await port.rows("donations", { where: [{ column: "bank_line_id", op: "eq", value: one.bankLine }] });
   return there ?? port.save("donations", values, { clientKey: keyOf("gift", port.me().id, above, values) });
@@ -358,10 +361,13 @@ export async function lastGift(port: StaffPort): Promise<number> {
   return num((await port.rows("donations", { order: "id.desc", limit: 1 }))[0]?.["id"]) ?? 0;
 }
 /** A gift that came by the bank's list has its line in the book from there: the gift names that line, and the book stays as it is, a closed month too. */
-export const nameGiver = (port: StaffPort, entry: Entry, one: Gift): Promise<Row> => noteGift(port, { ...one, bankLine: entry.bankLineId! }, 0);
-/** Sent back: refused while it stands on a receipt. `entry` is the bank's own line of it, if the book has one: then Adminium writes no second. */
-export async function returnGift(port: StaffPort, gift: string, on: string, entry: Entry | null): Promise<void> {
-  if ((await port.row("donations", gift))?.["state"] !== "returned") await port.update("donations", gift, { state: "returned", returned_on: on, ...(entry === null ? {} : { back_line_id: entry.bankLineId }) });
+export const nameGiver = (port: StaffPort, entry: Entry, one: Gift): Promise<Row> => noteGift(port, { ...one, bankLine: entry.bankLineId!, ...(entry.accountId === null ? {} : { account: entry.accountId }) }, 0);
+/** Sent back, out of the account it came into unless somebody says another: refused while it stands on a receipt. `entry` is the bank's own line of it, if the book has one: then Adminium writes no second. */
+export async function returnGift(port: StaffPort, gift: string, on: string, entry: Entry | null, account?: string): Promise<void> {
+  const row = await port.row("donations", gift);
+  if (row?.["state"] === "returned") return;
+  const from = account ?? entry?.accountId ?? idOf(row?.["account_id"]);
+  await port.update("donations", gift, { state: "returned", returned_on: on, ...(from === null ? {} : { back_account_id: from }), ...(entry === null ? {} : { back_line_id: entry.bankLineId }) });
 }
 
 // ── receipts ──

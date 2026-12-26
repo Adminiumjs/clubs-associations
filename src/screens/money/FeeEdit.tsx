@@ -3,13 +3,13 @@ import { useState } from "react";
 
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { useTyping } from "../../components/sums.ts";
 import { Btn, Choose, Icon, IconBtn, Say, SelectField, TextField } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
 import type { FeeBand, FeeInput, FeeRule } from "../../fees/index.ts";
 import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { centsIn } from "./CheckRun.tsx";
 import { codeFor, fromApril, type Fee } from "./logic/sheet.ts";
 
 interface Step { from: string; to: string; proof: string; name: string; adultsFrom: string; adultsTo: string; childrenFrom: string; childrenTo: string; amount: string; rest: FeeBand }
@@ -51,13 +51,14 @@ export function FeeEdit({ fee, sheet, departments, kinds, startMonth, from, told
   const [tried, setTried] = useState(false);
   const family = what === "household";
   const aged = what === "club" || what === "department";
-  const cents = centsIn(amount);
-  const hour = centsIn(hours);
+  const typing = useTyping();
+  const cents = typing.read(amount);
+  const hour = typing.read(hours);
   const rhythm: FeeRule["every"] = what === "joining" ? "once" : what === "hours" && every === "once" ? "year" : every;
   const set = (i: number, more: Partial<Step>) => setSteps(steps.map((s, j) => (j === i ? { ...s, ...more } : s)));
   const bands = steps.map((s): FeeBand | null => {
     const numbers = [s.from, s.to, s.adultsFrom, s.adultsTo, s.childrenFrom, s.childrenTo].map(whole);
-    const sum = centsIn(s.amount);
+    const sum = typing.read(s.amount);
     if (sum === null || numbers.some((n) => n === undefined)) return null;
     const [ageFrom, ageTo, adultsFrom, adultsTo, childrenFrom, childrenTo] = numbers as (number | null)[];
     if ((ageFrom ?? 0) > (ageTo ?? 999)) return null;
@@ -75,7 +76,7 @@ export function FeeEdit({ fee, sheet, departments, kinds, startMonth, from, told
     if (good) void saving.run(async () => { await onSave(next); onClose(); });
   };
   const pays: FeeInput["kinds"] = kinds.map((k) => ({ id: String(k["id"]), pays: yes(k["pays"]) }));
-  const sum = (v: string, label: string, on: (v: string) => void) => <TextField label={label} mono inputMode="decimal" value={v} onChange={(e) => on(e.target.value)} error={tried && centsIn(v) === null ? t("mo.price.noSum") : null} />;
+  const sum = (v: string, label: string, on: (v: string) => void) => <TextField label={label} mono inputMode="decimal" value={v} onChange={(e) => on(e.target.value)} error={tried ? typing.wrong(v) : null} />;
   const small = (label: string, v: string, on: (v: string) => void) => <TextField label={label} mono inputMode="numeric" value={v} onChange={(e) => on(e.target.value)} error={tried && whole(v) === undefined ? t("mo.fee.wholeNumber") : null} />;
   return (
     <Sheet title={fee === null ? t("mo.fee.new") : t("mo.fee.change", { name: fee.name })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.fee.save")}</Btn><Btn kind="quiet" onClick={onClose}>{t("common.cancel")}</Btn></div>}>

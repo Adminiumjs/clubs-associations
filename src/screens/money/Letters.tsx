@@ -2,16 +2,19 @@
 import type { ReactNode } from "react";
 
 import { BillLines, Paper, PrintBtn } from "../../components/club.tsx";
+import { Failed, useSaving } from "../../components/saving.tsx";
+import { Loading } from "../../components/States.tsx";
 import { Btn } from "../../components/ui.tsx";
-import { str, type Row } from "../../data/rows.ts";
+import { groupBy, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { referenceOf } from "../../lib/reference.ts";
 import { inFours } from "../../sepa/index.ts";
-import { cents, day } from "../../staff/ports/money.ts";
-import { useStaff } from "../../staff/state.ts";
-import type { Names, Shown } from "./Bills.tsx";
-import { nameOf } from "./parts.tsx";
+import { today, type StaffPort } from "../../staff/port.ts";
+import { cents, day, lettersPosted } from "../../staff/ports/money.ts";
+import { changed, useStaff } from "../../staff/state.ts";
+import { readNames, shownRows, type Names, type Shown } from "./Bills.tsx";
+import { nameOf, useRows } from "./parts.tsx";
 
 export function LetterPage({ to, on, title, label, children }: { to: Row | undefined; on: string; title: string; label: string; children: ReactNode }) {
   const f = useFormat();
@@ -41,13 +44,27 @@ export function PayTo({ bill }: { bill: Row }) {
     </p>
   );
 }
-export function BillLetters({ bills, names, last4, on, onClose }: { bills: readonly Shown[]; names: Names; last4: ReadonlyMap<string, string>; on: string; onClose: () => void }) {
+/** The letters about bills that are in no run's own page: with an earlier day in them, or a sum that changed. */
+export function LettersOf({ port, bills, onClose }: { port: StaffPort; bills: readonly Row[]; onClose: () => void }) {
+  const read = useRows(async () => {
+    const [dues, names, mandates] = await Promise.all([port.rows("dues", { where: [{ column: "bill_id", op: "in", value: bills.map((b) => b["id"]) }] }), readNames(port), port.rows("mandates")]);
+    return { shown: shownRows(bills, groupBy(dues, "bill_id"), names), names, last4: new Map(mandates.map((m) => [String(m["id"]), str(m["last4"]) ?? "–"])) };
+  }, [port, bills]);
+  return read.status !== "ready" ? <Loading /> : <BillLetters port={port} bills={read.value.shown} names={read.value.names} last4={read.value.last4} on={today(port)} onClose={onClose} />;
+}
+export function BillLetters({ port, bills, names, last4, on, onClose }: { port: StaffPort; bills: readonly Shown[]; names: Names; last4: ReadonlyMap<string, string>; on: string; onClose: () => void }) {
   const { t } = useI18n();
   const f = useFormat();
+  const saving = useSaving();
+  const wait = bills.flatMap((b) => (day(b.row!["posted_on"]) === null || day(b.row!["posted_on"])! < (day(b.row!["noticed_on"]) ?? "") ? [b.row!] : []));
+  const last = bills.map((b) => day(b.row!["posted_on"]) ?? "").sort().at(-1) ?? "";
+  // A payer is debited only once their letter is on its way.
+  const posted = () => void saving.run(async () => { await lettersPosted(port, wait, on); changed(); });
   const club = useStaff((s) => s.club);
   return (
     <div className="mo-print col" style={{ gap: 24 }}>
-      <div className="row wrap no-print"><PrintBtn kind="main">{t("mo.letter.print", { n: bills.length })}</PrintBtn><Btn onClick={onClose}>{t("mo.letter.back")}</Btn></div>
+      <div className="row wrap no-print"><PrintBtn kind="main">{t("mo.letter.print", { n: bills.length })}</PrintBtn>{wait.length === 0 || !port.me().can("dues", "create") ? null : <Btn icon="mail-check" busy={saving.busy} onClick={posted}>{t("mo.letter.posted")}</Btn>}<Btn onClick={onClose}>{t("mo.letter.back")}</Btn></div>
+      <div className="no-print">{wait.length > 0 || last === "" ? null : <p role="status">{t("mo.letter.postedOn", { d: f.day(last) })}</p>}<Failed saving={saving} onRetry={posted} /></div>
       {bills.map((b) => {
         const row = b.row!;
         const due = f.dayYear(day(row["due_on"])!);

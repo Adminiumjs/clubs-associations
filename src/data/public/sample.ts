@@ -221,7 +221,7 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
     pay: async (door, id) => {
       const row = within(door).find((r) => String(r["id"]) === id) ?? no(404, "PUBLIC_REF_NOT_FOUND");
       if (!yes(row["can_pay"]) || (num(row["balance"]) ?? 0) <= 0) no(409, "PUBLIC_PAYMENT_REFUSED", "There is nothing to pay.");
-      asPublic(() => world.save(ADMINIUM, "payments", { bill_id: id, amount: row["balance"], method: "online", paid_at: now() }));
+      asPublic(() => world.save(ADMINIUM, "payments", { bill_id: id, amount: row["balance"], method: "online", paid_at: now(), paid_on: world.today() }));
       return "";
     },
     payment: async (door, id) => (yes(within(door).find((r) => String(r["id"]) === id)?.["is_paid"]) ? "paid" : "none"),

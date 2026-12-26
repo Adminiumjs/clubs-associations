@@ -28,6 +28,7 @@ export const MEMBER_MAILS: Kind[] = [
 ];
 export const MONEY_MAILS: Kind[] = [
   always("notice", "Notice before a debit"),
+  always("notice_again", "Notice with a new day or sum"),
   on("owe", "What is owed"),
   on("returned", "A debit came back"),
   on("try_again", "We try the debit again"),

@@ -11,7 +11,7 @@ import { bankAccounts, keep, known, newAccount, place, readFor, readUntil, takeB
 import { decide, remind, whoIsBehind } from "../screens/money/logic/behind.ts";
 import { clubAccount, installOf, nameOfFile, readyFor } from "../screens/money/logic/file.ts";
 import { losing } from "../screens/money/testing/slow.ts";
-import { today, type StaffPort } from "../staff/port.ts";
+import { newKey, today, type StaffPort } from "../staff/port.ts";
 import { announce, billedFor, cancelBill, cents, correct, finishRun, makeFiles, NoAnswer, noteRefund, openForFile, preview, readyForLook, refundPaid, saveRun, setPrice, takeBack, textOf, uploaded, withdrawFile } from "../staff/ports/money.ts";
 import { clubOn, IBANS, why } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -103,7 +103,7 @@ for (const [engine, there] of ENGINES)
 
       const bill = await billOf("Bo");
       const [line] = await murat.rows("dues", { where: [{ column: "bill_id", op: "eq", value: bill["id"] }] });
-      await correct(murat, { bill: String(bill["id"]), member: String(line!["member_id"]), rule: null, amount: -12_00, text: "Swimming from April only" });
+      await correct(murat, { bill: String(bill["id"]), member: String(line!["member_id"]), rule: null, amount: -12_00, text: "Swimming from April only" }, newKey());
       expect(await open("Bo")).toBe(72_00);
       const ida = await billOf("Ida");
       await cancelBill(murat, String(ida["id"]), "Left in December");

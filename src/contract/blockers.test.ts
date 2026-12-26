@@ -93,16 +93,16 @@ for (const [engine, there] of ENGINES)
 
     it("money noted on the wrong bill, given back or sent back stands in the book once each way", async () => {
       const [cem, dora] = [await bill(half, who["cem"]!.person), await bill(half, who["dora"]!.person)];
-      const slip = await co.make("payments", { bill_id: dora["id"], amount: "80.00", method: "bank", paid_at: "2027-01-09T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+      const slip = await co.make("payments", { bill_id: dora["id"], amount: "80.00", method: "bank", paid_on: "2027-01-09", paid_at: "2027-01-09T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
       expect(slip["paid_on"]).toBe("2027-01-09");
       await booked("payment_id", "80.00");
       await co.set("payments", slip["id"], { voided: true }, tr);
-      await co.make("payments", { bill_id: cem["id"], amount: "80.00", method: "bank", paid_at: "2027-01-09T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+      await co.make("payments", { bill_id: cem["id"], amount: "80.00", method: "bank", paid_on: "2027-01-09", paid_at: "2027-01-09T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
       await booked("payment_id", "80.00", "80.00");
       await booked("voided_id", "-80.00");
       expect([money((await co.row("bills", dora["id"], tr))["balance"]), money((await co.row("bills", cem["id"], tr))["balance"])]).toEqual(["55.00", "0.00"]);
 
-      await co.make("payments", { bill_id: cem["id"], amount: "40.00", method: "bank", paid_at: "2027-01-10T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+      await co.make("payments", { bill_id: cem["id"], amount: "40.00", method: "bank", paid_on: "2027-01-10", paid_at: "2027-01-10T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
       const over = await co.row("bills", cem["id"], tr);
       expect([money(over["balance"]), Number(over["has_credit"])]).toEqual(["-40.00", 1]);
       const back = await co.make("refunds", { bill_id: cem["id"], amount: "40.00", reason: "Paid twice" }, undefined, tr);
@@ -121,7 +121,7 @@ for (const [engine, there] of ENGINES)
 
     it("a bank file takes what is open today, on a mandate that is good today, and nothing after it was uploaded", async () => {
       const [aylin, cem, dora] = [await bill(half, who["aylin"]!.person), await bill(half, who["cem"]!.person), await bill(half, who["dora"]!.person)];
-      await co.make("payments", { bill_id: dora["id"], amount: "5.00", method: "bank", paid_at: "2027-01-11T07:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+      await co.make("payments", { bill_id: dora["id"], amount: "5.00", method: "bank", paid_on: "2027-01-11", paid_at: "2027-01-11T07:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
       // The screen was opened before those five euros came: the line takes the balance of this moment, and whoever types a sum is refused.
       expect((await fileOf([dora], { amount: "55.00" })).status).toBe(403);
       const trial = ok(await fileOf([dora]), 201).data;
@@ -202,7 +202,7 @@ for (const [engine, there] of ENGINES)
     });
 
     it("a year closes only with every line sorted and in its own year, and then for good", async () => {
-      const late = await co.make("payments", { bill_id: (await bill(half, who["dora"]!.person))["id"], amount: "10.00", method: "bank", paid_at: "2028-01-04T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+      const late = await co.make("payments", { bill_id: (await bill(half, who["dora"]!.person))["id"], amount: "10.00", method: "bank", paid_on: "2028-01-04", paid_at: "2028-01-04T10:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
       const stray = await until(async () => (await co.rows("entries", tr)).find((e) => String(e["payment_id"]) === String(late["id"])), "the line of January", 60_000, 500);
       const year = co.at.year["id"];
       await co.set("book_years", year, { state: "checking" }, tr);

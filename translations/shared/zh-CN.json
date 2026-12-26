@@ -197,6 +197,7 @@
   "common.menu": "菜单",
   "common.steps": "步骤",
   "common.optional": "选填",
+  "common.sumEither": "这可以是 {a}，也可以是 {b}。请把小数也写上。",
   "common.today": "今天",
   "staff.language": "语言",
   "staff.look": "外观",

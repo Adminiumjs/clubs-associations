@@ -244,7 +244,8 @@ describe("who is behind", () => {
   it("notes a credit that is paid back, and then that it was", async () => {
     const { page, world } = await at("march", "murat", "behind");
     await press(control(page, "Pay back"));
-    await press(control(page, "I have transferred it"));
+    await press(control(page, "It is paid back"));
+    await press(control(dialog(), "Note it as paid back"));
     expect(world.rows.get("refunds")!.at(-1)!["state"]).toBe("paid");
     expect(textOf(page)).not.toContain("Has a credit");
   });

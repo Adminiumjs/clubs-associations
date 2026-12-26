@@ -7,22 +7,26 @@ import { hrefOf } from "../../app/address.ts";
 import { Btn, classes, Empty, Go, Icon, Pick, TextField, type IconName } from "../../components/ui.tsx";
 import { idOf, yes, str, type Row } from "../../data/rows.ts";
 import { useI18n, type I18n, type T } from "../../i18n/index.tsx";
+import { plainSum, sumText } from "../../i18n/sums.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { accountsOf, type Book, type Entry } from "../../staff/ports/book.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { MoneyPage } from "../money/parts.tsx";
-import { plainSum, sumIn, sumText } from "./logic/amount.ts";
+import { useTyping } from "../../components/sums.ts";
 import type { Hurdle } from "./logic/receipts.ts";
 import type { MonthChecks } from "./logic/closing.ts";
 import type { Missing } from "./logic/missing.ts";
 
-export interface Sums { m: (cents: number) => string; typed: (cents: number) => string; read: (text: string) => number | null; currency: string }
+export interface Sums { m: (cents: number) => string; typed: (cents: number) => string; read: (text: string) => number | null; /** What has to be asked about it, or null. */ asks: (text: string) => string | null; currency: string }
 export function useSums(): Sums {
   const { locale } = useI18n();
   const currency = useStaff((s) => s.port)?.currency() ?? "EUR";
+  const typing = useTyping();
+  // Nought is no sum here: whoever may type it says so.
+  const read = (text: string): number | null => { const sum = typing.read(text); return sum === null || sum === 0 ? null : sum; };
   // The minus stays with its sum at the end of a line: alone there, a debt would read as money.
-  return { m: (c) => sumText(locale, currency, c).replace("−", "−\u2060"), typed: (c) => plainSum(locale, currency, c), read: (text) => sumIn(text, currency), currency };
+  return { m: (c) => sumText(locale, currency, c).replace("−", "−\u2060"), typed: (c) => plainSum(locale, currency, c), read, asks: typing.asks, currency };
 }
 export function Amt({ of, className, sign = false }: { of: number; className?: string; sign?: boolean }) {
   const { m } = useSums();
@@ -31,9 +35,9 @@ export function Amt({ of, className, sign = false }: { of: number; className?: s
 /** A sum that is typed: what is no sum says so once somebody has tried. */
 export function SumField({ label, value, onValue, tried = false, hint, empty = false }: { label: ReactNode; value: string; onValue: (text: string) => void; tried?: boolean; hint?: ReactNode; /** Nought may stand here. */ empty?: boolean }) {
   const { t } = useI18n();
-  const { read } = useSums();
+  const { read, asks } = useSums();
   const bad = tried && read(value) === null && !(empty && isNought(value));
-  return <TextField label={label} hint={hint} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onValue(e.target.value)} error={bad ? t(value.trim() === "" ? "bk.sum.none" : "bk.sum.bad") : undefined} />;
+  return <TextField label={label} hint={hint} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onValue(e.target.value)} error={bad ? (asks(value) ?? t(value.trim() === "" ? "bk.sum.none" : "bk.sum.bad")) : undefined} />;
 }
 /** A long sum in a smaller shirt number, so that the words beside it have room. */
 export const sized = (text: string, largest: number): number => Math.min(largest, Math.round(970 / Math.max(text.length, 1)));

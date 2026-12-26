@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { num } from "../../../data/rows.ts";
 import type { World } from "../../../data/world.ts";
-import type { StaffPort } from "../../../staff/port.ts";
-import { booked, cents, makeFiles, moveDue, NoAnswer, openForFile, textOf, uploaded, withdrawFile } from "../../../staff/ports/money.ts";
+import { newKey, type StaffPort } from "../../../staff/port.ts";
+import { booked, cents, correct, lettersPosted, makeFiles, moveDue, NoAnswer, openForFile, tellAnew, textOf, uploaded, withdrawFile } from "../../../staff/ports/money.ts";
 import { evening } from "../testing/evening.ts";
 import { losing, lost } from "../testing/slow.ts";
 import { as, billOf, nameOf, personOf, told } from "../testing/stories.ts";
@@ -70,6 +70,37 @@ describe("who is in the file", () => {
   });
 });
 
+describe("what the payers were told", () => {
+  it("is what the file takes: a bill that grew since is debited with the sum of the mail, until the payer hears the new one", async () => {
+    const jan = billOf(world, "Jan Uhland");
+    const was = cents(jan["balance"]);
+    await correct(murat, { bill: String(jan["id"]), text: "Swimming", amount: 60_00 }, newKey());
+    const ready = (await readyFor(murat, { run }))!;
+    expect(ready.raised).toMatchObject([{ told: was, now: was + 60_00 }]);
+    const [file] = await makeFiles(murat, DUE, ready.bills, { lead: "Fees 2027", run });
+    const line = (await murat.rows("debit_lines")).find((l) => l["bill_id"] === jan["id"])!;
+    expect([cents(line["amount"]), cents(file!["total"])]).toEqual([was, ready.total]);
+    await uploaded(murat, String(file!["id"]), "x");
+    world.setNow(Date.parse("2027-02-16T18:00:00Z"));
+    await booked(murat, String(file!["id"]), []);
+    const rest = (await murat.row("bills", String(jan["id"])))!;
+    expect(cents(rest["balance"])).toBe(60_00);
+    // Nobody was told of the rest: it is debited only on a day of its own.
+    expect((await openForFile(murat, "2027-12-31")).map((b) => b["id"])).not.toContain(jan["id"]);
+    await tellAnew(murat, rest, "2027-03-15");
+    const after = (await readyFor(murat, { due: "2027-03-15" }))!;
+    expect(after.bills.map((b) => [b["id"], cents(b["to_debit"])])).toEqual([[jan["id"], 60_00]]);
+  });
+  it("is nothing for a letter nobody posted, and what a posted letter says for the others", async () => {
+    const post = world.rows.get("bills")!.filter((b) => b["posted_on"] !== null && b["posted_on"] !== undefined && String(b["run_id"]) === run);
+    expect(post).toHaveLength(5);
+    Object.assign(post[0]!, { posted_on: null });
+    Object.assign(post[1]!, { posted_on: "2027-02-05" });
+    const ready = (await readyFor(murat, { run }))!;
+    expect(ready.apart.map((a) => [a.bill["id"], a.why]).sort()).toEqual([[post[0]!["id"], "letter"], [post[1]!["id"], "notice"]].sort());
+  });
+});
+
 describe("one save, however long it takes", () => {
   const options = { lead: "Fees 2027", pauses: [1, 1, 1] };
   it("looks for the file before it speaks of a failure", async () => {
@@ -131,6 +162,10 @@ describe("from the file to the money", () => {
     const day = newDay(murat);
     expect(day >= "2027-02-22").toBe(true);
     await moveDue(murat, bills, day);
+    // The mails go again by themselves. Whoever gets a letter waits until somebody says that the new one is in the post.
+    const early = (await readyFor(murat, { due: day }))!;
+    expect([early.bills.length, early.apart.map((a) => a.why)]).toEqual([127, Array(5).fill("letter")]);
+    await lettersPosted(murat, early.apart.map((a) => a.bill), "2027-02-08");
     const next = (await readyFor(murat, { due: day }))!;
     expect(next.bills).toHaveLength(132);
     const [second] = await makeFiles(murat, day, next.bills, { lead: "Fees 2027", run, install });

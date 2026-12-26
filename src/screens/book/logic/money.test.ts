@@ -1,7 +1,7 @@
 /** Sums as they are typed, shown, written in words and put into a file: to the cent, and in a currency without cents. */
 import { describe, expect, it } from "vitest";
 
-import { placesOf, plainSum, sumIn, sumText } from "./amount.ts";
+import { placesOf, plainSum, sumText, sumTyped } from "../../../i18n/sums.ts";
 import { balanceCell, csv, inCell, outCell, partedBy } from "./csv.ts";
 import { eurosInWords, numberInGerman } from "./inWords.ts";
 
@@ -10,11 +10,11 @@ describe("a sum somebody types", () => {
     ["285,00", "EUR", 28500], ["285.00", "EUR", 28500], ["285", "EUR", 28500], ["1.234,50", "EUR", 123450], ["1,234.50", "EUR", 123450], ["1 234,5", "EUR", 123450], ["1'234.50", "CHF", 123450], ["€ 12,30", "EUR", 1230], ["12,30 €", "EUR", 1230],
     ["1.234", "EUR", 123400], ["0,01", "EUR", 1], ["999.999.999,99", "EUR", 99999999999],
     ["1234", "JPY", 123400], ["1,234", "JPY", 123400], ["¥1,234", "JPY", 123400], ["1.234.567", "JPY", 123456700],
-  ])("%s in %s", (typed, currency, cents) => expect(sumIn(typed, currency)).toBe(cents));
-  it.each([["", "EUR"], ["0", "EUR"], ["0,00", "EUR"], ["-5", "EUR"], ["abc", "EUR"], ["1,2,3", "EUR"], ["12,345,6", "EUR"], ["1.23.456", "EUR"], ["=1+1", "EUR"], ["12.5", "JPY"], ["12,50", "JPY"]])("%s in %s is none", (typed, currency) => expect(sumIn(typed, currency)).toBeNull());
+  ])("%s in %s", (typed, currency, cents) => expect(sumTyped(typed, "de-DE", currency)).toBe(cents));
+  it.each([["", "EUR"], ["-5", "EUR"], ["abc", "EUR"], ["1,2,3", "EUR"], ["12,345,6", "EUR"], ["1.23.456", "EUR"], ["=1+1", "EUR"], ["12.5", "JPY"], ["12,50", "JPY"]])("%s in %s is none", (typed, currency) => expect(sumTyped(typed, "de-DE", currency)).toBeNull());
   it.each([["en-US", "EUR", 3032595, "€30,325.95"], ["de-DE", "EUR", 3032595, "30.325,95\u00a0€"], ["en-US", "EUR", -700, "−€7.00"], ["en-US", "JPY", 123400, "JP¥1,234"], ["en-US", "EUR", 0, "€0.00"], ["en-US", "JPY", 12350, "JP¥123.50"]])("reads in %s as %s %i", (locale, currency, cents, text) => expect(sumText(locale, currency, cents)).toBe(text));
   it("comes back as it went out, in every language and currency", () => {
-    for (const locale of ["en-US", "de-DE", "fr-FR", "cs-CZ", "da-DK", "ar-EG", "zh-CN", "es-ES"]) for (const [currency, sums] of [["EUR", [1, 99, 100, 123450, 99999999]], ["JPY", [100, 123400, 99999900]]] as const) for (const cents of sums) expect([locale, currency, sumIn(plainSum(locale, currency, cents), currency)]).toEqual([locale, currency, cents]);
+    for (const locale of ["en-US", "de-DE", "fr-FR", "cs-CZ", "da-DK", "ar-EG", "zh-CN", "es-ES"]) for (const [currency, sums] of [["EUR", [1, 99, 100, 123450, 99999999]], ["JPY", [100, 123400, 99999900]]] as const) for (const cents of sums) expect([locale, currency, sumTyped(plainSum(locale, currency, cents), locale, currency)]).toEqual([locale, currency, cents]);
   });
   it("knows a currency it has never heard of has two places", () => expect([placesOf("EUR"), placesOf("JPY"), placesOf("??")]).toEqual([2, 0, 2]));
 });

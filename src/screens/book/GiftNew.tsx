@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { Facts, Next } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
-import { Btn, Choose, Empty, Say, TextField } from "../../components/ui.tsx";
+import { Btn, Choose, Empty, Say, SelectField, TextField } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { askFor, enough, inTwo, wholeName } from "../../lib/names.ts";
 import type { StaffPort } from "../../staff/port.ts";
+import { accountOfGift, inHand } from "../../staff/ports/accounts.ts";
 import { cents as centsOf, day as dayOf } from "../../staff/ports/money.ts";
 import { lastGift, nameGiver, noteGift, saveGiver, type Gift, type Gifts } from "../../staff/ports/book.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
@@ -57,6 +58,7 @@ export function GiftNew({ port, all, person, entry }: { port: StaffPort; all: Gi
   const [on, setOn] = useState(all.today);
   const [purpose, setPurpose] = useState("");
   const [source, setSource] = useState("");
+  const [where, setWhere] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const above = useRef<number | null>(null);
   const picked = who ?? (known.status === "ready" ? known.value : null);
@@ -65,11 +67,14 @@ export function GiftNew({ port, all, person, entry }: { port: StaffPort; all: Gi
   const cents = line?.cents ?? read(sum);
   const dayOk = /^\d{4}-\d{2}-\d{2}$/.test(on) && on <= all.today;
   const thing = kind === "thing";
+  // Cash may have been paid in at the bank already, and what came online may still lie with the service: then somebody says so.
+  const lies = line !== undefined || thing || kind === "waived_expense" ? [] : [...inHand(all.accounts), ...(kind === "online" ? all.accounts.filter((a) => a["kind"] === "provider") : [])];
+  const account = lies.some((a) => String(a["id"]) === where) ? where : accountOfGift(all.accounts, all.settings, kind);
   const save = () => {
     setTried(true);
     if (picked === null || cents === null || !dayOk || (thing && (purpose.trim() === "" || source.trim() === "")) || (kind === "waived_expense" && purpose.trim() === "")) return;
     void saving.run(async () => {
-      const one: Gift = { person: String(picked["id"]), day: line?.day ?? on, cents, way: line !== undefined ? "bank" : kind, purpose: purpose.trim() || null, ...(thing ? { source: source.trim() } : {}) };
+      const one: Gift = { person: String(picked["id"]), day: line?.day ?? on, cents, way: line !== undefined ? "bank" : kind, purpose: purpose.trim() || null, ...(thing ? { source: source.trim() } : {}), ...(lies.length > 0 && account !== null ? { account } : {}) };
       if (line === undefined) {
         above.current ??= await lastGift(port);
         await noteGift(port, one, above.current);
@@ -100,6 +105,7 @@ export function GiftNew({ port, all, person, entry }: { port: StaffPort; all: Gi
             <div className="bk-two"><SumField label={t(thing ? "gf.value" : "bk.h.sum")} value={sum} onValue={setSum} tried={tried} /><TextField label={t("bk.h.day")} type="date" max={all.today} value={on} onChange={(e) => setOn(e.target.value)} error={dayOk ? undefined : t("bk.day.ahead")} /></div>
           </>
         )}
+        {lies.length > 1 || (kind === "cash_counted" && lies.length > 0) ? <SelectField label={t("gf.where")} value={account ?? ""} options={lies.map((a) => ({ value: String(a["id"]), label: String(a["name"]) }))} onChange={(e) => setWhere(e.target.value)} /> : null}
         <TextField label={t(thing ? "gf.thing.what" : kind === "waived_expense" && line === undefined ? "gf.waived.what" : "gf.purpose")} value={purpose} maxLength={160} onChange={(e) => setPurpose(e.target.value)} error={tried && (thing || kind === "waived_expense") && line === undefined && purpose.trim() === "" ? t("bk.write.whatNone") : undefined} />
         {!thing ? null : <TextField label={t("gf.thing.source")} hint={t("gf.thing.sourceHint")} value={source} maxLength={80} onChange={(e) => setSource(e.target.value)} error={tried && source.trim() === "" ? t("gf.thing.sourceNone") : undefined} />}
         {thing || (kind === "waived_expense" && line === undefined) ? <Say tone="info" icon="circle-help" title={t(thing ? "gf.thing.noReceipt" : "gf.waived.noReceipt")}>{t("gf.thing.noReceiptSub")}</Say> : null}

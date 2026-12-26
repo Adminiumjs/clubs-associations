@@ -200,6 +200,7 @@
   "common.menu": "Menü",
   "common.steps": "Schritte",
   "common.optional": "freiwillig",
+  "common.sumEither": "Das kann {a} oder {b} sein. Schreib bitte die Cent dazu.",
   "common.today": "heute",
   "staff.language": "Sprache",
   "staff.look": "Darstellung",

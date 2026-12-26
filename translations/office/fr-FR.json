@@ -619,6 +619,7 @@
   "office.mail.proof_ends": "Un justificatif arrive à expiration",
   "office.mail.turn_18": "Bientôt la majorité",
   "office.mail.notice": "Avis avant un prélèvement",
+  "office.mail.notice_again": "Avis avec un nouveau jour ou montant",
   "office.mail.owe": "Ce qui est dû",
   "office.mail.returned": "Un prélèvement a été rejeté",
   "office.mail.try_again": "Nous présentons de nouveau le prélèvement",

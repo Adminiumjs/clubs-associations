@@ -200,6 +200,7 @@
   "common.menu": "Menu",
   "common.steps": "Trin",
   "common.optional": "valgfrit",
+  "common.sumEither": "Det kan være {a} eller {b}. Skriv også ørerne.",
   "common.today": "i dag",
   "staff.language": "Sprog",
   "staff.look": "Udseende",

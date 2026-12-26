@@ -8,7 +8,7 @@ import { compare, match, readBankList, reasonOf, type AccountList, type Booking,
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
 import { referenceOf } from "../../../lib/reference.ts";
 import { addDays, dueAfterNotice } from "../../../sepa/index.ts";
-import { booked, cameBack, cents, day, keyOf, moveDue, noteRefund } from "../../../staff/ports/money.ts";
+import { booked, cameBack, cents, day, keyOf, moveDue, noteRefund, tellAnew } from "../../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../../staff/port.ts";
 
 const euros = (c: number): string => (c / 100).toFixed(2);
@@ -208,9 +208,13 @@ export async function newAccount(port: StaffPort, club: Row, payer: string, acco
   const mandate = await port.save("mandates", { payer_id: payer, typed_holder: account.holder, typed_iban: account.iban, typed_last4: account.iban.slice(-4), signed_on: account.signedOn, how: "paper" });
   await port.update("people", payer, { mandate_id: mandate["id"] });
   const open = await port.rows("bills", { where: [{ column: "payer_id", op: "eq", value: payer }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] });
+  const soonest = againOn(port, club);
   for (const bill of open) if ((num(bill["in_file"]) ?? 0) === 0) {
+    // Whoever was asked for a transfer goes on with it. What a debit once failed for is debited again.
+    if (bill["way"] !== "debit" && (num(bill["tries"]) ?? 0) === 0) continue;
     if (bill["way"] !== "debit") await port.update("bills", id(bill["id"]), { way: "debit" });
-    await moveDue(port, [bill], againOn(port, club));
+    // A later day stays as it was told: only the account is another one.
+    await tellAnew(port, bill, day(bill["due_on"])! > soonest ? day(bill["due_on"])! : soonest);
   }
   return mandate;
 }
@@ -289,7 +293,7 @@ export async function place(port: StaffPort, line: Row, parts: readonly Part[], 
   for (const { billId, cents: sum } of parts) {
     const mine = there.filter((p) => id(p["bill_id"]) === billId);
     if (mine.some((p) => !yes(p["voided"]))) continue;
-    await port.save("payments", { bill_id: billId, amount: euros(sum), method: "bank", paid_at: `${on}T12:00:00.000Z`, account_id: account["id"], bank_line_id: line["id"] }, { clientKey: keyOf("bank-line", line["mark"], billId, mine.length) });
+    await port.save("payments", { bill_id: billId, amount: euros(sum), method: "bank", paid_on: on, paid_at: `${on}T12:00:00.000Z`, account_id: account["id"], bank_line_id: line["id"] }, { clientKey: keyOf("bank-line", line["mark"], billId, mine.length) });
   }
 }
 /** Taken back: its payments are marked as entered by mistake, and the line waits again. Only a transfer can be; what the bank did to a debit stays. */

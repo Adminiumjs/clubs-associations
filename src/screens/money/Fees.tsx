@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Dep, Next, Paper, PrintBtn, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
+import { useTyping } from "../../components/sums.ts";
 import { Btn, IconBtn, Say, Segments, TextField } from "../../components/ui.tsx";
 import { byId, num, str, type Row } from "../../data/rows.ts";
 import { addDays, workOut, type FeeInput } from "../../fees/index.ts";
@@ -14,7 +15,6 @@ import { enough, finds } from "../../lib/names.ts";
 import { draftSheet, feeInput, saveSheet, sheetProblems } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
-import { centsIn } from "./CheckRun.tsx";
 import { FeeEdit } from "./FeeEdit.tsx";
 import { closeGap, groupOf, nextYear, pricesOf, setPriceOf, sheetOn, withId, yearsOf, type Fee, type Group, type Price } from "./logic/sheet.ts";
 import { firstOf, Head, keepHere, kept, MoneyPage, nameOf, NotYet, Sect, useRows } from "./parts.tsx";
@@ -40,6 +40,8 @@ export default function Fees({ port }: ScreenProps) {
   const [edit, setEdit] = useState<Fee | "new" | null>(null);
   const [wall, setWall] = useState(false);
   const [tried, setTried] = useState(false);
+  /** Prices that are no sum yet, by fee and step. */
+  const [unread, setUnread] = useState<ReadonlySet<string>>(new Set());
   const saving = useSaving();
   const title = t("nav.fees");
   if (read.status !== "ready") return <NotYet title={title} read={read} />;
@@ -57,17 +59,19 @@ export default function Fees({ port }: ScreenProps) {
   const count = told.get(year.term.slice(0, 4)) ?? 0;
 
   const put = (next: { from: string; raise: string; rows: Fee[] | null } | null) => { setDraft(next); keepHere("sheet", next); };
-  const copy = () => { setTried(false); put({ from: after.from, raise: "0", rows: draftSheet(sheet, after.from) }); };
+  // The fields begin anew with the rows below them.
+  const copy = () => { setTried(false); setUnread(new Set()); put({ from: after.from, raise: "0", rows: draftSheet(sheet, after.from) }); };
   const raise = (text: string) => {
     if (draft === null) return;
+    setUnread(new Set());
     const percent = Number(text.replace(",", ".").trim() || "0");
     put({ ...draft, raise: text, ...(Number.isFinite(percent) && percent >= 0 && percent <= 100 ? { rows: draftSheet(sheet, draft.from, percent === 0 ? undefined : { percent, roundTo: 100 }) } : {}) });
   };
-  const from = (day: string) => { if (draft !== null) put({ ...draft, from: day, rows: (draft.rows ?? []).map((r) => ({ ...r, from: day })) }); };
+  const from = (day: string) => { setUnread(new Set()); if (draft !== null) put({ ...draft, from: day, rows: (draft.rows ?? []).map((r) => ({ ...r, from: day })) }); };
   const dayWrong = draft === null ? null : !/^\d{4}-\d{2}-\d{2}$/.test(draft.from) ? t("mo.day.none") : draft.from <= now ? t("mo.sheet.soon") : null;
   const keep = () => {
     setTried(true);
-    if (draft?.rows == null || dayWrong !== null || problems.some((p) => p.level === "error")) return;
+    if (draft?.rows == null || dayWrong !== null || unread.size > 0 || problems.some((p) => p.level === "error")) return;
     void saving.run(async () => {
       await saveSheet(port, draft.rows!);
       put(null);
@@ -100,7 +104,7 @@ export default function Fees({ port }: ScreenProps) {
                 {i > 0 ? null : <Under fee={r} price={p} />}
                 {i === 0 && bad !== undefined ? <span className="bad" style={{ display: "block" }}>{t(`mo.problem.${bad.kind}`, { other: bad.other ?? "", n: bad.age ?? 0 })}</span> : null}
               </div>
-              {draft === null ? <b style={{ fontSize: 20 }}><Sum of={p.amount / 100} /></b> : <span className="row" style={{ gap: 14 }}>{old === undefined || pricesOf(old)[i] === undefined ? null : <span className="mut">{f.money(pricesOf(old)[i]!.amount / 100)}</span>}<PriceInput key={`${draft.raise}-${draft.from}`} label={t("mo.sheet.newPrice", { name: r.name })} cents={p.amount} onCents={(c) => put({ ...draft, rows: rows.map((x) => (x.code === r.code ? setPriceOf(x, p.band, c) : x)) })} /></span>}
+              {draft === null ? <b style={{ fontSize: 20 }}><Sum of={p.amount / 100} /></b> : <span className="row" style={{ gap: 14 }}>{old === undefined || pricesOf(old)[i] === undefined ? null : <span className="mut">{f.money(pricesOf(old)[i]!.amount / 100)}</span>}<PriceInput key={`${draft.raise}-${draft.from}`} label={t("mo.sheet.newPrice", { name: r.name })} cents={p.amount} onCents={(c) => { const at = `${r.code}-${String(i)}`; setUnread((all) => new Set([...all].filter((x) => x !== at).concat(c === null ? [at] : []))); if (c !== null) put({ ...draft, rows: rows.map((x) => (x.code === r.code ? setPriceOf(x, p.band, c) : x)) }); }} /></span>}
             </div>
           ));
         })}
@@ -132,11 +136,13 @@ export default function Fees({ port }: ScreenProps) {
     </MoneyPage>
   );
 }
-function PriceInput({ label, cents, onCents }: { label: string; cents: number; onCents: (cents: number) => void }) {
-  const { t, locale } = useI18n();
+/** Null while what stands there is no sum, or could be two: then the sheet is not saved with the figure from before. */
+function PriceInput({ label, cents, onCents }: { label: string; cents: number; onCents: (cents: number | null) => void }) {
+  const { locale } = useI18n();
+  const typing = useTyping();
   const [text, setText] = useState(() => typed(cents / 100, locale));
-  const wrong = centsIn(text) === null;
-  return <input className="m" inputMode="decimal" aria-label={label} aria-invalid={wrong} title={wrong ? t("mo.price.noSum") : undefined} value={text} onChange={(e) => { setText(e.target.value); const c = centsIn(e.target.value); if (c !== null) onCents(c); }} />;
+  const wrong = typing.wrong(text);
+  return <input className="m" inputMode="decimal" aria-label={label} aria-invalid={wrong !== null} title={wrong ?? undefined} value={text} onChange={(e) => { setText(e.target.value); onCents(typing.read(e.target.value)); }} />;
 }
 /** Whom a step of a fee is for: "Under 18", "From 18, in training or studies". */
 function useStep(): (p: Price) => string {

@@ -200,6 +200,7 @@
   "common.menu": "Menu",
   "common.steps": "Étapes",
   "common.optional": "facultatif",
+  "common.sumEither": "Cela peut être {a} ou {b}. Écrivez aussi les centimes, s’il vous plaît.",
   "common.today": "aujourd’hui",
   "staff.language": "Langue",
   "staff.look": "Apparence",

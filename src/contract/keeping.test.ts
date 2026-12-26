@@ -66,7 +66,7 @@ for (const [engine, there] of ENGINES)
       for (const [i, who] of (["gone", "stays"] as const).entries()) {
         const bill = await co.find("bills", (b) => String(b["payer_id"]) === String(people[i]!.person["id"]));
         await co.set("bills", bill["id"], { state: "announced" }, board);
-        const paid = await co.make("payments", { bill_id: bill["id"], amount: "60.00", method: "bank", paid_at: "2027-01-11T07:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
+        const paid = await co.make("payments", { bill_id: bill["id"], amount: "60.00", method: "bank", paid_on: "2027-01-11", paid_at: "2027-01-11T07:00:00Z", account_id: co.at.bank["id"] }, undefined, tr);
         const due = await co.find("dues", (d) => String(d["bill_id"]) === String(bill["id"]));
         Object.assign(of[who], { bills: bill["id"], payments: paid["id"], dues: due["id"] });
       }

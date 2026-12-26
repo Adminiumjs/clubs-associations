@@ -619,6 +619,7 @@
   "office.mail.proof_ends": "A proof runs out",
   "office.mail.turn_18": "Of age soon",
   "office.mail.notice": "Notice before a debit",
+  "office.mail.notice_again": "Notice with a new day or sum",
   "office.mail.owe": "What is owed",
   "office.mail.returned": "A debit came back",
   "office.mail.try_again": "We try the debit again",

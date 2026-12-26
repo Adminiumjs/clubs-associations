@@ -32,6 +32,7 @@ export function moneyRows(s: Sample): void {
     title: ["Fees 2027", "Beiträge 2027"], term: YEAR, due_on: DUE, file_from: "2027-02-01", file_until: "2027-02-10", file_last_call: "2027-02-08", state: "announced", looked: 1, payers_wanted: bills.length, wanted: euros(bills.reduce((n, b) => n + b.total, 0)),
     made_by: person("murat"), announced_by: person("petra"), announced_at: TOLD, created_at: "2027-01-17 20:10",
   }, "run:2027");
+  const byPost = new Set(HOUSEHOLDS.filter((h) => !h.mail || h.payer.post === true).map((h) => full(h.payer)));
   let number = 1;
   inParts("run", bills, { rows: 100 }).forEach((part, i) => {
     s.add("fee_run_parts", { run_id: link("run:2027"), part_no: i + 1, created_at: "2027-01-17 20:10" }, `part:${String(i + 1)}`);
@@ -41,7 +42,7 @@ export function moneyRows(s: Sample): void {
       number += 1;
       s.add("bills", {
         number_seq: number, part_id: link(`part:${String(i + 1)}`), run_id: link("run:2027"), payer_id: link(`person:${name}`), way: debit ? "debit" : "transfer", mandate_id: debit ? link(name === NADIA.name ? mandateOf("new") : mandateOf(name)) : null, state: "announced",
-        due_on: name === NADIA.name ? NADIA.due : DUE, noticed_on: (name === NADIA.name ? NADIA.told : TOLD).slice(0, 10), created_at: "2027-01-17 20:10",
+        due_on: name === NADIA.name ? NADIA.due : DUE, noticed_on: (name === NADIA.name ? NADIA.told : TOLD).slice(0, 10), posted_on: debit && byPost.has(name) ? "2027-01-23" : null, created_at: "2027-01-17 20:10",
       }, billOf(name));
       for (const l of bill.lines) s.add("dues", { bill_id: link(billOf(name)), member_id: link(`member:${l.memberId}`), rule_id: link(l.ruleId), charge_key: `ms${String(s.of(`member:${l.memberId}`)["number_seq"])}/${l.code}/${l.term}`, kind: "fee", text: [texts[0](l), texts[1](l)], amount: euros(l.amount), created_at: "2027-01-17 20:10" });
     }
@@ -141,7 +142,7 @@ function list(s: Sample, owed: ReadonlyMap<string, number>): void {
   };
   const paid = (day: string, name: string, text: string, cents: number, bills: readonly string[]) => {
     const from = line(day, name, text, cents);
-    for (const b of bills) s.add("payments", { bill_id: link(billOf(b)), amount: euros(bills.length === 1 ? cents : owed.get(b)!), method: "bank", paid_at: `${day} 12:00`, account_id: link(ACCOUNT), bank_line_id: link(from), created_at: "2027-02-24 20:20" });
+    for (const b of bills) s.add("payments", { bill_id: link(billOf(b)), amount: euros(bills.length === 1 ? cents : owed.get(b)!), method: "bank", paid_on: day, paid_at: `${day} 12:00`, account_id: link(ACCOUNT), bank_line_id: link(from), created_at: "2027-02-24 20:20" });
   };
   const alone = (day: string, name: string) => paid(day, name, `Beitrag 2027 ${name}`, owed.get(name)!, [name]);
   line("2027-01-09", "Metzgerei Grün", "Spende", 200_00);
@@ -169,5 +170,5 @@ function list(s: Sample, owed: ReadonlyMap<string, number>): void {
   paid(DUE, "Walter", "Walter, Beitrag", 192_00, ["Walter Novak"]);
   for (const one of BACK) line("2027-02-18", one.name, `Rücklastschrift ${one.reason}`, -owed.get(one.name)!);
   line(NADIA.due, "", "Sammellastschrift TSV-2027-2", owed.get(NADIA.name)!);
-  s.add("payments", { bill_id: link(billOf("Pavel Dvorak")), amount: euros(owed.get("Pavel Dvorak")!), method: "online", paid_at: "2027-02-06 18:32", fee: "1.65", payment_ref: "sample-payment-1", provider: "sample", created_at: "2027-02-06 18:32" });
+  s.add("payments", { bill_id: link(billOf("Pavel Dvorak")), amount: euros(owed.get("Pavel Dvorak")!), method: "online", paid_on: "2027-02-06", paid_at: "2027-02-06 18:32", fee: "1.65", payment_ref: "sample-payment-1", provider: "sample", created_at: "2027-02-06 18:32" });
 }

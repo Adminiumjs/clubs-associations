@@ -2,19 +2,25 @@
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
 import { dayIn } from "../../../i18n/format.ts";
 import { addDays, checkCreditorId, checkFile, checkIban, dueAfterNotice, fileDays, isDay, nextDue, NOTICE_DAYS, write } from "../../../sepa/index.ts";
-import { cents, cleanIban, day } from "../../../staff/ports/money.ts";
+import { cents, cleanIban, day, toDebit, undecided } from "../../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../../staff/port.ts";
+import { byPost } from "./behind.ts";
 
 const id = (v: unknown): string => String(v);
 
 export interface Apart {
   bill: Row;
-  /** A new account since the last mail, or a mail that is not old enough. */
-  why: "account" | "notice";
+  /**
+   * A new account since the last mail; a mail, or a letter, that is not old enough; a mail that never went out; a letter nobody
+   * has posted yet, as far as the app knows.
+   */
+  why: "account" | "notice" | "unsent" | "letter";
   since: string;
   /** The day that works for it. */
   due: string;
 }
+/** A bill that grew after the payer was told: the file takes the sum they know. */
+export interface Raised { bill: Row; told: number; now: number; due: string }
 export interface Unfit { bill: Row; why: "no-mandate" | "holder" | "iban" | "own" | "reference" | "signed" }
 export interface Ready {
   due: string;
@@ -22,6 +28,7 @@ export interface Ready {
   bills: Row[];
   total: number;
   apart: Apart[];
+  raised: Raised[];
   unfit: Unfit[];
   /** Bills of the same run whose debit is on another day by now. */
   others: { due: string; count: number; total: number }[];
@@ -31,24 +38,12 @@ export interface Ready {
   /** Names a bank could not read, and how the file writes them. */
   written: { from: string; to: string }[];
 }
-/**
- * Bills whose last debit came back and about which nobody has said yet what follows. They go into no file: whoever tries again
- * gives the bill a new day first.
- */
-export async function undecided(port: StaffPort, bills: readonly Row[]): Promise<Set<string>> {
-  const tried = bills.filter((b) => (num(b["tries"]) ?? 0) > 0);
-  if (tried.length === 0) return new Set();
-  const back = await port.rows("debit_lines", { where: [{ column: "bill_id", op: "in", value: tried.map((b) => b["id"]) }, { column: "state", op: "in", value: ["returned", "refused"] }] });
-  const last = new Map<string, string>();
-  for (const l of back) if ((last.get(id(l["bill_id"])) ?? "") < day(l["due_on"])!) last.set(id(l["bill_id"]), day(l["due_on"])!);
-  return new Set(tried.filter((b) => (last.get(id(b["id"])) ?? "") >= day(b["due_on"])!).map((b) => id(b["id"])));
-}
 /** Each line looked at as the file will be: one that a bank sends back would send back all the others with it, and is found before anything is saved. */
 function spoiling(bills: readonly Row[], mandates: ReadonlyMap<string, Row>, into: string): Map<string, Unfit["why"]> {
   const held = bills.filter((b) => mandates.get(id(b["mandate_id"]))?.["state"] === "active");
   const lines = held.map((b) => {
     const m = mandates.get(id(b["mandate_id"]))!;
-    return { endToEnd: `B${id(b["id"])}`, cents: cents(b["balance"]), mandateRef: id(m["reference"]), signedOn: day(m["signed_on"]) ?? "", holder: write(str(m["holder"]) ?? "", 70).text, iban: cleanIban(m["iban"]), text: "Fees" };
+    return { endToEnd: `B${id(b["id"])}`, cents: toDebit(b), mandateRef: id(m["reference"]), signedOn: day(m["signed_on"]) ?? "", holder: write(str(m["holder"]) ?? "", 70).text, iban: cleanIban(m["iban"]), text: "Fees" };
   });
   const out = new Map<string, Unfit["why"]>();
   for (const p of checkFile({ messageId: "CHECK", madeAt: "", dueOn: "", creditorName: "", creditorIban: into, creditorId: "", lines })) {
@@ -57,6 +52,28 @@ function spoiling(bills: readonly Row[], mandates: ReadonlyMap<string, Row>, int
     if (why !== null) out.set(p.line.slice(1), why);
   }
   return out;
+}
+const NOTICES = ["notice", "notice_again", "try_again"];
+/**
+ * On which day each payer heard of the debit as it stands now: the mail server took a mail, or somebody posted a letter. Null: as far
+ * as anybody knows, not yet. The day a bill was announced says nothing about that.
+ */
+async function heardOn(port: StaffPort, bills: readonly Row[], people: ReadonlyMap<string, Row>): Promise<Map<string, string | null>> {
+  const live = port.source === "live";
+  const mails = !live || bills.length === 0 ? [] : await port.rows("messages", { where: [{ column: "kind", op: "in", value: NOTICES }, { column: "bill_id", op: "in", value: bills.map((b) => b["id"]) }], order: "id.asc" });
+  const last = new Map(mails.map((m) => [id(m["bill_id"]), m]));
+  return new Map(bills.map((bill) => {
+    const since = day(bill["noticed_on"]) ?? today(port);
+    const posted = day(bill["posted_on"]);
+    if (posted !== null && posted >= since) return [id(bill["id"]), posted];
+    if (byPost(people.get(id(bill["payer_id"])))) return [id(bill["id"]), null];
+    // The made-up club has nobody to write to.
+    if (!live) return [id(bill["id"]), since];
+    const mail = last.get(id(bill["id"]));
+    const taken = str(mail?.["accepted_at"]);
+    const on = taken === null ? null : dayIn(taken, port.zone());
+    return [id(bill["id"]), on !== null && on >= since ? on : null];
+  }));
 }
 /** `run-7` and `due-2027-02-22`: a file that does not exist yet is known by the day it is for. */
 export async function readyFor(port: StaffPort, asked: { run?: string; due?: string }): Promise<Ready | null> {
@@ -75,8 +92,9 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
   // Asked for by its day alone, it is still the file of a run when all of its bills are from one.
   const from = [...new Set(mine.map((b) => idOf(b["run_id"])))];
   const run = named ?? (from.length === 1 && from[0] != null ? await port.row("fee_runs", from[0]) : null);
-  const out: Ready = { due, run, bills: [], total: 0, apart: [], unfit: [], others: [], files: files.filter((f) => f["state"] !== "withdrawn"), people, written: [] };
+  const out: Ready = { due, run, bills: [], total: 0, apart: [], raised: [], unfit: [], others: [], files: files.filter((f) => f["state"] !== "withdrawn"), people, written: [] };
   const bad = mine.length === 0 ? new Map<string, Unfit["why"]>() : spoiling(mine, mandates, cleanIban((await port.rows("settings"))[0]?.["creditor_iban"]));
+  const heard = await heardOn(port, mine, people);
   const seen = new Set<string>();
   for (const bill of mine) {
     const mandate = mandates.get(id(bill["mandate_id"]));
@@ -87,14 +105,21 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
     if ((day(mandate["signed_on"]) ?? "9999") > today(port)) { out.unfit.push({ bill, why: "signed" }); continue; }
     const why = bad.get(id(bill["id"]));
     if (why !== undefined) { out.unfit.push({ bill, why }); continue; }
-    const told = day(bill["noticed_on"]) ?? today(port);
+    const told = heard.get(id(bill["id"])) ?? null;
     const since = dayIn(id(mandate["created_at"]), port.zone());
+    const anew = dueAfterNotice(today(port), NOTICE_DAYS);
+    if (told === null) {
+      const letter = byPost(people.get(id(bill["payer_id"])));
+      // A letter that goes today may still be in time.
+      out.apart.push({ bill, why: letter ? "letter" : "unsent", since: day(bill["noticed_on"]) ?? today(port), due: letter && addDays(today(port), NOTICE_DAYS) <= due ? due : anew });
+    }
     // The mail named an account that is not the one any more, or left less than two weeks: the payer hears of it again.
-    if (since > told) out.apart.push({ bill, why: "account", since, due: dueAfterNotice(today(port), NOTICE_DAYS) });
+    else if (since > told) out.apart.push({ bill, why: "account", since, due: anew });
     else if (addDays(told, NOTICE_DAYS) > due) out.apart.push({ bill, why: "notice", since: told, due: dueAfterNotice(told, NOTICE_DAYS) });
     else {
       out.bills.push(bill);
-      out.total += cents(bill["balance"]);
+      out.total += toDebit(bill);
+      if (toDebit(bill) < cents(bill["balance"])) out.raised.push({ bill, told: toDebit(bill), now: cents(bill["balance"]), due: anew });
       if (holder.changed && !seen.has(holder.text)) { seen.add(holder.text); out.written.push({ from: str(mandate["holder"]) ?? "", to: holder.text }); }
     }
   }

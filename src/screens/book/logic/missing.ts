@@ -35,13 +35,13 @@ export function expected(sources: Sources, from: string, to: string): Missing[] 
   }
   for (const f of sources.files ?? []) if (f["state"] === "booked") want("file_id", f, f["due_on"], f["booked_total"], null, f["bank_ref"]);
   for (const l of sources.returned ?? []) if (l["state"] === "returned") want("line_id", l, l["returned_on"], l["amount"], null, l["end_to_end"], -1);
-  for (const r of sources.refunds ?? []) if (r["state"] === "paid") want("refund_id", r, r["paid_on"], r["amount"], null, r["reason"], -1);
+  for (const r of sources.refunds ?? []) if (r["state"] === "paid") want("refund_id", r, r["paid_on"], r["amount"], r["account_id"], r["reason"], -1);
   for (const e of sources.events ?? []) if (BACK.includes(String(e["kind"]))) want("event_id", e, e["day"], e["into_book"], e["online_account_id"], e["ref"]);
   for (const g of sources.gifts ?? []) {
     if (!MOVED.includes(String(g["way"]))) continue;
     // What the bank's list brought has its line from there.
-    if (idOf(g["bank_line_id"]) === null) want("donation_id", g, g["day"], g["amount"], null, g["purpose"]);
-    if (g["state"] === "returned" && idOf(g["back_line_id"]) === null) want("donation_back_id", g, g["returned_on"], g["amount"], null, g["purpose"], -1);
+    if (idOf(g["bank_line_id"]) === null) want("donation_id", g, g["day"], g["amount"], g["account_id"], g["purpose"]);
+    if (g["state"] === "returned" && idOf(g["back_line_id"]) === null) want("donation_back_id", g, g["returned_on"], g["amount"], g["back_account_id"], g["purpose"], -1);
   }
   return out.sort((a, b) => a.day.localeCompare(b.day));
 }

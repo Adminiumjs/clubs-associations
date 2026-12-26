@@ -5,7 +5,7 @@ import { num } from "../../../data/rows.ts";
 import { sampleWorld } from "../../../data/sample/index.ts";
 import type { World } from "../../../data/world.ts";
 import type { FeeResult } from "../../../fees/index.ts";
-import type { StaffPort } from "../../../staff/port.ts";
+import { newKey, type StaffPort } from "../../../staff/port.ts";
 import { announce, answersOf, askAgain, cancelBill, cents, correct, dropRun, finishRun, partSizes, preview, readyForLook, saveRun, setAgainst, setPrice, takeBack } from "../../../staff/ports/money.ts";
 import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
@@ -251,7 +251,7 @@ describe("a bill that was wrong", () => {
     const bill = billOf(world, "Agnieszka Nowak");
     const id = String(bill["id"]);
     const before = cents((await murat.row("bills", id))!["balance"]);
-    await correct(murat, { bill: id, amount: -12_00, text: "Joined later" });
+    await correct(murat, { bill: id, amount: -12_00, text: "Joined later" }, newKey());
     expect(cents((await murat.row("bills", id))!["balance"])).toBe(before - 12_00);
     await cancelBill(murat, id, "Billed to the wrong person");
     await cancelBill(murat, id, "Billed to the wrong person");

@@ -66,7 +66,7 @@ const JOIN: Word = {
 
 // ── signed in ──
 const PERSON = ["id", "first_name", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok"];
-const BILL_OF_MINE = ["id", "number_seq", "way", "due_on", "state", "total", "owed", "paid", "debited", "balance", "is_paid", "can_pay", "in_file"];
+const BILL_OF_MINE = ["id", "number_seq", "way", "due_on", "state", "total", "owed", "paid", "debited", "balance", "to_debit", "is_paid", "can_pay", "in_file"];
 const MEMBER = ["id", "number_seq", "person_id", "person_name", "kind_id", "state", "joined_on", "leaves_on", "hours_open", "trainer_phone", ...Object.keys(PHOTO_PURPOSES)];
 const TRAINING = ["id", "group_id", "starts_at", "ends_at", "place", "state", "why"];
 

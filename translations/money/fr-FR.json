@@ -499,6 +499,7 @@
   "mo.act.paidTitle": "Un paiement : {who}",
   "mo.act.paidSub": "Pour de l’argent que vous avez vu vous-même : dans la caisse, ou sur le compte. Ce qui vient du relevé de la banque se rapproche là-bas.",
   "mo.act.into": "Où il est arrivé",
+  "mo.act.on": "Jour où il est arrivé",
   "mo.act.paidSave": "Enregistrer le paiement",
   "mo.act.paidDone": "{m} enregistrés : {who}.",
   "mo.act.correctTitle": "Corriger la facture : {who}",
@@ -510,15 +511,22 @@
   "mo.act.tooMuch": "La facture entière n’est que de {m}.",
   "mo.act.credit": "Il y a alors {m} de trop, qui peuvent être remboursés.",
   "mo.act.left": "Il reste alors {m} à payer.",
+  "mo.act.moreTold": "{a} ont été annoncés. Seul ce montant est prélevé ; le reste demeure dû jusqu’à l’annonce du nouveau montant, que propose la page du fichier bancaire.",
   "mo.act.correctSave": "Enregistrer la correction",
   "mo.act.cancelTitle": "Annuler la facture : {who} ?",
   "mo.act.cancelSub": "La personne reçoit un e-mail : il n’y a plus rien à payer pour cette facture. Elle reste barrée dans la liste, et les mêmes cotisations peuvent être facturées de nouveau.",
   "mo.act.cancelSave": "Oui, l’annuler",
+  "mo.act.cancelPaid": "{m} sont payés sur cette facture : elle ne peut pas être annulée telle quelle.",
+  "mo.act.cancelPaidSub": "Mettez-la à zéro : l’argent figure alors comme avoir sous « {page} », à rembourser ou à déduire d’une autre facture. Une fois remboursé, la facture peut être annulée.",
+  "mo.act.cancelCredit": "Elle est déjà à zéro. Remboursez d’abord l’argent, sous « {page} ».",
+  "mo.act.toNothing": "Mettre à zéro",
   "mo.letter.print": {
     "one": "Imprimer {n} lettre",
     "other": "Imprimer {n} lettres"
   },
   "mo.letter.back": "Retour à l’appel",
+  "mo.letter.posted": "Elles sont à la poste",
+  "mo.letter.postedOn": "Lettres postées le {d}.",
   "mo.letter.of": "Lettre : {who}",
   "mo.letter.dear": "Bonjour {who},",
   "mo.letter.debitTitle": "Facture {n} : {m}, prélèvement le {d}",
@@ -607,6 +615,19 @@
     "other": "Laissées de côté : {n} personnes"
   },
   "mo.file.newAccount": "Nouveau compte le {a}, et l’e-mail à ce sujet doit avoir 14 jours. Ce prélèvement entre donc dans un deuxième fichier pour le {d}, à déposer au plus tard le {b} au soir.",
+  "mo.file.unsent": "L’e-mail n’est pas parti. Un nouveau est envoyé, et le prélèvement suit le {d}.",
+  "mo.file.letter": "Reçoit une lettre, et personne n’a encore dit qu’elle est partie.",
+  "mo.file.posted": "Prévenu par lettre",
+  "mo.file.postedTitle": "Lettre à {who}",
+  "mo.file.postedOn": "Postée le",
+  "mo.file.postedSub": "Elle doit indiquer le jour et le montant, et partir 14 jours avant le prélèvement. S’il reste moins de temps, le prélèvement est reporté.",
+  "mo.file.postedSave": "Noter le jour",
+  "mo.file.raised": {
+    "one": "{n} facture a augmenté depuis l’e-mail",
+    "other": "{n} factures ont augmenté depuis l’e-mail"
+  },
+  "mo.file.raisedSub": "L’e-mail annonçait {a}, c’est maintenant {b}. Seuls {a} sont prélevés ; le reste demeure dû.",
+  "mo.file.raisedTell": "Annoncer {b}, prélever le {d}",
   "mo.file.shortNotice": "Annoncé le {a}, soit moins de 14 jours avant. Ce prélèvement entre dans un deuxième fichier pour le {d}, à déposer au plus tard le {b} au soir.",
   "mo.file.unfit": {
     "one": "{n} prélèvement ne peut pas entrer dans un fichier",
@@ -826,7 +847,7 @@
     "other": "{n} de ces lignes correspondent par le nom et la somme, mais le numéro de la facture manque."
   },
   "mo.bank.takeLikely": {
-    "one": "Accepter la proposition",
+    "one": "Accepter {n} proposition",
     "other": "Accepter les {n} propositions"
   },
   "mo.bank.otherTitle": {
@@ -1122,8 +1143,10 @@
   "mo.late.creditSub": "La facture {n} est payée au-delà du montant demandé.",
   "mo.late.orKeep": "Ou laissez-le ici jusqu’à la prochaine facture.",
   "mo.late.payBack": "Rembourser",
-  "mo.late.toPayBack": "Faites un virement de {m} à votre banque, puis indiquez-le ici.",
-  "mo.late.isPaid": "J’ai fait le virement",
+  "mo.late.toPayBack": "{m} à rembourser, par virement ou en espèces. Indiquez-le ensuite ici.",
+  "mo.late.isPaid": "C’est remboursé",
+  "mo.late.paidTitle": "{m} à rembourser : {who}",
+  "mo.late.paidSave": "Noter le remboursement",
   "mo.late.paidBack": "{m}, remboursement noté : {who}.",
   "mo.late.against": "Déduire de la facture {n}",
   "mo.late.setOut": "Avoir de la facture {a} reporté sur la facture {b}",

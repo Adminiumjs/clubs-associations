@@ -54,7 +54,9 @@ const WRITTEN: Producer[] = [
   { kind: "notice", ...link("bill"), ...onTo("bills", "state", "announced", is("way", "debit")) },
   { kind: "owe", ...link("bill"), ...onTo("bills", "state", "announced", is("way", "transfer")) },
   { kind: "returned", ...link("debit"), ...onTo("debit_lines", "state", ["returned", "refused"]) },
-  { kind: "try_again", ...link("bill"), repeat: true, ...onMove("bills", ["due_on"], [is("state", "announced"), is("way", "debit")]) },
+  // Told once more: another day, a higher sum or a new account; after a debit that came back, in other words.
+  { kind: "notice_again", ...link("bill"), repeat: true, ...onMove("bills", ["due_on", "told_again_at"], [is("state", "announced"), is("way", "debit"), is("tried", 0)]) },
+  { kind: "try_again", ...link("bill"), repeat: true, ...onMove("bills", ["due_on", "told_again_at"], [is("state", "announced"), is("way", "debit"), is("tried", 1)]) },
   { kind: "reminder", ...link("reminder"), ...onNew("reminders", is("level", 1)) },
   { kind: "last_reminder", ...link("reminder"), ...onNew("reminders", is("level", 2)) },
   { kind: "cancelled", ...link("bill"), ...onTo("bills", "state", "cancelled", there("noticed_on")) },

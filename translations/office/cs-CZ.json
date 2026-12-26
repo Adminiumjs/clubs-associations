@@ -660,6 +660,7 @@
   "office.mail.proof_ends": "Dokladu končí platnost",
   "office.mail.turn_18": "Brzy plnoletost",
   "office.mail.notice": "Oznámení před inkasem",
+  "office.mail.notice_again": "Oznámení s novým dnem nebo částkou",
   "office.mail.owe": "Kolik je potřeba zaplatit",
   "office.mail.returned": "Inkaso se vrátilo",
   "office.mail.try_again": "Inkaso zkusíme znovu",

@@ -204,6 +204,7 @@
   "common.menu": "القائمة",
   "common.steps": "الخطوات",
   "common.optional": "اختياري",
+  "common.sumEither": "قد يكون هذا {a} أو {b}. يُرجى كتابة الكسور أيضًا.",
   "common.today": "اليوم",
   "staff.language": "اللغة",
   "staff.look": "المظهر",

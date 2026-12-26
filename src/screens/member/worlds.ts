@@ -60,7 +60,7 @@ export function cameBack(w: World): Row {
 }
 export function paid(w: World): Row {
   const b = owing(w);
-  make(w, "payments", { bill_id: b["id"], amount: 264, method: "bank", paid_at: "2027-02-20T09:00:00.000Z" });
+  make(w, "payments", { bill_id: b["id"], amount: 264, method: "bank", paid_on: "2027-02-20", paid_at: "2027-02-20T09:00:00.000Z" });
   return b;
 }
 export function byTransfer(w: World): Row {

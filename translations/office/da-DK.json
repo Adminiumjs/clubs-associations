@@ -619,6 +619,7 @@
   "office.mail.proof_ends": "En dokumentation udløber",
   "office.mail.turn_18": "Snart 18 år",
   "office.mail.notice": "Varsel om debitering",
+  "office.mail.notice_again": "Varsel med ny dag eller nyt beløb",
   "office.mail.owe": "Det skal betales",
   "office.mail.returned": "En debitering kom retur",
   "office.mail.try_again": "Vi prøver debiteringen igen",

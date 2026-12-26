@@ -619,6 +619,7 @@
   "office.mail.proof_ends": "Nachweis läuft ab",
   "office.mail.turn_18": "Bald volljährig",
   "office.mail.notice": "Vorankündigung einer Lastschrift",
+  "office.mail.notice_again": "Ankündigung mit neuem Tag oder Betrag",
   "office.mail.owe": "Was zu zahlen ist",
   "office.mail.returned": "Eine Lastschrift kam zurück",
   "office.mail.try_again": "Wir buchen noch einmal ab",

@@ -55,12 +55,14 @@ export interface Behind {
 }
 export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
   const now = today(port);
-  const [bills, reminders, rounds, refunds, arrears] = await Promise.all([
+  const [bills, off, reminders, rounds, refunds, arrears] = await Promise.all([
     port.rows("bills", { where: [{ column: "state", op: "eq", value: "announced" }, { column: "balance", op: "neq", value: 0 }], order: "due_on.asc" }),
+    // Paid online in the moment somebody cancelled it: that money is the payer's.
+    port.rows("bills", { where: [{ column: "state", op: "eq", value: "cancelled" }, { column: "holds_money", op: "eq", value: 1 }] }),
     port.rows("reminders"), port.rows("reminder_rounds"), port.rows("refunds", { where: [{ column: "state", op: "eq", value: "noted" }] }), port.rows("arrears", { order: "id.asc" }),
   ]);
   const [people, extra, tried] = await Promise.all([
-    port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(bills.map((b) => b["payer_id"]))] }] }),
+    port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set([...bills, ...off].map((b) => b["payer_id"]))] }] }),
     port.rows("dues", { where: [{ column: "kind", op: "eq", value: "returned" }] }),
     // Only the treasurer reads the debits themselves; the board sees one that came back by its charge.
     port.me().can("debit_lines", "read") ? port.rows("debit_lines", { where: [{ column: "state", op: "in", value: ["returned", "refused"] }] }) : [],
@@ -94,8 +96,9 @@ export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
   const soon = out.soon.flatMap((l) => l.bills.filter((b) => b.again === null && b.level < 2).map((b) => b.from)).sort();
   out.next = soon[0] ?? null;
   const noted = groupBy(refunds, "bill_id");
-  for (const b of bills.filter((x) => cents(x["balance"]) < 0))
-    out.credits.push({ payer: person.get(id(b["payer_id"])) ?? {}, bill: b, sum: -cents(b["balance"]), refund: noted.get(id(b["id"]))?.[0] ?? null, other: byPayer.get(id(b["payer_id"]))?.[0] ?? null });
+  const credit = (b: Row): number => (b["state"] === "cancelled" ? cents(b["total"]) : 0) - cents(b["balance"]);
+  for (const b of [...bills, ...off].filter((x) => credit(x) > 0))
+    out.credits.push({ payer: person.get(id(b["payer_id"])) ?? {}, bill: b, sum: credit(b), refund: noted.get(id(b["id"]))?.[0] ?? null, other: b["state"] === "cancelled" ? null : (byPayer.get(id(b["payer_id"]))?.[0] ?? null) });
   return out;
 }
 /** Whether a decision of the board still counts. */

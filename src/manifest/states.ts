@@ -51,11 +51,12 @@ export const STATES: Record<string, Word> = {
     "draft",
     {
       draft: [{ to: "announced", requires: { linked: [{ via: "run_id", where: [is("state", "announced")] }] } }],
-      announced: [to("cancelled", is("in_file", 0))],
+      // While money lies on it, it is given back first, or set against another bill.
+      announced: [to("cancelled", is("in_file", 0), is("holds_money", 0))],
       cancelled: [],
     },
     // A bill that went out is never thrown away: it is cancelled, and stays with its number.
-    { lock: { when: ["announced", "cancelled"], except: ["due_on", "way", "cancel_reason"] }, children: { dues: { via: "bill_id", changeIn: ["draft", "cancelled"] }, debit_lines: { via: "bill_id", createIn: ["announced"] } } },
+    { lock: { when: ["announced", "cancelled"], except: ["due_on", "way", "cancel_reason", "told_again_at", "posted_on"] }, children: { dues: { via: "bill_id", changeIn: ["draft", "cancelled"] }, debit_lines: { via: "bill_id", createIn: ["announced"] } } },
   ),
   refunds: life("noted", { noted: ["paid", "dropped"], paid: [], dropped: [] }),
   mandates: life(

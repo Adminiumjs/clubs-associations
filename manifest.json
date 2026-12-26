@@ -11216,11 +11216,42 @@
                 "on": {
                   "columns": [
                     "state",
-                    "due_on"
+                    "due_on",
+                    "told_again_at"
                   ]
                 }
               }
             }
+          },
+          {
+            "ref": "told_again_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Told again",
+              "de-DE": "Noch einmal angesagt",
+              "fr-FR": "Annoncé de nouveau",
+              "da-DK": "Varslet igen",
+              "cs-CZ": "Oznámeno znovu",
+              "ar-EG": "أُبلغ مجددًا",
+              "zh-CN": "再次通知",
+              "zh-TW": "再次通知"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "posted_on",
+            "type": "date",
+            "label": {
+              "en-US": "Letter posted on",
+              "de-DE": "Brief zur Post am",
+              "fr-FR": "Lettre postée le",
+              "da-DK": "Brev sendt den",
+              "cs-CZ": "Dopis odeslán dne",
+              "ar-EG": "تاريخ إرسال الخطاب",
+              "zh-CN": "信件寄出日期",
+              "zh-TW": "信件寄出日期"
+            },
+            "nullable": true
           },
           {
             "ref": "state",
@@ -11581,6 +11612,65 @@
             "default": 0
           },
           {
+            "ref": "noticed_sum",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "Sum told",
+              "de-DE": "Angekündigter Betrag",
+              "fr-FR": "Montant annoncé",
+              "da-DK": "Varslet beløb",
+              "cs-CZ": "Oznámená částka",
+              "ar-EG": "المبلغ المُبلَّغ",
+              "zh-CN": "已通知的金额",
+              "zh-TW": "已通知的金額"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "copy": "balance"
+                },
+                "on": {
+                  "columns": [
+                    "state",
+                    "due_on",
+                    "told_again_at"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "to_debit",
+            "type": "money",
+            "scale": "currency",
+            "label": {
+              "en-US": "To debit",
+              "de-DE": "Abzubuchen",
+              "fr-FR": "À prélever",
+              "da-DK": "Skal hæves",
+              "cs-CZ": "K inkasu",
+              "ar-EG": "المبلغ المطلوب خصمه",
+              "zh-CN": "待扣金额",
+              "zh-TW": "待扣金額"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "min": [
+                  "balance",
+                  {
+                    "coalesce": [
+                      "noticed_sum",
+                      "balance"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "is_paid",
             "type": "int",
             "default": 0,
@@ -11629,6 +11719,69 @@
                   {
                     "lt": [
                       "balance",
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "holds_money",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Money lies on it",
+              "de-DE": "Es liegt Geld darauf",
+              "fr-FR": "De l’argent y est affecté",
+              "da-DK": "Der ligger penge på den",
+              "cs-CZ": "Jsou na ní peníze",
+              "ar-EG": "عليها مال مدفوع",
+              "zh-CN": "其上有已付款项",
+              "zh-TW": "其上有已付款項"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "sub": [
+                          "total",
+                          "balance"
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tried",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Debited before",
+              "de-DE": "Schon einmal abgebucht",
+              "fr-FR": "Déjà prélevé une fois",
+              "da-DK": "Hævet før",
+              "cs-CZ": "Inkaso už proběhlo",
+              "ar-EG": "سبق خصمه",
+              "zh-CN": "曾扣过款",
+              "zh-TW": "曾扣過款"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "tries",
                       0
                     ]
                   },
@@ -11721,6 +11874,10 @@
                     {
                       "column": "in_file",
                       "eq": 0
+                    },
+                    {
+                      "column": "holds_money",
+                      "eq": 0
                     }
                   ]
                 }
@@ -11736,7 +11893,9 @@
             "except": [
               "due_on",
               "way",
-              "cancel_reason"
+              "cancel_reason",
+              "told_again_at",
+              "posted_on"
             ]
           },
           "children": {
@@ -12120,6 +12279,26 @@
             },
             "nullable": true,
             "unique": true
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Vorgangsschlüssel",
+              "fr-FR": "Clé d’action",
+              "da-DK": "Handlingsnøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作标识",
+              "zh-TW": "操作識別碼"
+            },
+            "rules": {
+              "retryKey": true
+            }
           }
         ]
       },
@@ -12329,19 +12508,7 @@
             },
             "nullable": true,
             "rules": {
-              "stamp": {
-                "set": {
-                  "addDays": {
-                    "date": "paid_at",
-                    "days": 0
-                  }
-                },
-                "on": {
-                  "columns": [
-                    "paid_at"
-                  ]
-                }
-              }
+              "required": true
             }
           },
           {
@@ -12794,6 +12961,22 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "account_id",
+            "type": "fk",
+            "references": "accounts",
+            "label": {
+              "en-US": "Out of account",
+              "de-DE": "Vom Konto",
+              "fr-FR": "Du compte",
+              "da-DK": "Fra konto",
+              "cs-CZ": "Z účtu",
+              "ar-EG": "من الحساب",
+              "zh-CN": "付款账户",
+              "zh-TW": "付款帳戶"
+            },
+            "nullable": true
           },
           {
             "ref": "client_key",
@@ -13489,17 +13672,8 @@
             "nullable": true,
             "rules": {
               "stamp": {
-                "set": {
-                  "addDays": {
-                    "date": "at",
-                    "days": 0
-                  }
-                },
-                "on": {
-                  "columns": [
-                    "at"
-                  ]
-                }
+                "set": "today",
+                "on": "create"
               }
             }
           },
@@ -15140,7 +15314,7 @@
             "rules": {
               "copy": {
                 "via": "bill_id",
-                "from": "balance",
+                "from": "to_debit",
                 "mode": "always"
               }
             }
@@ -20231,6 +20405,30 @@
             }
           },
           {
+            "ref": "account_id",
+            "type": "fk",
+            "references": "accounts",
+            "label": {
+              "en-US": "Into account",
+              "de-DE": "Auf Konto",
+              "fr-FR": "Vers le compte",
+              "da-DK": "Til konto",
+              "cs-CZ": "Na účet",
+              "ar-EG": "إلى الحساب",
+              "zh-CN": "收款账户",
+              "zh-TW": "收款帳戶"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "way",
+                "in": [
+                  "cash_counted"
+                ]
+              }
+            }
+          },
+          {
             "ref": "purpose",
             "type": "text",
             "maxLength": 160,
@@ -20341,6 +20539,22 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "back_account_id",
+            "type": "fk",
+            "references": "accounts",
+            "label": {
+              "en-US": "Out of account",
+              "de-DE": "Vom Konto",
+              "fr-FR": "Du compte",
+              "da-DK": "Fra konto",
+              "cs-CZ": "Z účtu",
+              "ar-EG": "من الحساب",
+              "zh-CN": "付款账户",
+              "zh-TW": "付款帳戶"
+            },
+            "nullable": true
           },
           {
             "ref": "bank_line_id",
@@ -23512,6 +23726,7 @@
               "proof_ends",
               "turn_18",
               "notice",
+              "notice_again",
               "owe",
               "returned",
               "try_again",
@@ -23671,6 +23886,16 @@
                     "ar-EG": "إشعار قبل الخصم",
                     "zh-CN": "扣款前通知",
                     "zh-TW": "扣款前通知"
+                  },
+                  "notice_again": {
+                    "en-US": "Notice with a new day or sum",
+                    "de-DE": "Ankündigung mit neuem Tag oder Betrag",
+                    "fr-FR": "Avis avec un nouveau jour ou montant",
+                    "da-DK": "Varsel med ny dag eller nyt beløb",
+                    "cs-CZ": "Oznámení s novým dnem nebo částkou",
+                    "ar-EG": "إشعار بيوم أو مبلغ جديد",
+                    "zh-CN": "新日期或新金额的通知",
+                    "zh-TW": "新日期或新金額的通知"
                   },
                   "owe": {
                     "en-US": "What is owed",
@@ -27442,7 +27667,8 @@
             "amount",
             "tax_rate",
             "returned_line_id",
-            "reminder_id"
+            "reminder_id",
+            "client_key"
           ]
         },
         "payments": {
@@ -27455,6 +27681,7 @@
             "amount",
             "method",
             "paid_at",
+            "paid_on",
             "account_id",
             "till_receipt",
             "voided",
@@ -27465,7 +27692,8 @@
         "refunds": {
           "writable": [
             "state",
-            "paid_on"
+            "paid_on",
+            "account_id"
           ],
           "creatable": [
             "bill_id",
@@ -27474,6 +27702,7 @@
             "reason",
             "state",
             "paid_on",
+            "account_id",
             "client_key"
           ]
         },
@@ -27556,6 +27785,7 @@
             "purpose",
             "state",
             "returned_on",
+            "back_account_id",
             "bank_line_id",
             "back_line_id"
           ],
@@ -27564,10 +27794,12 @@
             "day",
             "amount",
             "way",
+            "account_id",
             "purpose",
             "value_source",
             "state",
             "returned_on",
+            "back_account_id",
             "bank_line_id",
             "back_line_id",
             "client_key"
@@ -27613,13 +27845,17 @@
             "state",
             "cancel_reason",
             "due_on",
-            "way"
+            "way",
+            "told_again_at",
+            "posted_on"
           ],
           "creatable": [
             "part_id",
             "payer_id",
             "way",
             "due_on",
+            "told_again_at",
+            "posted_on",
             "state",
             "cancel_reason",
             "online_account_id"
@@ -30941,6 +31177,8 @@
             "payer_id",
             "way",
             "due_on",
+            "told_again_at",
+            "posted_on",
             "state",
             "cancel_reason",
             "online_account_id"
@@ -30950,6 +31188,8 @@
             "payer_id",
             "way",
             "due_on",
+            "told_again_at",
+            "posted_on",
             "state",
             "cancel_reason",
             "online_account_id"
@@ -30966,7 +31206,8 @@
             "amount",
             "tax_rate",
             "returned_line_id",
-            "reminder_id"
+            "reminder_id",
+            "client_key"
           ],
           "writable": [
             "bill_id",
@@ -30978,7 +31219,8 @@
             "amount",
             "tax_rate",
             "returned_line_id",
-            "reminder_id"
+            "reminder_id",
+            "client_key"
           ]
         },
         "payments": {
@@ -30987,6 +31229,7 @@
             "amount",
             "method",
             "paid_at",
+            "paid_on",
             "account_id",
             "till_receipt",
             "voided",
@@ -30998,6 +31241,7 @@
             "amount",
             "method",
             "paid_at",
+            "paid_on",
             "account_id",
             "till_receipt",
             "voided",
@@ -31013,6 +31257,7 @@
             "reason",
             "state",
             "paid_on",
+            "account_id",
             "client_key"
           ],
           "writable": [
@@ -31022,6 +31267,7 @@
             "reason",
             "state",
             "paid_on",
+            "account_id",
             "client_key"
           ]
         },
@@ -31503,10 +31749,12 @@
             "day",
             "amount",
             "way",
+            "account_id",
             "purpose",
             "value_source",
             "state",
             "returned_on",
+            "back_account_id",
             "bank_line_id",
             "back_line_id",
             "client_key"
@@ -31516,10 +31764,12 @@
             "day",
             "amount",
             "way",
+            "account_id",
             "purpose",
             "value_source",
             "state",
             "returned_on",
+            "back_account_id",
             "bank_line_id",
             "back_line_id",
             "client_key"
@@ -33331,6 +33581,7 @@
         "paid",
         "debited",
         "balance",
+        "to_debit",
         "is_paid",
         "can_pay",
         "in_file"
@@ -33806,6 +34057,7 @@
           "table": "payments",
           "link": "bill_id",
           "amount": "amount",
+          "date": "paid_on",
           "paidAt": "paid_at",
           "method": {
             "column": "method",
@@ -33964,6 +34216,9 @@
         },
         "text": {
           "from": "reason"
+        },
+        "account_id": {
+          "from": "account_id"
         }
       }
     },
@@ -34031,6 +34286,9 @@
         },
         "text": {
           "from": "purpose"
+        },
+        "account_id": {
+          "from": "account_id"
         }
       }
     },
@@ -34070,6 +34328,9 @@
         },
         "text": {
           "from": "purpose"
+        },
+        "account_id": {
+          "from": "back_account_id"
         }
       }
     }
@@ -34779,6 +35040,7 @@
       "proof_ends": "clubs-proof-ends",
       "turn_18": "clubs-turn-18",
       "notice": "clubs-notice",
+      "notice_again": "clubs-notice-again",
       "owe": "clubs-owe",
       "returned": "clubs-returned",
       "try_again": "clubs-try-again",
@@ -34822,6 +35084,7 @@
       "proof_ends": "service",
       "turn_18": "service",
       "notice": "service",
+      "notice_again": "service",
       "owe": "service",
       "returned": "service",
       "try_again": "service",
@@ -35184,13 +35447,14 @@
         }
       },
       {
-        "kind": "try_again",
+        "kind": "notice_again",
         "link": "bill_id",
         "repeat": true,
         "onChange": {
           "table": "bills",
           "columns": [
-            "due_on"
+            "due_on",
+            "told_again_at"
           ],
           "changed": true,
           "where": [
@@ -35201,6 +35465,37 @@
             {
               "column": "way",
               "eq": "debit"
+            },
+            {
+              "column": "tried",
+              "eq": 0
+            }
+          ]
+        }
+      },
+      {
+        "kind": "try_again",
+        "link": "bill_id",
+        "repeat": true,
+        "onChange": {
+          "table": "bills",
+          "columns": [
+            "due_on",
+            "told_again_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "state",
+              "eq": "announced"
+            },
+            {
+              "column": "way",
+              "eq": "debit"
+            },
+            {
+              "column": "tried",
+              "eq": 1
             }
           ]
         },
@@ -40239,6 +40534,693 @@
               "data": {
                 "paras": [
                   "{{appName}}將於 {{bill.due_on}} 從您的帳戶扣款 {{bill.balance.money}}。您不需要做任何事。如果有什麼不對，請在那天之前回覆。扣款後不會再寄郵件。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "金額",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "扣款日",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "收款人識別碼",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "扣款授權",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "合計",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "開啟我的頁面",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-notice-again",
+      "name": {
+        "en-US": "Notice with a new day or sum",
+        "de-DE": "Ankündigung mit neuem Tag oder Betrag",
+        "fr-FR": "Avis avec un nouveau jour ou montant",
+        "da-DK": "Varsel med ny dag eller nyt beløb",
+        "cs-CZ": "Oznámení s novým dnem nebo částkou",
+        "ar-EG": "إشعار بيوم أو مبلغ جديد",
+        "zh-CN": "新日期或新金额的通知",
+        "zh-TW": "新日期或新金額的通知"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "We now collect {{bill.balance.money}} on {{bill.due_on}}",
+          "preheader": "The day, the sum or the account has changed.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We now collect {{bill.balance.money}} on {{bill.due_on}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This takes the place of what {{appName}} wrote to you about this debit before: we collect {{bill.balance.money}} from your account on {{bill.due_on}}. You don't have to do anything. If something is wrong, please answer before that day."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Amount",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "Collected on",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "Creditor number",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "Mandate",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Total",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Open my page",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "de-DE": {
+          "subject": "Neu: Wir buchen am {{bill.due_on}} {{bill.balance.money}} ab",
+          "preheader": "Der Tag, der Betrag oder das Konto hat sich geändert.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Wir buchen jetzt am {{bill.due_on}} {{bill.balance.money}} ab"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Das ersetzt, was Sie zu dieser Abbuchung schon bekommen haben: Am {{bill.due_on}} buchen wir {{bill.balance.money}} von Ihrem Konto ab, {{appName}}. Sie müssen nichts tun. Wenn etwas nicht stimmt, antworten Sie bitte vor diesem Tag."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Betrag",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "Abbuchung am",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "Gläubiger-ID",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "Mandat",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Zusammen",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Meine Seite öffnen",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "fr-FR": {
+          "subject": "Du nouveau : nous prélevons {{bill.balance.money}} le {{bill.due_on}}",
+          "preheader": "Le jour, le montant ou le compte a changé.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nous prélevons maintenant {{bill.balance.money}} le {{bill.due_on}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Ceci remplace ce que l’association {{appName}} vous a déjà écrit sur ce prélèvement : nous prélevons {{bill.balance.money}} sur votre compte le {{bill.due_on}}. Vous n’avez rien à faire. Si quelque chose n’est pas juste, répondez avant ce jour."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Montant",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "Prélèvement le",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "Identifiant créancier SEPA",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "Mandat",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Total",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ouvrir ma page",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "da-DK": {
+          "subject": "Nyt: Vi hæver {{bill.balance.money}} den {{bill.due_on}}",
+          "preheader": "Dagen, beløbet eller kontoen er ændret.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vi hæver nu {{bill.balance.money}} den {{bill.due_on}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dette træder i stedet for det, {{appName}} tidligere har skrevet til dig om denne debitering: vi hæver {{bill.balance.money}} på din konto den {{bill.due_on}}. Du skal ikke gøre noget. Hvis noget er galt, så svar før den dag."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Beløb",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "Hæves den",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "Kreditor-id",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "Mandat",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "I alt",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Åbn min side",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "cs-CZ": {
+          "subject": "Změna: strhneme inkasem {{bill.balance.money}}, {{bill.due_on}}",
+          "preheader": "Změnil se den, částka nebo účet.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nově strhneme inkasem {{bill.balance.money}}, {{bill.due_on}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Toto nahrazuje, co vám spolek {{appName}} o tomto inkasu psal dříve: z vašeho účtu strhneme {{bill.balance.money}}. Den inkasa: {{bill.due_on}}. Nemusíte nic dělat. Pokud něco nesedí, odpovězte prosím před tímto dnem."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Částka",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "Den inkasa",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "Identifikátor věřitele SEPA",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "Mandát",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Celkem",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Otevřít moji stránku",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "ar-EG": {
+          "subject": "تغيير: نخصم {{bill.balance.money}} يوم {{bill.due_on}}",
+          "preheader": "تغيّر اليوم أو المبلغ أو الحساب.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "نخصم الآن {{bill.balance.money}} يوم {{bill.due_on}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "تحلّ هذه الرسالة محل ما كتبه لك {{appName}} سابقًا عن هذا الخصم: نخصم {{bill.balance.money}} من حسابك يوم {{bill.due_on}}. لا يلزمك فعل شيء. إذا كان هناك خطأ، يُرجى الرد قبل ذلك اليوم."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "المبلغ",
+                    "amount": "⁨{{bill.balance.money}}⁩"
+                  },
+                  {
+                    "label": "يوم الخصم",
+                    "amount": "⁨{{bill.due_on}}⁩"
+                  },
+                  {
+                    "label": "رقم الدائن",
+                    "amount": "⁨{{practice.creditor_id|}}⁩"
+                  },
+                  {
+                    "label": "التفويض",
+                    "amount": "⁨{{bill.mandate.reference|}}⁩"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "الإجمالي",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "فتح صفحتي",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
+        },
+        "zh-CN": {
+          "subject": "更新：我们将于 {{bill.due_on}} 扣款 {{bill.balance.money}}",
+          "preheader": "日期、金额或账户有变动。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "现在改为 {{bill.due_on}} 扣款 {{bill.balance.money}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "本邮件取代{{appName}}之前就这笔扣款发给您的通知：我们将于 {{bill.due_on}} 从您的账户扣款 {{bill.balance.money}}。您不需要做任何事。如果有什么不对，请在那天之前回复。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "金额",
+                    "amount": "{{bill.balance.money}}"
+                  },
+                  {
+                    "label": "扣款日",
+                    "amount": "{{bill.due_on}}"
+                  },
+                  {
+                    "label": "收款人识别号",
+                    "amount": "{{practice.creditor_id|}}"
+                  },
+                  {
+                    "label": "扣款授权",
+                    "amount": "{{bill.mandate.reference|}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "bill",
+                  "table": "dues",
+                  "via": "bill_id",
+                  "orderBy": "id",
+                  "limit": 40
+                },
+                "row": {
+                  "title": "{{row.text}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "合计",
+                    "amount": "{{bill.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "打开我的页面",
+                "url": "{{booking_url}}owe"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "zh-TW": {
+          "subject": "更新：我們將於 {{bill.due_on}} 扣款 {{bill.balance.money}}",
+          "preheader": "日期、金額或帳戶有變動。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "現在改為 {{bill.due_on}} 扣款 {{bill.balance.money}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "本郵件取代{{appName}}先前就這筆扣款寄給您的通知：我們將於 {{bill.due_on}} 從您的帳戶扣款 {{bill.balance.money}}。您不需要做任何事。如果有什麼不對，請在那天之前回覆。"
                 ]
               }
             },

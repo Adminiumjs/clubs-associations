@@ -16,6 +16,7 @@ export const PAYMENTS = {
         table: "payments",
         link: "bill_id",
         amount: "amount",
+        date: "paid_on",
         paidAt: "paid_at",
         method: { column: "method", values: { "*": "online", "bank-transfer": "bank", "till-receipt": "till" } },
         receipt: "till_receipt",

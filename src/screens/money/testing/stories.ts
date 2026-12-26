@@ -9,8 +9,9 @@ import type { World } from "../../../data/world.ts";
 import { instantIn } from "../../../i18n/format.ts";
 import { madeUpIban } from "../../../sepa/made-up.ts";
 import type { StaffPort } from "../../../staff/port.ts";
-import { announce, preview, readyForLook, saveRun } from "../../../staff/ports/money.ts";
+import { announce, lettersPosted, preview, readyForLook, saveRun } from "../../../staff/ports/money.ts";
 import { sampleStaff } from "../../../staff/sample.ts";
+import { byPost } from "../logic/behind.ts";
 
 export const at = (moment: string): number => Date.parse(instantIn(moment.slice(0, 10), moment.slice(11, 16), SAMPLE_ZONE));
 export const as = (world: World, who: string): StaffPort => sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === who)!);
@@ -66,7 +67,7 @@ function lastYear(world: World, now: ReadonlyMap<string, number>): void {
     const cents = h.last ?? now.get(h.id)!;
     const bill = add(world, "bills", { number_seq: extra, run_id: run["id"], payer_id: id(personOf(world, full(h.payer))), way: "transfer", state: "announced", due_on: "2026-02-16", noticed_on: "2026-01-23" });
     add(world, "dues", { bill_id: bill["id"], run_id: run["id"], payer_id: bill["payer_id"], kind: "fee", text: "2026", amount: (cents / 100).toFixed(2) });
-    add(world, "payments", { bill_id: bill["id"], payer_id: bill["payer_id"], amount: (cents / 100).toFixed(2), method: "bank", paid_at: "2026-02-16T11:00:00.000Z", voided: false });
+    add(world, "payments", { bill_id: bill["id"], payer_id: bill["payer_id"], amount: (cents / 100).toFixed(2), method: "bank", paid_on: "2026-02-16", paid_at: "2026-02-16T11:00:00.000Z", voided: false });
   }
 }
 /** Friday 22 January: saved by one, and waiting for another. */
@@ -79,12 +80,18 @@ export async function saved(world: World): Promise<string> {
   world.setNow(at("2027-01-22 19:40"));
   return id(run);
 }
+/** The letters to whoever has no mail went the same evening. */
+export async function posted(world: World, run: string): Promise<void> {
+  const people = new Map(world.rows.get("people")!.map((p) => [id(p), p]));
+  await lettersPosted(as(world, "murat"), world.rows.get("bills")!.filter((b) => String(b["run_id"]) === run && b["way"] === "debit" && byPost(people.get(String(b["payer_id"])))), world.today());
+}
 /** Monday 8 February: everybody has been told, and the file is due today. */
 export async function told(world: World): Promise<string> {
   const run = await saved(world);
   const petra = as(world, "petra");
   await petra.update("fee_runs", run, { looked: 1 });
   await announce(petra, run);
+  await posted(world, run);
   world.setNow(at("2027-02-08 20:40"));
   return run;
 }

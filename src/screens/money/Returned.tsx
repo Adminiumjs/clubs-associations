@@ -7,6 +7,7 @@ import { reasonOf } from "../../bank-list/index.ts";
 import { Facts, Next as NextStep, NextTo, StateChip, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { useTyping } from "../../components/sums.ts";
 import { Btn, Empty, Go, SelectField, TextField } from "../../components/ui.tsx";
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -16,7 +17,6 @@ import { addDays, canComeBackUntil, checkIban, inFours } from "../../sepa/index.
 import { cents, day } from "../../staff/ports/money.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
-import { centsIn } from "./CheckRun.tsx";
 import { againOn, chargeOn, comesNext, giveBack, newAccount, type Next } from "./logic/bank.ts";
 import { nextsFor, reasonKey } from "./LineAsk.tsx";
 import { Ends, Head, MoneyPage, nameOf, Note, NotYet, Sect, useRows } from "./parts.tsx";
@@ -178,7 +178,8 @@ function ByHand({ port, onClose }: { port: StaffPort; onClose: () => void }) {
     return { lines, people: byId(lines.length === 0 ? [] : await port.rows("people", { where: [{ column: "id", op: "in", value: [...new Set(lines.map((l) => l["payer_id"]))] }] })) };
   }, [port]);
   const list = read.status !== "ready" || !enough(find) ? [] : read.value.lines.filter((l) => finds(find, nameOf(read.value.people, l["payer_id"]))).slice(0, 10);
-  const charge = took.trim() === "" ? 0 : centsIn(took);
+  const typing = useTyping();
+  const charge = took.trim() === "" ? 0 : typing.read(took);
   const save = () => {
     if (line === null || charge === null) return;
     void saving.run(async () => {
@@ -199,7 +200,7 @@ function ByHand({ port, onClose }: { port: StaffPort; onClose: () => void }) {
     <Sheet title={t("mo.hand.title", { m: f.money(num(line["amount"]) ?? 0) })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("mo.hand.save")}</Btn><Btn kind="quiet" onClick={() => setLine(null)}>{t("common.back")}</Btn></div>}>
       <SelectField label={t("mo.hand.why")} value={reason} options={REASONS.map((r) => ({ value: r, label: t(reasonKey(reasonOf(r))) }))} onChange={(e) => setReason(e.target.value)} />
       <TextField type="date" label={t("mo.back.on")} value={on} max={today(port)} onChange={(e) => setOn(e.target.value)} />
-      <TextField label={t("mo.back.bankTook")} inputMode="decimal" mono value={took} placeholder={(3.5).toLocaleString(locale, { minimumFractionDigits: 2 })} onChange={(e) => setTook(e.target.value)} error={charge === null ? t("mo.price.noSum") : null} />
+      <TextField label={t("mo.back.bankTook")} inputMode="decimal" mono value={took} placeholder={(3.5).toLocaleString(locale, { minimumFractionDigits: 2 })} onChange={(e) => setTook(e.target.value)} error={charge === null ? typing.wrong(took) : null} />
       <p>{t("mo.hand.then", { m: f.money(chargeOn(club, charge ?? 0) / 100) })}</p>
       <Note icon="mail">{t("mo.hand.mail")}</Note>
       <Failed saving={saving} onRetry={save} />

@@ -87,6 +87,12 @@ export const LAYOUTS: Record<string, Layout> = {
     more: (w) => [LINES, total(w)],
     link: page("owe", "open"),
   },
+  notice_again: {
+    marks: OF_BILL,
+    facts: [["amount", "{AMOUNT}"], ["collected", "{DAY}"], ["creditor", "{{practice.creditor_id|}}"], ["mandate", "{{bill.mandate.reference|}}"]],
+    more: (w) => [LINES, total(w)],
+    link: page("owe", "open"),
+  },
   owe: { marks: OF_BILL, facts: [["bill", "{N}"], ["due", "{DAY}"], ["amount", "{AMOUNT}"]], more: (w) => [LINES, total(w), ...account(w)], link: BILL_PAGE },
   returned: { marks: { "{AMOUNT}": "{{debit.amount.money}}", "{DAY}": "{{debit.returned_on}}" }, facts: [["amount", "{AMOUNT}"], ["back", "{DAY}"]], link: page("owe", "open") },
   try_again: { marks: OF_BILL, facts: [["bill", "{N}"], ["amount", "{AMOUNT}"], ["collected", "{DAY}"]], link: page("owe", "open") },

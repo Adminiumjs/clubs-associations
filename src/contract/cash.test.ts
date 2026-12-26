@@ -65,7 +65,8 @@ for (const [engine, there] of ENGINES)
       const lines = async (link: string, id: unknown) => (await co.rows("entries")).filter((e) => String(e[link]) === String(id)).map((e) => cents(e["amount"]));
       const gift = await noteGift(murat, { person: String(who["Cem"]!.person["id"]), day: "2027-01-02", cents: 5_00, way: "bank", purpose: "Youth" }, await lastGift(murat));
       await returnGift(murat, String(gift["id"]), today(murat), null);
-      const paid = await co.make("payments", { bill_id: (await billOf("Cem"))["id"], amount: 7, method: "till", account_id: box });
+      await pay(murat, String((await billOf("Cem"))["id"]), "7.00", "till", box, crypto.randomUUID());
+      const paid = (await murat.rows("payments")).find((p) => cents(p["amount"]) === 7_00)!;
       await co.set("payments", paid["id"], { voided: true });
       await settled();
       expect([await lines("donation_id", gift["id"]), await lines("donation_back_id", gift["id"]), await lines("payment_id", paid["id"]), await lines("voided_id", paid["id"])]).toEqual([[5_00], [-5_00], [7_00], [-7_00]]);

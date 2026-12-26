@@ -94,7 +94,7 @@ export interface PublicPort {
   canPay(): Promise<boolean>;
   pay(door: Door, id: string): Promise<string>;
   payment(door: Door, id: string): Promise<"none" | "open" | "confirming" | "paid" | "failed" | "expired">;
-  /** Everything the club holds about whoever is signed in, as a file. */
+  /** What Adminium holds about whoever is signed in, as a file; `my-data.ts` puts the pages' own rows into it. */
   myData(): Promise<Blob>;
   legal(): Promise<Legal>;
 }

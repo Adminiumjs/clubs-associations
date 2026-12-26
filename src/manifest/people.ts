@@ -25,13 +25,9 @@ export const PEOPLE = [
       copy("guardian_links", "person_name", "name", "person_id"),
       copy("photo_noes", "by_name", "name", "by_id"),
       copy("photo_noes", "person_name", "name", "person_id"),
-      // Named on these rows, so that a person's own file holds them, and nothing of them stays when the person is erased.
-      copy("consents", "person_name", "name", "person_id"),
       copy("notices", "reason", "details", "person_id"),
-      copy("attendance", "person_name", "name", "person_id"),
       copy("duty_people", "name", "name", "person_id"),
       copy("hours", "name", "name", "person_id"),
-      copy("donations", "person_name", "name", "person_id"),
       copy("bills", "payer_email", "email", "payer_id"),
       copy("mandates", "payer_email", "email", "payer_id"),
       copy("mandates", "holder", "name", "payer_id"),

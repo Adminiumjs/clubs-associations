@@ -7,6 +7,7 @@ import { Account as AccountLine } from "../../components/club.tsx";
 import { Failed } from "../../components/saving.tsx";
 import { Btn, Icon, Say, TextField, Tick } from "../../components/ui.tsx";
 import { accountFaults, earliestDebit, isOpen, readOwing, useAccount as takeAccount, type AccountFault, type NewAccount, type Owing } from "../../data/public/owe.ts";
+import { takeAlong } from "../../data/public/my-data.ts";
 import { clubMail, dayOf, today, type Family } from "../../data/public/people.ts";
 import type { PublicPort } from "../../data/public/port.ts";
 import { num, str, yes, type Row } from "../../data/rows.ts";
@@ -228,11 +229,11 @@ function Rare({ port, leaves }: { port: PublicPort; leaves: boolean }) {
   const data = useProved(port, () => undefined);
   const take = () =>
     data.run(async () => {
-      const all = await port.myData();
-      const file = URL.createObjectURL(all);
+      const mine = await takeAlong(port);
+      const file = URL.createObjectURL(mine.file);
       const a = document.createElement("a");
       a.href = file;
-      a.download = all.type.includes("json") ? "my-data.json" : "my-data.zip";
+      a.download = mine.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(file), 60_000);
     });

@@ -77,8 +77,6 @@ export const ATTENDANCE: Table = table(
     fk("guardian_id", "people", "Said by the parent", true),
     choice("mark", "Attendance", { here: "Here", away: "Away", excused: "Can't come" }, { tones: { here: "pos", away: "neutral", excused: "info" } }),
     choice("said_by", "Said by", { member: "The member", trainer: "The trainer" }, { default: "trainer" }),
-    // For the file of one's own data; a trainer reads names in the group, and only of who is in it.
-    text("person_name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
   ],
   { module: SPORT, unique: [["training_id", "group_member_id"]], belongs: [{ via: "training_id" }] },
 );

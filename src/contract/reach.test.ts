@@ -1,27 +1,14 @@
 /** What somebody reaches past their own: a role in Adminium's own tables, a former member, a member who dates things, and whoever takes their data along. */
-import { inflateRawSync } from "node:zlib";
-
 import { describe, expect, it } from "vitest";
 
 import { refOf } from "../data/public/doors.ts";
+import { takeAlong } from "../data/public/my-data.ts";
+import type { PublicPort } from "../data/public/port.ts";
 import { everybody, planOf, rulesOf } from "../staff/ports/meetings.ts";
 import { addHousehold, outOfHousehold } from "../staff/ports/office.ts";
 import { clubOn, ok, until, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
-
-/** The files of a zip, by its list at the end. */
-function unzip(zip: Buffer): Map<string, string> {
-  const out = new Map<string, string>();
-  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
-  for (let n = zip.readUInt16LE(end + 10), at = zip.readUInt32LE(end + 16); n > 0; n -= 1) {
-    const [packed, name, more, said, from] = [zip.readUInt32LE(at + 20), zip.readUInt16LE(at + 28), zip.readUInt16LE(at + 30), zip.readUInt16LE(at + 32), zip.readUInt32LE(at + 42)];
-    const start = from + 30 + zip.readUInt16LE(from + 26) + zip.readUInt16LE(from + 28);
-    const bytes = zip.subarray(start, start + packed);
-    out.set(zip.toString("utf8", at + 46, at + 46 + name), (zip.readUInt16LE(at + 10) === 8 ? inflateRawSync(bytes) : bytes).toString("utf8"));
-    at += 46 + name + more + said;
-  }
-  return out;
-}
+import { unzip } from "../testing/unzip.ts";
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
@@ -155,10 +142,22 @@ for (const [engine, there] of ENGINES)
         const file = () => fetch(`${co.base}/api/v1/public/account/data`, { headers: { authorization: `Bearer ${co.keys().customer!}`, origin: co.base, "x-adminium-public-session": session } });
         const got = await file();
         expect([got.status, got.headers.get("content-type")]).toEqual([200, "application/zip"]);
-        const files = unzip(Buffer.from(await got.arrayBuffer()));
-        const all = [...files.values()].join("\n");
-        for (const [what, words] of [["their address", "Secret Lane 7"], ["their department", "Swimming"], ["their mail", co.mailbox("lars")], ["their yes to photos", "wording-of-lars"], ["the hours they gave", "Painted the hut"]] as const) expect(all.includes(words), `${what}, in ${[...files.keys()].join()}`).toBe(true);
-        expect(all).not.toMatch(/Olga|Eva Trenn/);
+        expect(unzip(Buffer.from(await got.arrayBuffer())).has("read-me.txt")).toBe(true);
+        // The button gives Adminium's file with what the pages read in it: one zip, nobody else's rows.
+        await co.inBrowser(async (own: PublicPort) => {
+          await own.sendLink(co.mailbox("lars"), "en-US");
+          const again = await until(async () => (await co.mails(co.mailbox("lars"))).map((m) => /#([A-Za-z0-9_-]{20,})/.exec(m.text)?.[1]).find((t) => t !== undefined && t !== link), "the second link", 60_000);
+          await own.openSignIn(again);
+          const mine = await takeAlong(own);
+          expect(mine.name).toBe("my-data.zip");
+          const files = unzip(Buffer.from(await mine.file.arrayBuffer()));
+          const pages = JSON.parse(files.get("club-pages.json")!) as Record<string, Row[]>;
+          expect(pages["my_departments"]).toMatchObject([{ department: "Swimming" }]);
+          expect([pages["members"], pages["consents"], pages["hours"]].map((rows) => rows!.length)).toEqual([1, 1, 1]);
+          const all = [...files.values()].join("\n");
+          for (const words of ["Secret Lane 7", co.mailbox("lars"), "wording-of-lars", "Painted the hut"]) expect(all.includes(words), `${words}, in ${[...files.keys()].join()}`).toBe(true);
+          expect(all).not.toMatch(/Olga|Eva Trenn/);
+        });
         await co.later(co.now() + 11 * 60_000);
         expect((await page.ask("GET", at("me"))).status).toBe(200);
         const late = await page.ask("GET", "account/data");

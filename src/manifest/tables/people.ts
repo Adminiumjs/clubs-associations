@@ -130,7 +130,6 @@ export const CONSENTS: Table = table(
     // The membership it was said for: with its end the yes ends too.
     fk("member_id", "members", "Member", true, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     int("still_here", "Is a member now", { ...opt, rules: followed("member_id", "stands") }),
-    text("person_name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
   ],
 );
 /**

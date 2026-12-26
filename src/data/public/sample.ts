@@ -234,7 +234,8 @@ export function samplePublic(world: World, { signedIn = null, off = [] }: Sample
       return "";
     },
     payment: async (door, id) => (yes(within(door).find((r) => String(r["id"]) === id)?.["is_paid"]) ? "paid" : "none"),
-    myData: async () => new Blob([JSON.stringify({ me: await rows("me"), members: await rows("members"), bills: await rows("bills") }, null, 2)], { type: "application/json" }),
+    // The pages put in what they read (`my-data.ts`); here there is nothing beside it.
+    myData: async () => new Blob(["{}"], { type: "application/json" }),
     legal: async () => LEGAL,
   };
 }

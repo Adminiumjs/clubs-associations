@@ -78,7 +78,7 @@ export interface PublicPort {
   /** As a child who has come of age: my parent may go on. */
   accept(link: string): Promise<void>;
   end(link: string): Promise<void>;
-  /** Six digits to the mailbox of whoever is signed in, and those digits back. */
+  /** The sign-in mail once more, to the mailbox of whoever is signed in, and its six digits back: false when they are not right. */
   sendCode(): Promise<void>;
   proveMailbox(code: string): Promise<boolean>;
   /** Opens a private link; false when it opens nothing (never, no longer, or another one's). */

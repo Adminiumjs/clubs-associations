@@ -181,6 +181,11 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
   }
   await client("customer").resume().catch(() => false);
   const family = () => client("customer").family;
+  /** Where whoever is signed in gets their sign-in mails. */
+  const mailbox = async (): Promise<{ email: string; language: string | null }> => {
+    const [me] = await rows("me");
+    return { email: str(me?.["sign_in_email"]) ?? "", language: str(me?.["language"]) };
+  };
 
   return {
     source: "live",
@@ -220,11 +225,13 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     prove: async (link) => void (await fresh(family().prove(link)).catch(said)),
     accept: async (link) => void (await fresh(family().accept(link)).catch(said)),
     end: async (link) => void (await fresh(family().end(link)).catch(said)),
-    sendCode: async () => void (await client("customer").requestCode({ purpose: "verify" }).catch(said)),
-    proveMailbox: async (code) => {
-      await client("customer").verifyCode({ purpose: "verify", code }).catch(said);
-      return true;
+    // Whoever came by a mail's link is asked by another of the same mails: Adminium sends its short codes only to people who were
+    // looked up. Not told as `fresh`: the page stays as it is, with what somebody was doing.
+    sendCode: async () => {
+      const { email, language } = await mailbox();
+      await client("customer").requestLink({ email, ...(language === null ? {} : { lang: language }) }).catch(said);
     },
+    proveMailbox: async (code) => (await client("customer").verifyLinkCode({ email: (await mailbox()).email, code }).catch(said)).ok,
     open: (key, token) => fresh(open(key, token)),
     holds: (key) => clients.get(key)?.isClaimed() ?? false,
     sendLink: async (email, lang) => void (await client("customer").requestLink({ email, lang }).catch(said)),

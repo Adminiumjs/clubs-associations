@@ -227,8 +227,9 @@ const TRAINER_LIMITS: Record<string, Limit> = {
   ...read("groups"),
   // Who trains what, and until when, without names: whoever is no longer listed can then be told since when.
   group_staff: WHO_TRAINS,
-  ...theirs("trainings", "attendance", "training_guests", "pickups"),
+  ...theirs("trainings", "training_guests", "pickups"),
   group_members: { rows: { read: NOW, update: NOW }, writable: ["has_pickup"] },
+  attendance: { rows: { read: OWN, update: OWN }, readable: allBut("attendance", ["person_name"]) },
   trainings: { rows: { read: OWN, update: OWN }, creatable: ["group_id", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand"], writable: ["state", "why", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand", "told_at"] },
 };
 

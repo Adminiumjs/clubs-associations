@@ -63,7 +63,7 @@ export const DEPARTMENT_MEMBERS: Table = table(
   "department_members",
   "Member of a department",
   "Members of departments",
-  [id, createdAt, fk("department_id", "departments", "Department"), fk("member_id", "members", "Member"), ...SPAN, fk("person_id", "people", "Person", true, { rules: taken("member_id", "person_id") }), int("member_no", "Number", { ...opt, rules: followed("member_id", "number_seq") }), ...FROM_PERSON],
+  [id, createdAt, fk("department_id", "departments", "Department"), fk("member_id", "members", "Member"), ...SPAN, fk("person_id", "people", "Person", true, { rules: taken("member_id", "person_id") }), int("member_no", "Number", { ...opt, rules: followed("member_id", "number_seq") }), text("department_name", 80, "Name of the department", { ...opt, rules: followed("department_id", "name") }), ...FROM_PERSON],
   { keyField: "name", unique: [["department_id", "member_id"]], belongs: [{ via: "department_id" }] },
 );
 export const GROUP_MEMBERS: Table = table(

@@ -1,5 +1,5 @@
 /** Gifts with their receipts, and the cash book: one line a movement, in a year that is closed for good. */
-import { asked, askedWhen, at, bool, choice, count, createdAt, date, decided, fk, flag, fromSettings, id, int, json, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
+import { asked, askedWhen, at, bool, choice, count, createdAt, date, decided, fk, flag, followed, fromSettings, id, int, json, listed, money, opt, personal, pressKey, running, SPAN, staffUser, stampDay, stampNow, sum, table, taken, text, turned, who, type Column, type Table } from "../columns.ts";
 import { BOOK, GIFTS } from "../parts.ts";
 
 export const DONATIONS: Table = table(
@@ -10,6 +10,7 @@ export const DONATIONS: Table = table(
     id,
     createdAt,
     fk("person_id", "people", "From whom", true, asked()),
+    text("person_name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     date("day", "Day"),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     turned("Out of the book"),

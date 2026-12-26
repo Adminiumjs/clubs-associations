@@ -145,6 +145,8 @@ for (const [engine, there] of ENGINES)
       it("taking one's data along asks for a new code after a while, and holds what the club keeps about them", async () => {
         const lars = await co.join("Lars", "Datei", "1970-01-01", { mail: "lars", person: { street: "Secret Lane 7", note: "Pays late" } });
         await swims(lars.member);
+        await co.make("consents", { person_id: lars.person["id"], member_id: lars.member["id"], purpose: "photo_press", text_version: "wording-of-lars" });
+        await co.make("hours", { person_id: lars.person["id"], member_id: lars.member["id"], department_id: co.at.swimming["id"], season: "2027", day: "2027-01-05", minutes: 90, what: "Painted the hut" });
         const page = await co.visitor();
         ok(await page.ask("POST", "claim/link", { email: co.mailbox("lars"), lang: "en-US" }, await page.proof("claim")), 202);
         const link = await until(async () => (await co.mails(co.mailbox("lars"))).map((m) => /#([A-Za-z0-9_-]{20,})/.exec(m.text)?.[1]).find((t) => t !== undefined), "the link", 60_000);
@@ -155,7 +157,7 @@ for (const [engine, there] of ENGINES)
         expect([got.status, got.headers.get("content-type")]).toEqual([200, "application/zip"]);
         const files = unzip(Buffer.from(await got.arrayBuffer()));
         const all = [...files.values()].join("\n");
-        for (const [what, words] of [["their address", "Secret Lane 7"], ["their department", "Swimming"], ["their mail", co.mailbox("lars")]] as const) expect(all.includes(words), `${what}, in ${[...files.keys()].join()}`).toBe(true);
+        for (const [what, words] of [["their address", "Secret Lane 7"], ["their department", "Swimming"], ["their mail", co.mailbox("lars")], ["their yes to photos", "wording-of-lars"], ["the hours they gave", "Painted the hut"]] as const) expect(all.includes(words), `${what}, in ${[...files.keys()].join()}`).toBe(true);
         expect(all).not.toMatch(/Olga|Eva Trenn/);
         await co.later(co.now() + 11 * 60_000);
         expect((await page.ask("GET", at("me"))).status).toBe(200);

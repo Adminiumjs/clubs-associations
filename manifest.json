@@ -6107,6 +6107,31 @@
                 "follow": true
               }
             }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
           }
         ],
         "states": {
@@ -7887,6 +7912,30 @@
               "copy": {
                 "via": "member_id",
                 "from": "number_seq",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "department_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Name of the department",
+              "de-DE": "Name der Abteilung",
+              "fr-FR": "Nom de la section",
+              "da-DK": "Afdelingens navn",
+              "cs-CZ": "Název oddílu",
+              "ar-EG": "اسم القسم",
+              "zh-CN": "分部名称",
+              "zh-TW": "分部名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "department_id",
+                "from": "name",
                 "mode": "always",
                 "follow": true
               }
@@ -18007,6 +18056,31 @@
                 }
               }
             }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
           }
         ],
         "module": "sport",
@@ -21312,6 +21386,31 @@
             "nullable": true,
             "rules": {
               "required": true
+            }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
             }
           },
           {
@@ -31020,32 +31119,6 @@
             "told_at"
           ]
         },
-        "attendance": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          },
-          "creatable": [
-            "training_id",
-            "person_id",
-            "group_member_id",
-            "guardian_id",
-            "mark",
-            "said_by"
-          ],
-          "writable": [
-            "training_id",
-            "person_id",
-            "group_member_id",
-            "guardian_id",
-            "mark",
-            "said_by"
-          ]
-        },
         "training_guests": {
           "rows": {
             "read": {
@@ -31119,6 +31192,42 @@
           },
           "writable": [
             "has_pickup"
+          ]
+        },
+        "attendance": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          },
+          "readable": [
+            "id",
+            "created_at",
+            "training_id",
+            "person_id",
+            "group_member_id",
+            "guardian_id",
+            "mark",
+            "said_by"
+          ],
+          "creatable": [
+            "training_id",
+            "person_id",
+            "group_member_id",
+            "guardian_id",
+            "mark",
+            "said_by"
+          ],
+          "writable": [
+            "training_id",
+            "person_id",
+            "group_member_id",
+            "guardian_id",
+            "mark",
+            "said_by"
           ]
         }
       }
@@ -34406,6 +34515,42 @@
         },
         {
           "table": "photo_noes",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "consents",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "notices",
+          "column": "reason",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "attendance",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "duty_people",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "hours",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "donations",
           "column": "person_name",
           "holds": "name",
           "via": "person_id"

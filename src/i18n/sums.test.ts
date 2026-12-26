@@ -15,6 +15,14 @@ describe("a sum as somebody types it", () => {
     // These group with a space: either mark can be anything.
     for (const locale of ["fr-FR", "cs-CZ"]) expect(["1.200", "1,200"].map(read(locale))).toEqual([{ either: [1_200_00, 1_20] }, { either: [1_200_00, 1_20] }]);
   });
+  it("takes a space for one between thousands only before three figures, and asks where it can be the point", () => {
+    for (const locale of ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"]) {
+      expect(["1 200", "12 500", "1 234 567", "1'200", "1\u202f200", "64"].map(read(locale)), locale).toEqual([1_200_00, 12_500_00, 1_234_567_00, 1_200_00, 1_200_00, 64_00]);
+      expect(read(locale)("64 50"), locale).toEqual({ either: [6_450_00, 64_50] });
+      expect(["1 2", "10 1234", "1 20 000", "0.125", "0,125", "00.125"].map(read(locale)), locale).toEqual([null, null, null, null, null, null]);
+    }
+    expect(read("en-US", "JPY")("64 50")).toBeNull();
+  });
   it("never needs an answer in a currency without a smaller part", () => {
     expect(["1.200", "1,200", "12.5", "¥980"].map(read("en-US", "JPY"))).toEqual([1_200_00, 1_200_00, null, 980_00]);
   });

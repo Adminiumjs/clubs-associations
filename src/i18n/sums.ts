@@ -25,18 +25,23 @@ const WESTERN = (text: string): string => text.replace(/[٠-٩۰-۹０-９]/g, (
  */
 export function sumTyped(text: string, locale: string, currency: string): SumTyped {
   const places = placesOf(currency);
-  const bare = WESTERN(text).trim().replace(/[\s\u00a0\u202f'’]/g, "").replace(/^[^\d.,\-−]+|[^\d.,]+$/gu, "").replace(/[.,]$/, "");
+  const only = WESTERN(text).trim().replace(/^[^\d.,\-−]+|[^\d.,]+$/gu, "").replace(/[.,]$/, "");
+  // "64 50": the space can be a slip, or stand for the point. Only three figures behind it make it one between thousands.
+  const parted = /^(\d{1,7})[\s'’](\d{2})$/.exec(only);
+  if (parted !== null) return places === 0 ? null : { either: [Number(`${parted[1]!}${parted[2]!}`) * 100, Number(parted[1]!) * 100 + Number(parted[2]!)] };
+  const bare = only.replace(/(?<=\d)[\s'’](?=\d{3}(?!\d))/g, "");
   const [, whole = "", point, part] = /^([\d.,]*?)(?:([.,])(\d{1,2}))?$/.exec(bare) ?? [];
   if (point !== undefined && whole.includes(point)) return null;
   if (!/^\d{1,9}$|^\d{1,3}([.,]\d{3})+$/.test(whole) || (whole.includes(".") && whole.includes(","))) return null;
   if (part !== undefined && places === 0) return null;
+  // "0.125" groups nothing.
+  if (/^0+[.,]/.test(whole)) return null;
   const figures = whole.replace(/[.,]/g, "");
   if (figures.length > 9) return null;
   const cents = Number(figures) * 100 + Number((part ?? "").padEnd(2, "0"));
   const one = part === undefined && places > 0 ? /^(\d{1,3})([.,])(\d{3})$/.exec(whole) : null;
   if (one === null || one[2] === marksOf(locale).group) return cents;
-  // "0.125" groups nothing.
-  return Number(one[1]) === 0 ? null : { either: [cents, Math.round(Number(`${one[1]!}.${one[3]!}`) * 100)] };
+  return { either: [cents, Math.round(Number(`${one[1]!}.${one[3]!}`) * 100)] };
 }
 /** "€1,234.50" · "1.234,50 €" · "¥1,234": hundredths in the page's language, with a true minus. */
 export function sumText(locale: string, currency: string, cents: number): string {

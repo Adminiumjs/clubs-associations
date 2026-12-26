@@ -85,7 +85,7 @@ for (const [i, [engine, there]] of ENGINES.entries())
       expect(ready).toHaveLength(DEBITED);
       let silences = 0;
       let pressed: Promise<Row[] | Error> | undefined;
-      const files = await timed("two files saved", () => makeFiles(hanging(murat, "debit_files", 3_000), days.dueOn, ready, { run: String(run["id"]), lead: "Fees", onSilence: () => { silences += 1; pressed = (async () => makeFiles(await co.portOf("treasurer"), days.dueOn, ready, { run: String(run["id"]), lead: "Fees" }))().catch((e: Error) => e); } }));
+      const files = await timed("two files saved", () => makeFiles(hanging(murat, "debit_files", 250), days.dueOn, ready, { run: String(run["id"]), lead: "Fees", onSilence: () => { silences += 1; pressed = (async () => makeFiles(await co.portOf("treasurer"), days.dueOn, ready, { run: String(run["id"]), lead: "Fees" }))().catch((e: Error) => e); } }));
       expect(silences, "the page heard nothing for a while").toBe(1);
       const other = await pressed;
       if (process.env["CONTRACT_SHOW"] !== undefined) process.stderr.write(`${engine}: the second press: ${other instanceof Error ? other.message : JSON.stringify(other?.map((f) => f["id"]))}\n`);

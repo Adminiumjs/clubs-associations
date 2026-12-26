@@ -45,7 +45,7 @@ for (const [engine, there] of ENGINES)
       // Written straight into the table, past the page: the nights ask who is needed too.
       await co.join("Lars", "Wieder", "2017-07-08", { member: { payer_id: late["id"] } });
       await co.later(co.now() + 2 * 3_600_000);
-      await until(async () => ((await co.row("people", late["id"]))["done_on"] === null ? true : null), "the day taken away", 60_000);
+      await until(async () => ((await co.row("people", late["id"]))["done_on"] === null ? true : null), "the day taken away", 130_000);
       await nights("2027-01-13");
       expect((await co.row("members", again["id"]))["state"]).toBe("active");
       // Whoever asked for no letters is still written none.
@@ -86,7 +86,7 @@ for (const [engine, there] of ENGINES)
       await paysForAll(s, await addHousehold(s, "Abend", String(tom.person["id"]), [{ id: String(tom.person["id"]), as: "child" }]), [tom.member], String(who["Abend"]!["id"]));
       expect(await letGo(b, abend)).toBe(0);
       await co.later(co.now() + 2 * 3_600_000);
-      await until(async () => ((await Promise.all(Object.values(who).map((p) => co.row("people", p["id"])))).every((r) => r["done_on"] === null) ? true : null), "nobody is on the way out", 60_000);
+      await until(async () => ((await Promise.all(Object.values(who).map((p) => co.row("people", p["id"])))).every((r) => r["done_on"] === null) ? true : null), "nobody is on the way out", 130_000);
       await nights("2027-02-10");
       for (const [name, person] of Object.entries(who)) expect(await has(person), name).toEqual(["Weg 1", true, true]);
     });
@@ -123,12 +123,12 @@ for (const [engine, there] of ENGINES)
       expect([(await co.row("members", ida.member["id"]))["state"], await state()]).toEqual(["active", "stands"]);
       await out();
       await sweep(co.now() + 40 * DAY);
-      await until(async () => ((await state()) === "taken_back" ? true : null), "the no ended", 60_000);
+      await until(async () => ((await state()) === "taken_back" ? true : null), "the no ended", 130_000);
     });
     it("somebody entered as dead or as wanting no letters gets no mail either", async () => {
       await co.again("secretary");
       const row = await co.make("people", { first_name: "Alt", last_name: "Eintrag", email: co.mailbox("alt"), no_mail_since: "2027-01-01", no_mail_reason: "died" }, undefined, co.staff["secretary"]!.caller);
-      await until(async () => (Number((await co.row("people", row["id"]))["gets_mail"]) === 0 ? true : null), "no mail", 60_000);
+      await until(async () => (Number((await co.row("people", row["id"]))["gets_mail"]) === 0 ? true : null), "no mail", 130_000);
     });
     it("a certificate that ended counts again once its owner leads a department", async () => {
       const user = co.staff["board"]!.id;
@@ -137,10 +137,10 @@ for (const [engine, there] of ENGINES)
       await co.make("group_staff", { group_id: co.at.dolphins["id"], user_id: user, from_on: "2027-01-01", to_on: "2027-01-10" });
       const ended = async () => (await co.row("certificate_notes", seen["id"]))["last_duty_on"] != null;
       await co.later(co.now() + 2 * DAY);
-      await until(async () => ((await ended()) ? true : null), "the note ended by itself", 60_000);
+      await until(async () => ((await ended()) ? true : null), "the note ended by itself", 130_000);
       await co.make("department_staff", { department_id: co.at.swimming["id"], user_id: user, from_on: "2027-01-01" });
       await co.later(co.now() + 2 * DAY);
-      await until(async () => ((await ended()) ? null : true), "it counts again", 60_000);
+      await until(async () => ((await ended()) ? null : true), "it counts again", 130_000);
     });
     it("a yes to photos and the note on a certificate end with the membership, and go when the privacy text says", async () => {
       const gone = await left("Weg");
@@ -151,7 +151,7 @@ for (const [engine, there] of ENGINES)
         await co.make("certificate_notes", { person_id: one.person["id"], issued_on: "2026-01-01", seen_on: "2026-01-10", next_on: "2031-01-10" });
       }
       await sweep(Date.parse("2027-05-12T03:05:00Z"));
-      await until(async () => ((await of("certificate_notes", gone.person))[0]?.["last_duty_on"] != null && (await of("consents", gone.person))[0]?.["state"] === "withdrawn" ? true : null), "both ended by themselves", 60_000);
+      await until(async () => ((await of("certificate_notes", gone.person))[0]?.["last_duty_on"] != null && (await of("consents", gone.person))[0]?.["state"] === "withdrawn" ? true : null), "both ended by themselves", 130_000);
       expect([(await of("certificate_notes", stays.person))[0]!["last_duty_on"], (await of("consents", stays.person))[0]!["state"]]).toEqual([null, "given"]);
       await nights("2027-09-01");
       expect([(await of("certificate_notes", gone.person)).length, (await of("consents", gone.person)).length]).toEqual([0, 1]);

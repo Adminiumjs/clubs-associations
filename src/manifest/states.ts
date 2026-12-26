@@ -16,19 +16,22 @@ export const OBJECT_DAYS = 28;
 
 export const STATES: Record<string, Word> = {
   // Active is Adminium's to write, once both proofs are there; coming of age ends it.
-  guardian_links: life("waiting", { waiting: ["active", "ended"], active: ["waiting", "ended"], ended: ["waiting"] }),
+  // Let in again it starts from nothing: both proofs are asked for anew, whoever does it and by whichever door.
+  guardian_links: life("waiting", { waiting: ["active", "ended"], active: ["waiting", "ended"], ended: [{ to: "waiting", undo: true, clears: ["guardian_proved_at", "child_accepted_at", "office_confirmed_at", "ended_at", "ended_by", "of_age_asked_at"] }] }),
   // One way, and back the whole way: a list that is being taken back takes no more rows in.
   imports: life("writing", { writing: ["done", "undoing"], done: ["undoing"], undoing: ["undone"], undone: [] }, { children: { import_parts: { via: "import_id", createIn: ["writing"] } } }),
-  consents: life("given", { given: ["withdrawn"], withdrawn: ["given"] }),
+  consents: life("given", { given: ["withdrawn"], withdrawn: [] }),
+  photo_noes: life("stands", { stands: ["taken_back"], taken_back: [] }),
   members: life(
     "active",
     {
       active: ["leaving", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
       // Whoever has given notice can still be struck off before the last day.
-      leaving: ["left", "active", { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
+      // Whoever stays after all has no last day: from one the club would count the years until their papers go.
+      leaving: ["left", { to: "active", undo: true, clears: ["leaves_on"] }, { to: "struck", roles: [BOARD] }, { to: "excluded", roles: [BOARD] }, "died"],
       left: [],
       // The board thinks better of it, within the four weeks for objecting: the same membership, with the same number.
-      struck: [{ to: "active", undo: true, roles: [BOARD], clears: ["leaves_on", "left_reason", "told_on", "told_how"], requires: { time: { before: { column: "leaves_on", time: "00:00", plus: { days: OBJECT_DAYS + 1 } } } } }],
+      struck: [{ to: "active", undo: true, roles: [BOARD], clears: ["leaves_on", "left_reason", "board_reason", "told_on", "told_how"], requires: { time: { before: { column: "leaves_on", time: "00:00", plus: { days: OBJECT_DAYS + 1 } } } } }],
       excluded: [],
       died: [],
     },

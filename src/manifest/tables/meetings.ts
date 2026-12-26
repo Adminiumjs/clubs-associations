@@ -1,5 +1,5 @@
 /** The general meeting: whom it was sent to and how, who came, what was decided, and the minutes nobody changes once signed. */
-import { askedWhen, at, bool, choice, count, createdAt, date, fk, flag, id, int, longText, opt, stampNow, table, taken, text, type Table } from "../columns.ts";
+import { askedWhen, at, bool, choice, count, createdAt, date, decided, fk, flag, id, int, longText, opt, stampNow, table, taken, text, type Table } from "../columns.ts";
 import { MEETINGS as PART } from "../parts.ts";
 
 export const MEETING_STATES = { planned: "Planned", invited: "Invited", held: "Held", signed: "Minutes signed", called_off: "Called off" };
@@ -25,6 +25,7 @@ export const MEETINGS: Table = table(
     at("began_at", "Began", opt),
     at("ended_at", "Ended at", opt),
     at("invited_at", "Invited on", { ...opt, rules: stampNow("state", ["invited"]) }),
+    decided("called", "Everybody was invited", { if: [{ isNull: "invited_at" }, 0, 1] }),
     count("invited", "People invited", "meeting_people", "meeting_id"),
     count("votes_present", "Votes present", "meeting_people", "meeting_id", { where: { column: "votes_here", eq: true } }),
   ],
@@ -48,7 +49,7 @@ export const AGENDA_ITEMS: Table = table(
     fk("office_id", "offices", "Office to be filled", true),
     date("until_on", "Elected until", opt),
     // Taken in by the meeting itself, after everybody was invited.
-    bool("late", "Came in at the meeting", false),
+    int("late", "Came in at the meeting", { default: 0, rules: taken("meeting_id", "called") }),
   ],
   { keyField: "title", module: PART },
 );

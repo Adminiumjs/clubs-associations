@@ -25,6 +25,7 @@ export const MEMBER_MAILS: Kind[] = [
   always("struck_back", "The board took its decision back"),
   on("proof_ends", "A proof runs out"),
   on("turn_18", "Of age soon"),
+  on("photo_no", "A no to photos of a child"),
 ];
 export const MONEY_MAILS: Kind[] = [
   always("notice", "Notice before a debit"),
@@ -52,6 +53,7 @@ export const CLUB_MAILS: Kind[] = [
 export const OFFICE_MAILS: Kind[] = [
   on("office_new", "Office: a new application"),
   on("office_leaving", "Office: a notice to leave"),
+  on("office_photo_no", "Office: a no to photos"),
   on("office_returned", "Office: debits came back"),
   on("office_term_ends", "Office: a term of office ends"),
   on("run_look", "Office: a run waits for a second look"),

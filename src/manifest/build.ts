@@ -14,6 +14,7 @@ import { OUTBOX } from "./outbox.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { MODULES } from "./parts.ts";
 import { PAYMENTS } from "./payments.ts";
+import { PEOPLE } from "./people.ts";
 import { lookLikeLinks, unfilled } from "./placeholders.ts";
 import { POINTS } from "./points.ts";
 import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
@@ -24,7 +25,7 @@ import { TABLES } from "./tables.ts";
 export const KEY = "clubs";
 export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.15";
+export const MIN_ADMINIUM = "0.4.17";
 /** What a club's own skin package is written for: `public/skin-contract.json`, served beside the members' page. */
 export const SKIN_CONTRACT = "1.0";
 
@@ -69,6 +70,7 @@ export function buildManifest(): Record<string, unknown> {
     pages: pages(),
     roles: ROLES,
     recordClasses: RECORD_CLASSES,
+    people: PEOPLE,
     publicKeys: PUBLIC_KEYS,
     publicAccess: PUBLIC_ACCESS,
     payments: PAYMENTS,

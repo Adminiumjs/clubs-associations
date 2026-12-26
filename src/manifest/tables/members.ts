@@ -1,5 +1,5 @@
 /** Memberships: who belongs to the club and to which department and group, who asked to join, and who gives notice. */
-import { askedWhen, at, bool, choice, createdAt, date, fk, followed, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
+import { among, askedWhen, at, bool, choice, count, createdAt, date, fk, flag, followed, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
 import { SPORT } from "../parts.ts";
 import { FROM_LIST } from "./imports.ts";
 import { FROM_PERSON, GENDERS, PHOTO_PURPOSES } from "./people.ts";
@@ -8,10 +8,13 @@ export const MEMBER_KINDS: Table = table(
   "member_kinds",
   "Kind of member",
   "Kinds of member",
-  [id, createdAt, text("name", 60, "Name"), bool("votes", "May vote", true), bool("pays", "Pays", true), bool("counts_for_association", "Counts for the association", true), int("position", "Order", { default: 0 }), bool("active", "In use", true)],
+  [id, createdAt, text("name", 60, "Name"), bool("votes", "May vote", true), bool("pays", "Pays", true), bool("counts_for_association", "Counts for the association", true), int("position", "Order", { default: 0 }), bool("active", "In use", true), bool("example", "From the sample", false)],
   { keyField: "name" },
 );
 
+/** `photo_press` → the column that counts the noes. */
+export const noTo = (purpose: string): string => purpose.replace("photo", "no");
+const NOES: Record<string, string> = { photo_website: "Noes to photos on the website", photo_press: "Noes to photos in the press", photo_social: "Noes to photos on social media" };
 export const MEMBER_STATES = { active: "Member", leaving: "Leaving", left: "Left", struck: "Struck off", excluded: "Excluded", died: "Died" };
 export const MEMBERS: Table = table(
   "members",
@@ -26,9 +29,12 @@ export const MEMBERS: Table = table(
     // Pays for this one member; else the household's payer does, else the member.
     fk("payer_id", "people", "Who pays", true),
     choice("state", "State", MEMBER_STATES, { default: "active", tones: { active: "pos", leaving: "warn", left: "neutral", struck: "danger", excluded: "danger", died: "neutral" } }),
+    flag("stands", "Is a member now", among("state", "active", "leaving")),
     date("joined_on", "Joined on"),
     date("leaves_on", "Last day", { ...opt, rules: askedWhen("state", "leaving", "left", "struck", "excluded") }),
     text("left_reason", 300, "Why", { ...opt, rules: { ...personal, ...askedWhen("state", "struck", "excluded") } }),
+    // Where the statutes send an appeal to the board, it reads the reason here; else the office alone does, above.
+    text("board_reason", 300, "Why|for the board", { ...opt, rules: personal }),
     date("told_on", "Told in writing on", opt),
     choice("told_how", "Told by", { mail: "Mail", post: "Post" }, opt),
     // The board took its decision back: the member is told again.
@@ -38,6 +44,8 @@ export const MEMBERS: Table = table(
     text("trainer_phone", 32, "Phone for the trainer", { ...opt, rules: { personal: false } }),
     // The answers about photos, each a no until somebody says yes: taken back, it is gone from every list in the same second.
     ...Object.entries(PHOTO_PURPOSES).map(([ref, label]) => bool(ref, label, false)),
+    // Noes that stand: beside one of them no yes is taken at the members' page, whoever says it.
+    ...Object.keys(PHOTO_PURPOSES).map((ref) => count(noTo(ref), NOES[ref]!, "photo_noes", "member_id", { where: { column: "against", eq: ref } })),
     fk("changed_by_id", "people", "Changed by the parent", true),
     int("hours_open", "Minutes still to do", opt),
     at("hours_told_at", "Told of the hours still to do", opt),
@@ -68,7 +76,8 @@ export const GROUP_MEMBERS: Table = table(
     fk("group_id", "groups", "Group"),
     fk("department_member_id", "department_members", "Member of the department"),
     bool("active", "In the group", true),
-    date("left_on", "Left the group on", { ...opt, rules: stampDay("active", false) }),
+    // Empty while they are in it, whoever put them back: a day once left would go on counting down for whom to call.
+    date("left_on", "Left the group on", opt),
     fk("person_id", "people", "Person", true, { rules: taken("department_member_id", "person_id") }),
     fk("member_id", "members", "Member", true, { rules: taken("department_member_id", "member_id") }),
     // The last day in the department is the last day in its groups: a rule lets go of the place.
@@ -160,7 +169,8 @@ export const NOTICES: Table = table("notices", "Notice to leave", "Notices to le
   // Asked for, not copied: a member or a parent writes for a person of their own, and the member has to be that person's.
   fk("person_id", "people", "Person"),
   fk("member_id", "members", "Member", false, { rules: { linkable: { where: [{ column: "state", in: ["active", "leaving"] }], same: [{ column: "person_id", as: "person_id" }] } } }),
-  date("received_on", "Received on"),
+  // Typed for a letter or a word; one from the members' page came when Adminium took it in.
+  date("received_on", "Received on", opt),
   choice("from_whom", "From whom", { member: "The member", guardian: "A parent", office: "The office" }, { default: "member" }),
   fk("guardian_id", "people", "Given by the parent", true),
   date("wanted_on", "Wanted for", opt),

@@ -140,7 +140,8 @@ export const HOURS_DONE: Table = table(
     text("name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     fk("department_id", "departments", "For the department", true),
     text("season", 12, "Season"),
-    date("day", "Day"),
+    // Hours that were helped, never ones to come.
+    date("day", "Day", { rules: { notAfter: "today" } }),
     int("minutes", "Length in minutes", { rules: { validation: { min: 1, max: 1_440 } } }),
     text("what", 160, "What", opt),
     fk("duty_id", "duties", "Help wanted", true),

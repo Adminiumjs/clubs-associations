@@ -78,6 +78,7 @@ export const LAYOUTS: Record<string, Layout> = {
   // The reason is a personal detail, which no mail carries: it stands behind their own link. A parent is told whom to ask.
   struck: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]], link: { url: "{{booking_url}}decision#{{member.link_token}}", label: "reason" } },
   struck_back: { marks: {} },
+  photo_no: { marks: { "{CHILD}": "{{no.person_name}}", "{WHERE}": "{{no.purpose.label}}" }, link: page("account", "myPage") },
   struck_child: { marks: { "{DAY}": "{{member.leaves_on}}" }, facts: [["lastDay", "{DAY}"]] },
   proof_ends: { marks: { "{PROOF}": "{{proof.what.label}}", "{DAY}": "{{proof.valid_until}}" }, facts: [["proof", "{PROOF}"], ["until", "{DAY}"]] },
   turn_18: { marks: { "{DAY}": "{{guardian.of_age_on}}" }, link: page("", "myPage") },
@@ -116,6 +117,7 @@ export const LAYOUTS: Record<string, Layout> = {
   gift_thanks: { marks: { "{AMOUNT}": "{{gift.amount.money}}", "{DAY}": "{{gift.day}}" }, facts: [["amount", "{AMOUNT}"], ["day", "{DAY}"], ["purpose", "{{gift.purpose|-}}"]] },
   receipt: { marks: { "{N}": "{{receipt.number_seq}}" }, facts: [["receipt", "{N}"], ["day", "{{receipt.issued_on}}"]], link: page("papers", "papers") },
   office_new: { marks: { "{N}": "{{application.number_seq}}" }, facts: [["application", "{N}"]] },
+  office_photo_no: { marks: { "{CHILD}": "{{no.person_name}}", "{WHO}": "{{no.said_by}}", "{WHERE}": "{{no.purpose.label}}" } },
   office_leaving: { marks: { "{DAY}": "{{leaving.last_day}}" }, facts: [["lastDay", "{DAY}"]] },
   office_returned: { marks: { "{FILE}": "{{file.bank_ref}}" }, facts: [["file", "{FILE}"]] },
   office_term_ends: { marks: { "{OFFICE}": "{{term.office.name}}", "{DAY}": "{{term.to_on}}" }, facts: [["office", "{OFFICE}"], ["until", "{DAY}"]] },

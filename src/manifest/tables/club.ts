@@ -51,6 +51,9 @@ export const SETTINGS: Table = table("settings", "Club settings", "Club settings
   // ── leaving ──
   int("notice_months", "Months of notice", { default: 3, ...from0(24) }),
   bool("only_at_year_end", "Members leave only at the end of the year", true),
+  // Never filled: a rule empties a day by writing this one into it, and has no other word for "none".
+  date("no_day", "Stays empty", opt),
+  bool("appeal_to_board", "An appeal against an exclusion goes to the board", false),
   // ── voting: no answer beforehand ──
   int("vote_from_age", "Votes from the age of", { ...opt, ...between(6, 30) }),
   bool("guardian_votes", "Parents vote for their children", null, opt),

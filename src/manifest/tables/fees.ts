@@ -53,6 +53,7 @@ export const PROOFS: Table = table("proofs", "Proof seen", "Proofs seen", [
   date("remind_on", "Remind on"),
   date("seen_on", "Seen on", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
   staffUser("seen_by", "Seen by", { ...opt, maxLength: 36, rules: who("create") }),
+  int("still_here", "Is a member now", { ...opt, rules: followed("member_id", "stands") }),
 ]);
 export const FEE_EXCEPTIONS: Table = table("fee_exceptions", "Exception", "Exceptions", [
   id, createdAt, fk("member_id", "members", "Member"), fk("rule_id", "fee_rules", "Fee", true), text("term", 12, "Term", opt), date("until", "Until", opt), money("amount", "Pays instead", opt), text("reason", 300, "Why", { rules: { required: true } }), staffUser("made_by", "Made by", { ...opt, maxLength: 36, rules: who("create") }),

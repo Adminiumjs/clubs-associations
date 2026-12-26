@@ -18,7 +18,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.15",
+    "minAdminiumVersion": "0.4.17",
     "engines": [
       "sqlite",
       "postgres",
@@ -805,6 +805,36 @@
               "ar-EG": "لا تنتهي العضوية إلا في نهاية السنة",
               "zh-CN": "会员只能在年底退会",
               "zh-TW": "會員只能在年底退會"
+            }
+          },
+          {
+            "ref": "no_day",
+            "type": "date",
+            "label": {
+              "en-US": "Stays empty",
+              "de-DE": "Bleibt leer",
+              "fr-FR": "Reste vide",
+              "da-DK": "Forbliver tom",
+              "cs-CZ": "Zůstává prázdné",
+              "ar-EG": "يبقى فارغًا",
+              "zh-CN": "保持为空",
+              "zh-TW": "保持為空"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "appeal_to_board",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "An appeal against an exclusion goes to the board",
+              "de-DE": "Ein Einspruch gegen einen Ausschluss geht an den Vorstand",
+              "fr-FR": "Un recours contre une exclusion va au bureau",
+              "da-DK": "En klage over en udelukkelse går til bestyrelsen",
+              "cs-CZ": "Odvolání proti vyloučení řeší výbor",
+              "ar-EG": "يُرفع الاعتراض على الفصل إلى مجلس الإدارة",
+              "zh-CN": "对除名的申诉由理事会处理",
+              "zh-TW": "對除名的申訴由理事會處理"
             }
           },
           {
@@ -2015,6 +2045,21 @@
             }
           },
           {
+            "ref": "photo_no_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: A no to photos of a child",
+              "de-DE": "Mail: Ein Nein zu Fotos eines Kindes",
+              "fr-FR": "Mail : un non aux photos d’un enfant",
+              "da-DK": "Mail: Et nej til fotos af et barn",
+              "cs-CZ": "Mail: ne fotkám dítěte",
+              "ar-EG": "بريد: رفض صور طفل",
+              "zh-CN": "邮件：不同意展示孩子的照片",
+              "zh-TW": "郵件：不同意公開孩子的照片"
+            }
+          },
+          {
             "ref": "owe_on",
             "type": "bool",
             "default": true,
@@ -2297,6 +2342,21 @@
               "ar-EG": "بريد إلكتروني: المكتب: إخطار بإنهاء العضوية",
               "zh-CN": "邮件：办公室：退会声明",
               "zh-TW": "郵件：辦公室：退會聲明"
+            }
+          },
+          {
+            "ref": "office_photo_no_on",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Mail: Office: a no to photos",
+              "de-DE": "Mail: Büro: ein Nein zu Fotos",
+              "fr-FR": "Mail : secrétariat : un non aux photos",
+              "da-DK": "Mail: Kontoret: et nej til fotos",
+              "cs-CZ": "Mail: kancelář: ne fotkám",
+              "ar-EG": "بريد: المكتب: رفض الصور",
+              "zh-CN": "邮件：办公室：不同意展示照片",
+              "zh-TW": "郵件：辦公室：不同意公開照片"
             }
           },
           {
@@ -4662,6 +4722,7 @@
             },
             "nullable": true,
             "rules": {
+              "personal": false,
               "enumLabels": {
                 "labels": {
                   "died": {
@@ -4696,6 +4757,21 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "ref": "gets_mail",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Gets mail",
+              "de-DE": "Bekommt Mails",
+              "fr-FR": "Reçoit des mails",
+              "da-DK": "Får mails",
+              "cs-CZ": "Dostává maily",
+              "ar-EG": "يتلقى البريد",
+              "zh-CN": "接收邮件",
+              "zh-TW": "接收郵件"
             }
           },
           {
@@ -4779,6 +4855,134 @@
               "zh-TW": "資料不再需要的日期"
             },
             "nullable": true
+          },
+          {
+            "ref": "memberships",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Memberships that stand",
+              "de-DE": "Bestehende Mitgliedschaften",
+              "fr-FR": "Adhésions en cours",
+              "da-DK": "Gældende medlemskaber",
+              "cs-CZ": "Trvající členství",
+              "ar-EG": "العضويات القائمة",
+              "zh-CN": "有效的会员资格",
+              "zh-TW": "有效的會員資格"
+            },
+            "rules": {
+              "rollup": {
+                "from": "members",
+                "via": "person_id",
+                "sum": "stands"
+              }
+            }
+          },
+          {
+            "ref": "pays_for",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Members they pay for",
+              "de-DE": "Mitglieder, für die sie zahlen",
+              "fr-FR": "Membres pour qui la personne paie",
+              "da-DK": "Medlemmer, de betaler for",
+              "cs-CZ": "Členové, za které platí",
+              "ar-EG": "الأعضاء الذين يدفع عنهم",
+              "zh-CN": "代为缴费的会员",
+              "zh-TW": "代為繳費的會員"
+            },
+            "rules": {
+              "rollup": {
+                "from": "members",
+                "via": "payer_id",
+                "sum": "stands"
+              }
+            }
+          },
+          {
+            "ref": "parent_of",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Children they answer for",
+              "de-DE": "Kinder, für die sie sprechen",
+              "fr-FR": "Enfants dont la personne répond",
+              "da-DK": "Børn, de svarer for",
+              "cs-CZ": "Děti, za které odpovídají",
+              "ar-EG": "الأطفال الذين يتحدث باسمهم",
+              "zh-CN": "所负责的孩子",
+              "zh-TW": "所負責的孩子"
+            },
+            "rules": {
+              "rollup": {
+                "from": "guardian_links",
+                "via": "guardian_id",
+                "sum": "stands"
+              }
+            }
+          },
+          {
+            "ref": "needed",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Is needed",
+              "de-DE": "Wird gebraucht",
+              "fr-FR": "Est nécessaire",
+              "da-DK": "Der er brug for personen",
+              "cs-CZ": "Je potřeba",
+              "ar-EG": "ما زال مطلوبًا",
+              "zh-CN": "仍需要",
+              "zh-TW": "仍需要"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "isNull": "no_mail_reason"
+                          },
+                          {
+                            "neq": [
+                              "no_mail_reason",
+                              "died"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "gt": [
+                              "memberships",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "pays_for",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "parent_of",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           },
           {
             "ref": "import_part_id",
@@ -5160,7 +5364,8 @@
               "ar-EG": "ولي الأمر",
               "zh-CN": "家长",
               "zh-TW": "家長"
-            }
+            },
+            "index": true
           },
           {
             "ref": "person_id",
@@ -5309,6 +5514,45 @@
                   "active": "pos",
                   "ended": "neutral"
                 }
+              }
+            }
+          },
+          {
+            "ref": "stands",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not ended",
+              "de-DE": "Nicht beendet",
+              "fr-FR": "Pas terminé",
+              "da-DK": "Ikke afsluttet",
+              "cs-CZ": "Neukončeno",
+              "ar-EG": "لم ينتهِ",
+              "zh-CN": "未结束",
+              "zh-TW": "未結束"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "state",
+                          "waiting"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "active"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -5547,7 +5791,18 @@
               "ended"
             ],
             "ended": [
-              "waiting"
+              {
+                "to": "waiting",
+                "undo": true,
+                "clears": [
+                  "guardian_proved_at",
+                  "child_accepted_at",
+                  "office_confirmed_at",
+                  "ended_at",
+                  "ended_by",
+                  "of_age_asked_at"
+                ]
+              }
             ]
           }
         }
@@ -5763,6 +6018,22 @@
             "nullable": true
           },
           {
+            "ref": "taken_by_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Taken back by the parent",
+              "de-DE": "Vom Elternteil zurückgenommen",
+              "fr-FR": "Retiré par le parent",
+              "da-DK": "Taget tilbage af forælderen",
+              "cs-CZ": "Vzal zpět rodič",
+              "ar-EG": "سحبه ولي الأمر",
+              "zh-CN": "由家长撤回",
+              "zh-TW": "由家長撤回"
+            },
+            "nullable": true
+          },
+          {
             "ref": "withdrawn_at",
             "type": "timestamptz",
             "label": {
@@ -5787,13 +6058,56 @@
                 }
               }
             }
+          },
+          {
+            "ref": "member_id",
+            "type": "fk",
+            "references": "members",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Adhérent·e",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            },
+            "nullable": true,
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "person_id",
+                    "as": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "still_here",
+            "type": "int",
+            "label": {
+              "en-US": "Is a member now",
+              "de-DE": "Ist jetzt Mitglied",
+              "fr-FR": "Est membre actuellement",
+              "da-DK": "Er medlem nu",
+              "cs-CZ": "Je nyní členem",
+              "ar-EG": "عضو الآن",
+              "zh-CN": "目前是会员",
+              "zh-TW": "目前是會員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "stands",
+                "mode": "always",
+                "follow": true
+              }
+            }
           }
-        ],
-        "unique": [
-          [
-            "person_id",
-            "purpose"
-          ]
         ],
         "states": {
           "column": "state",
@@ -5802,9 +6116,498 @@
             "given": [
               "withdrawn"
             ],
-            "withdrawn": [
-              "given"
-            ]
+            "withdrawn": []
+          }
+        }
+      },
+      {
+        "ref": "photo_noes",
+        "label": {
+          "en-US": "No to photos",
+          "de-DE": "Nein zu Fotos",
+          "fr-FR": "Non aux photos",
+          "da-DK": "Nej til fotos",
+          "cs-CZ": "Ne fotkám",
+          "ar-EG": "رفض الصور",
+          "zh-CN": "不同意照片",
+          "zh-TW": "不同意照片"
+        },
+        "labelPlural": {
+          "en-US": "Noes to photos",
+          "de-DE": "Nein zu Fotos, alle",
+          "fr-FR": "Les non aux photos",
+          "da-DK": "Nej til fotos, alle",
+          "cs-CZ": "Všechna ne fotkám",
+          "ar-EG": "حالات رفض الصور",
+          "zh-CN": "所有对照片的不同意",
+          "zh-TW": "所有對照片的不同意"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            }
+          },
+          {
+            "ref": "member_id",
+            "type": "fk",
+            "references": "members",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Adhérent·e",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            },
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "person_id",
+                    "as": "person_id"
+                  }
+                ]
+              }
+            },
+            "index": true
+          },
+          {
+            "ref": "purpose",
+            "type": "enum",
+            "enum": [
+              "photo_website",
+              "photo_press",
+              "photo_social"
+            ],
+            "label": {
+              "en-US": "What for",
+              "de-DE": "Wofür",
+              "fr-FR": "Objet",
+              "da-DK": "Formål",
+              "cs-CZ": "Účel",
+              "ar-EG": "الغرض",
+              "zh-CN": "用途",
+              "zh-TW": "用途"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "photo_website": {
+                    "en-US": "Photos on the website",
+                    "de-DE": "Fotos auf der Website",
+                    "fr-FR": "Photos sur le site",
+                    "da-DK": "Fotos på hjemmesiden",
+                    "cs-CZ": "Fotky na webu",
+                    "ar-EG": "الصور على الموقع",
+                    "zh-CN": "网站上的照片",
+                    "zh-TW": "網站上的照片"
+                  },
+                  "photo_press": {
+                    "en-US": "Photos in the press",
+                    "de-DE": "Fotos in der Presse",
+                    "fr-FR": "Photos dans la presse",
+                    "da-DK": "Fotos i pressen",
+                    "cs-CZ": "Fotky v tisku",
+                    "ar-EG": "الصور في الصحافة",
+                    "zh-CN": "媒体上的照片",
+                    "zh-TW": "媒體上的照片"
+                  },
+                  "photo_social": {
+                    "en-US": "Photos on social media",
+                    "de-DE": "Fotos in sozialen Medien",
+                    "fr-FR": "Photos sur les réseaux sociaux",
+                    "da-DK": "Fotos på sociale medier",
+                    "cs-CZ": "Fotky na sociálních sítích",
+                    "ar-EG": "الصور على مواقع التواصل",
+                    "zh-CN": "社交媒体上的照片",
+                    "zh-TW": "社群媒體上的照片"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "stands",
+              "taken_back"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand",
+              "fr-FR": "État",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "default": "stands",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "stands": {
+                    "en-US": "Stands",
+                    "de-DE": "Gilt",
+                    "fr-FR": "En vigueur",
+                    "da-DK": "Gælder",
+                    "cs-CZ": "Platí",
+                    "ar-EG": "قائم",
+                    "zh-CN": "有效",
+                    "zh-TW": "有效"
+                  },
+                  "taken_back": {
+                    "en-US": "Taken back",
+                    "de-DE": "Widerrufen",
+                    "fr-FR": "Retiré",
+                    "da-DK": "Trukket tilbage",
+                    "cs-CZ": "Odvoláno",
+                    "ar-EG": "مسحوبة",
+                    "zh-CN": "已撤回",
+                    "zh-TW": "已撤回"
+                  }
+                },
+                "tones": {
+                  "stands": "warn",
+                  "taken_back": "neutral"
+                }
+              }
+            }
+          },
+          {
+            "ref": "by_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Said by the parent",
+              "de-DE": "Von den Eltern gesagt",
+              "fr-FR": "Dit par le parent",
+              "da-DK": "Oplyst af forælderen",
+              "cs-CZ": "Uvedl rodič",
+              "ar-EG": "أبلغ به ولي الأمر",
+              "zh-CN": "由家长告知",
+              "zh-TW": "由家長告知"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "how",
+            "type": "enum",
+            "enum": [
+              "page",
+              "office",
+              "form"
+            ],
+            "label": {
+              "en-US": "Said",
+              "de-DE": "Gesagt",
+              "fr-FR": "Dit",
+              "da-DK": "Sagt",
+              "cs-CZ": "Řečeno",
+              "ar-EG": "قيل",
+              "zh-CN": "表态方式",
+              "zh-TW": "表態方式"
+            },
+            "default": "page",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "page": {
+                    "en-US": "On the members' page",
+                    "de-DE": "Auf der Mitgliederseite",
+                    "fr-FR": "Sur la page des membres",
+                    "da-DK": "På medlemssiden",
+                    "cs-CZ": "Na stránce členů",
+                    "ar-EG": "على صفحة الأعضاء",
+                    "zh-CN": "在会员页面",
+                    "zh-TW": "在會員頁面"
+                  },
+                  "office": {
+                    "en-US": "At the office",
+                    "de-DE": "Im Büro",
+                    "fr-FR": "Au secrétariat",
+                    "da-DK": "På kontoret",
+                    "cs-CZ": "V kanceláři",
+                    "ar-EG": "في المكتب",
+                    "zh-CN": "在办公室",
+                    "zh-TW": "在辦公室"
+                  },
+                  "form": {
+                    "en-US": "When joining",
+                    "de-DE": "Beim Beitritt",
+                    "fr-FR": "À l’inscription",
+                    "da-DK": "Ved indmeldelsen",
+                    "cs-CZ": "Při vstupu",
+                    "ar-EG": "عند الانضمام",
+                    "zh-CN": "入会时",
+                    "zh-TW": "入會時"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "own",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Said by the member",
+              "de-DE": "Vom Mitglied gesagt",
+              "fr-FR": "Dit par le membre",
+              "da-DK": "Sagt af medlemmet",
+              "cs-CZ": "Řekl člen",
+              "ar-EG": "قاله العضو",
+              "zh-CN": "由会员本人表态",
+              "zh-TW": "由會員本人表態"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "by_id"
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "by_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name of who said it",
+              "de-DE": "Name der Person, die es gesagt hat",
+              "fr-FR": "Nom de la personne qui l’a dit",
+              "da-DK": "Navn på den, der sagde det",
+              "cs-CZ": "Jméno toho, kdo to řekl",
+              "ar-EG": "اسم من قال ذلك",
+              "zh-CN": "表态人的姓名",
+              "zh-TW": "表態人的姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "by_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "person_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "name",
+                "mode": "always",
+                "follow": true
+              },
+              "personal": false
+            }
+          },
+          {
+            "ref": "said_by",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Said by",
+              "de-DE": "Gesagt von",
+              "fr-FR": "Dit par",
+              "da-DK": "Oplyst af",
+              "cs-CZ": "Uvedl",
+              "ar-EG": "القائل",
+              "zh-CN": "告知人",
+              "zh-TW": "告知人"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "by_name"
+                  },
+                  {
+                    "join": [
+                      "person_name",
+                      " "
+                    ]
+                  },
+                  {
+                    "join": [
+                      "by_name",
+                      " "
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "since_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Said on",
+              "de-DE": "Gesagt am",
+              "fr-FR": "Dit le",
+              "da-DK": "Oplyst den",
+              "cs-CZ": "Uvedeno dne",
+              "ar-EG": "تاريخ القول",
+              "zh-CN": "告知日期",
+              "zh-TW": "告知日期"
+            },
+            "default": "now"
+          },
+          {
+            "ref": "over_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Taken back on",
+              "de-DE": "Widerrufen am",
+              "fr-FR": "Retiré le",
+              "da-DK": "Trukket tilbage den",
+              "cs-CZ": "Odvoláno dne",
+              "ar-EG": "تاريخ السحب",
+              "zh-CN": "撤回日期",
+              "zh-TW": "撤回日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "taken_back"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "against",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Holds back",
+              "de-DE": "Hält zurück",
+              "fr-FR": "Retient",
+              "da-DK": "Holder tilbage",
+              "cs-CZ": "Zadržuje",
+              "ar-EG": "يمنع",
+              "zh-CN": "阻止",
+              "zh-TW": "阻止"
+            },
+            "default": "photo_website",
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "stands"
+                    ]
+                  },
+                  {
+                    "join": [
+                      "purpose",
+                      " "
+                    ]
+                  },
+                  {
+                    "join": [
+                      "state",
+                      " "
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "still_here",
+            "type": "int",
+            "label": {
+              "en-US": "Is a member now",
+              "de-DE": "Ist jetzt Mitglied",
+              "fr-FR": "Est membre actuellement",
+              "da-DK": "Er medlem nu",
+              "cs-CZ": "Je nyní členem",
+              "ar-EG": "عضو الآن",
+              "zh-CN": "目前是会员",
+              "zh-TW": "目前是會員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "stands",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          }
+        ],
+        "states": {
+          "column": "state",
+          "initial": "stands",
+          "moves": {
+            "stands": [
+              "taken_back"
+            ],
+            "taken_back": []
           }
         }
       },
@@ -5971,6 +6774,21 @@
               "zh-TW": "最後一次帶孩子的日期"
             },
             "nullable": true
+          },
+          {
+            "ref": "by_itself",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Ended by itself",
+              "de-DE": "Von selbst beendet",
+              "fr-FR": "Terminé automatiquement",
+              "da-DK": "Afsluttet af sig selv",
+              "cs-CZ": "Ukončeno samo",
+              "ar-EG": "انتهى تلقائيًا",
+              "zh-CN": "自动结束",
+              "zh-TW": "自動結束"
+            }
           }
         ]
       },
@@ -6107,6 +6925,21 @@
               "zh-CN": "使用中",
               "zh-TW": "使用中"
             }
+          },
+          {
+            "ref": "example",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "From the sample",
+              "de-DE": "Aus den Beispieldaten",
+              "fr-FR": "Issu des données d’exemple",
+              "da-DK": "Fra eksempeldataene",
+              "cs-CZ": "Z ukázkových dat",
+              "ar-EG": "من بيانات المثال",
+              "zh-CN": "来自示例数据",
+              "zh-TW": "來自範例資料"
+            }
           }
         ],
         "keyField": "name"
@@ -6188,7 +7021,8 @@
               "ar-EG": "الشخص",
               "zh-CN": "人员",
               "zh-TW": "人員"
-            }
+            },
+            "index": true
           },
           {
             "ref": "kind_id",
@@ -6219,7 +7053,8 @@
               "zh-CN": "缴费人",
               "zh-TW": "繳費人"
             },
-            "nullable": true
+            "nullable": true,
+            "index": true
           },
           {
             "ref": "state",
@@ -6319,6 +7154,45 @@
             }
           },
           {
+            "ref": "stands",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Is a member now",
+              "de-DE": "Ist jetzt Mitglied",
+              "fr-FR": "Est membre actuellement",
+              "da-DK": "Er medlem nu",
+              "cs-CZ": "Je nyní členem",
+              "ar-EG": "عضو الآن",
+              "zh-CN": "目前是会员",
+              "zh-TW": "目前是會員"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "state",
+                          "active"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "leaving"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "joined_on",
             "type": "date",
             "label": {
@@ -6382,6 +7256,25 @@
                   "excluded"
                 ]
               }
+            }
+          },
+          {
+            "ref": "board_reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why",
+              "de-DE": "Warum",
+              "fr-FR": "Pourquoi",
+              "da-DK": "Hvorfor",
+              "cs-CZ": "Proč",
+              "ar-EG": "السبب",
+              "zh-CN": "原因",
+              "zh-TW": "原因"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
             }
           },
           {
@@ -6521,6 +7414,84 @@
               "ar-EG": "الصور على مواقع التواصل",
               "zh-CN": "社交媒体上的照片",
               "zh-TW": "社群媒體上的照片"
+            }
+          },
+          {
+            "ref": "no_website",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Noes to photos on the website",
+              "de-DE": "Nein zu Fotos auf der Website",
+              "fr-FR": "Non aux photos sur le site",
+              "da-DK": "Nej til fotos på hjemmesiden",
+              "cs-CZ": "Ne fotkám na webu",
+              "ar-EG": "رفض الصور على الموقع",
+              "zh-CN": "不同意在网站使用照片",
+              "zh-TW": "不同意在網站使用照片"
+            },
+            "rules": {
+              "rollup": {
+                "from": "photo_noes",
+                "via": "member_id",
+                "count": true,
+                "where": {
+                  "column": "against",
+                  "eq": "photo_website"
+                }
+              }
+            }
+          },
+          {
+            "ref": "no_press",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Noes to photos in the press",
+              "de-DE": "Nein zu Fotos in der Zeitung",
+              "fr-FR": "Non aux photos dans la presse",
+              "da-DK": "Nej til fotos i avisen",
+              "cs-CZ": "Ne fotkám v tisku",
+              "ar-EG": "رفض الصور في الصحف",
+              "zh-CN": "不同意在报纸上使用照片",
+              "zh-TW": "不同意在報紙上使用照片"
+            },
+            "rules": {
+              "rollup": {
+                "from": "photo_noes",
+                "via": "member_id",
+                "count": true,
+                "where": {
+                  "column": "against",
+                  "eq": "photo_press"
+                }
+              }
+            }
+          },
+          {
+            "ref": "no_social",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Noes to photos on social media",
+              "de-DE": "Nein zu Fotos in sozialen Medien",
+              "fr-FR": "Non aux photos sur les réseaux sociaux",
+              "da-DK": "Nej til fotos på sociale medier",
+              "cs-CZ": "Ne fotkám na sociálních sítích",
+              "ar-EG": "رفض الصور على وسائل التواصل",
+              "zh-CN": "不同意在社交媒体使用照片",
+              "zh-TW": "不同意在社群媒體使用照片"
+            },
+            "rules": {
+              "rollup": {
+                "from": "photo_noes",
+                "via": "member_id",
+                "count": true,
+                "where": {
+                  "column": "against",
+                  "eq": "photo_social"
+                }
+              }
             }
           },
           {
@@ -6704,7 +7675,13 @@
             ],
             "leaving": [
               "left",
-              "active",
+              {
+                "to": "active",
+                "undo": true,
+                "clears": [
+                  "leaves_on"
+                ]
+              },
               {
                 "to": "struck",
                 "roles": [
@@ -6730,6 +7707,7 @@
                 "clears": [
                   "leaves_on",
                   "left_reason",
+                  "board_reason",
                   "told_on",
                   "told_how"
                 ],
@@ -7173,18 +8151,7 @@
               "zh-CN": "离开小组的日期",
               "zh-TW": "離開小組的日期"
             },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": "today",
-                "on": {
-                  "column": "active",
-                  "values": [
-                    false
-                  ]
-                }
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "person_id",
@@ -8656,7 +9623,8 @@
               "ar-EG": "تاريخ الوصول",
               "zh-CN": "收到日期",
               "zh-TW": "收到日期"
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "from_whom",
@@ -9840,6 +10808,29 @@
               "stamp": {
                 "set": "user-id",
                 "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "still_here",
+            "type": "int",
+            "label": {
+              "en-US": "Is a member now",
+              "de-DE": "Ist jetzt Mitglied",
+              "fr-FR": "Est membre actuellement",
+              "da-DK": "Er medlem nu",
+              "cs-CZ": "Je nyní členem",
+              "ar-EG": "عضو الآن",
+              "zh-CN": "目前是会员",
+              "zh-TW": "目前是會員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "stands",
+                "mode": "always",
+                "follow": true
               }
             }
           }
@@ -17753,6 +18744,9 @@
               "ar-EG": "اليوم",
               "zh-CN": "日期",
               "zh-TW": "日期"
+            },
+            "rules": {
+              "notAfter": "today"
             }
           },
           {
@@ -18372,6 +19366,32 @@
             }
           },
           {
+            "ref": "called",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Everybody was invited",
+              "de-DE": "Alle sind eingeladen",
+              "fr-FR": "Tout le monde est invité",
+              "da-DK": "Alle er inviteret",
+              "cs-CZ": "Všichni byli pozváni",
+              "ar-EG": "تمت دعوة الجميع",
+              "zh-CN": "已邀请所有人",
+              "zh-TW": "已邀請所有人"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "invited_at"
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "invited",
             "type": "int",
             "default": 0,
@@ -18749,8 +19769,7 @@
           },
           {
             "ref": "late",
-            "type": "bool",
-            "default": false,
+            "type": "int",
             "label": {
               "en-US": "Came in at the meeting",
               "de-DE": "In der Versammlung gestellt",
@@ -18760,6 +19779,14 @@
               "ar-EG": "أُضيف أثناء الاجتماع",
               "zh-CN": "会上提出",
               "zh-TW": "會中提出"
+            },
+            "default": 0,
+            "rules": {
+              "copy": {
+                "via": "meeting_id",
+                "from": "called",
+                "mode": "always"
+              }
             }
           }
         ],
@@ -23759,6 +24786,7 @@
               "struck_back",
               "proof_ends",
               "turn_18",
+              "photo_no",
               "notice",
               "notice_again",
               "owe",
@@ -23780,6 +24808,7 @@
               "receipt",
               "office_new",
               "office_leaving",
+              "office_photo_no",
               "office_returned",
               "office_term_ends",
               "run_look",
@@ -23910,6 +24939,16 @@
                     "ar-EG": "قرب بلوغ سن الرشد",
                     "zh-CN": "即将成年",
                     "zh-TW": "即將成年"
+                  },
+                  "photo_no": {
+                    "en-US": "A no to photos of a child",
+                    "de-DE": "Ein Nein zu Fotos eines Kindes",
+                    "fr-FR": "Un non aux photos d’un enfant",
+                    "da-DK": "Et nej til fotos af et barn",
+                    "cs-CZ": "Ne fotkám dítěte",
+                    "ar-EG": "رفض صور طفل",
+                    "zh-CN": "不同意展示孩子的照片",
+                    "zh-TW": "不同意公開孩子的照片"
                   },
                   "notice": {
                     "en-US": "Notice before a debit",
@@ -24120,6 +25159,16 @@
                     "ar-EG": "المكتب: إخطار بإنهاء العضوية",
                     "zh-CN": "办公室：退会声明",
                     "zh-TW": "辦公室：退會聲明"
+                  },
+                  "office_photo_no": {
+                    "en-US": "Office: a no to photos",
+                    "de-DE": "Büro: ein Nein zu Fotos",
+                    "fr-FR": "Secrétariat : un non aux photos",
+                    "da-DK": "Kontoret: et nej til fotos",
+                    "cs-CZ": "Kancelář: ne fotkám",
+                    "ar-EG": "المكتب: رفض الصور",
+                    "zh-CN": "办公室：不同意展示照片",
+                    "zh-TW": "辦公室：不同意公開照片"
                   },
                   "office_returned": {
                     "en-US": "Office: debits came back",
@@ -24357,6 +25406,22 @@
               "ar-EG": "ولي أمر لطفل",
               "zh-CN": "孩子的家长",
               "zh-TW": "孩子的家長"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "photo_no_id",
+            "type": "fk",
+            "references": "photo_noes",
+            "label": {
+              "en-US": "No to photos",
+              "de-DE": "Nein zu Fotos",
+              "fr-FR": "Non aux photos",
+              "da-DK": "Nej til fotos",
+              "cs-CZ": "Ne fotkám",
+              "ar-EG": "رفض الصور",
+              "zh-CN": "不同意照片",
+              "zh-TW": "不同意照片"
             },
             "nullable": true
           },
@@ -26181,6 +27246,7 @@
         "table:@household_people:read",
         "table:@guardian_links:read",
         "table:@consents:read",
+        "table:@photo_noes:read",
         "table:@members:read",
         "table:@applications:read",
         "table:@application_people:read",
@@ -26261,6 +27327,10 @@
         "table:@consents:create",
         "table:@consents:update",
         "table:@consents:export",
+        "table:@photo_noes:read_pii",
+        "table:@photo_noes:create",
+        "table:@photo_noes:update",
+        "table:@photo_noes:export",
         "table:@members:read_pii",
         "table:@members:create",
         "table:@members:update",
@@ -26394,6 +27464,225 @@
         "page:@clubs-settings:view"
       ],
       "limits": {
+        "results": {
+          "writable": [
+            "accepted"
+          ],
+          "creatable": [
+            "agenda_item_id",
+            "question",
+            "yes",
+            "no",
+            "abstained",
+            "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
+            "elected_id",
+            "accepted",
+            "corrects_id",
+            "correct_why"
+          ]
+        },
+        "people": {
+          "readable": [
+            "id",
+            "created_at",
+            "first_name",
+            "last_name",
+            "name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "language",
+            "user_id",
+            "help_ok",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "has_mandate",
+            "mandate_asked_at",
+            "done_on",
+            "memberships",
+            "pays_for",
+            "parent_of",
+            "needed",
+            "import_part_id"
+          ],
+          "creatable": [
+            "first_name",
+            "last_name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "gender",
+            "language",
+            "user_id",
+            "help_ok",
+            "note",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "mandate_asked_at",
+            "done_on",
+            "import_part_id"
+          ],
+          "writable": [
+            "first_name",
+            "last_name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "gender",
+            "language",
+            "user_id",
+            "help_ok",
+            "note",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "mandate_asked_at",
+            "done_on",
+            "import_part_id"
+          ]
+        },
+        "members": {
+          "readable": [
+            "id",
+            "created_at",
+            "number_seq",
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "stands",
+            "joined_on",
+            "leaves_on",
+            "board_reason",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "no_website",
+            "no_press",
+            "no_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "person_name",
+            "birth_year",
+            "person_email",
+            "link_token",
+            "import_part_id"
+          ],
+          "creatable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "board_reason",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "import_part_id"
+          ],
+          "writable": [
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "joined_on",
+            "leaves_on",
+            "left_reason",
+            "board_reason",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "import_part_id"
+          ]
+        },
+        "application_people": {
+          "readable": [
+            "id",
+            "created_at",
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ],
+          "creatable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ],
+          "writable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ]
+        },
         "certificate_notes": {
           "readable": [
             "id",
@@ -26589,6 +27878,8 @@
             "board_email",
             "notice_months",
             "only_at_year_end",
+            "no_day",
+            "appeal_to_board",
             "vote_from_age",
             "guardian_votes",
             "invite_days",
@@ -26640,6 +27931,7 @@
             "goodbye_on",
             "proof_ends_on",
             "turn_18_on",
+            "photo_no_on",
             "owe_on",
             "returned_on",
             "try_again_on",
@@ -26659,6 +27951,7 @@
             "receipt_on",
             "office_new_on",
             "office_leaving_on",
+            "office_photo_no_on",
             "office_returned_on",
             "office_term_ends_on",
             "run_look_on",
@@ -26690,6 +27983,8 @@
             "board_email",
             "notice_months",
             "only_at_year_end",
+            "no_day",
+            "appeal_to_board",
             "vote_from_age",
             "guardian_votes",
             "invite_days",
@@ -26741,6 +28036,7 @@
             "goodbye_on",
             "proof_ends_on",
             "turn_18_on",
+            "photo_no_on",
             "owe_on",
             "returned_on",
             "try_again_on",
@@ -26760,6 +28056,7 @@
             "receipt_on",
             "office_new_on",
             "office_leaving_on",
+            "office_photo_no_on",
             "office_returned_on",
             "office_term_ends_on",
             "run_look_on",
@@ -26893,60 +28190,6 @@
             "active"
           ]
         },
-        "people": {
-          "creatable": [
-            "first_name",
-            "last_name",
-            "last_first",
-            "email",
-            "sign_in_email",
-            "phone",
-            "street",
-            "zip",
-            "town",
-            "country",
-            "born_on",
-            "birth_year",
-            "gender",
-            "language",
-            "user_id",
-            "help_ok",
-            "note",
-            "bounced_at",
-            "no_mail_since",
-            "no_mail_reason",
-            "mandate_id",
-            "mandate_asked_at",
-            "done_on",
-            "import_part_id"
-          ],
-          "writable": [
-            "first_name",
-            "last_name",
-            "last_first",
-            "email",
-            "sign_in_email",
-            "phone",
-            "street",
-            "zip",
-            "town",
-            "country",
-            "born_on",
-            "birth_year",
-            "gender",
-            "language",
-            "user_id",
-            "help_ok",
-            "note",
-            "bounced_at",
-            "no_mail_since",
-            "no_mail_reason",
-            "mandate_id",
-            "mandate_asked_at",
-            "done_on",
-            "import_part_id"
-          ]
-        },
         "households": {
           "creatable": [
             "name",
@@ -27012,7 +28255,9 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
           ],
           "writable": [
             "person_id",
@@ -27020,7 +28265,29 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
+          ]
+        },
+        "photo_noes": {
+          "creatable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
+          ],
+          "writable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
           ]
         },
         "member_kinds": {
@@ -27030,7 +28297,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
+            "active",
+            "example"
           ],
           "writable": [
             "name",
@@ -27038,49 +28306,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
-          ]
-        },
-        "members": {
-          "creatable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "taken_back_at",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at",
-            "import_part_id"
-          ],
-          "writable": [
-            "person_id",
-            "kind_id",
-            "payer_id",
-            "state",
-            "joined_on",
-            "leaves_on",
-            "left_reason",
-            "told_on",
-            "told_how",
-            "taken_back_at",
-            "trainer_phone",
-            "photo_website",
-            "photo_press",
-            "photo_social",
-            "changed_by_id",
-            "hours_open",
-            "hours_told_at",
-            "import_part_id"
+            "active",
+            "example"
           ]
         },
         "department_members": {
@@ -27102,35 +28329,15 @@
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
-          ]
-        },
-        "application_people": {
-          "creatable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
-          ],
-          "writable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
           ]
         },
         "notices": {
@@ -27276,8 +28483,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ],
           "writable": [
             "meeting_id",
@@ -27288,8 +28494,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ]
         },
         "meeting_people": {
@@ -27332,42 +28537,6 @@
             "came_at",
             "left_at",
             "signed"
-          ]
-        },
-        "results": {
-          "creatable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
-          ],
-          "writable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
           ]
         },
         "minutes": {
@@ -27533,6 +28702,7 @@
         "table:@household_people:read",
         "table:@guardian_links:read",
         "table:@consents:read",
+        "table:@photo_noes:read",
         "table:@members:read",
         "table:@notices:read",
         "table:@departments:read",
@@ -27584,6 +28754,7 @@
         "table:@household_people:read_pii",
         "table:@guardian_links:read_pii",
         "table:@consents:read_pii",
+        "table:@photo_noes:read_pii",
         "table:@members:read_pii",
         "table:@department_members:read_pii",
         "table:@applications:read_pii",
@@ -27929,6 +29100,39 @@
           ]
         },
         "people": {
+          "readable": [
+            "id",
+            "created_at",
+            "first_name",
+            "last_name",
+            "name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "language",
+            "user_id",
+            "help_ok",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "has_mandate",
+            "mandate_asked_at",
+            "done_on",
+            "memberships",
+            "pays_for",
+            "parent_of",
+            "needed",
+            "import_part_id"
+          ],
           "creatable": [
             "first_name",
             "last_name",
@@ -27945,12 +29149,57 @@
             "mandate_asked_at",
             "no_mail_since",
             "no_mail_reason",
-            "email"
+            "gets_mail",
+            "email",
+            "done_on"
           ]
         },
         "members": {
+          "readable": [
+            "id",
+            "created_at",
+            "number_seq",
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "stands",
+            "joined_on",
+            "leaves_on",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "no_website",
+            "no_press",
+            "no_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "person_name",
+            "birth_year",
+            "person_email",
+            "link_token",
+            "import_part_id"
+          ],
           "writable": [
             "payer_id"
+          ]
+        },
+        "application_people": {
+          "readable": [
+            "id",
+            "created_at",
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "kind_id",
+            "departments_wanted",
+            "consents"
           ]
         },
         "households": {
@@ -28290,6 +29539,7 @@
         "table:@household_people:read",
         "table:@guardian_links:read",
         "table:@consents:read",
+        "table:@photo_noes:read",
         "table:@members:read",
         "table:@applications:read",
         "table:@application_people:read",
@@ -28324,6 +29574,7 @@
         "table:@proofs:read",
         "table:@settings:read",
         "table:@bills:read",
+        "table:@dues:read",
         "table:@messages:read",
         "table:@pickups:read",
         "table:@pickups:read_pii",
@@ -28349,6 +29600,10 @@
         "table:@consents:create",
         "table:@consents:update",
         "table:@consents:export",
+        "table:@photo_noes:read_pii",
+        "table:@photo_noes:create",
+        "table:@photo_noes:update",
+        "table:@photo_noes:export",
         "table:@members:read_pii",
         "table:@members:create",
         "table:@members:update",
@@ -28459,6 +29714,28 @@
         "page:@clubs-terms:view"
       ],
       "limits": {
+        "results": {
+          "writable": [
+            "accepted"
+          ],
+          "creatable": [
+            "agenda_item_id",
+            "question",
+            "yes",
+            "no",
+            "abstained",
+            "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
+            "elected_id",
+            "accepted",
+            "corrects_id",
+            "correct_why"
+          ]
+        },
         "members": {
           "writable": [
             "person_id",
@@ -28468,6 +29745,7 @@
             "joined_on",
             "leaves_on",
             "left_reason",
+            "board_reason",
             "told_on",
             "told_how",
             "trainer_phone",
@@ -28487,6 +29765,7 @@
             "joined_on",
             "leaves_on",
             "left_reason",
+            "board_reason",
             "told_on",
             "told_how",
             "trainer_phone",
@@ -28584,6 +29863,13 @@
             "due_on",
             "state",
             "is_paid"
+          ]
+        },
+        "dues": {
+          "readable": [
+            "id",
+            "bill_id",
+            "member_id"
           ]
         },
         "mandates": {
@@ -28766,6 +30052,7 @@
             "bounced_at",
             "no_mail_since",
             "no_mail_reason",
+            "gets_mail",
             "mandate_id",
             "mandate_asked_at",
             "done_on",
@@ -28792,6 +30079,7 @@
             "bounced_at",
             "no_mail_since",
             "no_mail_reason",
+            "gets_mail",
             "mandate_id",
             "mandate_asked_at",
             "done_on",
@@ -28863,7 +30151,9 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
           ],
           "writable": [
             "person_id",
@@ -28871,7 +30161,29 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
+          ]
+        },
+        "photo_noes": {
+          "creatable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
+          ],
+          "writable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
           ]
         },
         "member_kinds": {
@@ -28881,7 +30193,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
+            "active",
+            "example"
           ],
           "writable": [
             "name",
@@ -28889,7 +30202,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
+            "active",
+            "example"
           ]
         },
         "department_members": {
@@ -28911,12 +30225,14 @@
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ]
         },
@@ -29104,8 +30420,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ],
           "writable": [
             "meeting_id",
@@ -29116,8 +30431,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ]
         },
         "meeting_people": {
@@ -29160,42 +30474,6 @@
             "came_at",
             "left_at",
             "signed"
-          ]
-        },
-        "results": {
-          "creatable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
-          ],
-          "writable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
           ]
         },
         "minutes": {
@@ -29366,12 +30644,14 @@
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ]
         },
@@ -29819,10 +31099,22 @@
         "group_members": {
           "rows": {
             "read": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "active",
+                "in": [
+                  true
+                ]
+              }
             },
             "update": {
-              "reach": "own"
+              "reach": "own",
+              "while": {
+                "column": "active",
+                "in": [
+                  true
+                ]
+              }
             }
           },
           "writable": [
@@ -29885,14 +31177,16 @@
             "issued_on",
             "seen_on",
             "next_on",
-            "last_duty_on"
+            "last_duty_on",
+            "by_itself"
           ],
           "writable": [
             "person_id",
             "issued_on",
             "seen_on",
             "next_on",
-            "last_duty_on"
+            "last_duty_on",
+            "by_itself"
           ]
         }
       }
@@ -30044,6 +31338,8 @@
         "table:@guardian_links:read_pii",
         "table:@consents:read",
         "table:@consents:read_pii",
+        "table:@photo_noes:read",
+        "table:@photo_noes:read_pii",
         "table:@member_kinds:read",
         "table:@member_kinds:read_pii",
         "table:@members:read",
@@ -30193,6 +31489,9 @@
         "table:@consents:create",
         "table:@consents:update",
         "table:@consents:import",
+        "table:@photo_noes:create",
+        "table:@photo_noes:update",
+        "table:@photo_noes:import",
         "table:@member_kinds:create",
         "table:@member_kinds:update",
         "table:@member_kinds:import",
@@ -30379,7 +31678,148 @@
         "page:@clubs-settings:view"
       ],
       "limits": {
+        "results": {
+          "writable": [
+            "accepted"
+          ],
+          "creatable": [
+            "agenda_item_id",
+            "question",
+            "yes",
+            "no",
+            "abstained",
+            "needs",
+            "abstentions",
+            "votes_here",
+            "by_ballot",
+            "round",
+            "slot",
+            "elected_id",
+            "accepted",
+            "corrects_id",
+            "correct_why"
+          ]
+        },
+        "people": {
+          "readable": [
+            "id",
+            "created_at",
+            "first_name",
+            "last_name",
+            "name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "language",
+            "user_id",
+            "help_ok",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "has_mandate",
+            "mandate_asked_at",
+            "done_on",
+            "memberships",
+            "pays_for",
+            "parent_of",
+            "needed",
+            "import_part_id"
+          ],
+          "creatable": [
+            "first_name",
+            "last_name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "gender",
+            "language",
+            "user_id",
+            "help_ok",
+            "note",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "mandate_asked_at",
+            "done_on",
+            "import_part_id"
+          ],
+          "writable": [
+            "first_name",
+            "last_name",
+            "last_first",
+            "email",
+            "sign_in_email",
+            "phone",
+            "street",
+            "zip",
+            "town",
+            "country",
+            "born_on",
+            "birth_year",
+            "gender",
+            "language",
+            "user_id",
+            "help_ok",
+            "note",
+            "bounced_at",
+            "no_mail_since",
+            "no_mail_reason",
+            "gets_mail",
+            "mandate_id",
+            "mandate_asked_at",
+            "done_on",
+            "import_part_id"
+          ]
+        },
         "members": {
+          "readable": [
+            "id",
+            "created_at",
+            "number_seq",
+            "person_id",
+            "kind_id",
+            "payer_id",
+            "state",
+            "stands",
+            "joined_on",
+            "leaves_on",
+            "told_on",
+            "told_how",
+            "taken_back_at",
+            "trainer_phone",
+            "photo_website",
+            "photo_press",
+            "photo_social",
+            "no_website",
+            "no_press",
+            "no_social",
+            "changed_by_id",
+            "hours_open",
+            "hours_told_at",
+            "person_name",
+            "birth_year",
+            "person_email",
+            "link_token",
+            "import_part_id"
+          ],
           "creatable": [
             "person_id",
             "kind_id",
@@ -30388,6 +31828,7 @@
             "joined_on",
             "leaves_on",
             "left_reason",
+            "board_reason",
             "told_on",
             "told_how",
             "taken_back_at",
@@ -30409,6 +31850,7 @@
             "joined_on",
             "leaves_on",
             "left_reason",
+            "board_reason",
             "told_on",
             "told_how",
             "taken_back_at",
@@ -30420,6 +31862,39 @@
             "hours_open",
             "hours_told_at",
             "import_part_id"
+          ]
+        },
+        "application_people": {
+          "readable": [
+            "id",
+            "created_at",
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ],
+          "creatable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ],
+          "writable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
           ]
         },
         "settings": {
@@ -30446,6 +31921,8 @@
             "board_email",
             "notice_months",
             "only_at_year_end",
+            "no_day",
+            "appeal_to_board",
             "vote_from_age",
             "guardian_votes",
             "invite_days",
@@ -30497,6 +31974,7 @@
             "goodbye_on",
             "proof_ends_on",
             "turn_18_on",
+            "photo_no_on",
             "owe_on",
             "returned_on",
             "try_again_on",
@@ -30516,6 +31994,7 @@
             "receipt_on",
             "office_new_on",
             "office_leaving_on",
+            "office_photo_no_on",
             "office_returned_on",
             "office_term_ends_on",
             "run_look_on",
@@ -30547,6 +32026,8 @@
             "board_email",
             "notice_months",
             "only_at_year_end",
+            "no_day",
+            "appeal_to_board",
             "vote_from_age",
             "guardian_votes",
             "invite_days",
@@ -30598,6 +32079,7 @@
             "goodbye_on",
             "proof_ends_on",
             "turn_18_on",
+            "photo_no_on",
             "owe_on",
             "returned_on",
             "try_again_on",
@@ -30617,6 +32099,7 @@
             "receipt_on",
             "office_new_on",
             "office_leaving_on",
+            "office_photo_no_on",
             "office_returned_on",
             "office_term_ends_on",
             "run_look_on",
@@ -30782,60 +32265,6 @@
             "client_key"
           ]
         },
-        "people": {
-          "creatable": [
-            "first_name",
-            "last_name",
-            "last_first",
-            "email",
-            "sign_in_email",
-            "phone",
-            "street",
-            "zip",
-            "town",
-            "country",
-            "born_on",
-            "birth_year",
-            "gender",
-            "language",
-            "user_id",
-            "help_ok",
-            "note",
-            "bounced_at",
-            "no_mail_since",
-            "no_mail_reason",
-            "mandate_id",
-            "mandate_asked_at",
-            "done_on",
-            "import_part_id"
-          ],
-          "writable": [
-            "first_name",
-            "last_name",
-            "last_first",
-            "email",
-            "sign_in_email",
-            "phone",
-            "street",
-            "zip",
-            "town",
-            "country",
-            "born_on",
-            "birth_year",
-            "gender",
-            "language",
-            "user_id",
-            "help_ok",
-            "note",
-            "bounced_at",
-            "no_mail_since",
-            "no_mail_reason",
-            "mandate_id",
-            "mandate_asked_at",
-            "done_on",
-            "import_part_id"
-          ]
-        },
         "households": {
           "creatable": [
             "name",
@@ -30901,7 +32330,9 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
           ],
           "writable": [
             "person_id",
@@ -30909,7 +32340,29 @@
             "state",
             "given_at",
             "given_by_id",
-            "text_version"
+            "text_version",
+            "taken_by_id",
+            "member_id"
+          ]
+        },
+        "photo_noes": {
+          "creatable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
+          ],
+          "writable": [
+            "person_id",
+            "member_id",
+            "purpose",
+            "state",
+            "by_id",
+            "how",
+            "since_at"
           ]
         },
         "member_kinds": {
@@ -30919,7 +32372,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
+            "active",
+            "example"
           ],
           "writable": [
             "name",
@@ -30927,7 +32381,8 @@
             "pays",
             "counts_for_association",
             "position",
-            "active"
+            "active",
+            "example"
           ]
         },
         "department_members": {
@@ -30949,12 +32404,14 @@
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ],
           "writable": [
             "group_id",
             "department_member_id",
             "active",
+            "left_on",
             "has_pickup"
           ]
         },
@@ -31010,28 +32467,6 @@
             "member_numbers",
             "answer_text",
             "client_key"
-          ]
-        },
-        "application_people": {
-          "creatable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
-          ],
-          "writable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
           ]
         },
         "notices": {
@@ -31650,8 +33085,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ],
           "writable": [
             "meeting_id",
@@ -31662,8 +33096,7 @@
             "needs",
             "question",
             "office_id",
-            "until_on",
-            "late"
+            "until_on"
           ]
         },
         "meeting_people": {
@@ -31706,42 +33139,6 @@
             "came_at",
             "left_at",
             "signed"
-          ]
-        },
-        "results": {
-          "creatable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
-          ],
-          "writable": [
-            "agenda_item_id",
-            "question",
-            "yes",
-            "no",
-            "abstained",
-            "needs",
-            "abstentions",
-            "votes_here",
-            "by_ballot",
-            "round",
-            "slot",
-            "elected_id",
-            "accepted",
-            "corrects_id",
-            "correct_why"
           ]
         },
         "minutes": {
@@ -32488,6 +33885,7 @@
       "then": "empty",
       "empties": [
         "left_reason",
+        "board_reason",
         "payer_id",
         "trainer_phone",
         "person_email"
@@ -32787,6 +34185,33 @@
       "then": "delete"
     },
     {
+      "key": "photo-noes",
+      "label": {
+        "en-US": "Noes to photos",
+        "de-DE": "Nein zu Fotos, alle",
+        "fr-FR": "Les non aux photos",
+        "da-DK": "Nej til fotos, alle",
+        "cs-CZ": "Všechna ne fotkám",
+        "ar-EG": "حالات رفض الصور",
+        "zh-CN": "所有对照片的不同意",
+        "zh-TW": "所有對照片的不同意"
+      },
+      "tables": [
+        "photo_noes"
+      ],
+      "person": {
+        "photo_noes": "person_id"
+      },
+      "keep": {
+        "n": 3,
+        "unit": "years",
+        "from": [
+          "over_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
       "key": "guardians",
       "label": {
         "en-US": "Parents and children",
@@ -32896,6 +34321,150 @@
         ]
       },
       "then": "delete"
+    }
+  ],
+  "people": [
+    {
+      "table": "people",
+      "kind": "people",
+      "email": "email",
+      "signIn": "sign_in_email",
+      "name": "name",
+      "phone": "phone",
+      "firstName": "firstWordOfName",
+      "language": "language",
+      "consent": {
+        "column": "help_ok",
+        "purpose": "newsletter"
+      },
+      "copies": [
+        {
+          "table": "members",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "members",
+          "column": "person_email",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
+          "table": "members",
+          "column": "trainer_phone",
+          "holds": "phone",
+          "via": "person_id"
+        },
+        {
+          "table": "department_members",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "department_members",
+          "column": "trainer_phone",
+          "holds": "phone",
+          "via": "person_id"
+        },
+        {
+          "table": "group_members",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "group_members",
+          "column": "trainer_phone",
+          "holds": "phone",
+          "via": "person_id"
+        },
+        {
+          "table": "guardian_links",
+          "column": "guardian_name",
+          "holds": "name",
+          "via": "guardian_id"
+        },
+        {
+          "table": "guardian_links",
+          "column": "guardian_email",
+          "holds": "email",
+          "via": "guardian_id"
+        },
+        {
+          "table": "guardian_links",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "photo_noes",
+          "column": "by_name",
+          "holds": "name",
+          "via": "by_id"
+        },
+        {
+          "table": "photo_noes",
+          "column": "person_name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "bills",
+          "column": "payer_email",
+          "holds": "email",
+          "via": "payer_id"
+        },
+        {
+          "table": "mandates",
+          "column": "payer_email",
+          "holds": "email",
+          "via": "payer_id"
+        },
+        {
+          "table": "mandates",
+          "column": "holder",
+          "holds": "name",
+          "via": "payer_id"
+        },
+        {
+          "table": "mandates",
+          "column": "iban",
+          "holds": "details",
+          "via": "payer_id"
+        },
+        {
+          "table": "debit_lines",
+          "column": "holder",
+          "holds": "name",
+          "via": "payer_id"
+        },
+        {
+          "table": "debit_lines",
+          "column": "iban",
+          "holds": "details",
+          "via": "payer_id"
+        },
+        {
+          "table": "receipts",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "receipts",
+          "column": "address",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "messages",
+          "column": "to_address",
+          "holds": "email",
+          "via": "person_id"
+        }
+      ]
     }
   ],
   "publicKeys": {
@@ -33199,7 +34768,8 @@
         "town",
         "gender",
         "language",
-        "mandate_id"
+        "mandate_id",
+        "help_ok"
       ],
       "writableValues": {
         "language": [
@@ -33251,6 +34821,24 @@
         }
       },
       "humanCheck": true,
+      "consent": {
+        "column": "help_ok",
+        "purpose": "newsletter",
+        "confirm": "by-country",
+        "wording": {
+          "version": 1,
+          "text": {
+            "en-US": "Ask me by mail when my departments need help",
+            "de-DE": "Fragt mich per Mail, wenn meine Abteilungen Hilfe brauchen",
+            "fr-FR": "Demandez-moi par mail quand mes sections ont besoin d’aide",
+            "da-DK": "Spørg mig på mail, når mine afdelinger har brug for hjælp",
+            "cs-CZ": "Napište mi mail, když mé oddíly potřebují pomoc",
+            "ar-EG": "أرسلوا إليّ بريدًا حين تحتاج أقسامي إلى المساعدة",
+            "zh-CN": "我所在的部门需要帮忙时，请发邮件问我",
+            "zh-TW": "我所屬的部門需要幫忙時，請寄郵件問我"
+          }
+        }
+      },
       "download": true
     },
     {
@@ -33283,14 +34871,28 @@
         "trainer_phone",
         "photo_website",
         "photo_press",
-        "photo_social"
+        "photo_social",
+        "no_website",
+        "no_press",
+        "no_social"
       ],
       "writable": [
         "trainer_phone",
         "photo_website",
         "photo_press",
         "photo_social"
-      ]
+      ],
+      "writableValues": {
+        "photo_website": [
+          false
+        ],
+        "photo_press": [
+          false
+        ],
+        "photo_social": [
+          false
+        ]
+      }
     },
     {
       "table": "department_members",
@@ -33327,14 +34929,20 @@
         "id",
         "group_id",
         "active"
+      ],
+      "filters": [
+        {
+          "column": "active",
+          "op": "eq",
+          "value": true
+        }
       ]
     },
     {
       "table": "consents",
       "methods": [
         "GET",
-        "POST",
-        "PATCH"
+        "POST"
       ],
       "claimedBy": {
         "table": "people",
@@ -33343,8 +34951,7 @@
       "level": "verified",
       "guardian": {
         "writes": [
-          "POST",
-          "PATCH"
+          "POST"
         ],
         "stamp": "given_by_id"
       },
@@ -33358,18 +34965,47 @@
       ],
       "writable": [
         "purpose",
+        "member_id",
         "state",
         "text_version"
       ],
       "writableValues": {
         "state": [
-          "given",
-          "withdrawn"
+          "given"
         ],
         "purpose": [
           "photo_website",
           "photo_press",
           "photo_social"
+        ]
+      }
+    },
+    {
+      "table": "consents",
+      "name": "take_back",
+      "methods": [
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "taken_by_id"
+      },
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "state"
+      ],
+      "writableValues": {
+        "state": [
+          "withdrawn"
         ]
       }
     },
@@ -33392,6 +35028,7 @@
       },
       "select": [
         "id",
+        "created_at",
         "member_id",
         "received_on",
         "wanted_on",
@@ -33400,7 +35037,6 @@
       ],
       "writable": [
         "member_id",
-        "received_on",
         "from_whom",
         "wanted_on",
         "last_day",
@@ -33471,8 +35107,7 @@
       "table": "attendance",
       "methods": [
         "GET",
-        "POST",
-        "PATCH"
+        "POST"
       ],
       "claimedBy": {
         "table": "people",
@@ -33481,8 +35116,7 @@
       "level": "verified",
       "guardian": {
         "writes": [
-          "POST",
-          "PATCH"
+          "POST"
         ],
         "stamp": "guardian_id"
       },
@@ -33506,6 +35140,46 @@
       },
       "defaults": {
         "said_by": "member"
+      }
+    },
+    {
+      "table": "attendance",
+      "name": "say_again",
+      "methods": [
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "guardian_id"
+      },
+      "module": "sport",
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "mark"
+      ],
+      "writableValues": {
+        "mark": [
+          "excused"
+        ]
+      },
+      "writableWhen": {
+        "said_by": [
+          "member"
+        ],
+        "training_id": {
+          "before": {
+            "column": "starts_at"
+          }
+        }
       }
     },
     {
@@ -33927,6 +35601,199 @@
         "needs",
         "late"
       ]
+    },
+    {
+      "table": "members",
+      "name": "photo_website",
+      "methods": [
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "changed_by_id"
+      },
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "photo_website"
+      ],
+      "writableValues": {
+        "photo_website": [
+          true
+        ]
+      },
+      "writableWhen": {
+        "no_website": [
+          0
+        ]
+      }
+    },
+    {
+      "table": "members",
+      "name": "photo_press",
+      "methods": [
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "changed_by_id"
+      },
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "photo_press"
+      ],
+      "writableValues": {
+        "photo_press": [
+          true
+        ]
+      },
+      "writableWhen": {
+        "no_press": [
+          0
+        ]
+      }
+    },
+    {
+      "table": "members",
+      "name": "photo_social",
+      "methods": [
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "PATCH"
+        ],
+        "stamp": "changed_by_id"
+      },
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "photo_social"
+      ],
+      "writableValues": {
+        "photo_social": [
+          true
+        ]
+      },
+      "writableWhen": {
+        "no_social": [
+          0
+        ]
+      }
+    },
+    {
+      "table": "photo_noes",
+      "methods": [
+        "POST"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "POST"
+        ],
+        "stamp": "by_id"
+      },
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "member_id",
+        "purpose"
+      ],
+      "writableValues": {
+        "purpose": [
+          "photo_website",
+          "photo_press",
+          "photo_social"
+        ]
+      }
+    },
+    {
+      "table": "photo_noes",
+      "name": "said_for_child",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "by_id"
+      },
+      "level": "verified",
+      "select": [
+        "id",
+        "person_id",
+        "purpose",
+        "state"
+      ],
+      "writable": [
+        "state"
+      ],
+      "writableValues": {
+        "state": [
+          "taken_back"
+        ]
+      }
+    },
+    {
+      "table": "photo_noes",
+      "name": "said_myself",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "filters": [
+        {
+          "column": "own",
+          "op": "eq",
+          "value": 1
+        }
+      ],
+      "select": [
+        "id",
+        "purpose",
+        "state"
+      ],
+      "writable": [
+        "state"
+      ],
+      "writableValues": {
+        "state": [
+          "taken_back"
+        ]
+      }
     },
     {
       "table": "bills",
@@ -35035,6 +36902,7 @@
       "application": "application_id",
       "leaving": "notice_id",
       "guardian": "guardian_link_id",
+      "no": "photo_no_id",
       "proof": "proof_id",
       "bill": "bill_id",
       "debit": "debit_line_id",
@@ -35057,6 +36925,7 @@
       "language": "language",
       "phone": "phone",
       "bounced": "bounced_at",
+      "optIn": "gets_mail",
       "fallback": {
         "via": "application_id",
         "email": "email",
@@ -35086,6 +36955,7 @@
       "struck_back": "clubs-struck-back",
       "proof_ends": "clubs-proof-ends",
       "turn_18": "clubs-turn-18",
+      "photo_no": "clubs-photo-no",
       "notice": "clubs-notice",
       "notice_again": "clubs-notice-again",
       "owe": "clubs-owe",
@@ -35107,6 +36977,7 @@
       "receipt": "clubs-receipt",
       "office_new": "clubs-office-new",
       "office_leaving": "clubs-office-leaving",
+      "office_photo_no": "clubs-office-photo-no",
       "office_returned": "clubs-office-returned",
       "office_term_ends": "clubs-office-term-ends",
       "run_look": "clubs-run-look",
@@ -35130,6 +37001,7 @@
       "struck_back": "service",
       "proof_ends": "service",
       "turn_18": "service",
+      "photo_no": "service",
       "notice": "service",
       "notice_again": "service",
       "owe": "service",
@@ -35151,6 +37023,7 @@
       "receipt": "service",
       "office_new": "service",
       "office_leaving": "service",
+      "office_photo_no": "service",
       "office_returned": "service",
       "office_term_ends": "service",
       "run_look": "service",
@@ -35233,6 +37106,7 @@
         "onCreate": {
           "table": "notices"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35264,6 +37138,7 @@
         "onCreate": {
           "table": "notices"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35279,6 +37154,7 @@
           "column": "state",
           "to": "left"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35297,7 +37173,8 @@
             "struck",
             "excluded"
           ]
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "struck_child",
@@ -35328,7 +37205,8 @@
             "struck",
             "excluded"
           ]
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "struck_back",
@@ -35350,7 +37228,8 @@
               "isNull": false
             }
           ]
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "struck_back",
@@ -35390,7 +37269,8 @@
               "isNull": false
             }
           ]
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "proof_ends",
@@ -35403,6 +37283,16 @@
           "days": 0,
           "at": "08:00"
         },
+        "dropWhen": [
+          {
+            "column": "still_here",
+            "in": [
+              0
+            ],
+            "reason": "no-longer-needed"
+          }
+        ],
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35436,10 +37326,78 @@
             "reason": "no-longer-needed"
           }
         ],
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
             "column": "turn_18_on"
+          }
+        }
+      },
+      {
+        "kind": "photo_no",
+        "link": "photo_no_id",
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "person_id",
+              "to": "guardian_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "except": [
+          {
+            "is": "by_id"
+          }
+        ],
+        "onCreate": {
+          "table": "photo_noes",
+          "where": {
+            "column": "how",
+            "in": [
+              "page",
+              "office"
+            ]
+          }
+        },
+        "optIn": true,
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "photo_no_on"
+          }
+        }
+      },
+      {
+        "kind": "office_photo_no",
+        "link": "photo_no_id",
+        "recipient": {
+          "setting": {
+            "table": "settings",
+            "column": "office_email"
+          }
+        },
+        "onCreate": {
+          "table": "photo_noes",
+          "where": {
+            "column": "how",
+            "eq": "page"
+          }
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "office_photo_no_on"
           }
         }
       },
@@ -35454,7 +37412,8 @@
             "column": "way",
             "eq": "debit"
           }
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "owe",
@@ -35468,6 +37427,7 @@
             "eq": "transfer"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35486,6 +37446,7 @@
             "refused"
           ]
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35518,7 +37479,8 @@
               "eq": 0
             }
           ]
-        }
+        },
+        "optIn": true
       },
       {
         "kind": "try_again",
@@ -35546,6 +37508,7 @@
             }
           ]
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35563,6 +37526,7 @@
             "eq": 1
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35580,6 +37544,7 @@
             "eq": 2
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35599,6 +37564,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35617,6 +37583,7 @@
             "eq": "typed"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35639,6 +37606,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35679,6 +37647,7 @@
           "column": "state",
           "to": "invited"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35729,6 +37698,7 @@
             "eq": "invited"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35774,6 +37744,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35815,6 +37786,7 @@
           "column": "state",
           "to": "invited"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35865,6 +37837,7 @@
             "eq": "invited"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35910,6 +37883,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -35951,6 +37925,7 @@
           "column": "state",
           "to": "invited"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36001,6 +37976,7 @@
             "eq": "invited"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36046,6 +38022,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36087,6 +38064,7 @@
           "column": "state",
           "to": "invited"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36137,6 +38115,7 @@
             "eq": "invited"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36182,6 +38161,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36223,6 +38203,7 @@
           "column": "state",
           "to": "invited"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36273,6 +38254,7 @@
             "eq": "invited"
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36318,6 +38300,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36353,6 +38336,7 @@
           "column": "state",
           "to": "cancelled"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36401,6 +38385,7 @@
           "column": "state",
           "to": "cancelled"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36436,6 +38421,7 @@
           "column": "state",
           "to": "cancelled"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36484,6 +38470,7 @@
           "column": "state",
           "to": "cancelled"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36531,6 +38518,7 @@
             }
           ]
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36591,6 +38579,7 @@
             }
           ]
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36617,6 +38606,7 @@
           "column": "open",
           "to": true
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36640,6 +38630,7 @@
             "isNull": false
           }
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36654,6 +38645,7 @@
         "onCreate": {
           "table": "donations"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -36670,6 +38662,7 @@
           "column": "state",
           "to": "issued"
         },
+        "optIn": true,
         "gate": {
           "setting": {
             "table": "settings",
@@ -39956,6 +41949,269 @@
               "data": {
                 "label": "我的頁面",
                 "url": "{{booking_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "clubs-photo-no",
+      "name": {
+        "en-US": "A no to photos of a child",
+        "de-DE": "Ein Nein zu Fotos eines Kindes",
+        "fr-FR": "Un non aux photos d’un enfant",
+        "da-DK": "Et nej til fotos af et barn",
+        "cs-CZ": "Ne fotkám dítěte",
+        "ar-EG": "رفض صور طفل",
+        "zh-CN": "不同意展示孩子的照片",
+        "zh-TW": "不同意公開孩子的照片"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "No photos of {{no.person_name}}",
+          "preheader": "It holds from now on.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Somebody said no to photos"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Somebody who speaks for {{no.person_name}} has said no: “{{no.purpose.label}}”. {{appName}} shows no such picture from now on. The no holds, also against another parent's yes, until whoever said it or the office takes it back."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "My page",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "de-DE": {
+          "subject": "Keine Fotos von {{no.person_name}}",
+          "preheader": "Das gilt ab sofort.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Jemand hat Nein zu Fotos gesagt"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jemand, der für {{no.person_name}} spricht, hat Nein gesagt: „{{no.purpose.label}}“. {{appName}} zeigt ab sofort kein solches Bild. Das Nein gilt, auch gegen das Ja eines anderen Elternteils, bis es zurückgenommen wird: von der Person selbst oder vom Büro."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Meine Seite",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "fr-FR": {
+          "subject": "Pas de photos de {{no.person_name}}",
+          "preheader": "Valable dès maintenant.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Un non aux photos"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Une personne qui parle pour {{no.person_name}} a dit non : « {{no.purpose.label}} ». Dès maintenant, aucune photo de ce genre n’est montrée ({{appName}}). Ce non vaut, même contre le oui d’un autre parent, jusqu’à ce que cette personne ou le secrétariat le retire."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ma page",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "da-DK": {
+          "subject": "Ingen fotos af {{no.person_name}}",
+          "preheader": "Det gælder fra nu af.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Der er sagt nej til fotos"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "En person, der taler for {{no.person_name}}, har sagt nej: “{{no.purpose.label}}”. {{appName}} viser fra nu af ingen billeder af den slags. Nejet gælder, også over for en anden forælders ja, indtil personen selv eller kontoret tager det tilbage."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Min side",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "cs-CZ": {
+          "subject": "Žádné fotografie: {{no.person_name}}",
+          "preheader": "Platí to od této chvíle.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Někdo řekl ne fotografiím"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Osoba, která mluví za dítě ({{no.person_name}}), řekla ne: „{{no.purpose.label}}“. {{appName}} odteď žádný takový snímek neukazuje. Ne platí i proti souhlasu druhého rodiče, dokud ho tato osoba nebo kancelář nevezme zpět."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Moje stránka",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "ar-EG": {
+          "subject": "لا صور: {{no.person_name}}",
+          "preheader": "يسري ذلك من الآن.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "رفض أحدهم نشر الصور"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "قال شخص يتحدث باسم {{no.person_name}} لا: «{{no.purpose.label}}». من الآن لا تنشر {{appName}} أي صورة من هذا النوع. يسري هذا الرفض حتى مع موافقة ولي أمر آخر، إلى أن يسحبه صاحبه أو المكتب."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "صفحتي",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
+        },
+        "zh-CN": {
+          "subject": "不展示照片：{{no.person_name}}",
+          "preheader": "即刻生效。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有人不同意展示照片"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "可代表{{no.person_name}}的一位家长表示不同意：“{{no.purpose.label}}”。{{appName}}即日起不再展示此类照片。即使另一位家长同意，这一决定仍然有效，直到本人或办公室撤回。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "我的页面",
+                "url": "{{booking_url}}account"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "zh-TW": {
+          "subject": "不展示照片：{{no.person_name}}",
+          "preheader": "即刻生效。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有人不同意展示照片"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "可代表{{no.person_name}}的一位家長表示不同意：「{{no.purpose.label}}」。{{appName}}即日起不再展示此類照片。即使另一位家長同意，這項決定仍然有效，直到本人或辦公室撤回。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "我的頁面",
+                "url": "{{booking_url}}account"
               }
             }
           ],
@@ -49933,6 +52189,205 @@
       }
     },
     {
+      "key": "clubs-office-photo-no",
+      "name": {
+        "en-US": "Office: a no to photos",
+        "de-DE": "Büro: ein Nein zu Fotos",
+        "fr-FR": "Secrétariat : un non aux photos",
+        "da-DK": "Kontoret: et nej til fotos",
+        "cs-CZ": "Kancelář: ne fotkám",
+        "ar-EG": "المكتب: رفض الصور",
+        "zh-CN": "办公室：不同意展示照片",
+        "zh-TW": "辦公室：不同意公開照片"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "A no to photos: {{no.person_name}}",
+          "preheader": "“{{no.purpose.label}}”",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "No photos of {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}} has said no: “{{no.purpose.label}}”. Please take down what is already shown. The lists of the trainers say it from now on."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "de-DE": {
+          "subject": "Ein Nein zu Fotos: {{no.person_name}}",
+          "preheader": "„{{no.purpose.label}}“",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Keine Fotos von {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}} hat Nein gesagt: „{{no.purpose.label}}“. Bitte nimm herunter, was schon gezeigt wird. In den Listen im Training steht es ab sofort."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "fr-FR": {
+          "subject": "Un non aux photos : {{no.person_name}}",
+          "preheader": "« {{no.purpose.label}} »",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Pas de photos de {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}} a dit non : « {{no.purpose.label}} ». Merci de retirer ce qui est déjà en ligne ou affiché. Les listes des entraîneurs l’indiquent dès maintenant."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "da-DK": {
+          "subject": "Et nej til fotos: {{no.person_name}}",
+          "preheader": "“{{no.purpose.label}}”",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ingen fotos af {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}} har sagt nej: “{{no.purpose.label}}”. Tag det ned, som allerede er vist. Trænernes lister viser det fra nu af."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "cs-CZ": {
+          "subject": "Ne fotografiím: {{no.person_name}}",
+          "preheader": "„{{no.purpose.label}}“",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Žádné fotografie: {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}}: ne, „{{no.purpose.label}}“. Stáhněte prosím, co už je zveřejněné. Seznamy trenérů to od této chvíle ukazují."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "ar-EG": {
+          "subject": "رفض نشر الصور: {{no.person_name}}",
+          "preheader": "«{{no.purpose.label}}»",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "لا صور: {{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "قال {{no.said_by}} لا: «{{no.purpose.label}}». يُرجى إزالة ما نُشر من قبل. تُظهر قوائم المدربين ذلك من الآن."
+                ]
+              }
+            }
+          ],
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.street|}}⁩ · ⁨{{practice.town|}}⁩ · ⁦{{practice.phone|}}⁩"
+        },
+        "zh-CN": {
+          "subject": "不同意展示照片：{{no.person_name}}",
+          "preheader": "“{{no.purpose.label}}”",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "不展示照片：{{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}}表示不同意：“{{no.purpose.label}}”。请撤下已经展示的照片。教练的名单从现在起会显示这一点。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        },
+        "zh-TW": {
+          "subject": "不同意展示照片：{{no.person_name}}",
+          "preheader": "「{{no.purpose.label}}」",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "不展示照片：{{no.person_name}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{no.said_by}}表示不同意：「{{no.purpose.label}}」。請撤下已經展示的照片。教練的名單從現在起會顯示這一點。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.town|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
       "key": "clubs-office-returned",
       "name": {
         "en-US": "Office: debits came back",
@@ -52142,6 +54597,1558 @@
               "kind": "record.update",
               "values": {
                 "active": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "left-group",
+      "name": {
+        "en-US": "Somebody leaves a group",
+        "de-DE": "Jemand verlässt eine Gruppe",
+        "fr-FR": "Une personne quitte un groupe",
+        "da-DK": "Nogen forlader et hold",
+        "cs-CZ": "Někdo opouští skupinu",
+        "ar-EG": "شخص يغادر مجموعة",
+        "zh-CN": "有人离开小组",
+        "zh-TW": "有人離開小組"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "group_members",
+        "changedColumn": "active",
+        "when": [
+          {
+            "left": {
+              "field": "active"
+            },
+            "op": "is",
+            "right": "false"
+          },
+          {
+            "left": {
+              "field": "left_on"
+            },
+            "op": "is_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody leaves a group",
+              "de-DE": "Jemand verlässt eine Gruppe",
+              "fr-FR": "Une personne quitte un groupe",
+              "da-DK": "Nogen forlader et hold",
+              "cs-CZ": "Někdo opouští skupinu",
+              "ar-EG": "شخص يغادر مجموعة",
+              "zh-CN": "有人离开小组",
+              "zh-TW": "有人離開小組"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Write down the day",
+              "de-DE": "Den Tag notieren",
+              "fr-FR": "Noter le jour",
+              "da-DK": "Skriv dagen ned",
+              "cs-CZ": "Zapsat den",
+              "ar-EG": "تسجيل اليوم",
+              "zh-CN": "记下日期",
+              "zh-TW": "記下日期"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "left_on": {
+                  "now": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "back-in-group",
+      "name": {
+        "en-US": "Back in a group",
+        "de-DE": "Wieder in einer Gruppe",
+        "fr-FR": "De retour dans un groupe",
+        "da-DK": "Tilbage på et hold",
+        "cs-CZ": "Zpět ve skupině",
+        "ar-EG": "عاد إلى مجموعة",
+        "zh-CN": "重新加入小组",
+        "zh-TW": "重新加入小組"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "group_members",
+        "changedColumn": "active",
+        "when": [
+          {
+            "left": {
+              "field": "active"
+            },
+            "op": "is",
+            "right": "true"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Back in a group",
+              "de-DE": "Wieder in einer Gruppe",
+              "fr-FR": "De retour dans un groupe",
+              "da-DK": "Tilbage på et hold",
+              "cs-CZ": "Zpět ve skupině",
+              "ar-EG": "عاد إلى مجموعة",
+              "zh-CN": "重新加入小组",
+              "zh-TW": "重新加入小組"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Empty the day they left",
+              "de-DE": "Den Tag des Weggangs leeren",
+              "fr-FR": "Vider le jour du départ",
+              "da-DK": "Tøm dagen for udtræden",
+              "cs-CZ": "Vymazat den odchodu",
+              "ar-EG": "تفريغ يوم المغادرة",
+              "zh-CN": "清空离开日期",
+              "zh-TW": "清空離開日期"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "left_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "needed-again",
+      "name": {
+        "en-US": "Somebody the club had let go is needed again",
+        "de-DE": "Jemand, den der Verein gehen ließ, wird wieder gebraucht",
+        "fr-FR": "Une personne que le club ne suivait plus est de nouveau nécessaire",
+        "da-DK": "Der er igen brug for en, foreningen havde sluppet",
+        "cs-CZ": "Někoho, koho klub už nevedl, je zase potřeba",
+        "ar-EG": "شخص استغنى عنه النادي أصبح مطلوبًا مجددًا",
+        "zh-CN": "俱乐部已放手的人再次被需要",
+        "zh-TW": "俱樂部已放手的人再次被需要"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "60"
+        },
+        "forEach": {
+          "table": "people",
+          "where": [
+            {
+              "left": {
+                "field": "done_on"
+              },
+              "op": "not_empty"
+            },
+            {
+              "left": {
+                "field": "needed"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody the club had let go is needed again",
+              "de-DE": "Jemand, den der Verein gehen ließ, wird wieder gebraucht",
+              "fr-FR": "Une personne que le club ne suivait plus est de nouveau nécessaire",
+              "da-DK": "Der er igen brug for en, foreningen havde sluppet",
+              "cs-CZ": "Někoho, koho klub už nevedl, je zase potřeba",
+              "ar-EG": "شخص استغنى عنه النادي أصبح مطلوبًا مجددًا",
+              "zh-CN": "俱乐部已放手的人再次被需要",
+              "zh-TW": "俱樂部已放手的人再次被需要"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Keep their details",
+              "de-DE": "Die Angaben behalten",
+              "fr-FR": "Garder ses données",
+              "da-DK": "Behold oplysningerne",
+              "cs-CZ": "Ponechat údaje",
+              "ar-EG": "الاحتفاظ ببياناتهم",
+              "zh-CN": "保留其资料",
+              "zh-TW": "保留其資料"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "done_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "no-mail",
+      "name": {
+        "en-US": "Somebody gets no letters any more",
+        "de-DE": "Jemand bekommt keine Post mehr",
+        "fr-FR": "Une personne ne reçoit plus de courrier",
+        "da-DK": "Nogen får ikke post mere",
+        "cs-CZ": "Někdo už nedostává poštu",
+        "ar-EG": "شخص لم يعد يتلقى الرسائل",
+        "zh-CN": "有人不再接收信件",
+        "zh-TW": "有人不再接收信件"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "people",
+        "changedColumn": "no_mail_since",
+        "when": [
+          {
+            "left": {
+              "field": "no_mail_since"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody gets no letters any more",
+              "de-DE": "Jemand bekommt keine Post mehr",
+              "fr-FR": "Une personne ne reçoit plus de courrier",
+              "da-DK": "Nogen får ikke post mere",
+              "cs-CZ": "Někdo už nedostává poštu",
+              "ar-EG": "شخص لم يعد يتلقى الرسائل",
+              "zh-CN": "有人不再接收信件",
+              "zh-TW": "有人不再接收信件"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Send no mail either",
+              "de-DE": "Auch keine Mails schicken",
+              "fr-FR": "Ne plus envoyer de mails non plus",
+              "da-DK": "Send heller ingen mails",
+              "cs-CZ": "Neposílat ani maily",
+              "ar-EG": "عدم إرسال البريد أيضًا",
+              "zh-CN": "也不发送邮件",
+              "zh-TW": "也不發送郵件"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "gets_mail": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "mail-again",
+      "name": {
+        "en-US": "Somebody gets letters again",
+        "de-DE": "Jemand bekommt wieder Post",
+        "fr-FR": "Une personne reçoit de nouveau du courrier",
+        "da-DK": "Nogen får post igen",
+        "cs-CZ": "Někdo zase dostává poštu",
+        "ar-EG": "شخص يتلقى الرسائل مجددًا",
+        "zh-CN": "有人重新接收信件",
+        "zh-TW": "有人重新接收信件"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "people",
+        "changedColumn": "no_mail_since",
+        "when": [
+          {
+            "left": {
+              "field": "no_mail_since"
+            },
+            "op": "is_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody gets letters again",
+              "de-DE": "Jemand bekommt wieder Post",
+              "fr-FR": "Une personne reçoit de nouveau du courrier",
+              "da-DK": "Nogen får post igen",
+              "cs-CZ": "Někdo zase dostává poštu",
+              "ar-EG": "شخص يتلقى الرسائل مجددًا",
+              "zh-CN": "有人重新接收信件",
+              "zh-TW": "有人重新接收信件"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Send mail again",
+              "de-DE": "Wieder Mails schicken",
+              "fr-FR": "Envoyer à nouveau des mails",
+              "da-DK": "Send mails igen",
+              "cs-CZ": "Znovu posílat maily",
+              "ar-EG": "إرسال البريد مجددًا",
+              "zh-CN": "恢复发送邮件",
+              "zh-TW": "恢復發送郵件"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "gets_mail": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consents-end",
+      "name": {
+        "en-US": "A yes to photos ends with the membership",
+        "de-DE": "Ein Ja zu Fotos endet mit der Mitgliedschaft",
+        "fr-FR": "Un oui aux photos prend fin avec l’adhésion",
+        "da-DK": "Et ja til fotos slutter med medlemskabet",
+        "cs-CZ": "Ano fotkám končí s členstvím",
+        "ar-EG": "تنتهي الموافقة على الصور بانتهاء العضوية",
+        "zh-CN": "对照片的同意随会员资格结束",
+        "zh-TW": "對照片的同意隨會員資格結束"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "60"
+        },
+        "forEach": {
+          "table": "consents",
+          "where": [
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is",
+              "right": "given"
+            },
+            {
+              "left": {
+                "field": "still_here"
+              },
+              "op": "is",
+              "right": 0
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A yes to photos ends with the membership",
+              "de-DE": "Ein Ja zu Fotos endet mit der Mitgliedschaft",
+              "fr-FR": "Un oui aux photos prend fin avec l’adhésion",
+              "da-DK": "Et ja til fotos slutter med medlemskabet",
+              "cs-CZ": "Ano fotkám končí s členstvím",
+              "ar-EG": "تنتهي الموافقة على الصور بانتهاء العضوية",
+              "zh-CN": "对照片的同意随会员资格结束",
+              "zh-TW": "對照片的同意隨會員資格結束"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "End it",
+              "de-DE": "Beenden",
+              "fr-FR": "Y mettre fin",
+              "da-DK": "Afslut",
+              "cs-CZ": "Ukončit",
+              "ar-EG": "إنهاء",
+              "zh-CN": "结束",
+              "zh-TW": "結束"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "withdrawn"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "photos-end",
+      "name": {
+        "en-US": "Nobody is shown who has left",
+        "de-DE": "Niemand wird gezeigt, der ausgetreten ist",
+        "fr-FR": "Personne n’est montré après son départ",
+        "da-DK": "Ingen vises, som har meldt sig ud",
+        "cs-CZ": "Nikdo, kdo odešel, se neukazuje",
+        "ar-EG": "لا يُعرض أحد بعد مغادرته",
+        "zh-CN": "不展示已离开的人",
+        "zh-TW": "不公開已離開的人"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "members",
+        "changedColumn": "state",
+        "when": [
+          {
+            "left": {
+              "field": "stands"
+            },
+            "op": "is",
+            "right": 0
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Nobody is shown who has left",
+              "de-DE": "Niemand wird gezeigt, der ausgetreten ist",
+              "fr-FR": "Personne n’est montré après son départ",
+              "da-DK": "Ingen vises, som har meldt sig ud",
+              "cs-CZ": "Nikdo, kdo odešel, se neukazuje",
+              "ar-EG": "لا يُعرض أحد بعد مغادرته",
+              "zh-CN": "不展示已离开的人",
+              "zh-TW": "不公開已離開的人"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the answers back",
+              "de-DE": "Die Antworten zurücknehmen",
+              "fr-FR": "Retirer les réponses",
+              "da-DK": "Tag svarene tilbage",
+              "cs-CZ": "Vzít odpovědi zpět",
+              "ar-EG": "سحب الإجابات",
+              "zh-CN": "撤回回答",
+              "zh-TW": "撤回回答"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "photo_website": "false",
+                "photo_press": "false",
+                "photo_social": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "noes-end",
+      "name": {
+        "en-US": "A no to photos ends with the membership",
+        "de-DE": "Ein Nein zu Fotos endet mit der Mitgliedschaft",
+        "fr-FR": "Un non aux photos prend fin avec l’adhésion",
+        "da-DK": "Et nej til fotos slutter med medlemskabet",
+        "cs-CZ": "Ne fotkám končí s členstvím",
+        "ar-EG": "ينتهي رفض الصور بانتهاء العضوية",
+        "zh-CN": "对照片的不同意随会员资格结束",
+        "zh-TW": "對照片的不同意隨會員資格結束"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "60"
+        },
+        "forEach": {
+          "table": "photo_noes",
+          "where": [
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is",
+              "right": "stands"
+            },
+            {
+              "left": {
+                "field": "still_here"
+              },
+              "op": "is",
+              "right": 0
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A no to photos ends with the membership",
+              "de-DE": "Ein Nein zu Fotos endet mit der Mitgliedschaft",
+              "fr-FR": "Un non aux photos prend fin avec l’adhésion",
+              "da-DK": "Et nej til fotos slutter med medlemskabet",
+              "cs-CZ": "Ne fotkám končí s členstvím",
+              "ar-EG": "ينتهي رفض الصور بانتهاء العضوية",
+              "zh-CN": "对照片的不同意随会员资格结束",
+              "zh-TW": "對照片的不同意隨會員資格結束"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "End it",
+              "de-DE": "Beenden",
+              "fr-FR": "Y mettre fin",
+              "da-DK": "Afslut",
+              "cs-CZ": "Ukončit",
+              "ar-EG": "إنهاء",
+              "zh-CN": "结束",
+              "zh-TW": "結束"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "taken_back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-ends",
+      "name": {
+        "en-US": "Somebody trains no children any more",
+        "de-DE": "Jemand trainiert keine Kinder mehr",
+        "fr-FR": "Une personne n’entraîne plus d’enfants",
+        "da-DK": "Nogen træner ikke børn mere",
+        "cs-CZ": "Někdo už netrénuje děti",
+        "ar-EG": "شخص لم يعد يدرب الأطفال",
+        "zh-CN": "有人不再训练孩子",
+        "zh-TW": "有人不再訓練孩子"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "is_empty"
+            },
+            {
+              "left": {
+                "field": "user_id"
+              },
+              "op": "not_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c2",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c3",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c4",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c5",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains no children any more",
+              "de-DE": "Jemand trainiert keine Kinder mehr",
+              "fr-FR": "Une personne n’entraîne plus d’enfants",
+              "da-DK": "Nogen træner ikke børn mere",
+              "cs-CZ": "Někdo už netrénuje děti",
+              "ar-EG": "شخص لم يعد يدرب الأطفال",
+              "zh-CN": "有人不再训练孩子",
+              "zh-TW": "有人不再訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id"
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Write down the last day",
+              "de-DE": "Den letzten Tag notieren",
+              "fr-FR": "Noter le dernier jour",
+              "da-DK": "Skriv sidste dag ned",
+              "cs-CZ": "Zapsat poslední den",
+              "ar-EG": "تسجيل اليوم الأخير",
+              "zh-CN": "记下最后一天",
+              "zh-TW": "記下最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "now": true
+                },
+                "by_itself": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-leaves",
+      "name": {
+        "en-US": "Somebody with a certificate has left the club",
+        "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+        "fr-FR": "Une personne avec un extrait a quitté le club",
+        "da-DK": "En med børneattest har forladt foreningen",
+        "cs-CZ": "Někdo s výpisem odešel z klubu",
+        "ar-EG": "شخص لديه شهادة غادر النادي",
+        "zh-CN": "持有证明的人已离开俱乐部",
+        "zh-TW": "持有證明的人已離開俱樂部"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "is_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c2",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c3",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c4",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c5",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "members",
+                  "matchColumn": "person_id",
+                  "equalsField": "person_id"
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "c6",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody with a certificate has left the club",
+              "de-DE": "Jemand mit Führungszeugnis hat den Verein verlassen",
+              "fr-FR": "Une personne avec un extrait a quitté le club",
+              "da-DK": "En med børneattest har forladt foreningen",
+              "cs-CZ": "Někdo s výpisem odešel z klubu",
+              "ar-EG": "شخص لديه شهادة غادر النادي",
+              "zh-CN": "持有证明的人已离开俱乐部",
+              "zh-TW": "持有證明的人已離開俱樂部"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "members",
+                  "matchColumn": "person_id",
+                  "equalsField": "person_id",
+                  "where": {
+                    "left": {
+                      "field": "stands"
+                    },
+                    "op": "is",
+                    "right": 1
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Write down the last day",
+              "de-DE": "Den letzten Tag notieren",
+              "fr-FR": "Noter le dernier jour",
+              "da-DK": "Skriv sidste dag ned",
+              "cs-CZ": "Zapsat poslední den",
+              "ar-EG": "تسجيل اليوم الأخير",
+              "zh-CN": "记下最后一天",
+              "zh-TW": "記下最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "now": true
+                },
+                "by_itself": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-out",
+      "name": {
+        "en-US": "A certificate ran out and nobody asked for it",
+        "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+        "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+        "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+        "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+        "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+        "zh-CN": "证明已过期且无人过问",
+        "zh-TW": "證明已到期且無人過問"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "is_empty"
+            },
+            {
+              "left": {
+                "field": "next_on"
+              },
+              "op": "more_than_ago",
+              "right": {
+                "amount": 1,
+                "unit": "days"
+              }
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A certificate ran out and nobody asked for it",
+              "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+              "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+              "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+              "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+              "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+              "zh-CN": "证明已过期且无人过问",
+              "zh-TW": "證明已到期且無人過問"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "A certificate ran out and nobody asked for it",
+              "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+              "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+              "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+              "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+              "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+              "zh-CN": "证明已过期且无人过问",
+              "zh-TW": "證明已到期且無人過問"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c2",
+            "kind": "condition",
+            "title": {
+              "en-US": "A certificate ran out and nobody asked for it",
+              "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+              "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+              "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+              "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+              "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+              "zh-CN": "证明已过期且无人过问",
+              "zh-TW": "證明已到期且無人過問"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c3",
+            "kind": "condition",
+            "title": {
+              "en-US": "A certificate ran out and nobody asked for it",
+              "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+              "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+              "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+              "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+              "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+              "zh-CN": "证明已过期且无人过问",
+              "zh-TW": "證明已到期且無人過問"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "c4",
+            "kind": "condition",
+            "title": {
+              "en-US": "A certificate ran out and nobody asked for it",
+              "de-DE": "Ein Führungszeugnis ist abgelaufen und niemand hat danach gefragt",
+              "fr-FR": "Un extrait a expiré et personne ne l’a demandé",
+              "da-DK": "En børneattest er udløbet, og ingen har spurgt efter den",
+              "cs-CZ": "Výpis vypršel a nikdo se po něm neptal",
+              "ar-EG": "انتهت شهادة ولم يسأل عنها أحد",
+              "zh-CN": "证明已过期且无人过问",
+              "zh-TW": "證明已到期且無人過問"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Write down the last day",
+              "de-DE": "Den letzten Tag notieren",
+              "fr-FR": "Noter le dernier jour",
+              "da-DK": "Skriv sidste dag ned",
+              "cs-CZ": "Zapsat poslední den",
+              "ar-EG": "تسجيل اليوم الأخير",
+              "zh-CN": "记下最后一天",
+              "zh-TW": "記下最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "now": true
+                },
+                "by_itself": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-again-1",
+      "name": {
+        "en-US": "Somebody trains children again",
+        "de-DE": "Jemand trainiert wieder Kinder",
+        "fr-FR": "Une personne entraîne de nouveau des enfants",
+        "da-DK": "Nogen træner børn igen",
+        "cs-CZ": "Někdo zase trénuje děti",
+        "ar-EG": "شخص يدرب الأطفال مجددًا",
+        "zh-CN": "有人重新训练孩子",
+        "zh-TW": "有人重新訓練孩子"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "by_itself"
+              },
+              "op": "is",
+              "right": "true"
+            },
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "not_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the last day away",
+              "de-DE": "Den letzten Tag wegnehmen",
+              "fr-FR": "Enlever le dernier jour",
+              "da-DK": "Fjern sidste dag",
+              "cs-CZ": "Odebrat poslední den",
+              "ar-EG": "إزالة اليوم الأخير",
+              "zh-CN": "去掉最后一天",
+              "zh-TW": "去掉最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                },
+                "by_itself": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-again-2",
+      "name": {
+        "en-US": "Somebody trains children again",
+        "de-DE": "Jemand trainiert wieder Kinder",
+        "fr-FR": "Une personne entraîne de nouveau des enfants",
+        "da-DK": "Nogen træner børn igen",
+        "cs-CZ": "Někdo zase trénuje děti",
+        "ar-EG": "شخص يدرب الأطفال مجددًا",
+        "zh-CN": "有人重新训练孩子",
+        "zh-TW": "有人重新訓練孩子"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "by_itself"
+              },
+              "op": "is",
+              "right": "true"
+            },
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "not_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the last day away",
+              "de-DE": "Den letzten Tag wegnehmen",
+              "fr-FR": "Enlever le dernier jour",
+              "da-DK": "Fjern sidste dag",
+              "cs-CZ": "Odebrat poslední den",
+              "ar-EG": "إزالة اليوم الأخير",
+              "zh-CN": "去掉最后一天",
+              "zh-TW": "去掉最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                },
+                "by_itself": "false"
               }
             }
           }

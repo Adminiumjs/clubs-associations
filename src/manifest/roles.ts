@@ -57,7 +57,7 @@ const typed = (table: string, but: string[] = []) =>
     .map((c) => c.ref);
 
 // ── the tables, by what they are about ───────────────────────────────────────
-const HUMANS = ["people", "households", "household_people", "guardian_links", "consents"];
+const HUMANS = ["people", "households", "household_people", "guardian_links", "consents", "photo_noes"];
 const JOINING = ["members", "applications", "application_people", "notices"];
 const PLACES = ["departments", "department_staff", "department_members", "groups", "group_staff", "group_members"];
 const TRAINING = ["training_slots", "trainings", "trainings_not_made", "attendance", "training_guests"];
@@ -75,7 +75,14 @@ const LEDGER = ["accounts", "categories", "book_years", "book_months", "year_bal
 const OF_THE_ACCOUNT = ["iban", "holder", "typed_from"];
 const MAIL_LOG: Limit = { readable: ["id", "kind", "state", "person_id", "application_id", "meeting_id", "sent_at", "accepted_at", "due_at", "error", "skip_reason", "created_at"] };
 const WHO_TRAINS: Limit = { readable: ["id", "group_id", "user_id", "task", "from_on", "to_on"] };
+/** What was noted about somebody, their gender, and why the board ended a membership: the office's alone. */
+const PEOPLE_PLAIN = allBut("people", ["note", "gender"]);
+const MEMBERS_PLAIN = allBut("members", ["left_reason", "board_reason"]);
+/** The board excluded them and knows that it did; the reason it reads only where the club's statutes send an appeal to it. */
+const MEMBERS_BOARD = allBut("members", ["left_reason"]);
 const OWN = { reach: "own" };
+/** Only whoever is in the group now: name, year and phone of a child that has left are nobody's in the hall. */
+const NOW = { reach: "own", while: { column: "active", in: [true] } };
 const theirs = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN, update: OWN } }]));
 const read = (...tables: string[]): Record<string, Limit> => Object.fromEntries(tables.map((table) => [table, { rows: { read: OWN } }]));
 
@@ -98,7 +105,13 @@ const BOARD_PERMISSIONS = [
 ];
 /** A month is made with its days, and after that only closed. */
 const MONTHS: Limit = { creatable: ["year_id", "n", "name", "from_on", "to_on"], writable: ["state", "held"] };
+/** A count is written once: a wrong one is put right by a second row that names it. */
+const COUNTED: Limit = { writable: ["accepted"] };
 const BOARD_LIMITS: Record<string, Limit> = {
+  results: COUNTED,
+  people: { readable: PEOPLE_PLAIN },
+  members: { readable: MEMBERS_BOARD },
+  application_people: { readable: allBut("application_people", ["gender"]) },
   certificate_notes: STANDING,
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   mandates: { readable: ["id", "payer_id", "last4", "state", "signed_on", "how", "lapses_on"] },
@@ -149,8 +162,9 @@ const TREASURER_LIMITS: Record<string, Limit> = {
   entries: { writable: ["year_id", "account_id", "category_id", "text", "photo", "sorted", "between_key", "bank_line_id"] },
   bills: { writable: ["state", "cancel_reason", "due_on", "way", "told_again_at", "posted_on"] },
   fee_runs: { creatable: RUN_TYPED, writable: ["state", "looked", "asked_id", "asked_at", "sent_back_note", ...RUN_TYPED] },
-  people: { creatable: ["first_name", "last_name", "last_first", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "email"] },
-  members: { writable: ["payer_id"] },
+  people: { readable: PEOPLE_PLAIN, creatable: ["first_name", "last_name", "last_first", "email", "street", "zip", "town", "country", "language"], writable: ["mandate_id", "mandate_asked_at", "no_mail_since", "no_mail_reason", "gets_mail", "email", "done_on"] },
+  members: { readable: MEMBERS_PLAIN, writable: ["payer_id"] },
+  application_people: { readable: allBut("application_people", ["gender"]) },
   households: { writable: ["payer_id", "price_rule_id", "price_reason", "price_until"] },
   settings: { writable: TREASURER_SETTINGS },
   book_months: MONTHS,
@@ -161,7 +175,7 @@ const TREASURER_LIMITS: Record<string, Limit> = {
 const OF_THE_SECRETARY = [...HUMANS, ...JOINING, ...PLACES, ...HELP, ...ASSEMBLY, "member_kinds", "closures"];
 const SECRETARY_PERMISSIONS = [
   "app:@:staff",
-  ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "messages", "pickups"], "read"),
+  ...grant([...OF_THE_SECRETARY, ...TRAINING, ...SHEET, "settings", "bills", "dues", "messages", "pickups"], "read"),
   ...grant(["pickups"], "read_pii", "create", "update"),
   ...grant(OF_THE_SECRETARY, "read_pii", "create", "update", "export"),
   ...grant(["mandates", "proofs"], "create"),
@@ -169,10 +183,13 @@ const SECRETARY_PERMISSIONS = [
   ...pagesFor([...OF_THE_SECRETARY, "messages"]),
 ];
 const SECRETARY_LIMITS: Record<string, Limit> = {
+  results: COUNTED,
   // Only the board takes back what the board decided.
   members: { writable: typed("members", ["taken_back_at"]), creatable: typed("members", ["taken_back_at"]) },
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   bills: { readable: ["id", "number_seq", "run_id", "payer_id", "way", "due_on", "state", "is_paid"] },
+  // For whom something is open, which may cost them their vote. Not what, and not how much.
+  dues: { readable: ["id", "bill_id", "member_id"] },
   // Copied from the application, or typed from paper; never read back.
   mandates: { creatable: ["payer_id", "old_reference", "typed_holder", "typed_iban", "typed_last4", "signed_on", "how", "application_id"], creatableValues: { how: ["paper", "form"] } },
   messages: MAIL_LOG,
@@ -211,7 +228,7 @@ const TRAINER_LIMITS: Record<string, Limit> = {
   // Who trains what, and until when, without names: whoever is no longer listed can then be told since when.
   group_staff: WHO_TRAINS,
   ...theirs("trainings", "attendance", "training_guests", "pickups"),
-  group_members: { rows: { read: OWN, update: OWN }, writable: ["has_pickup"] },
+  group_members: { rows: { read: NOW, update: NOW }, writable: ["has_pickup"] },
   trainings: { rows: { read: OWN, update: OWN }, creatable: ["group_id", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand"], writable: ["state", "why", "starts_at", "ends_at", "place", "time_by_hand", "place_by_hand", "told_at"] },
 };
 
@@ -234,7 +251,7 @@ const AUDITOR_LIMITS: Record<string, Limit> = {
 /** What comes in with a list of members, and goes again when that list is taken back. */
 const OF_A_LIST = ["people", "households", "household_people", "members", "department_members", "proofs", "fee_exceptions", "mandates", "fee_runs", "fee_run_parts", "bills", "dues", "messages", "import_parts"];
 /** A club that comes with its members keeps their numbers: only here somebody types one. */
-const SET_UP_LIMITS: Record<string, Limit> = { members: { creatable: [...typed("members"), "number_seq"] } };
+const SET_UP_LIMITS: Record<string, Limit> = { results: COUNTED, people: { readable: PEOPLE_PLAIN }, members: { readable: MEMBERS_PLAIN, creatable: [...typed("members"), "number_seq"] }, application_people: { readable: allBut("application_people", ["gender"]) } };
 const SET_UP_PERMISSIONS = [
   "app:@:staff",
   "legal:@:edit",

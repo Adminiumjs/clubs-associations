@@ -5,6 +5,8 @@
  * A stranger sees the club, its departments and prices, and may ask to join. Everything about a person needs a sign-in by
  * mail, and then reaches that person and the children on a link the office has checked. An account number typed never comes back.
  */
+import { l } from "./labels.ts";
+import { noTo } from "./tables/members.ts";
 import { GENDERS, PHOTO_PURPOSES } from "./tables/people.ts";
 
 type Word = Record<string, unknown>;
@@ -65,9 +67,10 @@ const JOIN: Word = {
 };
 
 // ── signed in ──
+const PURPOSES = Object.keys(PHOTO_PURPOSES);
 const PERSON = ["id", "first_name", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok"];
 const BILL_OF_MINE = ["id", "number_seq", "way", "due_on", "state", "total", "owed", "paid", "debited", "balance", "to_debit", "is_paid", "can_pay", "in_file"];
-const MEMBER = ["id", "number_seq", "person_id", "person_name", "kind_id", "state", "joined_on", "leaves_on", "hours_open", "trainer_phone", ...Object.keys(PHOTO_PURPOSES)];
+const MEMBER = ["id", "number_seq", "person_id", "person_name", "kind_id", "state", "joined_on", "leaves_on", "hours_open", "trainer_phone", ...PURPOSES, ...PURPOSES.map(noTo)];
 const TRAINING = ["id", "group_id", "starts_at", "ends_at", "place", "state", "why"];
 
 const MEMBER_DOORS: Word[] = [
@@ -75,7 +78,7 @@ const MEMBER_DOORS: Word[] = [
     table: "people",
     methods: ["GET", "PATCH"],
     select: PERSON,
-    writable: ["email", "phone", "street", "zip", "town", "gender", "language", "mandate_id"],
+    writable: ["email", "phone", "street", "zip", "town", "gender", "language", "mandate_id", "help_ok"],
     writableValues: { language: LANGUAGES, gender: Object.keys(GENDERS) },
     claim: { verify: "email-link", email: "sign_in_email" },
     guardians: {
@@ -90,27 +93,30 @@ const MEMBER_DOORS: Word[] = [
       comesOfAge: { asked: "of_age_asked_at", days: 1, endedBy: "age" },
     },
     humanCheck: true,
+    // A mail that asks for help is wanted only with a yes, which counts in the EU once it is pressed in a mail of its own.
+    consent: { column: "help_ok", purpose: "newsletter", confirm: "by-country", wording: { version: 1, text: l("Ask me by mail when my departments need help") } },
     download: true,
   },
-  { table: "members", methods: ["GET", "PATCH"], ...mine("person_id"), ...parentWrites("changed_by_id", "PATCH"), select: MEMBER, writable: ["trainer_phone", ...Object.keys(PHOTO_PURPOSES)] },
+  { table: "members", methods: ["GET", "PATCH"], ...mine("person_id"), ...parentWrites("changed_by_id", "PATCH"), select: MEMBER, writable: ["trainer_phone", ...PURPOSES], writableValues: Object.fromEntries(PURPOSES.map((purpose) => [purpose, [false]])) },
   { table: "department_members", ...GET, ...mine("person_id"), ...FAMILY, select: ["id", "member_id", "department_id", "from_on", "to_on"] },
-  { table: "group_members", ...GET, ...mine("person_id"), ...FAMILY, module: "sport", select: ["id", "group_id", "active"] },
+  { table: "group_members", ...GET, ...mine("person_id"), ...FAMILY, module: "sport", select: ["id", "group_id", "active"], filters: [only("active", true)] },
   {
     table: "consents",
-    methods: ["GET", "POST", "PATCH"],
+    methods: ["GET", "POST"],
     ...mine("person_id"),
-    ...parentWrites("given_by_id", "POST", "PATCH"),
+    ...parentWrites("given_by_id", "POST"),
     select: ["id", "purpose", "state", "given_at", "withdrawn_at", "text_version"],
-    writable: ["purpose", "state", "text_version"],
-    writableValues: { state: ["given", "withdrawn"], purpose: Object.keys(PHOTO_PURPOSES) },
+    writable: ["purpose", "member_id", "state", "text_version"],
+    writableValues: { state: ["given"], purpose: Object.keys(PHOTO_PURPOSES) },
   },
+  { table: "consents", name: "take_back", methods: ["PATCH"], ...mine("person_id"), ...parentWrites("taken_by_id", "PATCH"), select: ["id"], writable: ["state"], writableValues: { state: ["withdrawn"] } },
   {
     table: "notices",
     methods: ["GET", "POST"],
     ...mine("person_id"),
     ...parentWrites("guardian_id", "POST"),
-    select: ["id", "member_id", "received_on", "wanted_on", "last_day", "state"],
-    writable: ["member_id", "received_on", "from_whom", "wanted_on", "last_day", "reason"],
+    select: ["id", "created_at", "member_id", "received_on", "wanted_on", "last_day", "state"],
+    writable: ["member_id", "from_whom", "wanted_on", "last_day", "reason"],
     writableValues: { from_whom: ["member", "guardian"] },
   },
   // ── training: the days ahead of the group asked for, and one's own marks ──
@@ -118,15 +124,17 @@ const MEMBER_DOORS: Word[] = [
   { table: "trainings", ...GET, ...SIGNED_IN, ...FAMILY, module: "sport", select: TRAINING, visibleWith: { table: "groups", via: "group_id", entry: "my_groups" }, filterable: ["starts_at"], orderable: ["starts_at"], pagination: { defaultLimit: 50, maxLimit: 100, order: "starts_at.asc" } },
   {
     table: "attendance",
-    methods: ["GET", "POST", "PATCH"],
+    methods: ["GET", "POST"],
     ...mine("person_id"),
-    ...parentWrites("guardian_id", "POST", "PATCH"),
+    ...parentWrites("guardian_id", "POST"),
     module: "sport",
     select: ["id", "training_id", "group_member_id", "mark", "said_by"],
     writable: ["training_id", "group_member_id", "mark"],
     writableValues: { mark: ["excused"] },
     defaults: { said_by: "member" },
   },
+  // Their own word, and only until it begins: what the trainer wrote down stays.
+  { table: "attendance", name: "say_again", methods: ["PATCH"], ...mine("person_id"), ...parentWrites("guardian_id", "PATCH"), module: "sport", select: ["id"], writable: ["mark"], writableValues: { mark: ["excused"] }, writableWhen: { said_by: ["member"], training_id: { before: { column: "starts_at" } } } },
   // ── helping and hours ──
   { table: "duties", ...GET, ...SIGNED_IN, module: "hours", select: ["id", "title", "day", "starts_at", "ends_at", "place", "people_wanted", "coming", "department_id"], filters: [only("open", true)] },
   { table: "duty_people", methods: ["GET", "POST"], ...mine("person_id"), ...parentWrites("guardian_id", "POST"), module: "hours", select: ["id", "duty_id", "member_id", "state"], writable: ["duty_id", "member_id", "state"], writableValues: { state: ["coming"] } },
@@ -155,6 +163,12 @@ const MEMBER_DOORS: Word[] = [
   { table: "meeting_people", ...GET, ...mine("person_id"), ...FAMILY, module: "meetings", select: ["id", "meeting_id", "member_id", "has_vote", "invited_on", "invited_how"] },
   { table: "meetings", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meeting_people", via: "meeting_id" }, select: ["id", "title", "starts_at", "place", "way", "how_to_join", "state", "why"], filters: [oneOf("state", "invited", "held", "signed", "called_off")] },
   { table: "agenda_items", ...GET, ...SIGNED_IN, ...FAMILY, module: "meetings", visibleWith: { table: "meetings", via: "meeting_id" }, select: ["id", "meeting_id", "position", "title", "text", "kind", "question", "needs", "late"] },
+  // ── a no to photos: each parent has one of their own, and takes back only that one. The others learn that a no stands, not whose. ──
+  // A yes is taken only while nobody's no stands.
+  ...PURPOSES.map((purpose) => ({ table: "members", name: purpose, methods: ["PATCH"], ...mine("person_id"), ...parentWrites("changed_by_id", "PATCH"), select: ["id"], writable: [purpose], writableValues: { [purpose]: [true] }, writableWhen: { [noTo(purpose)]: [0] } })),
+  { table: "photo_noes", methods: ["POST"], ...mine("person_id"), ...parentWrites("by_id", "POST"), select: ["id"], writable: ["member_id", "purpose"], writableValues: { purpose: PURPOSES } },
+  { table: "photo_noes", name: "said_for_child", methods: ["GET", "PATCH"], ...mine("by_id"), select: ["id", "person_id", "purpose", "state"], writable: ["state"], writableValues: { state: ["taken_back"] } },
+  { table: "photo_noes", name: "said_myself", methods: ["GET", "PATCH"], ...mine("person_id"), filters: [only("own", 1)], select: ["id", "purpose", "state"], writable: ["state"], writableValues: { state: ["taken_back"] } },
 ];
 
 const LINKED: Word[] = [

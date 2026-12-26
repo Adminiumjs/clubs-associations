@@ -9,6 +9,7 @@ export const ABOUT = {
   application: ["application_id", "applications", "Application"],
   leaving: ["notice_id", "notices", "Notice to leave"],
   guardian: ["guardian_link_id", "guardian_links", "Parent of a child"],
+  no: ["photo_no_id", "photo_noes", "No to photos"],
   proof: ["proof_id", "proofs", "Proof"],
   bill: ["bill_id", "bills", "Bill"],
   debit: ["debit_line_id", "debit_lines", "Debit"],

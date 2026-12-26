@@ -21,10 +21,43 @@ const rule = (key: string, name: string, trigger: Word, title: string, action: W
 const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
 const tell = (roles: string[], title: string, body: string, urgent = false) => ({ kind: "notification", to: { roles }, title: l(title), body: inEach(l(title), body), ...(urgent ? { urgent: true } : {}) });
 
+const many = (table: string, matchColumn: string, equalsField: string, op: "gt" | "is", where?: Word) => ({ left: { count: { table, matchColumn, equalsField, ...(where === undefined ? {} : { where }) } }, op, right: 0 });
+const filled = (field: string) => ({ left: { field }, op: "not_empty" });
+const empty = (field: string) => ({ left: { field }, op: "is_empty" });
+const eachHour = (table: string, ...where: Word[]) => ({ kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table, where, once: false } });
+/** Early, before Adminium empties what is due that night. */
+const eachDay = (table: string, ...where: Word[]) => ({ kind: "schedule", schedule: { kind: "daily", time: "01:30" }, forEach: { table, where, once: false } });
+/** Empties a day. Written as "" it would be no day at all, which two of the three databases refuse. */
+const NONE = { setting: { table: "settings", column: "no_day" } };
+const write = (values: Word) => ({ kind: "record.update", values });
+/** Goes on only while each condition holds; then the one step. */
+const onlyIf = (key: string, name: string, trigger: Word, conditions: Word[], title: string, action: Word) => {
+  const one = rule(key, name, trigger, title, action);
+  const [first, last] = [one.graph.nodes[0]!, one.graph.nodes[1]!];
+  return { ...one, graph: { version: 1, nodes: [first, ...conditions.map((condition, i) => node(`c${String(i + 1)}`, "condition", name, { condition })), last] } };
+};
+/** On no list of today: neither without a last day nor with one still to come. */
+const NOW_ON = [empty("to_on"), soon("to_on", 3650)];
+const trainsNobody = ["group_staff", "department_staff"].flatMap((table) => NOW_ON.map((where) => many(table, "user_id", "user_id", "is", where)));
+
 const OFFICE = [SECRETARY, BOARD];
 export const AUTOMATIONS = [
   // A trainer sees nobody any more who has left the department.
   rule("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }], once: "per-spell" } }, "End the place", { kind: "record.update", values: { active: "false" } }),
+  rule("left-group", "Somebody leaves a group", updated("group_members", "active", is("active", "false"), empty("left_on")), "Write down the day", write({ left_on: { now: true } })),
+  // Back in the group: whom to call for the child is not deleted because of the day they once left.
+  rule("back-in-group", "Back in a group", updated("group_members", "active", is("active", "true")), "Empty the day they left", write({ left_on: NONE })),
+  // ── ends that are none any more, and ends nobody wrote down ──
+  rule("needed-again", "Somebody the club had let go is needed again", eachHour("people", filled("done_on"), is("needed", 1)), "Keep their details", write({ done_on: NONE })),
+  rule("no-mail", "Somebody gets no letters any more", updated("people", "no_mail_since", filled("no_mail_since")), "Send no mail either", write({ gets_mail: "false" })),
+  rule("mail-again", "Somebody gets letters again", updated("people", "no_mail_since", empty("no_mail_since")), "Send mail again", write({ gets_mail: "true" })),
+  rule("consents-end", "A yes to photos ends with the membership", eachHour("consents", is("state", "given"), is("still_here", 0)), "End it", write({ state: "withdrawn" })),
+  rule("photos-end", "Nobody is shown who has left", updated("members", "state", is("stands", 0)), "Take the answers back", write({ photo_website: "false", photo_press: "false", photo_social: "false" })),
+  rule("noes-end", "A no to photos ends with the membership", eachHour("photo_noes", is("state", "stands"), is("still_here", 0)), "End it", write({ state: "taken_back" })),
+  onlyIf("certificate-ends", "Somebody trains no children any more", eachDay("certificate_notes", empty("last_duty_on"), filled("user_id")), [...trainsNobody, many("group_staff", "user_id", "user_id", "gt")], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
+  onlyIf("certificate-leaves", "Somebody with a certificate has left the club", eachDay("certificate_notes", empty("last_duty_on")), [...trainsNobody, many("members", "person_id", "person_id", "gt"), many("members", "person_id", "person_id", "is", is("stands", 1))], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
+  onlyIf("certificate-out", "A certificate ran out and nobody asked for it", eachDay("certificate_notes", empty("last_duty_on"), { left: { field: "next_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }), trainsNobody, "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
+  ...NOW_ON.map((where, i) => onlyIf(`certificate-again-${String(i + 1)}`, "Somebody trains children again", eachDay("certificate_notes", is("by_itself", "true"), filled("last_duty_on")), [many("group_staff", "user_id", "user_id", "gt", where)], "Take the last day away", write({ last_duty_on: NONE, by_itself: "false" }))),
   rule("tell-application", "Somebody wants to join", created("applications"), "Tell the office", tell(OFFICE, "A new application", "{{record.number_seq}}")),
   rule("tell-notice", "Somebody gives notice", created("notices"), "Tell the office", tell(OFFICE, "A notice to leave", "{{record.last_day}}")),
   rule("tell-parent", "A parent has to be checked", created("guardian_links", is("state", "waiting")), "Tell the office", tell(OFFICE, "Check a parent", "{{record.guardian_name}}")),

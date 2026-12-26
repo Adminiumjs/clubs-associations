@@ -3,7 +3,7 @@
  * membership are people too. Letters go to `email`, which a family may share; `sign_in_email` opens the member's page and is
  * one person's alone, so it is unique and only the office changes it.
  */
-import { at, bool, choice, createdAt, date, daysAfter, decided, fk, followed, id, int, opt, personal, staffUser, stampNow, table, text, who, type Column, type Table } from "../columns.ts";
+import { among, at, bool, choice, createdAt, date, daysAfter, decided, fk, flag, followed, id, int, opt, personal, staffUser, stampNow, sum, table, text, who, type Column, type Table } from "../columns.ts";
 import { FROM_LIST } from "./imports.ts";
 
 const NAME = { ...opt, rules: { personal: false } };
@@ -39,12 +39,20 @@ export const PEOPLE: Table = table(
     text("note", 500, "Note", { ...opt, rules: personal }),
     at("bounced_at", "Mail came back", opt),
     date("no_mail_since", "Gets no letters since", opt),
-    choice("no_mail_reason", "Why no letters", { died: "Died", moved_away: "Moved away", asked: "Asked for none" }, opt),
+    choice("no_mail_reason", "Why no letters", { died: "Died", moved_away: "Moved away", asked: "Asked for none" }, { ...opt, rules: { personal: false } }),
+    // Follows the day above by itself: every mail to a person asks it first.
+    bool("gets_mail", "Gets mail", true),
     // Only one that is good today; a new one takes its place on every open bill.
     fk("mandate_id", "mandates", "Mandate", true, { rules: { linkable: { where: [{ column: "state", eq: "active" }] } } }),
     decided("has_mandate", "Pays by debit", { if: [{ isNull: "mandate_id" }, 0, 1] }),
     at("mandate_asked_at", "Asked to sign a mandate", opt),
     date("done_on", "Nobody needs these details since", opt),
+    // What still needs somebody: while any of it stands, the day above is taken away again and nothing of them is emptied.
+    sum("memberships", "Memberships that stand", "members", "person_id", "stands", {}, "int"),
+    sum("pays_for", "Members they pay for", "members", "payer_id", "stands", {}, "int"),
+    sum("parent_of", "Children they answer for", "guardian_links", "guardian_id", "stands", {}, "int"),
+    // Whoever has died needs no letters: their bills are somebody else's to pay.
+    flag("needed", "Is needed", { and: [{ or: [{ isNull: "no_mail_reason" }, { neq: ["no_mail_reason", "died"] }] }, { or: ["memberships", "pays_for", "parent_of"].map((column) => ({ gt: [column, 0] })) }] }),
     FROM_LIST,
   ],
   { keyField: "name" },
@@ -88,6 +96,7 @@ export const GUARDIAN_LINKS: Table = table(
     text("person_name", 160, "Name of the child", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
     text("guardian_email", 254, "Email of the parent", { ...opt, rules: followed("guardian_id", "sign_in_email") }),
     choice("state", "State", { waiting: "To be checked", active: "Checked", ended: "Ended" }, { default: "waiting", tones: { waiting: "warn", active: "pos", ended: "neutral" } }),
+    flag("stands", "Not ended", among("state", "waiting", "active")),
     at("guardian_proved_at", "Parent proved their mailbox", opt),
     at("child_accepted_at", "Child said yes", opt),
     at("office_confirmed_at", "Checked by the office", opt),
@@ -102,7 +111,7 @@ export const GUARDIAN_LINKS: Table = table(
   ],
   { unique: [["guardian_id", "person_id"]] },
 );
-/** Who said yes to what, when and to which wording. The answer a list shows stands on the member. One row a person and purpose: given again is the same row, and the log keeps the days between. */
+/** Who said yes to what, when and to which wording. The answer a list shows stands on the member. Taken back, a yes is over for good, and given again it is a new row: the years an old one is kept never run on one that holds. */
 export const CONSENTS: Table = table(
   "consents",
   "Consent",
@@ -116,9 +125,42 @@ export const CONSENTS: Table = table(
     at("given_at", "Given on", { default: "now" }),
     fk("given_by_id", "people", "Given by", true),
     text("text_version", 20, "Wording", opt),
+    fk("taken_by_id", "people", "Taken back by the parent", true),
     at("withdrawn_at", "Taken back on", { ...opt, rules: stampNow("state", ["withdrawn"]) }),
+    // The membership it was said for: with its end the yes ends too.
+    fk("member_id", "members", "Member", true, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
+    int("still_here", "Is a member now", { ...opt, rules: followed("member_id", "stands") }),
   ],
-  { unique: [["person_id", "purpose"]] },
+
+);
+/**
+ * A no to photos, by whoever said it: for a child each parent has one of their own. While one stands nobody is shown for this
+ * purpose, whatever anybody else says; whoever said it takes it back, or the office does. Said once more, it is a new row.
+ */
+export const PHOTO_NOES: Table = table(
+  "photo_noes",
+  "No to photos",
+  "Noes to photos",
+  [
+    id,
+    createdAt,
+    fk("person_id", "people", "Person"),
+    fk("member_id", "members", "Member", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
+    choice("purpose", "What for", PHOTO_PURPOSES),
+    choice("state", "State", { stands: "Stands", taken_back: "Taken back" }, { default: "stands", tones: { stands: "warn", taken_back: "neutral" } }),
+    // Empty: the person themselves.
+    fk("by_id", "people", "Said by the parent", true),
+    // Whoever types it at the office needs no mail about it, and a family that joins gets one welcome.
+    choice("how", "Said", { page: "On the members' page", office: "At the office", form: "When joining" }, { default: "page" }),
+    flag("own", "Said by the member", { isNull: "by_id" }),
+    text("by_name", 160, "Name of who said it", { ...opt, rules: { ...followed("by_id", "name"), personal: false } }),
+    text("person_name", 160, "Name|person", { ...opt, rules: { ...followed("person_id", "name"), personal: false } }),
+    text("said_by", 160, "Said by", { ...opt, rules: { personal: false, formula: { if: [{ isNull: "by_name" }, { join: ["person_name", " "] }, { join: ["by_name", " "] }] } } }),
+    at("since_at", "Said on", { default: "now" }),
+    at("over_at", "Taken back on", { ...opt, rules: stampNow("state", ["taken_back"]) }),
+    text("against", 40, "Holds back", { default: "photo_website", rules: { formula: { if: [{ eq: ["state", "stands"] }, { join: ["purpose", " "] }, { join: ["state", " "] }] } } }),
+    int("still_here", "Is a member now", { ...opt, rules: followed("member_id", "stands") }),
+  ],
 );
 /** That a certificate was looked at, and when. Never the paper, never what it says. */
 export const CERTIFICATE_NOTES: Table = table("certificate_notes", "Certificate looked at", "Certificates looked at", [
@@ -132,6 +174,8 @@ export const CERTIFICATE_NOTES: Table = table("certificate_notes", "Certificate 
   staffUser("seen_by", "Looked at by", { ...opt, maxLength: 36, rules: who("create") }),
   date("next_on", "Again by"),
   date("last_duty_on", "Last day with children", opt),
+  // Nobody pressed it: they train nobody any more. Somebody who trains again has the note again.
+  bool("by_itself", "Ended by itself", false),
 ]);
 
 /** The same column of the row a link points at, kept in step with it. */

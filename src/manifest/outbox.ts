@@ -48,8 +48,11 @@ const WRITTEN: Producer[] = [
   { kind: "struck", ...link("member"), repeat: true, ...onTo("members", "state", ["struck", "excluded"]) },
   { kind: "struck_child", ...link("member"), repeat: true, ...TO_PARENTS, ...onTo("members", "state", ["struck", "excluded"]) },
   ...[{}, TO_PARENTS].map((whom): Producer => ({ kind: "struck_back", ...link("member"), repeat: true, ...whom, ...onMove("members", ["taken_back_at"], [is("state", "active"), there("taken_back_at")]) })),
-  { kind: "proof_ends", ...link("proof"), ...onNew("proofs"), due: { date: "remind_on", days: 0, at: MORNING } },
+  { kind: "proof_ends", ...link("proof"), ...onNew("proofs"), due: { date: "remind_on", days: 0, at: MORNING }, dropWhen: [{ column: "still_here", in: [0], reason: "no-longer-needed" }] },
   { kind: "turn_18", ...link("guardian"), ...onTo("guardian_links", "state", "active", there("warn_on")), due: { date: "warn_on", days: 0, at: MORNING }, dropWhen: [{ column: "state", in: ["ended"], reason: "no-longer-needed" }] },
+  // Whoever said it knows it; the other parents hear that it holds, and not from whom.
+  { kind: "photo_no", ...link("no"), ...TO_PARENTS, except: [{ is: "by_id" }], ...onNew("photo_noes", { column: "how", in: ["page", "office"] }) },
+  { kind: "office_photo_no", ...link("no"), ...toSetting("office_email"), ...onNew("photo_noes", is("how", "page")) },
   // ── what is owed ──
   { kind: "notice", ...link("bill"), ...onTo("bills", "state", "announced", is("way", "debit")) },
   { kind: "owe", ...link("bill"), ...onTo("bills", "state", "announced", is("way", "transfer")) },
@@ -90,6 +93,8 @@ const WRITTEN: Producer[] = [
   { kind: "file_last", ...link("run"), ...toSetting("treasurer_email"), ...onTo("fee_runs", "state", "announced"), due: { date: "file_last_call", days: 0, at: MORNING }, dropWhen: FILE_UP },
 ];
 
+/** Not to somebody on the list of people: to an address of the settings, to staff, or to the address a link brings along. */
+const TO_ANYBODY = ["recipient", "staff"];
 const KIND = new Map(ALL_KINDS.map((k) => [k.kind, k]));
 /** Its own switch, unless a payer or member has to be told, and the part of the app it belongs to. */
 export const PRODUCERS: Producer[] = WRITTEN.map((producer) => {
@@ -97,6 +102,8 @@ export const PRODUCERS: Producer[] = WRITTEN.map((producer) => {
   if (kind === undefined) throw new Error(`no message "${producer.kind}"`);
   return {
     ...producer,
+    // Whoever has died, moved away or wants no letters gets none, whatever it is about; the app prints what they must have.
+    ...(TO_ANYBODY.some((word) => word in producer) || producer.link === ABOUT.application[0] ? {} : { optIn: true }),
     ...(kind.always === true ? {} : { gate: { setting: { table: "settings", column: switchOf(kind.kind) } } }),
     ...(kind.module === undefined ? {} : { module: kind.module }),
   };
@@ -107,7 +114,7 @@ export const OUTBOX = {
   columns: { kind: "kind", status: "state", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", relayAcceptedAt: "accepted_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was", textReason: "text_reason" },
   links: Object.fromEntries(Object.entries(ABOUT).map(([name, [column]]) => [name, column])),
   recipient: {
-    via: "person_id", table: "people", email: "email", name: "name", language: "language", phone: "phone", bounced: "bounced_at",
+    via: "person_id", table: "people", email: "email", name: "name", language: "language", phone: "phone", bounced: "bounced_at", optIn: "gets_mail",
     // Whoever applied is on no list of the club yet.
     fallback: { via: "application_id", email: "email", name: "first_name", language: "language" },
   },

@@ -1357,5 +1357,8 @@
   "mo.fee.wholeNumber": "Gib eine ganze Zahl ein.",
   "mo.fee.every": "Wie oft",
   "mo.fee.midYear": "Eintritt mitten im Jahr",
-  "mo.fee.look": "Oben fehlt noch etwas."
+  "mo.fee.look": "Oben fehlt noch etwas.",
+  "mo.act.firstTaken": "Dein erster Klick kam doch an: {m} stehen auf der Rechnung.",
+  "mo.act.firstTakenSub": "Was du seither geändert hast, ist nicht eingetragen. Sieh dir zuerst die Rechnung an.",
+  "mo.act.seeBill": "Rechnung ansehen"
 }

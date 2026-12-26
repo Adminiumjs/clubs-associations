@@ -404,8 +404,8 @@
   "mo.wrong.send": "Renvoyer",
   "mo.wrong.done": "L’appel est retourné à {who}.",
   "mo.after.toldBy": {
-    "one": "{n} personne a été informée. {who} a annoncé l’appel, le {d} exactement.",
-    "other": "Les {n} personnes ont été informées. {who} a annoncé l’appel, le {d} exactement."
+    "one": "{n} personne a été informée. {who} a annoncé l’appel le {d}.",
+    "other": "Les {n} personnes ont été informées. {who} a annoncé l’appel le {d}."
   },
   "mo.after.toldOn": {
     "one": "{n} personne a été informée. Le {d}, l’appel a été annoncé.",
@@ -565,7 +565,7 @@
   "mo.letter.ref": "Référence : {n}",
   "mo.letter.wrong": "Quelque chose n’est pas juste ? Dites-le-nous avant ce jour, et nous réglerons cela ensemble.",
   "mo.letter.bye": "Bien cordialement, {club}",
-  "mo.letter.died": "{who} : pas de lettre, car le club est informé du décès.",
+  "mo.letter.died": "{who} : pas de lettre, car l’association est informée du décès.",
   "mo.know.more": {
     "one": "{who} et {n} autre",
     "other": "{who} et {n} autres"
@@ -1150,7 +1150,7 @@
   "mo.late.boardSees": "Le bureau décide sur cette page.",
   "mo.late.strikes": "L’application ne radie personne. Si le bureau le décide, le secrétariat note la date et la raison, et envoie une lettre.",
   "mo.late.dead": "Impayé, et la personne qui payait est décédée",
-  "mo.late.deadSay": "Aucun mail, aucune lettre et aucun prélèvement ne part. Tu décides toi-même : attendre, annuler la facture ou demander une fois à la famille.",
+  "mo.late.deadSay": "Aucun mail, aucune lettre et aucun prélèvement ne part. Vous décidez vous-même : attendre, annuler la facture ou demander une fois à la famille.",
   "mo.late.deadBill": "Voir la facture",
   "mo.late.waitTitle": "{who} : ce que le bureau a décidé",
   "mo.late.waitSub": "Jusqu’à la date indiquée, personne n’envoie de rappel. S’il reste alors quelque chose à payer, cela revient au bureau.",
@@ -1357,5 +1357,8 @@
   "mo.fee.wholeNumber": "Saisissez un nombre entier.",
   "mo.fee.every": "Tous les combien",
   "mo.fee.midYear": "Adhésion en cours d’année",
-  "mo.fee.look": "Il manque encore quelque chose plus haut."
+  "mo.fee.look": "Il manque encore quelque chose plus haut.",
+  "mo.act.firstTaken": "Votre première demande est bien passée : {m} figurent sur la facture.",
+  "mo.act.firstTakenSub": "Ce que vous avez modifié depuis n’est pas noté. Regardez d’abord la facture.",
+  "mo.act.seeBill": "Voir la facture"
 }

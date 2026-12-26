@@ -15,7 +15,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { addDays } from "../../sepa/index.ts";
 import { accountOfRefund, clubAccounts, inHand } from "../../staff/ports/accounts.ts";
-import { cents, day, keyOf, noteRefund, refundPaid, setAgainst } from "../../staff/ports/money.ts";
+import { cents, day, noteCredit, refundPaid, setAgainst } from "../../staff/ports/money.ts";
 import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { LetterPage, PayTo } from "./Letters.tsx";
@@ -208,7 +208,7 @@ function Credit({ port, one, mine }: { port: StaffPort; one: Who["credits"][numb
   const f = useFormat();
   const saving = useSaving();
   const id = String(one.bill["id"]);
-  const note = () => void saving.run(async () => { await noteRefund(port, id, one.sum, t("mo.back.tooMuch"), keyOf("credit", id, one.bill["owed"], one.sum)); changed(); });
+  const note = () => void saving.run(async () => { await noteCredit(port, id, one.sum, t("mo.back.tooMuch")); changed(); });
   const [paying, setPaying] = useState(false);
   const against = () => void saving.run(async () => {
     const [a, b] = [String(one.bill["number_seq"]), String(one.other!["number_seq"])];

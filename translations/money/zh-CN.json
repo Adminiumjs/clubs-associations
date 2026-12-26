@@ -934,5 +934,8 @@
   "mo.fee.wholeNumber": "请填写整数。",
   "mo.fee.every": "多久一次",
   "mo.fee.midYear": "年中入会",
-  "mo.fee.look": "上面还缺一些内容。"
+  "mo.fee.look": "上面还缺一些内容。",
+  "mo.act.firstTaken": "第一次点按其实已成功：账单上已记入 {m}。",
+  "mo.act.firstTakenSub": "之后的更改没有记入。请先查看账单。",
+  "mo.act.seeBill": "查看账单"
 }

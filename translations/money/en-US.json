@@ -1357,5 +1357,8 @@
   "mo.fee.wholeNumber": "Type a whole number.",
   "mo.fee.every": "How often",
   "mo.fee.midYear": "Joining in mid-year",
-  "mo.fee.look": "Something above is still missing."
+  "mo.fee.look": "Something above is still missing.",
+  "mo.act.firstTaken": "Your first press did go through: {m} is on the bill.",
+  "mo.act.firstTakenSub": "What you changed since is not written down. Look at the bill first.",
+  "mo.act.seeBill": "Look at the bill"
 }

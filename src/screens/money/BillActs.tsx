@@ -12,7 +12,7 @@ import { correction } from "../../fees/index.ts";
 import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { cancelBill, cents, correct, pay } from "../../staff/ports/money.ts";
+import { cancelBill, cents, correct, pay, TakenOtherwise } from "../../staff/ports/money.ts";
 import { newKey, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { useRows } from "./parts.tsx";
@@ -40,6 +40,13 @@ export function BillActs({ port, bill, who }: { port: StaffPort; bill: Row; who:
   );
 }
 interface One { port: StaffPort; bill: Row; who: string; onClose: () => void }
+/** What went wrong with the press; and, where the first one had been taken after all and said something else, what stands there now. */
+function Wrong({ saving, onRetry, onClose }: { saving: ReturnType<typeof useSaving>; onRetry: () => void; onClose: () => void }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  if (!(saving.error instanceof TakenOtherwise)) return <Failed saving={saving} onRetry={onRetry} />;
+  return <Say tone="warn" icon="circle-alert" title={t("mo.act.firstTaken", { m: f.money(num(saving.error.row["amount"]) ?? 0) })} act={<Btn onClick={() => { changed(); onClose(); }}>{t("mo.act.seeBill")}</Btn>}>{t("mo.act.firstTakenSub")}</Say>;
+}
 function PaySheet({ port, bill, who, onClose }: One) {
   const { t, locale } = useI18n();
   const f = useFormat();
@@ -73,7 +80,7 @@ function PaySheet({ port, bill, who, onClose }: One) {
       <TextField label={t("mo.sum")} mono inputMode="decimal" value={sum} onChange={(e) => setSum(e.target.value)} error={tried && !good ? (typing.asks(sum) ?? t("mo.price.noSum")) : null} />
       <TextField type="date" label={t("mo.act.on")} max={today(port)} value={on} onChange={(e) => setOn(e.target.value)} error={dayWrong && (tried || on !== "") ? t("bk.day.ahead") : null} />
       {accounts.status === "ready" && list.length === 0 ? <Say tone="warn" icon="circle-alert">{t("mo.noAccount")}</Say> : <SelectField label={t("mo.act.into")} value={String(into?.["id"] ?? "")} options={list.map((a) => ({ value: String(a["id"]), label: String(a["name"]) }))} onChange={(e) => setAccount(e.target.value)} />}
-      <Failed saving={saving} onRetry={save} />
+      <Wrong saving={saving} onRetry={save} onClose={onClose} />
     </Sheet>
   );
 }
@@ -108,7 +115,7 @@ function CorrectSheet({ port, bill, who, onClose }: One) {
       <TextField label={t("mo.price.why")} hint={t("mo.act.whyHint")} maxLength={160} value={why} onChange={(e) => setWhy(e.target.value)} error={tried && why.trim() === "" ? t("mo.price.noWhy") : null} />
       {now.state === "ready" && amount > 0 && bill["way"] === "debit" && num(bill["noticed_sum"]) !== null ? <p>{t("mo.act.moreTold", { a: f.money(num(bill["noticed_sum"])!) })}</p> : null}
       {now.state === "ready" ? <p>{t(now.credit > 0 ? "mo.act.credit" : "mo.act.left", { m: f.money((now.credit > 0 ? now.credit : now.open) / 100) })}</p> : null}
-      <Failed saving={saving} onRetry={save} />
+      <Wrong saving={saving} onRetry={save} onClose={onClose} />
     </Sheet>
   );
 }
@@ -145,7 +152,7 @@ function CancelSheet({ port, bill, who, onClose }: One) {
     <Sheet title={t("mo.act.cancelTitle", { who })} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={saving.busy} onClick={save}>{t(held > 0 ? "mo.act.toNothing" : "mo.act.cancelSave")}</Btn>{back}</div>}>
       {held > 0 ? <><p><b>{t("mo.act.cancelPaid", { m: f.money(held / 100) })}</b></p><p>{t("mo.act.cancelPaidSub", { page })}</p></> : <p>{t("mo.act.cancelSub")}</p>}
       <TextField label={t("mo.price.why")} {...(held > 0 ? { hint: t("mo.act.whyHint") } : {})} maxLength={held > 0 ? 160 : 200} value={why} onChange={(e) => setWhy(e.target.value)} error={tried && why.trim() === "" ? t("mo.price.noWhy") : null} />
-      <Failed saving={saving} onRetry={save} />
+      <Wrong saving={saving} onRetry={save} onClose={onClose} />
     </Sheet>
   );
 }

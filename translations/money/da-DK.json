@@ -1357,5 +1357,8 @@
   "mo.fee.wholeNumber": "Skriv et helt tal.",
   "mo.fee.every": "Hvor ofte",
   "mo.fee.midYear": "Indmeldelse midt på året",
-  "mo.fee.look": "Noget ovenfor mangler stadig."
+  "mo.fee.look": "Noget ovenfor mangler stadig.",
+  "mo.act.firstTaken": "Dit første tryk gik alligevel igennem: {m} står på regningen.",
+  "mo.act.firstTakenSub": "Det, du har ændret siden, er ikke skrevet ned. Se på regningen først.",
+  "mo.act.seeBill": "Se regningen"
 }

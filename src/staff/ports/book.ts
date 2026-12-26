@@ -238,8 +238,8 @@ export async function sortPayout(port: StaffPort, book: Book, entry: Entry, one:
   const key = `payout-${entry.id}`;
   const there = (await port.rows("entries", { where: [{ column: "account_id", op: "eq", value: one.account }, { column: "day", op: "eq", value: openDay(book, entry.day) }] })).map(entryOf);
   if (!there.some((e) => e.betweenKey === key)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: category, amount: fromCents(-entry.cents), text: names.payout.slice(0, 200), between_key: key }), { clientKey: keyOf("payout", entry.id, one.account) });
-  // The fee has no key of its own: its text names the payout, and there is one a payout.
-  if (one.fee !== 0 && !there.some((e) => e.betweenKey === null && e.text === names.fee && e.cents === -one.fee)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: one.feeCategory, amount: fromCents(-one.fee), text: names.fee.slice(0, 200) }), { clientKey: keyOf("payout-fee", entry.id, one.account) });
+  // One a payout, by the key of its press: two payouts of one day may have cost the same, in the same words.
+  if (one.fee !== 0) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: one.feeCategory, amount: fromCents(-one.fee), text: names.fee.slice(0, 200) }), { clientKey: keyOf("payout-fee", entry.id, one.account) });
   await port.update("entries", entry.id, { category_id: category, between_key: key, sorted: true });
 }
 /** What a line says that belongs to a day of a closed month, and so stands on the first open one. */

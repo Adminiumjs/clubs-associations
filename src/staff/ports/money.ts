@@ -402,9 +402,22 @@ async function mandatesUsed(port: StaffPort, lines: readonly Row[]): Promise<voi
 }
 /** Money the bank took back, with its reason. */
 export const cameBack = (port: StaffPort, line: string, reason: string, on: string, charge?: number): Promise<Row> => port.update("debit_lines", line, { state: "returned", reason, returned_on: on, ...(charge === undefined ? {} : { bank_charge: fromCents(charge) }) });
+/** A press sent again, and by now it says something else: the first one was taken after all, and stands as it was. */
+export class TakenOtherwise extends Error {
+  readonly row: Row;
+  constructor(row: Row) {
+    super("the first press was taken, with another sum");
+    this.name = "TakenOtherwise";
+    this.row = row;
+  }
+}
+/** Adminium answers a press that is sent again with the row of the first one. Where that is another sum, day or account, it is said. */
+const asSent = (row: Row, same: boolean): Row => { if (same) return row; throw new TakenOtherwise(row); };
 /** Money that came in some other way, on the bill it is for and on the day it came. */
-export const pay = (port: StaffPort, bill: string, sum: string, method: "bank" | "till", account: string, clientKey: string, on = today(port)): Promise<Row> =>
-  port.save("payments", { bill_id: bill, amount: fromCents(toCents(sum)), method, paid_on: on, paid_at: on === today(port) ? new Date(port.now()).toISOString() : `${on}T12:00:00.000Z`, account_id: account }, { clientKey });
+export const pay = async (port: StaffPort, bill: string, sum: string, method: "bank" | "till", account: string, clientKey: string, on = today(port)): Promise<Row> => {
+  const row = await port.save("payments", { bill_id: bill, amount: fromCents(toCents(sum)), method, paid_on: on, paid_at: on === today(port) ? new Date(port.now()).toISOString() : `${on}T12:00:00.000Z`, account_id: account }, { clientKey });
+  return asSent(row, cents(row["amount"]) === cents(sum) && day(row["paid_on"]) === on && idOf(row["account_id"]) === account);
+};
 
 // ── a price by hand, a bill put right ──
 /** A price by hand for one member, one fee and one time, with its reason. Set again, the same row is changed. */
@@ -415,7 +428,7 @@ export async function setPrice(port: StaffPort, one: { member: string; rule: str
 }
 /** A line that puts a bill right after it was told: the bill itself is never written over. `amount` with its sign. */
 export const correct = (port: StaffPort, line: { bill: string; member?: string | null; rule?: string | null; amount: number; text: string }, clientKey: string): Promise<Row> =>
-  port.save("dues", { bill_id: line.bill, kind: "correction", member_id: line.member ?? null, rule_id: line.rule ?? null, amount: fromCents(line.amount), text: line.text.slice(0, 160) }, { clientKey });
+  port.save("dues", { bill_id: line.bill, kind: "correction", member_id: line.member ?? null, rule_id: line.rule ?? null, amount: fromCents(line.amount), text: line.text.slice(0, 160) }, { clientKey }).then((row) => asSent(row, cents(row["amount"]) === line.amount));
 /**
  * Cancelled with its reason; its lines let go of their keys, so that the same fees can be billed anew. Broken off in between, a run
  * looks past the lines of a cancelled bill and frees them itself (`freeKeys`). Adminium refuses it while money lies on the bill.
@@ -426,6 +439,11 @@ export async function cancelBill(port: StaffPort, bill: string, reason: string):
 }
 /** Paid too much: noted first, paid out by hand, and said so with the day and the account it came out of. */
 export const noteRefund = (port: StaffPort, bill: string, amount: number, reason: string, clientKey: string): Promise<Row> => port.save("refunds", { bill_id: bill, amount: fromCents(amount), reason }, { clientKey });
+/** The credit of a bill, to be paid back: noted once, whoever presses. One that was paid or dropped before is another one: their number is in the key. */
+export async function noteCredit(port: StaffPort, bill: string, sum: number, reason: string): Promise<Row> {
+  const there = await port.rows("refunds", { where: [{ column: "bill_id", op: "eq", value: bill }] });
+  return there.find((r) => r["state"] === "noted") ?? noteRefund(port, bill, sum, reason, keyOf("credit", bill, there.length));
+}
 export async function refundPaid(port: StaffPort, refund: string, on: string, account?: string): Promise<Row> {
   let from = account ?? null;
   if (from === null) {
@@ -434,16 +452,25 @@ export async function refundPaid(port: StaffPort, refund: string, on: string, ac
   }
   return port.update("refunds", refund, { state: "paid", paid_on: on, ...(from === null ? {} : { account_id: from }) });
 }
-/** A credit set against another bill of the same payer: the one line takes it out, the other puts it in. The words name both bills: broken off between the two, the second press finds the first line by them. */
+/**
+ * A credit set against another bill of the same payer: the one line takes it out, the other puts it in. The words name both bills, and
+ * a move is half done only where the bill it goes to has one line more with them than the one it comes from: a whole one from last
+ * month is no reason to leave out half of today's. Each move has its number in the keys, so that pressed twice it is one.
+ */
 export async function setAgainst(port: StaffPort, from: Row, to: Row, words: { out: string; in: string }): Promise<number> {
   const credit = -cents(from["balance"]);
   if (credit <= 0) return 0;
-  const [half] = await port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: to["id"] }, { column: "kind", op: "eq", value: "correction" }, { column: "text", op: "eq", value: words.in }] });
-  const sum = half === undefined ? Math.min(credit, cents(to["balance"])) : -cents(half["amount"]);
+  const lines = (bill: Row, text: string) => port.rows("dues", { where: [{ column: "bill_id", op: "eq", value: bill["id"] }, { column: "kind", op: "eq", value: "correction" }, { column: "text", op: "eq", value: text.slice(0, 160) }], order: "id.asc" });
+  const [ins, outs] = await Promise.all([lines(to, words.in), lines(from, words.out)]);
+  const no = outs.length;
+  const half = ins[no] ?? null;
+  const sum = half === null ? Math.min(credit, cents(to["balance"])) : -cents(half["amount"]);
   if (sum <= 0) return 0;
-  if (half === undefined) await correct(port, { bill: id(to["id"]), amount: -sum, text: words.in }, keyOf("set-in", from["id"], to["id"], from["balance"], to["balance"]));
-  await correct(port, { bill: id(from["id"]), amount: sum, text: words.out }, keyOf("set-out", from["id"], to["id"], from["balance"]));
-  return sum;
+  // Whoever else presses in this moment gives it the same number: both get the line that was first.
+  const put = half ?? (await correct(port, { bill: id(to["id"]), amount: -sum, text: words.in }, keyOf("set-in", from["id"], to["id"], no)).catch((error: unknown) => { if (error instanceof TakenOtherwise) return error.row; throw error; }));
+  const moved = -cents(put["amount"]);
+  await correct(port, { bill: id(from["id"]), amount: moved, text: words.out }, keyOf("set-out", from["id"], to["id"], no));
+  return moved;
 }
 
 // ── the sheet of the year after ──

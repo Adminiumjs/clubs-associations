@@ -41,6 +41,16 @@ async function sorted(): Promise<Book> {
   return book();
 }
 
+it("writes down the fee of each payout, of two that came on one day and cost the same as well", async () => {
+  const b = await book();
+  const [bank, provider, category] = [acc(b, "bank"), acc(b, "provider"), cat(b, "Office, post, bank")];
+  const day = b.entries.find((e) => !e.sorted)!.day;
+  const lines = [];
+  for (const cents of [96_00, 48_00]) lines.push(await writeDown(murat, b, { day, cents, accountId: bank, categoryId: category, text: `Payout ${String(cents)}` }, await lastNumber(murat)));
+  const now = await book();
+  for (let twice = 0; twice < 2; twice += 1) for (const row of lines) await sortPayout(murat, now, now.entries.find((e) => e.id === String(row["id"]))!, { account: provider, fee: 1_50, feeCategory: category }, names);
+  expect((await book()).entries.filter((e) => e.text === names.fee && e.cents === -1_50)).toHaveLength(2);
+});
 describe("the book of the evening", () => {
   it("holds what the bank says, and names nine lines to sort", async () => {
     const b = await book();

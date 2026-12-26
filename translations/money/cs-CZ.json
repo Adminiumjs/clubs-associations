@@ -457,9 +457,9 @@
   "mo.wrong.send": "Vrátit",
   "mo.wrong.done": "Předpis je zpátky: {who}.",
   "mo.after.toldBy": {
-    "one": "Oznámeno {n} plátci. {d} předpis oznámil(a) {who}.",
-    "few": "Oznámeno všem {n} plátcům. {d} předpis oznámil(a) {who}.",
-    "other": "Oznámeno všem {n} plátcům. {d} předpis oznámil(a) {who}."
+    "one": "Oznámeno {n} plátci. Předpis oznámil(a) {who}, {d}.",
+    "few": "Oznámeno všem {n} plátcům. Předpis oznámil(a) {who}, {d}.",
+    "other": "Oznámeno všem {n} plátcům. Předpis oznámil(a) {who}, {d}."
   },
   "mo.after.toldOn": {
     "one": "Oznámeno {n} plátci. Předpis byl oznámen {d}",
@@ -1499,5 +1499,8 @@
   "mo.fee.wholeNumber": "Napište celé číslo.",
   "mo.fee.every": "Jak často",
   "mo.fee.midYear": "Vstup během roku",
-  "mo.fee.look": "Nahoře ještě něco chybí."
+  "mo.fee.look": "Nahoře ještě něco chybí.",
+  "mo.act.firstTaken": "První stisk přece jen prošel: na výzvě je {m}.",
+  "mo.act.firstTakenSub": "Co jste od té doby změnili, zapsané není. Podívejte se nejdřív na výzvu.",
+  "mo.act.seeBill": "Zobrazit výzvu"
 }

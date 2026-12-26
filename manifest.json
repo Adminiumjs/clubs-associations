@@ -36026,7 +36026,8 @@
         "table": "payments",
         "column": "voided",
         "to": [
-          false
+          false,
+          true
         ]
       },
       "make": "entries",
@@ -36178,7 +36179,8 @@
         "table": "donations",
         "column": "state",
         "to": [
-          "received"
+          "received",
+          "returned"
         ]
       },
       "where": [

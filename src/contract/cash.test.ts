@@ -61,6 +61,16 @@ for (const [engine, there] of ENGINES)
       expect(heldOn(after, "9999").get(box)).toBe(40_00);
     });
 
+    it("what is taken out again before Adminium has written its line gets both lines", async () => {
+      const lines = async (link: string, id: unknown) => (await co.rows("entries")).filter((e) => String(e[link]) === String(id)).map((e) => cents(e["amount"]));
+      const gift = await noteGift(murat, { person: String(who["Cem"]!.person["id"]), day: "2027-01-02", cents: 5_00, way: "bank", purpose: "Youth" }, await lastGift(murat));
+      await returnGift(murat, String(gift["id"]), today(murat), null);
+      const paid = await co.make("payments", { bill_id: (await billOf("Cem"))["id"], amount: 7, method: "till", account_id: box });
+      await co.set("payments", paid["id"], { voided: true });
+      await settled();
+      expect([await lines("donation_id", gift["id"]), await lines("donation_back_id", gift["id"]), await lines("payment_id", paid["id"]), await lines("voided_id", paid["id"])]).toEqual([[5_00], [-5_00], [7_00], [-7_00]]);
+    });
+
     it("receipts are numbered without a gap, whatever was withdrawn, and a gift on one can't be sent back", async () => {
       await petra.update("settings", String((await murat.rows("settings"))[0]!["id"]), { tax_office: "Musterstadt", tax_number: "99/999/99999", tax_notice_kind: "exempt", tax_notice_on: "2025-06-17", purposes_text: "Sport", receipt_wording_checked_on: today(murat), receipt_wording_checked_by: "Tax adviser" });
       const settings = (await murat.rows("settings"))[0]!;

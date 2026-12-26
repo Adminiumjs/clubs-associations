@@ -177,6 +177,8 @@ test.describe("a narrow window", () => {
       for (let i = 0; i < 30; i += 1) {
         await page.keyboard.press("Tab");
         const at = await free(page);
+        // Past the last one the keyboard is with the browser.
+        if (await page.evaluate(() => document.activeElement === document.body)) break;
         expect.soft(at.free, `${path}: ${at.what}`).toBe(true);
       }
     }

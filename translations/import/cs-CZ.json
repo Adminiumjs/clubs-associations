@@ -378,6 +378,29 @@
   "import.q.minus": "„{e}“: co v tomto seznamu znamená minus?",
   "import.q.owes": "Dluží to člen",
   "import.q.credit": "Dluží to spolek",
+  "import.q.sumTwice": {
+    "one": "{n}× má někdo stejnou dlužnou částku na dvou řádcích. Je to jeden dluh zapsaný dvakrát, nebo dva?",
+    "few": "{n}× má někdo stejnou dlužnou částku na dvou řádcích. Je to jeden dluh zapsaný dvakrát, nebo dva?",
+    "other": "{n}× má někdo stejnou dlužnou částku na dvou řádcích. Je to jeden dluh zapsaný dvakrát, nebo dva?"
+  },
+  "import.q.once": "Jeden, zapsaný dvakrát",
+  "import.q.both": "Dva: sečíst",
+  "import.q.sumsOut": {
+    "one": "{n} dlužná částka se nepřevezme. Žádná výzva z ní nevznikne.",
+    "few": "{n} dlužné částky se nepřevezmou. Žádné výzvy z nich nevzniknou.",
+    "other": "{n} dlužných částek se nepřevezme. Žádné výzvy z nich nevzniknou."
+  },
+  "import.q.sumsOutSeen": "Viděl/a jsem je",
+  "import.sums.here": "už ve spolku je",
+  "import.sums.left": "ze spolku už odešel/odešla",
+  "import.sums.row": "řádek se nepřevezme",
+  "import.sums.twice": "bere se jako zapsaná dvakrát",
+  "import.sums.unread": "nelze přečíst jako částku",
+  "import.sums.other": "je v jiné měně, než má spolek",
+  "import.sums.note": "dluží spolek: uloží se jako poznámka u osoby",
+  "import.sums.credit": "dluží spolek: nepřevezme se",
+  "import.sums.title": "Dlužné částky, které se nepřevzaly",
+  "import.sums.keep": "O těchto aplikace nic neví. Starý seznam si nechte, dokud každá nebude zaplacená nebo prominutá.",
   "import.noNames": "V žádném sloupci není příjmení.",
   "import.noNamesDo": "Vyberte ho v části „Sloupce“. Beze jména nejde nikoho načíst.",
   "import.say.fine": {

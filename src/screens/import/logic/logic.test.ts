@@ -239,7 +239,7 @@ describe("what is wrong", () => {
     const with_ = (sum: string) => `${SELIN}${sum}`;
     expect(look(list(with_("30,50")), SURE).plan.open).toEqual([{ payer: 0, lines: [{ member: 0, cents: 3_050 }] }]);
     expect(look(list(with_("viel")), SURE).of("bad_balance")!.cases[0]!.cell).toBe("viel");
-    expect(look(list(with_("-20")), SURE).ask).toEqual(["minus"]);
+    expect(look(list(with_("-20")), SURE).ask).toContain("minus");
     expect(look(list(with_("-20")), { ...SURE, answers: { minus: "owes" } }).plan.open[0]!.lines[0]!.cents).toBe(2_000);
     const credit = look(list(with_("-20")), { ...SURE, answers: { minus: "credit" } });
     expect([credit.plan.open, credit.plan.people[0]!.note]).toEqual([[], "credit 2000"]);

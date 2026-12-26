@@ -333,6 +333,27 @@
   "import.q.minus": "“{e}”: Hvad betyder et minus på denne liste?",
   "import.q.owes": "Medlemmet skylder det",
   "import.q.credit": "Foreningen skylder det",
+  "import.q.sumTwice": {
+    "one": "Én person har det samme åbne beløb i to rækker. Er det én gæld skrevet to gange, eller to?",
+    "other": "{n} gange har en person det samme åbne beløb i to rækker. Er det én gæld skrevet to gange, eller to?"
+  },
+  "import.q.once": "Én, skrevet to gange",
+  "import.q.both": "To: læg dem sammen",
+  "import.q.sumsOut": {
+    "one": "Dette åbne beløb kommer ikke med. Der laves ingen regning af det.",
+    "other": "Disse {n} åbne beløb kommer ikke med. Der laves ingen regninger af dem."
+  },
+  "import.q.sumsOutSeen": "Jeg har set dem",
+  "import.sums.here": "er allerede i foreningen",
+  "import.sums.left": "har forladt foreningen",
+  "import.sums.row": "rækken kommer ikke med",
+  "import.sums.twice": "regnes for skrevet to gange",
+  "import.sums.unread": "kan ikke læses som et beløb",
+  "import.sums.other": "er en anden valuta end foreningens",
+  "import.sums.note": "skyldes af foreningen: bliver en note på personen",
+  "import.sums.credit": "skyldes af foreningen: tages ikke med",
+  "import.sums.title": "Åbne beløb, der ikke kom med",
+  "import.sums.keep": "Dem ved appen ikke noget om. Gem den gamle liste, til hvert af dem er betalt eller opgivet.",
   "import.noNames": "Ingen kolonne har efternavnet.",
   "import.noNamesDo": "Vælg det under “Kolonnerne”. Uden et navn kan ingen hentes ind.",
   "import.say.fine": {

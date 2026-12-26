@@ -20,7 +20,7 @@ import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Line, Office, Part, To, ToBtn } from "../office/parts.tsx";
 import { BackSheet, Before, Late } from "./Before.tsx";
-import { Ask, Faults, linesText } from "./Check.tsx";
+import { Ask, Faults, linesText, SumsOut } from "./Check.tsx";
 import { Columns } from "./Columns.tsx";
 import { clear, desk, find, put, start, stop, undo, useDesk, type After, type List, type Work } from "./desk.ts";
 import { check, type Checked } from "./logic/check.ts";
@@ -112,6 +112,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
         <Say tone="pos" icon="check" title={earlier === undefined ? t("import.twice.all") : t("import.twice.title", { d: f.dayYear(earlier.doneAt ?? earlier.at) })} act={<span className="row wrap">{differs ? null : <Btn onClick={() => setDiffers(true)}>{t("import.twice.show")}</Btn>}<Btn onClick={clear}>{t("import.twice.other")}</Btn></span>}>
           {earlier === undefined ? t("import.twice.same") : t("import.twice.say", { n: new Set(checked.here.map((h) => h.id)).size })}{count.out > 0 ? `${gap}${t("import.twice.out", { n: count.out })}` : ""}
         </Say>
+        {checked.sumsOut.length === 0 ? null : <Part title={t("import.sums.title")} small><SumsOut sums={checked.sumsOut} /><p className="mut" style={{ paddingTop: 12 }}>{t("import.sums.keep")}</p></Part>}
         {differs ? <Otherwise port={port} checked={checked} /> : null}
         {before}
         {sheets}
@@ -128,7 +129,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
   const alone = checked.faults.find((x) => x.kind === "child_alone")?.cases.length ?? 0;
   const after: After = {
     payers: count.payers, homes: checked.plan.homes.length, mandates: checked.plan.mandates.length, open: checked.plan.open.length, openSum: checked.plan.open.flatMap((o) => o.lines).reduce((n, l) => n + l.cents, 0),
-    credits: checked.faults.find((x) => x.kind === "credit" && x.way === "note")?.cases.length ?? 0, alone,
+    credits: checked.faults.find((x) => x.kind === "credit" && x.way === "note")?.cases.length ?? 0, alone, sumsOut: checked.sumsOut,
   };
   const go = !named || count.members === 0 || (half !== null && !same) ? null : waiting.length + asked > 0 ? (
     <Next icon="arrow-down" line={t("import.go.before")} onPress={() => { const at = document.getElementById(asked > 0 ? "im-cols" : waiting[0]!.kind === "homes" ? "im-homes" : "im-ask"); at?.scrollIntoView({ block: "center" }); at?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true }); }}>{t("import.go.questions", { n: waiting.length + asked })}</Next>
@@ -167,7 +168,7 @@ function Desk({ port, read, gone }: { port: StaffPort; read: Read; gone: number 
       {!named ? null : step(3, t("import.check.title"), <span>{t("import.check.first")}</span>, (
         <>
           <Faults checked={checked} list={list} club={club} />
-          {others.length === 0 ? null : <div id="im-ask">{others.map((q) => <Ask key={q.kind} question={q} list={list} />)}</div>}
+          {others.length === 0 ? null : <div id="im-ask">{others.map((q) => <Ask key={q.kind} question={q} list={list} sums={checked.sumsOut} />)}</div>}
         </>
       ))}
       {ahead === null || !named || count.members === 0 ? null : <Ahead ahead={ahead} port={port} />}
@@ -296,6 +297,7 @@ function Done({ work, port }: { work: Extract<Work, { is: "done" }>; port: Staff
         </div>
         <p className="row wrap" style={{ paddingTop: 20 }}>{may("members") ? <ToBtn view="members">{t("import.late.go")}</ToBtn> : null}<Btn icon="undo-2" onClick={() => setBack(true)}>{t("import.back.do")}</Btn><Btn icon="file-up" onClick={clear}>{t("import.twice.other")}</Btn></p>
       </Part>
+      {after.sumsOut.length === 0 ? null : <Part title={t("import.sums.title")} small><SumsOut sums={after.sumsOut} /><p style={{ paddingTop: 12 }}>{t("import.sums.keep")}</p></Part>}
       {back ? <BackSheet port={port} one={one} onClose={() => setBack(false)} /> : null}
     </Office>
   );

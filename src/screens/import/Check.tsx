@@ -7,10 +7,11 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { bareWords } from "./logic/fields.ts";
 import { change, type List } from "./desk.ts";
-import { UNKNOWN, type Answers, type Case, type Checked, type Fault, type FaultKind, type Question } from "./logic/check.ts";
+import { seenAs, UNKNOWN, type Answers, type Case, type Checked, type Fault, type FaultKind, type Question, type SumOut } from "./logic/check.ts";
 import type { Club } from "../../staff/ports/import.ts";
 
 const DAY = /^(19|20)\d\d-\d\d-\d\d$/;
+const SHOWN = 8;
 /** "23–26", "14, 17, 21 …": where to look in the spreadsheet. */
 export function linesText(lines: readonly number[], { comma, gap }: { comma: string; gap: string }, most = 4): string {
   const runs: [number, number][] = [];
@@ -33,7 +34,25 @@ function DayAnswer({ label, value, onDay, unknown }: { label: string; value: str
     </div>
   );
 }
-export function Ask({ question, list }: { question: Question; list: List }) {
+/** Who, how much, and why no bill is made of it: before the list comes in, and again when it is in. */
+export function SumsOut({ sums }: { sums: readonly SumOut[] }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      <ul className="im-other">
+        {(all ? sums : sums.slice(0, SHOWN)).map((s, i) => (
+          <li key={i}>
+            <span className="ln">{s.line}</span><b>{s.name === "" ? t("import.noName") : <bdi>{s.name}</bdi>}</b><span className="grow">{t(`import.sums.${s.why}`)}</span><b className="m">{s.cents === null ? <bdi>{s.text}</bdi> : f.money(s.cents / 100)}</b>
+          </li>
+        ))}
+      </ul>
+      {sums.length > SHOWN ? <p style={{ paddingBlock: 8 }}><Btn kind="quiet" onClick={() => setAll(!all)}>{all ? t("import.check.fewer") : t("import.check.more", { n: sums.length - SHOWN })}</Btn></p> : null}
+    </>
+  );
+}
+export function Ask({ question, list, sums = [] }: { question: Question; list: List; sums?: readonly SumOut[] }) {
   const { t } = useI18n();
   const { answers } = list;
   const answer = (patch: Answers) => change({ answers: { ...answers, ...patch } });
@@ -42,13 +61,21 @@ export function Ask({ question, list }: { question: Question; list: List }) {
     const both = <><Btn aria-pressed={answers.homes === "address"} className={classes(answers.homes === "address" && "on")} onClick={() => answer({ homes: "address" })}>{t("import.q.homesMake")}</Btn><Btn aria-pressed={answers.homes === "single"} className={classes(answers.homes === "single" && "on")} onClick={() => answer({ homes: "single" })}>{t("import.q.homesSingle")}</Btn></>;
     return <Say tone={question.answered ? "n" : "warn"} icon="users" title={t("import.q.homes")} act={<span className="row wrap">{both}</span>}>{t("import.q.homesSub", { n })}</Say>;
   }
+  if (kind === "sumsOut")
+    return (
+      <div className="col" style={{ gap: 0 }}>
+        <div className="im-ask"><p>{t("import.q.sumsOut", { n })}</p><Pick size="plain" on={question.answered} onPick={() => answer({ sumsOut: seenAs(sums) })}>{t("import.q.sumsOutSeen")}</Pick></div>
+        <SumsOut sums={sums} />
+      </div>
+    );
   const by = (value: boolean, label: MessageKey, patch: Answers) => <Pick size="plain" on={value} onPick={() => answer(patch)}>{t(label)}</Pick>;
   return (
     <div className="im-ask">
       <p>{t(`import.q.${kind}`, { n, e: example })}</p>
       {kind === "month" ? <div className="row wrap">{by(answers.monthFirst === false, "import.q.dayFirst", { monthFirst: false })}{by(answers.monthFirst === true, "import.q.monthFirst", { monthFirst: true })}</div>
         : kind === "minus" ? <div className="row wrap">{by(answers.minus === "owes", "import.q.owes", { minus: "owes" })}{by(answers.minus === "credit", "import.q.credit", { minus: "credit" })}</div>
-          : <DayAnswer label={t(`import.q.${kind}Label`)} value={answers[kind]} unknown={t(kind === "proofUntil" ? "import.q.noProof" : "import.q.nobody")} onDay={(day) => answer({ [kind]: day })} />}
+          : kind === "sumTwice" ? <div className="row wrap">{by(answers.sumTwice === "once", "import.q.once", { sumTwice: "once" })}{by(answers.sumTwice === "both", "import.q.both", { sumTwice: "both" })}</div>
+            : <DayAnswer label={t(`import.q.${kind}Label`)} value={answers[kind]} unknown={t(kind === "proofUntil" ? "import.q.noProof" : "import.q.nobody")} onDay={(day) => answer({ [kind]: day })} />}
     </div>
   );
 }
@@ -60,7 +87,6 @@ const OWN: Partial<Record<FaultKind, Partial<Record<string, MessageKey>>>> = {
   mail_shared: { right: "import.way.shared" }, mail_taken: { right: "import.way.mailOnly" }, credit: { none: "import.way.leave" },
   bad_balance: { none: "import.way.noOpen" }, bad_mail: { without: "import.way.noMail" },
 };
-const SHOWN = 8;
 const CASES = 50;
 export function Faults({ checked, list, club }: { checked: Checked; list: List; club: Club }) {
   const { t } = useI18n();

@@ -7,7 +7,7 @@ import { createStore, useStore } from "../../state/store.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { bringIn, Stopped, takeBack, type BringIn, type Import, type Progress } from "../../staff/ports/import.ts";
 import { changed } from "../../staff/state.ts";
-import type { Choices } from "./logic/check.ts";
+import type { Choices, SumOut } from "./logic/check.ts";
 import type { Asks } from "./logic/fields.ts";
 import type { Plan } from "./logic/plan.ts";
 import type { Sheet } from "./logic/sheet.ts";
@@ -31,7 +31,7 @@ export type Work =
   | { is: "done"; import_: Import; after: After }
   | { is: "gone"; people: number };
 /** What there is to say once the list is in and off the desk. */
-export interface After { payers: number; homes: number; mandates: number; open: number; openSum: number; credits: number; alone: number }
+export interface After { payers: number; homes: number; mandates: number; open: number; openSum: number; credits: number; alone: number; sumsOut: readonly SumOut[] }
 interface Desk { list: List | null; /** The browser would not keep it. */ loose: boolean; work: Work }
 
 const PLACE = "clubs-list-on-the-desk";

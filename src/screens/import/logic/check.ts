@@ -41,6 +41,10 @@ export interface Answers {
   homes?: "address" | "single";
   /** What a minus means where the sheet says how much is open. */
   minus?: "owes" | "credit";
+  /** The same open sum in two rows of one person: one debt written twice, or two of them. */
+  sumTwice?: "once" | "both";
+  /** The open sums that stay out were seen: which ones, so that another list of them is asked about anew. */
+  sumsOut?: string;
 }
 export interface Choices {
   map: Mapping;
@@ -95,10 +99,13 @@ export interface Fault {
   /** The rows stay out of the import. */
   out: boolean;
 }
-export type QuestionKind = "month" | "used" | "signed" | "proofUntil" | "homes" | "minus";
+export type QuestionKind = "month" | "used" | "signed" | "proofUntil" | "homes" | "minus" | "sumTwice" | "sumsOut";
 export interface Question { kind: QuestionKind; n: number; answered: boolean; example: string }
 
 export type Said = "email" | "phone" | "street" | "zip" | "town" | "number";
+/** Why an open sum of the list is billed to nobody. */
+export type WhyOut = "here" | "left" | "row" | "twice" | "unread" | "other" | "note" | "credit";
+export interface SumOut { line: number; name: string; /** As the list writes it. */ text: string; cents: number | null; why: WhyOut }
 export interface Checked {
   plan: Plan;
   faults: Fault[];
@@ -117,6 +124,8 @@ export interface Checked {
     /** Who pays and is no member. */
     payers: number;
   };
+  /** Every open sum of the list that no bill is made of. */
+  sumsOut: SumOut[];
   /** Which member of the plan came from which line. */
   lineOf: number[];
   /** The sums of the old list by member of the plan, in cents; null where it says none. */
@@ -183,6 +192,9 @@ interface Line {
 export const UNKNOWN = "none";
 const given = (answer: string | undefined): string | null => (answer === undefined || answer === UNKNOWN ? null : answer);
 interface Home { key: string; lines: Line[]; payer: Ref | null }
+
+/** The very sums somebody has seen: with another one among them it is another list. */
+export const seenAs = (sums: readonly SumOut[]): string => sums.map((s) => `${String(s.line)}:${String(s.cents ?? s.text)}:${s.why}`).join(" ");
 
 export function check(sheet: Sheet, choices: Choices, there: There, now: Now): Checked {
   const { map, edits, ways, answers } = choices;
@@ -711,25 +723,57 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   if (noSigned > 0) questions.push({ kind: "signed", n: noSigned, answered: answers.signed !== undefined, example: "" });
 
   // ── what was open before ──
+  // Every row counts, also the second one of a person and one that stays out: a sum is billed, or it is on the list of those that are not.
   const open = new Map<Ref, Open>();
-  const sums = fresh.map((line) => [line, of(line, "balance")] as const).filter(([, text]) => text !== "").map(([line, text]) => [line, text, moneyOf(line, "balance", text)] as const);
-  const below = sums.filter(([, , c]) => typeof c === "number" && c < 0);
+  const sumsOut: SumOut[] = [];
+  const balanceOf = (line: Line): string => cell(line.at, "balance");
+  const stays = (line: Line, text: string, cents: number | null, why: WhyOut) => sumsOut.push({ line: line.line, name: line.name, text: secret(text) ? HIDDEN : text.slice(0, 60), cents, why });
+  for (const line of lines) {
+    if (!line.out && line.here === null) continue;
+    const text = balanceOf(line);
+    const got = text === "" ? null : readMoney(text);
+    if (text !== "" && got?.cents !== 0) stays(line, text, got?.cents ?? null, line.here !== null ? "here" : gone.has(line) ? "left" : "row");
+  }
+  const sums = fresh.map((line) => [line, [line, ...(more.get(line) ?? [])].filter((row) => balanceOf(row) !== "").map((row) => ({ row, text: balanceOf(row), cents: moneyOf(row, "balance", balanceOf(row)) }))] as const);
+  const below = sums.flatMap(([, own]) => own).filter((x) => typeof x.cents === "number" && x.cents < 0);
   // "Saldo -20" is a debt in one program and money the member has left in the next: nobody guesses that.
-  if (below.length > 0) questions.push({ kind: "minus", n: below.length, answered: answers.minus !== undefined, example: below[0]![1] });
+  if (below.length > 0) questions.push({ kind: "minus", n: below.length, answered: answers.minus !== undefined, example: below[0]!.text });
   const sign = answers.minus === "owes" ? -1 : 1;
-  for (const [line, text, cents] of sums) {
-    if (cents === null) tell("bad_balance", line, text.slice(0, 60));
-    if (cents === null || cents === "other" || cents === 0) continue;
-    const owes = cents * sign;
-    const payer = payerFor(line) ?? line.person;
-    if (owes < 0) {
-      if (tell("credit", line, text) === "note") plan.people[line.person]!.note = words.credit(-owes);
-      continue;
+  let twice = 0;
+  for (const [line, own] of sums) {
+    const seen = new Set<number>();
+    let [owes, has] = [0, 0];
+    for (const { row, text, cents } of own) {
+      if (cents === null) tell("bad_balance", row, text.slice(0, 60));
+      if (cents === null || cents === "other") {
+        stays(row, text, null, cents === null ? "unread" : "other");
+        continue;
+      }
+      if (cents === 0) continue;
+      if (seen.has(cents)) {
+        twice += 1;
+        if (answers.sumTwice !== "both") {
+          stays(row, text, cents, "twice");
+          continue;
+        }
+      }
+      seen.add(cents);
+      if (cents * sign > 0) owes += cents * sign;
+      else {
+        const noted = tell("credit", row, text) === "note";
+        if (noted) has -= cents * sign;
+        stays(row, text, cents, noted ? "note" : "credit");
+      }
     }
+    if (has > 0) plan.people[line.person]!.note = words.credit(has);
+    if (owes === 0) continue;
+    const payer = payerFor(line) ?? line.person;
     const mine = open.get(payer) ?? { payer, lines: [] };
     mine.lines.push({ member: line.member, cents: owes });
     open.set(payer, mine);
   }
+  if (twice > 0) questions.push({ kind: "sumTwice", n: twice, answered: answers.sumTwice !== undefined, example: "" });
+  if (sumsOut.length > 0) questions.push({ kind: "sumsOut", n: sumsOut.length, answered: answers.sumsOut === seenAs(sumsOut), example: "" });
   plan.open = [...open.values()];
 
   // ── how many ──
@@ -743,7 +787,7 @@ export function check(sheet: Sheet, choices: Choices, there: There, now: Now): C
   for (const l of here) if (!all.some((f) => f.kind === "maybe_here" && f.cases.some((c) => c.lines[0] === l.line))) looks.delete(l.line);
   const settledHere = here.filter((l) => !looks.has(l.line)).length;
   return {
-    plan, faults: inOrder(all), questions, fees, lineOf,
+    plan, faults: inOrder(all), questions, fees, lineOf, sumsOut,
     here: here.map((l) => {
       const { phone, street, zip, town } = personOf(l);
       const [mail, no] = [of(l, "email").toLowerCase(), readNumber(of(l, "number"))];

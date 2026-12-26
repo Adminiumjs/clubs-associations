@@ -333,6 +333,27 @@
   "import.q.minus": "« {e} » : que veut dire un moins dans cette liste ?",
   "import.q.owes": "La personne doit cette somme",
   "import.q.credit": "L’association doit cette somme",
+  "import.q.sumTwice": {
+    "one": "{n} fois, une personne a la même somme due sur deux lignes. Est-ce une dette écrite deux fois, ou deux dettes ?",
+    "other": "{n} fois, une personne a la même somme due sur deux lignes. Est-ce une dette écrite deux fois, ou deux dettes ?"
+  },
+  "import.q.once": "Une dette, écrite deux fois",
+  "import.q.both": "Deux dettes : les additionner",
+  "import.q.sumsOut": {
+    "one": "{n} somme due n’est pas reprise. Aucune facture n’en est faite.",
+    "other": "{n} sommes dues ne sont pas reprises. Aucune facture n’en est faite."
+  },
+  "import.q.sumsOutSeen": "Je les ai vues",
+  "import.sums.here": "est déjà dans l’association",
+  "import.sums.left": "a quitté l’association",
+  "import.sums.row": "la ligne n’est pas reprise",
+  "import.sums.twice": "comptée comme écrite deux fois",
+  "import.sums.unread": "ne se lit pas comme une somme",
+  "import.sums.other": "est dans une autre monnaie que celle de l’association",
+  "import.sums.note": "due par l’association : devient une note sur la personne",
+  "import.sums.credit": "due par l’association : non reprise",
+  "import.sums.title": "Sommes dues non reprises",
+  "import.sums.keep": "L’application ne les connaît pas. Gardez l’ancienne liste jusqu’à ce que chacune soit payée ou abandonnée.",
   "import.noNames": "Aucune colonne ne contient le nom de famille.",
   "import.noNamesDo": "Choisissez-la sous « Les colonnes ». Sans nom, personne ne peut être importé.",
   "import.say.fine": {

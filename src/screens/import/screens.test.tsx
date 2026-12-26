@@ -83,6 +83,18 @@ describe("bringing a list in", () => {
     await type(field(page, "Signed on"), "2020-02-01");
     expect(has(page, /Import 2 people/)).toBe(true);
   });
+  it("names every open sum that stays out, before it begins and again when it is in", async () => {
+    const { page, world } = await openStaff("import", { as: "nils" });
+    await paste(page, "Nr;Vorname;Nachname;Geb.;Eintritt;Austritt;Offener Betrag\n9101;Mia;Bergner;1.2.1990;1.1.2020;;60,00\n9101;Mia;Bergner;1.2.1990;1.1.2020;;84,00\n9102;Tom;Altmeier;1.2.1980;1.1.2010;31.12.2026;120,00");
+    const sums = (at: HTMLElement) => [...at.querySelectorAll(".im-other > li")].map((li) => textOf(li));
+    expect(sums(page)).toEqual([expect.stringMatching(/Tom Altmeier.*has left the club.*€120\.00/)]);
+    expect(has(page, /Import 1 person/)).toBe(false);
+    await press(control(page, "I have seen them"));
+    await press(control(page, /Import 1 person/));
+    expect(sums(page)).toEqual([expect.stringMatching(/Tom Altmeier.*€120\.00/)]);
+    expect(textOf(page)).toContain("Keep the old list");
+    expect(Number(world.rows.get("dues")!.at(-1)!["amount"])).toBe(144);
+  });
   it("lets a column be put right, but never one that speaks of health", async () => {
     const { page } = await openStaff("import", { as: "nils" });
     await paste(page, "Rufzeichen;Nachname;Krankheiten\nAnna;Neumannsen;Asthma");

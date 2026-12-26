@@ -333,6 +333,27 @@
   "import.q.minus": "“{e}”: what does a minus mean on this list?",
   "import.q.owes": "The member owes it",
   "import.q.credit": "The club owes it",
+  "import.q.sumTwice": {
+    "one": "One person has the same open sum in two rows. Is that one debt written twice, or two debts?",
+    "other": "{n} times a person has the same open sum in two rows. Is that one debt written twice, or two debts?"
+  },
+  "import.q.once": "One debt, written twice",
+  "import.q.both": "Two debts: add them up",
+  "import.q.sumsOut": {
+    "one": "This open sum does not come in. No bill is made of it.",
+    "other": "These {n} open sums do not come in. No bills are made of them."
+  },
+  "import.q.sumsOutSeen": "I have seen them",
+  "import.sums.here": "is in the club already",
+  "import.sums.left": "has left the club",
+  "import.sums.row": "the row stays out",
+  "import.sums.twice": "taken as written twice",
+  "import.sums.unread": "cannot be read as a sum",
+  "import.sums.other": "is another money than the club’s",
+  "import.sums.note": "owed by the club: becomes a note on the person",
+  "import.sums.credit": "owed by the club: not kept",
+  "import.sums.title": "Open sums that stayed out",
+  "import.sums.keep": "The app knows nothing of these. Keep the old list until each of them is paid or let go.",
   "import.noNames": "No column holds the last name.",
   "import.noNamesDo": "Choose it under “The columns”. Without a name nobody can be brought in.",
   "import.say.fine": {

@@ -333,6 +333,27 @@
   "import.q.minus": "„{e}“: Was heißt ein Minus auf dieser Liste?",
   "import.q.owes": "Das Mitglied schuldet es",
   "import.q.credit": "Der Verein schuldet es",
+  "import.q.sumTwice": {
+    "one": "Eine Person hat in zwei Zeilen denselben offenen Betrag. Ist das eine Schuld, doppelt geschrieben, oder sind es zwei?",
+    "other": "{n}-mal hat eine Person in zwei Zeilen denselben offenen Betrag. Ist das eine Schuld, doppelt geschrieben, oder sind es zwei?"
+  },
+  "import.q.once": "Eine, doppelt geschrieben",
+  "import.q.both": "Zwei: beide zählen",
+  "import.q.sumsOut": {
+    "one": "Dieser offene Betrag kommt nicht mit. Daraus wird keine Rechnung.",
+    "other": "Diese {n} offenen Beträge kommen nicht mit. Daraus werden keine Rechnungen."
+  },
+  "import.q.sumsOutSeen": "Habe ich gesehen",
+  "import.sums.here": "ist schon im Verein",
+  "import.sums.left": "ist ausgetreten",
+  "import.sums.row": "die Zeile kommt nicht mit",
+  "import.sums.twice": "gilt als doppelt geschrieben",
+  "import.sums.unread": "ist nicht als Betrag lesbar",
+  "import.sums.other": "ist eine andere Währung als die des Vereins",
+  "import.sums.note": "schuldet der Verein: wird eine Notiz bei der Person",
+  "import.sums.credit": "schuldet der Verein: wird nicht übernommen",
+  "import.sums.title": "Offene Beträge, die nicht mitkamen",
+  "import.sums.keep": "Von diesen weiß die App nichts. Hebe die alte Liste auf, bis jeder davon bezahlt oder erledigt ist.",
   "import.noNames": "In keiner Spalte steht der Nachname.",
   "import.noNamesDo": "Wähle ihn unter „Die Spalten“ aus. Ohne Namen lässt sich niemand übernehmen.",
   "import.say.fine": {

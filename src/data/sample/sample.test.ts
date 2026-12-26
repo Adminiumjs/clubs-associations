@@ -38,6 +38,9 @@ describe("the file an operator adds", () => {
   });
   it("has no item of an old meeting that came in at the meeting", () => {
     expect([...new Set(sampleWorld().rows.get("agenda_items")!.map((i) => Number(i["late"])))]).toEqual([0]);
+    // And it says so in the file: left out, Adminium would fill it in from the meeting.
+    const items = (JSON.parse(text) as { tables: { ref: string; rows: Record<string, unknown>[] }[] }).tables.find((t) => t.ref === "agenda_items")!;
+    expect(items.rows.every((i) => i["late"] === 0)).toBe(true);
   });
   it("says nothing about the club itself: no name, no account, no tax office, and nothing that would be kept with them", () => {
     expect(buildSample().tables.map((t) => t.ref)).not.toContain("settings");

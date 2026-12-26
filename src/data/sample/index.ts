@@ -146,7 +146,7 @@ export function buildSample(): SampleBundle {
         const c = columnOf(ref, key);
         // A series without gaps gives its numbers itself: a made-up row takes none.
         if ((c.rules?.["sequence"] as { gapless?: boolean } | undefined)?.gapless === true) { out[key] = null; continue; }
-        if (v === undefined || v === null || (v === c.default && c.type !== "bool")) continue;
+        if (v === undefined || v === null || (v === c.default && c.type !== "bool" && !fillsGap(c))) continue;
         if (v instanceof Link) out[key] = { "@ref": labelled(v.to) };
         else if (v instanceof Person) out[key] = { "@person": v.key };
         else if (isBoth(v, c.type === "json")) out[key] = { "@t": { "en-US": v[0], "de-DE": v[1] } };

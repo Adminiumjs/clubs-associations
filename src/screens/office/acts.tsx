@@ -7,7 +7,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Choose, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { PHOTO_ANSWERS } from "../../components/club.tsx";
 import { lastDay, noticeRule } from "../../data/notice.ts";
-import { str, yes, type Row } from "../../data/rows.ts";
+import { isShown, str, yes, type Row } from "../../data/rows.ts";
 import { ageOn } from "../../fees/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -136,9 +136,9 @@ export function Photos({ port, all, member, person, onClose }: ActProps) {
   const noes = useAsync(() => port.rows("photo_noes", { where: [{ column: "member_id", op: "eq", value: member["id"] }, { column: "state", op: "eq", value: "stands" }] }), [port, member]);
   const asked = [...(child ? [] : [person]), ...new Map([...mates, ...(payer === undefined || payer["id"] === person["id"] ? [] : [payer])].map((p) => [p["id"], p])).values()];
   const [by, setBy] = useState(String((asked[0] ?? person)["id"]));
-  const [now, setNow] = useState(() => Object.fromEntries(Object.keys(PHOTO_ANSWERS).map((c) => [c, yes(member[c])])));
+  const [now, setNow] = useState(() => Object.fromEntries(Object.keys(PHOTO_ANSWERS).map((c) => [c, isShown(member, c)])));
   const save = () => void saving.run(async () => {
-    for (const [purpose, given] of Object.entries(now)) if (given !== yes(member[purpose])) await answer(port, member, purpose, given, by);
+    for (const [purpose, given] of Object.entries(now)) if (given !== isShown(member, purpose)) await answer(port, member, purpose, given, by);
     saved(t("office.saved"));
     onClose();
   });

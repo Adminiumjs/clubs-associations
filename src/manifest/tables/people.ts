@@ -3,7 +3,7 @@
  * membership are people too. Letters go to `email`, which a family may share; `sign_in_email` opens the member's page and is
  * one person's alone, so it is unique and only the office changes it.
  */
-import { among, at, bool, choice, createdAt, date, daysAfter, decided, fk, flag, followed, id, int, opt, personal, staffUser, stampNow, sum, table, text, who, type Column, type Table } from "../columns.ts";
+import { among, at, bool, choice, count, createdAt, date, daysAfter, decided, fk, flag, followed, id, int, opt, personal, staffUser, stampNow, sum, table, text, who, type Column, type Table } from "../columns.ts";
 import { FROM_LIST } from "./imports.ts";
 
 export const GENDERS = { female: "Female", male: "Male", diverse: "Diverse", no_answer: "No answer" };
@@ -50,8 +50,13 @@ export const PEOPLE: Table = table(
     sum("memberships", "Memberships that stand", "members", "person_id", "stands", {}, "int"),
     sum("pays_for", "Members they pay for", "members", "payer_id", "stands", {}, "int"),
     sum("parent_of", "Children they answer for", "guardian_links", "guardian_id", "stands", {}, "int"),
+    // As the club's own lists would have it: a household entered by hand, an office without a last day (one with a day to come is found
+    // by a rule each hour), and whoever signs in for the club.
+    count("homes", "Households they pay for", "households", "payer_id"),
+    sum("in_office", "Offices they hold", "office_terms", "person_id", "stands", {}, "int"),
+    decided("signs_in", "Signs in for the club", { if: [{ isNull: "user_id" }, 0, 1] }),
     // Whoever has died needs no letters: their bills are somebody else's to pay.
-    flag("needed", "Is needed", { and: [{ or: [{ isNull: "no_mail_reason" }, { neq: ["no_mail_reason", "died"] }] }, { or: ["memberships", "pays_for", "parent_of"].map((column) => ({ gt: [column, 0] })) }] }),
+    flag("needed", "Is needed", { and: [{ or: [{ isNull: "no_mail_reason" }, { neq: ["no_mail_reason", "died"] }] }, { or: ["memberships", "pays_for", "parent_of", "homes", "in_office", "signs_in"].map((column) => ({ gt: [column, 0] })) }] }),
     FROM_LIST,
   ],
   { keyField: "name" },
@@ -101,7 +106,7 @@ export const GUARDIAN_LINKS: Table = table(
     at("office_confirmed_at", "Checked by the office", opt),
     staffUser("checked_by", "Checked by", { ...opt, maxLength: 36, rules: who({ columns: ["office_confirmed_at"] }) }),
     at("ended_at", "Ended on", opt),
-    choice("ended_by", "Ended by", { guardian: "The parent", student: "The child", office: "The office", age: "Of age" }, opt),
+    choice("ended_by", "Ended by", { guardian: "The parent", student: "The child", office: "The office", age: "Of age", left: "The child has left" }, opt),
     at("of_age_asked_at", "Asked on coming of age", opt),
     // Thirty days before the birthday: the mail that says what changes.
     date("warn_on", "Told from", opt),
@@ -156,6 +161,8 @@ export const PHOTO_NOES: Table = table(
     text("said_by", 160, "Said by", { ...opt, rules: { personal: false, formula: { if: [{ isNull: "by_name" }, { join: ["person_name", " "] }, { join: ["by_name", " "] }] } } }),
     at("since_at", "Said on", { default: "now" }),
     at("over_at", "Taken back on", { ...opt, rules: stampNow("state", ["taken_back"]) }),
+    // The last day of the membership: a strike may still be taken back some weeks later, and the no holds until then.
+    date("left_on", "Last day", { ...opt, rules: followed("member_id", "leaves_on") }),
     text("against", 40, "Holds back", { default: "photo_website", rules: { formula: { if: [{ eq: ["state", "stands"] }, { join: ["purpose", " "] }, { join: ["state", " "] }] } } }),
     int("still_here", "Is a member now", { ...opt, rules: followed("member_id", "stands") }),
   ],

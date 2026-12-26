@@ -12,7 +12,7 @@ import { ALL_KINDS, CLUB_MAILS, MEMBER_MAILS, MONEY_MAILS, OFFICE_MAILS, switchO
 import { BOOK, GIFTS, type PartKey } from "../../manifest/parts.ts";
 import { checkCreditorId, checkIban, DEBITED_COUNTRIES } from "../../sepa/index.ts";
 import type { CustomerPage, OwnText, StaffPort } from "../../staff/port.ts";
-import { change, club as clubOf, isSampleBook, makeBook, saveClub } from "../../staff/ports/office.ts";
+import { change, club as clubOf, isSampleBook, makeBook, mayHaveBook, saveClub } from "../../staff/ports/office.ts";
 import { refresh } from "../../staff/enter.ts";
 import { useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -258,6 +258,7 @@ export function BookPane(props: PaneProps) {
     props.onSaved?.();
   });
   if (row?.["open_year_id"] == null && isSampleBook(years)) return <Say tone="info" icon="info" title={t("office.set.bookSample")}>{t("office.set.bookSampleSub")}</Say>;
+  if (!mayHaveBook(props.port, row)) return <Say tone="info" icon="info">{t("office.set.bookFirst")}</Say>;
   if (row?.["open_year_id"] == null || row["dues_category_id"] == null || row["main_account_id"] == null)
     return (
       <div className="col">

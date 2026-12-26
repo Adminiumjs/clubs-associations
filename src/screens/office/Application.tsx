@@ -5,7 +5,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Dep, Facts, Next, Patch, PhotoAnswers, StateChip } from "../../components/club.tsx";
 import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Icon, Say, TextArea } from "../../components/ui.tsx";
+import { Btn, Icon, Say, TextArea, Tick } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
 import { ageOn } from "../../fees/index.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
@@ -44,6 +44,7 @@ function One({ port, asked: { all, application, list, slots, shut, started }, ba
   const f = useFormat();
   const saving = useSaving();
   const [known, setKnown] = useState<Record<string, Known>>({});
+  const [moves, setMoves] = useState<ReadonlySet<string>>(new Set());
   const [refusing, setRefusing] = useState(false);
   const [line, setLine] = useState("");
   const [done, setDone] = useState<Row[] | null>(null);
@@ -70,7 +71,8 @@ function One({ port, asked: { all, application, list, slots, shut, started }, ba
   // Whoever filled it in may have been shut out of a child's page: this form doesn't open it again, and the office is told.
   const isIt = (key: string): string[] => { const k = known[key]; return k === "other" ? [] : k !== undefined ? [String(k.person["id"])] : started[key] !== undefined ? [String(started[key].person["id"])] : asks.filter((q) => q.key === key).map((q) => String(q.person["id"])); };
   const by = isIt(applicant === undefined ? "applicant" : String(applicant["id"]));
-  const stays = list.filter((p) => p !== applicant).flatMap((p) => shut.filter((g) => by.includes(String(g["guardian_id"])) && isIt(String(p["id"])).includes(String(g["person_id"]))).map((g) => <Say key={String(g["id"])} tone="warn" icon="circle-alert">{t("office.app.shut", { name, child: str(p["first_name"]) ?? nameOf(p), day: f.dayYear(f.dayOf(String(g["ended_at"]))) })}</Say>));
+  const barred = list.filter((p) => p !== applicant).flatMap((p) => shut.filter((g) => by.includes(String(g["guardian_id"])) && isIt(String(p["id"])).includes(String(g["person_id"]))).map((g) => ({ p, g })));
+  const stays = barred.map(({ p, g }) => <Say key={String(g["id"])} tone="warn" icon="circle-alert">{t("office.app.shut", { name, child: str(p["first_name"]) ?? nameOf(p), day: f.dayYear(f.dayOf(String(g["ended_at"]))) })}</Say>);
   const open = asks.filter((q) => known[q.key] === undefined);
 
   const groups = Object.fromEntries(list.map((p) => [String(p["id"]), port.has("sport") ? listOf(p["departments_wanted"]).flatMap((d) => groupFor(activeOf(all.groups.values()), d, p["born_on"]) ?? []) : []])) as Record<string, Row[]>;
@@ -78,7 +80,7 @@ function One({ port, asked: { all, application, list, slots, shut, started }, ba
   const kind = String(activeOf(all.kinds.values())[0]?.["id"] ?? "");
   const take = () => void saving.run(async () => {
     const found = Object.fromEntries(Object.entries(known).flatMap(([key, k]) => (k === "other" ? [] : [[key, k] as const])));
-    const { members } = await accept(port, application, kind, found, { groups: Object.fromEntries(Object.entries(groups).map(([key, g]) => [key, g.map((x) => String(x["id"]))])) });
+    const { members } = await accept(port, application, kind, found, { moves, groups: Object.fromEntries(Object.entries(groups).map(([key, g]) => [key, g.map((x) => String(x["id"]))])) });
     setDone(members);
     changed();
   });
@@ -140,6 +142,10 @@ function One({ port, asked: { all, application, list, slots, shut, started }, ba
       </> : undefined}
     >
       {isNew ? stays : null}
+      {isNew ? barred.map(({ p }) => {
+        const [key, child] = [String(p["id"]), str(p["first_name"]) ?? nameOf(p)];
+        return <Tick key={key} on={moves.has(key)} onChange={(on) => setMoves((was) => { const now = new Set(was); if (on) now.add(key); else now.delete(key); return now; })} label={t("office.app.shutMoves", { child, name })} sub={t("office.app.shutKeeps", { child })} />;
+      }) : null}
       <div ref={questions} className="rule">
         {Object.keys(started).length > 0 && isNew ? <div style={{ paddingTop: 16 }}><Say tone="info" icon="hourglass" title={t("office.app.broke")}>{t("office.app.brokeSub")}</Say></div> : null}
         {list.length === 0 ? <p style={{ paddingTop: 16 }}>{t(isNew ? "office.app.noPeople" : "office.app.emptiedSub")}</p> : null}

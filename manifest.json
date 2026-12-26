@@ -3519,7 +3519,8 @@
               "ar-EG": "الشخص",
               "zh-CN": "人员",
               "zh-TW": "人員"
-            }
+            },
+            "index": true
           },
           {
             "ref": "from_on",
@@ -3549,6 +3550,32 @@
               "zh-TW": "截止"
             },
             "nullable": true
+          },
+          {
+            "ref": "stands",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Has no last day",
+              "de-DE": "Hat keinen letzten Tag",
+              "fr-FR": "Sans dernier jour",
+              "da-DK": "Har ingen sidste dag",
+              "cs-CZ": "Nemá poslední den",
+              "ar-EG": "بلا يوم أخير",
+              "zh-CN": "没有结束日期",
+              "zh-TW": "沒有結束日期"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "to_on"
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           },
           {
             "ref": "warn_on",
@@ -4884,6 +4911,76 @@
             }
           },
           {
+            "ref": "homes",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Households they pay for",
+              "de-DE": "Haushalte, für die sie zahlen",
+              "fr-FR": "Foyers pour lesquels la personne paie",
+              "da-DK": "Husstande, de betaler for",
+              "cs-CZ": "Domácnosti, za které platí",
+              "ar-EG": "الأسر التي يدفع عنها",
+              "zh-CN": "代为缴费的家庭",
+              "zh-TW": "代為繳費的家庭"
+            },
+            "rules": {
+              "rollup": {
+                "from": "households",
+                "via": "payer_id",
+                "count": true
+              }
+            }
+          },
+          {
+            "ref": "in_office",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Offices they hold",
+              "de-DE": "Ämter, die sie haben",
+              "fr-FR": "Fonctions que la personne exerce",
+              "da-DK": "Hverv, de har",
+              "cs-CZ": "Funkce, které zastávají",
+              "ar-EG": "المناصب التي يشغلها",
+              "zh-CN": "所担任的职务",
+              "zh-TW": "所擔任的職務"
+            },
+            "rules": {
+              "rollup": {
+                "from": "office_terms",
+                "via": "person_id",
+                "sum": "stands"
+              }
+            }
+          },
+          {
+            "ref": "signs_in",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Signs in for the club",
+              "de-DE": "Meldet sich für den Verein an",
+              "fr-FR": "Se connecte pour le club",
+              "da-DK": "Logger ind for foreningen",
+              "cs-CZ": "Přihlašuje se za klub",
+              "ar-EG": "يسجّل الدخول باسم النادي",
+              "zh-CN": "代表俱乐部登录",
+              "zh-TW": "代表俱樂部登入"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "user_id"
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "needed",
             "type": "int",
             "default": 0,
@@ -4932,6 +5029,24 @@
                           {
                             "gt": [
                               "parent_of",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "homes",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "in_office",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "signs_in",
                               0
                             ]
                           }
@@ -5037,7 +5152,8 @@
               "zh-CN": "缴费",
               "zh-TW": "繳費"
             },
-            "nullable": true
+            "nullable": true,
+            "index": true
           },
           {
             "ref": "price_rule_id",
@@ -5611,7 +5727,8 @@
               "guardian",
               "student",
               "office",
-              "age"
+              "age",
+              "left"
             ],
             "label": {
               "en-US": "Ended by",
@@ -5666,6 +5783,16 @@
                     "ar-EG": "بلوغ سن الرشد",
                     "zh-CN": "已成年",
                     "zh-TW": "已成年"
+                  },
+                  "left": {
+                    "en-US": "The child has left",
+                    "de-DE": "Das Kind ist ausgetreten",
+                    "fr-FR": "L’enfant a quitté le club",
+                    "da-DK": "Barnet er meldt ud",
+                    "cs-CZ": "Dítě odešlo z klubu",
+                    "ar-EG": "غادر الطفل النادي",
+                    "zh-CN": "孩子已退会",
+                    "zh-TW": "孩子已退會"
                   }
                 }
               }
@@ -6494,6 +6621,29 @@
                     "taken_back"
                   ]
                 }
+              }
+            }
+          },
+          {
+            "ref": "left_on",
+            "type": "date",
+            "label": {
+              "en-US": "Last day",
+              "de-DE": "Letzter Tag",
+              "fr-FR": "Dernier jour",
+              "da-DK": "Sidste dag",
+              "cs-CZ": "Poslední den",
+              "ar-EG": "آخر يوم",
+              "zh-CN": "最后一天",
+              "zh-TW": "最後一天"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "member_id",
+                "from": "leaves_on",
+                "mode": "always",
+                "follow": true
               }
             }
           },
@@ -7452,6 +7602,126 @@
                   "column": "against",
                   "eq": "photo_social"
                 }
+              }
+            }
+          },
+          {
+            "ref": "held_website",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "A no stands beside a yes",
+              "de-DE": "Neben einem Ja steht ein Nein",
+              "fr-FR": "Un non s’ajoute à un oui",
+              "da-DK": "Der står et nej ved siden af et ja",
+              "cs-CZ": "Vedle ano stojí ne",
+              "ar-EG": "يوجد رفض إلى جانب موافقة",
+              "zh-CN": "同意之外还有不同意",
+              "zh-TW": "同意之外還有不同意"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "photo_website",
+                          true
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "no_website",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "held_press",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "A no stands beside a yes",
+              "de-DE": "Neben einem Ja steht ein Nein",
+              "fr-FR": "Un non s’ajoute à un oui",
+              "da-DK": "Der står et nej ved siden af et ja",
+              "cs-CZ": "Vedle ano stojí ne",
+              "ar-EG": "يوجد رفض إلى جانب موافقة",
+              "zh-CN": "同意之外还有不同意",
+              "zh-TW": "同意之外還有不同意"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "photo_press",
+                          true
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "no_press",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "held_social",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "A no stands beside a yes",
+              "de-DE": "Neben einem Ja steht ein Nein",
+              "fr-FR": "Un non s’ajoute à un oui",
+              "da-DK": "Der står et nej ved siden af et ja",
+              "cs-CZ": "Vedle ano stojí ne",
+              "ar-EG": "يوجد رفض إلى جانب موافقة",
+              "zh-CN": "同意之外还有不同意",
+              "zh-TW": "同意之外還有不同意"
+            },
+            "rules": {
+              "announce": true,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "photo_social",
+                          true
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "no_social",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -27547,6 +27817,9 @@
             "memberships",
             "pays_for",
             "parent_of",
+            "homes",
+            "in_office",
+            "signs_in",
             "needed",
             "import_part_id"
           ],
@@ -27626,6 +27899,9 @@
             "no_website",
             "no_press",
             "no_social",
+            "held_website",
+            "held_press",
+            "held_social",
             "changed_by_id",
             "hours_open",
             "hours_told_at",
@@ -29123,6 +29399,9 @@
             "memberships",
             "pays_for",
             "parent_of",
+            "homes",
+            "in_office",
+            "signs_in",
             "needed",
             "import_part_id"
           ],
@@ -29169,6 +29448,9 @@
             "no_website",
             "no_press",
             "no_social",
+            "held_website",
+            "held_press",
+            "held_social",
             "changed_by_id",
             "hours_open",
             "hours_told_at",
@@ -31748,6 +32030,9 @@
             "memberships",
             "pays_for",
             "parent_of",
+            "homes",
+            "in_office",
+            "signs_in",
             "needed",
             "import_part_id"
           ],
@@ -31828,6 +32113,9 @@
             "no_website",
             "no_press",
             "no_social",
+            "held_website",
+            "held_press",
+            "held_social",
             "changed_by_id",
             "hours_open",
             "hours_told_at",
@@ -34846,7 +35134,8 @@
         "language",
         "has_mandate",
         "mandate_id",
-        "help_ok"
+        "help_ok",
+        "sign_in_email"
       ],
       "writable": [
         "email",
@@ -54934,6 +55223,125 @@
       }
     },
     {
+      "key": "needed-in-office",
+      "name": {
+        "en-US": "Somebody the club had let go holds an office",
+        "de-DE": "Jemand, den der Verein gehen ließ, hat ein Amt",
+        "fr-FR": "Une personne que le club ne suivait plus exerce une fonction",
+        "da-DK": "En, foreningen havde sluppet, har et hverv",
+        "cs-CZ": "Někdo, koho klub už nevedl, zastává funkci",
+        "ar-EG": "شخص استغنى عنه النادي يشغل منصبًا",
+        "zh-CN": "俱乐部已放手的人担任职务",
+        "zh-TW": "俱樂部已放手的人擔任職務"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "60"
+        },
+        "forEach": {
+          "table": "people",
+          "where": [
+            {
+              "left": {
+                "field": "done_on"
+              },
+              "op": "not_empty"
+            },
+            {
+              "left": {
+                "field": "needed"
+              },
+              "op": "is",
+              "right": 0
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody the club had let go holds an office",
+              "de-DE": "Jemand, den der Verein gehen ließ, hat ein Amt",
+              "fr-FR": "Une personne que le club ne suivait plus exerce une fonction",
+              "da-DK": "En, foreningen havde sluppet, har et hverv",
+              "cs-CZ": "Někdo, koho klub už nevedl, zastává funkci",
+              "ar-EG": "شخص استغنى عنه النادي يشغل منصبًا",
+              "zh-CN": "俱乐部已放手的人担任职务",
+              "zh-TW": "俱樂部已放手的人擔任職務"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody the club had let go holds an office",
+              "de-DE": "Jemand, den der Verein gehen ließ, hat ein Amt",
+              "fr-FR": "Une personne que le club ne suivait plus exerce une fonction",
+              "da-DK": "En, foreningen havde sluppet, har et hverv",
+              "cs-CZ": "Někdo, koho klub už nevedl, zastává funkci",
+              "ar-EG": "شخص استغنى عنه النادي يشغل منصبًا",
+              "zh-CN": "俱乐部已放手的人担任职务",
+              "zh-TW": "俱樂部已放手的人擔任職務"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "office_terms",
+                  "matchColumn": "person_id",
+                  "equalsField": "id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Keep their details",
+              "de-DE": "Die Angaben behalten",
+              "fr-FR": "Garder ses données",
+              "da-DK": "Behold oplysningerne",
+              "cs-CZ": "Ponechat údaje",
+              "ar-EG": "الاحتفاظ ببياناتهم",
+              "zh-CN": "保留其资料",
+              "zh-TW": "保留其資料"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "done_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "key": "no-mail",
       "name": {
         "en-US": "Somebody gets no letters any more",
@@ -54975,6 +55383,103 @@
               "ar-EG": "شخص لم يعد يتلقى الرسائل",
               "zh-CN": "有人不再接收信件",
               "zh-TW": "有人不再接收信件"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Send no mail either",
+              "de-DE": "Auch keine Mails schicken",
+              "fr-FR": "Ne plus envoyer de mails non plus",
+              "da-DK": "Send heller ingen mails",
+              "cs-CZ": "Neposílat ani maily",
+              "ar-EG": "عدم إرسال البريد أيضًا",
+              "zh-CN": "也不发送邮件",
+              "zh-TW": "也不發送郵件"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "gets_mail": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "no-mail-new",
+      "name": {
+        "en-US": "Somebody new gets no letters",
+        "de-DE": "Jemand Neues bekommt keine Post",
+        "fr-FR": "Une nouvelle personne ne reçoit pas de courrier",
+        "da-DK": "En ny person får ikke post",
+        "cs-CZ": "Někdo nový nedostává poštu",
+        "ar-EG": "شخص جديد لا يتلقى الرسائل",
+        "zh-CN": "新登记的人不接收信件",
+        "zh-TW": "新登記的人不接收信件"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "people",
+        "when": [
+          {
+            "left": {
+              "field": "no_mail_since"
+            },
+            "op": "not_empty"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody new gets no letters",
+              "de-DE": "Jemand Neues bekommt keine Post",
+              "fr-FR": "Une nouvelle personne ne reçoit pas de courrier",
+              "da-DK": "En ny person får ikke post",
+              "cs-CZ": "Někdo nový nedostává poštu",
+              "ar-EG": "شخص جديد لا يتلقى الرسائل",
+              "zh-CN": "新登记的人不接收信件",
+              "zh-TW": "新登記的人不接收信件"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody new gets no letters",
+              "de-DE": "Jemand Neues bekommt keine Post",
+              "fr-FR": "Une nouvelle personne ne reçoit pas de courrier",
+              "da-DK": "En ny person får ikke post",
+              "cs-CZ": "Někdo nový nedostává poštu",
+              "ar-EG": "شخص جديد لا يتلقى الرسائل",
+              "zh-CN": "新登记的人不接收信件",
+              "zh-TW": "新登記的人不接收信件"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "people",
+                  "matchColumn": "id",
+                  "equalsField": "id",
+                  "where": {
+                    "left": {
+                      "field": "no_mail_since"
+                    },
+                    "op": "not_empty"
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
             }
           },
           {
@@ -55252,6 +55757,16 @@
               },
               "op": "is",
               "right": 0
+            },
+            {
+              "left": {
+                "field": "left_on"
+              },
+              "op": "more_than_ago",
+              "right": {
+                "amount": 28,
+                "unit": "days"
+              }
             }
           ],
           "once": false
@@ -55291,6 +55806,210 @@
               "kind": "record.update",
               "values": {
                 "state": "taken_back"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "no-before-yes-website",
+      "name": {
+        "en-US": "A no to photos counts before a yes",
+        "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+        "fr-FR": "Un non aux photos l’emporte sur un oui",
+        "da-DK": "Et nej til fotos går forud for et ja",
+        "cs-CZ": "Ne fotkám má přednost před ano",
+        "ar-EG": "رفض الصور يسبق الموافقة",
+        "zh-CN": "不同意使用照片优先于同意",
+        "zh-TW": "不同意使用照片優先於同意"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "members",
+        "changedColumn": "held_website",
+        "when": [
+          {
+            "left": {
+              "field": "held_website"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A no to photos counts before a yes",
+              "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+              "fr-FR": "Un non aux photos l’emporte sur un oui",
+              "da-DK": "Et nej til fotos går forud for et ja",
+              "cs-CZ": "Ne fotkám má přednost před ano",
+              "ar-EG": "رفض الصور يسبق الموافقة",
+              "zh-CN": "不同意使用照片优先于同意",
+              "zh-TW": "不同意使用照片優先於同意"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the yes back",
+              "de-DE": "Das Ja zurücknehmen",
+              "fr-FR": "Retirer le oui",
+              "da-DK": "Tag ja’et tilbage",
+              "cs-CZ": "Vzít ano zpět",
+              "ar-EG": "سحب الموافقة",
+              "zh-CN": "撤回同意",
+              "zh-TW": "撤回同意"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "photo_website": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "no-before-yes-press",
+      "name": {
+        "en-US": "A no to photos counts before a yes",
+        "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+        "fr-FR": "Un non aux photos l’emporte sur un oui",
+        "da-DK": "Et nej til fotos går forud for et ja",
+        "cs-CZ": "Ne fotkám má přednost před ano",
+        "ar-EG": "رفض الصور يسبق الموافقة",
+        "zh-CN": "不同意使用照片优先于同意",
+        "zh-TW": "不同意使用照片優先於同意"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "members",
+        "changedColumn": "held_press",
+        "when": [
+          {
+            "left": {
+              "field": "held_press"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A no to photos counts before a yes",
+              "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+              "fr-FR": "Un non aux photos l’emporte sur un oui",
+              "da-DK": "Et nej til fotos går forud for et ja",
+              "cs-CZ": "Ne fotkám má přednost před ano",
+              "ar-EG": "رفض الصور يسبق الموافقة",
+              "zh-CN": "不同意使用照片优先于同意",
+              "zh-TW": "不同意使用照片優先於同意"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the yes back",
+              "de-DE": "Das Ja zurücknehmen",
+              "fr-FR": "Retirer le oui",
+              "da-DK": "Tag ja’et tilbage",
+              "cs-CZ": "Vzít ano zpět",
+              "ar-EG": "سحب الموافقة",
+              "zh-CN": "撤回同意",
+              "zh-TW": "撤回同意"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "photo_press": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "no-before-yes-social",
+      "name": {
+        "en-US": "A no to photos counts before a yes",
+        "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+        "fr-FR": "Un non aux photos l’emporte sur un oui",
+        "da-DK": "Et nej til fotos går forud for et ja",
+        "cs-CZ": "Ne fotkám má přednost před ano",
+        "ar-EG": "رفض الصور يسبق الموافقة",
+        "zh-CN": "不同意使用照片优先于同意",
+        "zh-TW": "不同意使用照片優先於同意"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "members",
+        "changedColumn": "held_social",
+        "when": [
+          {
+            "left": {
+              "field": "held_social"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A no to photos counts before a yes",
+              "de-DE": "Ein Nein zu Fotos zählt vor einem Ja",
+              "fr-FR": "Un non aux photos l’emporte sur un oui",
+              "da-DK": "Et nej til fotos går forud for et ja",
+              "cs-CZ": "Ne fotkám má přednost před ano",
+              "ar-EG": "رفض الصور يسبق الموافقة",
+              "zh-CN": "不同意使用照片优先于同意",
+              "zh-TW": "不同意使用照片優先於同意"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the yes back",
+              "de-DE": "Das Ja zurücknehmen",
+              "fr-FR": "Retirer le oui",
+              "da-DK": "Tag ja’et tilbage",
+              "cs-CZ": "Vzít ano zpět",
+              "ar-EG": "سحب الموافقة",
+              "zh-CN": "撤回同意",
+              "zh-TW": "撤回同意"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "photo_social": "false"
               }
             }
           }
@@ -56205,6 +56924,242 @@
               "left": {
                 "count": {
                   "table": "group_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "within_next",
+                    "right": {
+                      "amount": 3650,
+                      "unit": "days"
+                    }
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the last day away",
+              "de-DE": "Den letzten Tag wegnehmen",
+              "fr-FR": "Enlever le dernier jour",
+              "da-DK": "Fjern sidste dag",
+              "cs-CZ": "Odebrat poslední den",
+              "ar-EG": "إزالة اليوم الأخير",
+              "zh-CN": "去掉最后一天",
+              "zh-TW": "去掉最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                },
+                "by_itself": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-again-3",
+      "name": {
+        "en-US": "Somebody trains children again",
+        "de-DE": "Jemand trainiert wieder Kinder",
+        "fr-FR": "Une personne entraîne de nouveau des enfants",
+        "da-DK": "Nogen træner børn igen",
+        "cs-CZ": "Někdo zase trénuje děti",
+        "ar-EG": "شخص يدرب الأطفال مجددًا",
+        "zh-CN": "有人重新训练孩子",
+        "zh-TW": "有人重新訓練孩子"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "by_itself"
+              },
+              "op": "is",
+              "right": "true"
+            },
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "not_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
+                  "matchColumn": "user_id",
+                  "equalsField": "user_id",
+                  "where": {
+                    "left": {
+                      "field": "to_on"
+                    },
+                    "op": "is_empty"
+                  }
+                }
+              },
+              "op": "gt",
+              "right": 0
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Take the last day away",
+              "de-DE": "Den letzten Tag wegnehmen",
+              "fr-FR": "Enlever le dernier jour",
+              "da-DK": "Fjern sidste dag",
+              "cs-CZ": "Odebrat poslední den",
+              "ar-EG": "إزالة اليوم الأخير",
+              "zh-CN": "去掉最后一天",
+              "zh-TW": "去掉最後一天"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "last_duty_on": {
+                  "setting": {
+                    "table": "settings",
+                    "column": "no_day"
+                  }
+                },
+                "by_itself": "false"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "certificate-again-4",
+      "name": {
+        "en-US": "Somebody trains children again",
+        "de-DE": "Jemand trainiert wieder Kinder",
+        "fr-FR": "Une personne entraîne de nouveau des enfants",
+        "da-DK": "Nogen træner børn igen",
+        "cs-CZ": "Někdo zase trénuje děti",
+        "ar-EG": "شخص يدرب الأطفال مجددًا",
+        "zh-CN": "有人重新训练孩子",
+        "zh-TW": "有人重新訓練孩子"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "daily",
+          "time": "01:30"
+        },
+        "forEach": {
+          "table": "certificate_notes",
+          "where": [
+            {
+              "left": {
+                "field": "by_itself"
+              },
+              "op": "is",
+              "right": "true"
+            },
+            {
+              "left": {
+                "field": "last_duty_on"
+              },
+              "op": "not_empty"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            }
+          },
+          {
+            "id": "c1",
+            "kind": "condition",
+            "title": {
+              "en-US": "Somebody trains children again",
+              "de-DE": "Jemand trainiert wieder Kinder",
+              "fr-FR": "Une personne entraîne de nouveau des enfants",
+              "da-DK": "Nogen træner børn igen",
+              "cs-CZ": "Někdo zase trénuje děti",
+              "ar-EG": "شخص يدرب الأطفال مجددًا",
+              "zh-CN": "有人重新训练孩子",
+              "zh-TW": "有人重新訓練孩子"
+            },
+            "condition": {
+              "left": {
+                "count": {
+                  "table": "department_staff",
                   "matchColumn": "user_id",
                   "equalsField": "user_id",
                   "where": {

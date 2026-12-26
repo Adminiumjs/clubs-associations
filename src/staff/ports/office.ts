@@ -251,6 +251,8 @@ export interface TakeIn {
   groups?: Readonly<Record<string, readonly string[]>>;
   /** The day they belong to the club from, where it is not the one they asked for. */
   from?: string;
+  /** Rows on the application of children whom whoever sent it was shut out from, and who move to its address and payer all the same: the office said so. */
+  moves?: ReadonlySet<string>;
 }
 /**
  * Takes in everybody on an application: people and members first, then their places, the household and the mandate, and only
@@ -271,11 +273,19 @@ export async function accept(port: StaffPort, application: Row, kind: string, kn
   const joined = more.from ?? application["wanted_from"] ?? now;
   const contact = async () => ({ email: mail, sign_in_email: await signInWith(port, mail), phone: application["phone"] });
   const [people, members]: [Row[], Row[]] = [[], []];
+  // A child whom whoever sent this was shut out from keeps address and payer, unless the office says otherwise.
+  const by = there[applicant === undefined ? "applicant" : String(applicant["id"])]?.person;
+  const stays = new Set<string>();
+  for (const one of by === undefined ? [] : list) {
+    const [key, person] = [String(one["id"]), there[String(one["id"])]?.person];
+    if (person !== undefined && one !== applicant && isShutOut(await tieOf(port, String(by!["id"]), person))) stays.add(key);
+  }
+  const moves = (key: string): boolean => !stays.has(key) || more.moves?.has(key) === true;
   for (const one of list) {
     const key = String(one["id"]);
     const person = there[key]?.person ?? { first_name: one["first_name"], last_name: one["last_name"], born_on: one["born_on"], gender: one["gender"], ...address, ...(one === applicant ? await contact() : {}) };
     // Whoever is known keeps what stands about them, and gets the address of today.
-    if (known[key] !== undefined) await port.update("people", String(person["id"]), Object.fromEntries(Object.entries({ ...address, ...(one === applicant && str(person["email"]) === null ? await contact() : {}), done_on: null }).filter(([c, v]) => str(v) !== null || (c === "done_on" && person[c] != null))));
+    if (known[key] !== undefined) await port.update("people", String(person["id"]), Object.fromEntries(Object.entries({ ...(moves(key) ? address : {}), ...(one === applicant && str(person["email"]) === null ? await contact() : {}), done_on: null }).filter(([c, v]) => str(v) !== null || (c === "done_on" && person[c] != null))));
     const mine = there[key]?.member;
     const made = mine === undefined || !isHere(mine) ? await addMember(port, { person, member: { kind_id: one["kind_id"] ?? kind, joined_on: joined }, departments: listOf(one["departments_wanted"]) }) : { person, member: mine };
     people.push(made.person);
@@ -288,9 +298,11 @@ export async function accept(port: StaffPort, application: Row, kind: string, kn
   const child = (p: Row) => (ageOf(p, now) ?? 99) < 18;
   for (const [i, one] of list.entries()) {
     const by = String(filledIn["id"]);
-    for (const purpose of listOf(one["consents"]).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, true, by, "form");
+    // Nor do they speak for that child here.
+    const speaks = !stays.has(String(one["id"]));
+    for (const purpose of listOf(speaks ? one["consents"] : null).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, true, by, "form");
     // A no in the form is a no: another parent's yes does not go over it later.
-    for (const purpose of refusedIn(one["consents"]).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, false, by, "form");
+    for (const purpose of refusedIn(speaks ? one["consents"] : null).filter((p) => p in PHOTO_PURPOSES)) await answer(port, members[i]!, purpose, false, by, "form");
     // Whom the office has shut out, a form does not let in again: that is a press of the office, on the child's own page.
     if (child(people[i]!) && filledIn !== people[i] && !child(filledIn)) await askGuardian(port, by, people[i]!);
     const groups = more.groups?.[String(one["id"])] ?? [];
@@ -301,16 +313,19 @@ export async function accept(port: StaffPort, application: Row, kind: string, kn
       if (place !== undefined) await intoGroup(port, place, String(group["id"]));
     }
   }
-  if (people.length > 1 || payer["id"] !== people[0]?.["id"]) {
-    const list = people.map((p) => ({ id: String(p["id"]), as: child(p) ? ("child" as const) : ("adult" as const) }));
-    const homes = await port.rows("household_people", { where: [among("person_id", [...list.map((p) => p.id), String(payer["id"])])] });
+  const movers = people.filter((_, i) => moves(String(list[i]!["id"])));
+  if (movers.length > 1 || (movers.length === 1 && payer["id"] !== movers[0]!["id"])) {
+    const together = movers.map((p) => ({ id: String(p["id"]), as: child(p) ? ("child" as const) : ("adult" as const) }));
+    const homes = await port.rows("household_people", { where: [among("person_id", [...together.map((p) => p.id), String(payer["id"])])] });
     const home = homes.find((h) => holds(h, now));
-    if (home === undefined && homes.length === 0) await addHousehold(port, str(people[0]!["last_name"]) ?? "", String(payer["id"]), list);
-    else await intoHousehold(port, String(home?.["household_id"] ?? (await port.save("households", { name: str(people[0]!["last_name"]) ?? "", payer_id: payer["id"] }))["id"]), list);
+    const name = str(movers[0]!["last_name"]) ?? "";
+    if (home === undefined && homes.length === 0) await addHousehold(port, name, String(payer["id"]), together);
+    else await intoHousehold(port, String(home?.["household_id"] ?? (await port.save("households", { name, payer_id: payer["id"] }))["id"]), together);
     // In a household somebody else pays for, the ones who joined name their own payer.
     if (home !== undefined) {
       const row = await port.row("households", String(home["household_id"]));
-      if (idOf(row?.["payer_id"]) !== String(payer["id"])) for (const m of members) if (idOf(m["payer_id"]) !== String(payer["id"])) await port.update("members", String(m["id"]), { payer_id: payer["id"] });
+      const joined = members.filter((_, i) => moves(String(list[i]!["id"])));
+      if (idOf(row?.["payer_id"]) !== String(payer["id"])) for (const m of joined) if (idOf(m["payer_id"]) !== String(payer["id"])) await port.update("members", String(m["id"]), { payer_id: payer["id"] });
     }
   }
   if (yes(application["mandate_wanted"])) {
@@ -577,28 +592,43 @@ export async function notNeeded(port: StaffPort, all: Register): Promise<NotNeed
   ]);
   const of = groupBy(all.members, "person_id");
   const here = all.members.filter(isHere);
+  /** A child who left long ago needs nobody to answer for them. */
+  const longGone = (person: unknown): boolean => { const theirs = of.get(String(person)) ?? []; return theirs.length > 0 && theirs.every((m) => !isHere(m) && (day(m["leaves_on"]) ?? "9999") <= before); };
   const needed = new Set<string>([
     ...here.map((m) => String(m["person_id"])), ...here.flatMap((m) => payerOf(all, m, on) ?? []),
-    ...bills.filter((b) => !yes(b["is_paid"]) || (day(b["due_on"]) ?? "") >= before).map((b) => String(b["payer_id"])), ...ties.map((g) => String(g["guardian_id"])),
+    ...bills.filter((b) => !yes(b["is_paid"]) || (day(b["due_on"]) ?? "") >= before).map((b) => String(b["payer_id"])), ...ties.filter((g) => !longGone(g["person_id"])).map((g) => String(g["guardian_id"])),
     ...terms.filter((t) => (day(t["to_on"]) ?? "9999") >= before).map((t) => String(t["person_id"])), ...gifts.map((g) => String(g["person_id"])),
   ]);
   const asked = new Set(open.map((a) => str(a["email"])?.toLowerCase()));
   return [...all.people.values()].flatMap((person): NotNeeded[] => {
     const id = String(person["id"]);
-    if (needed.has(id) || yes(person["needed"]) || person["done_on"] != null || person["user_id"] != null || asked.has(str(person["email"])?.toLowerCase() ?? "-")) return [];
+    if (needed.has(id) || person["done_on"] != null || person["user_id"] != null || asked.has(str(person["email"])?.toLowerCase() ?? "-")) return [];
     const mine = [...(of.get(id) ?? [])].sort((a, b) => String(b["leaves_on"] ?? "").localeCompare(String(a["leaves_on"] ?? "")));
     const since = mine.length === 0 ? dayAt(port, person["created_at"])! : day(mine[0]!["leaves_on"]);
     return since === null || since > before ? [] : [{ person, since, member: mine[0] ?? null }];
   }).sort((a, b) => a.since.localeCompare(b.since));
 }
-/** Yes, delete them: Adminium empties their details in one of the next nights. Sums and a former member's number stay. */
-export async function letGo(port: StaffPort, list: readonly NotNeeded[], onPart?: (done: number, of: number) => void): Promise<void> {
-  const days = groupBy(list.map((n) => ({ id: n.person["id"], since: n.since })), "since");
+/**
+ * Yes, delete them: Adminium empties their details in one of the next nights. Sums and a former member's number stay. The list may
+ * have stood open since the morning, so who is needed is asked once more: whoever is by now keeps everything. Answers how many go.
+ */
+export async function letGo(port: StaffPort, list: readonly NotNeeded[], onPart?: (done: number, of: number) => void): Promise<number> {
+  if (list.length === 0) return 0;
+  const all = await register(port);
+  const still = new Set((await notNeeded(port, all)).map((n) => String(n.person["id"])));
+  const going = list.filter((n) => still.has(String(n.person["id"])));
+  const ids = new Set(going.map((n) => String(n.person["id"])));
+  // What still names them and keeps nobody: a household everybody has left, and the word that they are the parent of a child who has.
+  for (const home of all.households.values()) if (ids.has(idOf(home["payer_id"]) ?? "")) await port.update("households", String(home["id"]), { payer_id: null });
+  const ties = await port.rows("guardian_links", { where: [{ column: "state", op: "neq", value: "ended" }] });
+  for (const tie of ties) if (ids.has(String(tie["guardian_id"]))) await port.update("guardian_links", String(tie["id"]), { state: "ended", ended_at: new Date(port.now()).toISOString(), ended_by: "left" });
+  const days = groupBy(going.map((n) => ({ id: n.person["id"], since: n.since })), "since");
   let done = 0;
   for (const [since, rows] of days) {
     await port.updateMany("people", rows.map((r) => String(r["id"])), { done_on: since });
-    onPart?.((done += rows.length), list.length);
+    onPart?.((done += rows.length), going.length);
   }
+  return going.length;
 }
 
 // ── certificates ─────────────────────────────────────────────────────────────
@@ -615,11 +645,15 @@ export async function seenCertificate(port: StaffPort, person: string, issued: s
 /** The sample's book stands there: one made on it would hold on to the sample's year, and so to every bill and person in it. */
 export const isExampleClub = (kinds: Iterable<Row>): boolean => [...kinds].some((k) => yes(k["example"]));
 export const isSampleBook = (years: readonly Row[]): boolean => years.some((y) => yes(y["example"]));
+/** The club's own row holds the book; only the board begins it. */
+export const mayHaveBook = (port: StaffPort, row: Row | null | undefined): boolean => row != null || port.me().can("settings", "create");
 /** The open year with one account and the first categories, and the club's settings told of them. What is there already is taken, so a second press goes on. */
 export async function makeBook(port: StaffPort, names: { bank: string; fees: string; gifts: string; costs: string }): Promise<void> {
   const row = await club(port);
   const [years, accounts, categories] = await Promise.all([port.rows("book_years"), port.rows("accounts"), port.rows("categories")]);
   if (isSampleBook(years)) throw new Error("The sample's book is still there.");
+  // Nothing is made that the last step could not tell the club of.
+  if (!mayHaveBook(port, row)) throw new Error("The board enters the club first.");
   const start = num(row?.["year_starts_month"]) ?? 1;
   const first = Number(termAt("year", today(port), start));
   const name = start === 1 ? String(first) : `${first}/${String(first + 1).slice(2)}`;

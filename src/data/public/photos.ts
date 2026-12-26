@@ -1,5 +1,5 @@
 /** Where somebody may be shown. Each answer is a no until somebody says yes, a no of anybody who speaks for them wins over every yes, and each is kept with its day. */
-import { idOf, num, yes, type Row } from "../rows.ts";
+import { idOf, isShown, num, type Row } from "../rows.ts";
 import type { Someone } from "./people.ts";
 import { isRefusal, type PublicPort } from "./port.ts";
 
@@ -9,7 +9,7 @@ export type PhotoPurpose = (typeof PHOTO_PURPOSES)[number];
 export const PHOTO_WORDING = "1";
 
 /** What holds, for the lists of the club: a yes that somebody said, and nobody's no beside it. */
-export const photosOf = (one: Pick<Someone, "member">): Record<PhotoPurpose, boolean> => ({ photo_website: yes(one.member["photo_website"]), photo_press: yes(one.member["photo_press"]), photo_social: yes(one.member["photo_social"]) });
+export const photosOf = (one: Pick<Someone, "member">): Record<PhotoPurpose, boolean> => ({ photo_website: isShown(one.member, "photo_website"), photo_press: isShown(one.member, "photo_press"), photo_social: isShown(one.member, "photo_social") });
 /**
  * What the buttons show. `no`: whoever is signed in said it. `theirs`: somebody else did, another parent or the child, and it holds
  * until they take it back or the office does; whose it is, nobody is told. Null: nobody has said anything yet.

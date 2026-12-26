@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { MessageKey } from "../i18n/en.ts";
 import { inTheirs, useI18n } from "../i18n/index.tsx";
 import { useFormat } from "../i18n/useFormat.tsx";
-import { num, str, yes, type Row } from "../data/rows.ts";
+import { isShown, num, str, yes, type Row } from "../data/rows.ts";
 import { Btn, Chip, classes, Go, Icon, type IconName, type Tone } from "./ui.tsx";
 
 // ── what is written the same way everywhere ──
@@ -214,7 +214,7 @@ export function PhotoAnswers({ member }: { member: Row }) {
       {Object.entries(PHOTO_ANSWERS).map(([column, word]) => (
         <li key={column} className="row">
           <span className="grow">{t(word)}</span>
-          {yes(member[column]) ? <Chip tone="pos" icon="check">{t("common.yes")}</Chip> : <Chip icon="camera-off">{t("common.no")}</Chip>}
+          {isShown(member, column) ? <Chip tone="pos" icon="check">{t("common.yes")}</Chip> : <Chip icon="camera-off">{t("common.no")}</Chip>}
         </li>
       ))}
     </ul>

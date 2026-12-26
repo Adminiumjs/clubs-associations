@@ -42,9 +42,9 @@ export default function Nobody({ port }: ScreenProps) {
   const board = port.me().roles.includes("board");
   const was = (n: NotNeeded) => (n.member === null ? t("office.nobody.payer") : t("office.nobody.member", { no: String(n.member["number_seq"]) }));
   const go = () => saving.run(async () => {
-    await letGo(port, going);
+    const gone = await letGo(port, going);
     setSure(false);
-    saved(t("office.nobody.done", { n: going.length }));
+    saved([...(gone === 0 ? [] : [t("office.nobody.done", { n: gone })]), ...(gone === going.length ? [] : [t("office.nobody.neededNow")])].join(gap));
   });
   const undo = (p: Row) => saving.run(async () => {
     await port.update("people", String(p["id"]), { done_on: null });

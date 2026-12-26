@@ -70,7 +70,7 @@ for (const [engine, there] of ENGINES)
       expect(await erase("udo")).toMatchObject({ done: true, left: [] });
       expect(await says("Udokar", co.mailbox("udo"))).toEqual([]);
       const about = { "x-adminium-public-for": String(lea.person["id"]) };
-      const seen = ok(await mother.ask("GET", `records/${refOf("members")}`, undefined, about)).data as Row[];
+      const seen = ok(await mother.ask("GET", `records/${refOf("members")}`, undefined, about)).data as unknown as Row[];
       expect(seen.map((m) => m["person_name"])).toEqual(["Leonie Bleibt"]);
       const child = await co.row("people", lea.person["id"]);
       expect([child["name"], child["street"], Number((await co.row("members", lea.member["id"]))["no_press"])]).toEqual(["Leonie Bleibt", "Mutterweg 1", 1]);

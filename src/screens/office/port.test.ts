@@ -243,6 +243,13 @@ describe("a club on its first day", () => {
     expect([(await nils.rows("book_years")).length, (await nils.rows("accounts")).length, (await nils.rows("categories")).length]).toEqual([1, 1, 3]);
     expect((await nils.rows("settings"))[0]).toMatchObject({ open_year_id: "1", main_account_id: "1", dues_category_id: "1", gifts_category_id: "2" });
   });
+  it("has no book made by a treasurer before the board has entered the club, not even half of one", async () => {
+    const empty = new World(new Map(), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
+    const names = { bank: "Bank", fees: "Fees", gifts: "Gifts", costs: "Costs" };
+    await expect(makeBook(as(empty, "murat"), names)).rejects.toThrow();
+    const nils = as(empty, "nils");
+    for (const ref of ["book_years", "accounts", "categories"] as const) expect(await nils.rows(ref), ref).toEqual([]);
+  });
   it("makes a household of two who came alone", async () => {
     const empty = new World(new Map(), { now: SAMPLE_MOMENT, zone: SAMPLE_ZONE });
     const port = as(empty, "lena");

@@ -5,6 +5,8 @@ export const str = (v: unknown): string | null => (typeof v === "string" && v.tr
 export const num = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 /** A yes: MySQL and SQLite say 1. */
 export const yes = (v: unknown): boolean => v === true || v === 1 || v === "1";
+/** Whether a photo of somebody may be shown there: a yes, and nobody's no beside it. */
+export const isShown = (member: Row, purpose: string): boolean => yes(member[purpose]) && (num(member[purpose.replace("photo", "no")]) ?? 0) === 0;
 export const idOf = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : String(v));
 /** The rows by their ids. */
 export const byId = (rows: readonly Row[]): Map<string, Row> => new Map(rows.map((r) => [String(r["id"]), r]));

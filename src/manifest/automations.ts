@@ -1,5 +1,8 @@
 /** What happens by itself, each rule one the club can switch off. None writes money or ends a membership: they tell people, and end a place in a group. */
 import { l } from "./labels.ts";
+import { OBJECT_DAYS } from "./states.ts";
+import { heldBack } from "./tables/members.ts";
+import { PHOTO_PURPOSES } from "./tables/people.ts";
 import { BOARD, CHILD_PROTECTION, SECRETARY, TREASURER } from "./role-keys.ts";
 
 type Word = Record<string, unknown>;
@@ -49,15 +52,21 @@ export const AUTOMATIONS = [
   rule("back-in-group", "Back in a group", updated("group_members", "active", is("active", "true")), "Empty the day they left", write({ left_on: NONE })),
   // ── ends that are none any more, and ends nobody wrote down ──
   rule("needed-again", "Somebody the club had let go is needed again", eachHour("people", filled("done_on"), is("needed", 1)), "Keep their details", write({ done_on: NONE })),
+  // Whoever holds an office until a day to come: no total counts by today, so this one is looked up.
+  onlyIf("needed-in-office", "Somebody the club had let go holds an office", eachHour("people", filled("done_on"), is("needed", 0)), [many("office_terms", "person_id", "id", "gt", soon("to_on", 3650))], "Keep their details", write({ done_on: NONE })),
   rule("no-mail", "Somebody gets no letters any more", updated("people", "no_mail_since", filled("no_mail_since")), "Send no mail either", write({ gets_mail: "false" })),
+  // Asked as it stands when the rule runs: whoever was typed in so and may be written to again a moment later is left alone.
+  onlyIf("no-mail-new", "Somebody new gets no letters", created("people", filled("no_mail_since")), [many("people", "id", "id", "gt", filled("no_mail_since"))], "Send no mail either", write({ gets_mail: "false" })),
   rule("mail-again", "Somebody gets letters again", updated("people", "no_mail_since", empty("no_mail_since")), "Send mail again", write({ gets_mail: "true" })),
   rule("consents-end", "A yes to photos ends with the membership", eachHour("consents", is("state", "given"), is("still_here", 0)), "End it", write({ state: "withdrawn" })),
   rule("photos-end", "Nobody is shown who has left", updated("members", "state", is("stands", 0)), "Take the answers back", write({ photo_website: "false", photo_press: "false", photo_social: "false" })),
-  rule("noes-end", "A no to photos ends with the membership", eachHour("photo_noes", is("state", "stands"), is("still_here", 0)), "End it", write({ state: "taken_back" })),
+  // Not before the last day a strike can be taken back: a no that ended with it would let the other parent's yes count again.
+  rule("noes-end", "A no to photos ends with the membership", eachHour("photo_noes", is("state", "stands"), is("still_here", 0), { left: { field: "left_on" }, op: "more_than_ago", right: { amount: OBJECT_DAYS, unit: "days" } }), "End it", write({ state: "taken_back" })),
+  ...Object.keys(PHOTO_PURPOSES).map((ref) => rule(`no-before-yes-${ref.replace("photo_", "")}`, "A no to photos counts before a yes", updated("members", heldBack(ref), is(heldBack(ref), 1)), "Take the yes back", write({ [ref]: "false" }))),
   onlyIf("certificate-ends", "Somebody trains no children any more", eachDay("certificate_notes", empty("last_duty_on"), filled("user_id")), [...trainsNobody, many("group_staff", "user_id", "user_id", "gt")], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
   onlyIf("certificate-leaves", "Somebody with a certificate has left the club", eachDay("certificate_notes", empty("last_duty_on")), [...trainsNobody, many("members", "person_id", "person_id", "gt"), many("members", "person_id", "person_id", "is", is("stands", 1))], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
   onlyIf("certificate-out", "A certificate ran out and nobody asked for it", eachDay("certificate_notes", empty("last_duty_on"), { left: { field: "next_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }), trainsNobody, "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
-  ...NOW_ON.map((where, i) => onlyIf(`certificate-again-${String(i + 1)}`, "Somebody trains children again", eachDay("certificate_notes", is("by_itself", "true"), filled("last_duty_on")), [many("group_staff", "user_id", "user_id", "gt", where)], "Take the last day away", write({ last_duty_on: NONE, by_itself: "false" }))),
+  ...["group_staff", "department_staff"].flatMap((table) => NOW_ON.map((where) => ({ table, where }))).map(({ table, where }, i) => onlyIf(`certificate-again-${String(i + 1)}`, "Somebody trains children again", eachDay("certificate_notes", is("by_itself", "true"), filled("last_duty_on")), [many(table, "user_id", "user_id", "gt", where)], "Take the last day away", write({ last_duty_on: NONE, by_itself: "false" }))),
   rule("tell-application", "Somebody wants to join", created("applications"), "Tell the office", tell(OFFICE, "A new application", "{{record.number_seq}}")),
   rule("tell-notice", "Somebody gives notice", created("notices"), "Tell the office", tell(OFFICE, "A notice to leave", "{{record.last_day}}")),
   rule("tell-parent", "A parent has to be checked", created("guardian_links", is("state", "waiting")), "Tell the office", tell(OFFICE, "Check a parent", "{{record.guardian_name}}")),

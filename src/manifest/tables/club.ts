@@ -177,6 +177,7 @@ export const OFFICE_TERMS: Table = table("office_terms", "Term of office", "Term
   fk("person_id", "people", "Person"),
   date("from_on", "From"),
   date("to_on", "Until", opt),
+  flag("stands", "Has no last day", { isNull: "to_on" }),
   date("warn_on", "Say so from", opt),
   fk("elected_at_id", "results", "Elected by", true),
   // Which of the steps is ticked, by whom and when.

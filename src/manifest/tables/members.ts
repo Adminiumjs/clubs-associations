@@ -1,5 +1,5 @@
 /** Memberships: who belongs to the club and to which department and group, who asked to join, and who gives notice. */
-import { among, askedWhen, at, bool, choice, count, createdAt, date, fk, flag, followed, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
+import { among, askedWhen, at, bool, choice, count, createdAt, date, fk, flag, followed, heard, id, int, json, opt, personal, pressKey, running, SPAN, staffUser, stampDay, table, taken, text, who, type Table } from "../columns.ts";
 import { SPORT } from "../parts.ts";
 import { FROM_LIST } from "./imports.ts";
 import { FROM_PERSON, GENDERS, PHOTO_PURPOSES } from "./people.ts";
@@ -14,6 +14,8 @@ export const MEMBER_KINDS: Table = table(
 
 /** `photo_press` → the column that counts the noes. */
 export const noTo = (purpose: string): string => purpose.replace("photo", "no");
+/** `photo_press` → whether a no holds back a yes. */
+export const heldBack = (purpose: string): string => purpose.replace("photo", "held");
 const NOES: Record<string, string> = { photo_website: "Noes to photos on the website", photo_press: "Noes to photos in the press", photo_social: "Noes to photos on social media" };
 export const MEMBER_STATES = { active: "Member", leaving: "Leaving", left: "Left", struck: "Struck off", excluded: "Excluded", died: "Died" };
 export const MEMBERS: Table = table(
@@ -46,6 +48,8 @@ export const MEMBERS: Table = table(
     ...Object.entries(PHOTO_PURPOSES).map(([ref, label]) => bool(ref, label, false)),
     // Noes that stand: beside one of them no yes is taken at the members' page, whoever says it.
     ...Object.keys(PHOTO_PURPOSES).map((ref) => count(noTo(ref), NOES[ref]!, "photo_noes", "member_id", { where: { column: "against", eq: ref } })),
+    // A yes that a no stands beside: a rule takes it off every list, should the page that said no have broken off before it did.
+    ...Object.keys(PHOTO_PURPOSES).map((ref) => heard(heldBack(ref), "A no stands beside a yes", { and: [{ eq: [ref, true] }, { gt: [noTo(ref), 0] }] })),
     fk("changed_by_id", "people", "Changed by the parent", true),
     int("hours_open", "Minutes still to do", opt),
     at("hours_told_at", "Told of the hours still to do", opt),

@@ -17,6 +17,12 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `emptied` | The sample taken out again beside a club's own first words: nothing made up stays |
 | `mails` | Every mail the app can send, sent once by Adminium about real rows, with no word of it left open |
 | `office`, `money`, `meetings`, `book`, `sport`, `member`, `import` | One a part of the app, with its screens |
+| `transfers` | Transfers on the bank's list: what books itself, who paid twice, and a file the bank refused whole |
+| `settling` | Money that goes an odd way: cash, a lost answer, a paid bill, a sum raised after it was told |
+| `cash`, `year` | The book: the box, receipts, New Year on a server in another zone, years closed in order |
+| `billing` | A fee run worked out twice, two treasurers at once, and who still pays after going |
+| `silent-mail` | A mail server that does not answer, or none at all: nobody is debited who was told nothing |
+| `switched-off` | The suggested add-ons used, switched off and taken away again |
 
 | Variable | |
 |---|---|

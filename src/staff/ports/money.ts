@@ -7,6 +7,7 @@ import { chargeKey, checkSheet, fromCents, goOn, inParts, nextSheet, readChargeK
 import { addDays, centsOf, checkIban, endToEnd, fileDays, inFiles, messageId, sha256, statementText, write, writeFile, type WrittenFile } from "../../sepa/index.ts";
 import { dayAt, refusalOf, today, type StaffPort } from "../port.ts";
 import { accountOfRefund, clubAccounts } from "./accounts.ts";
+import { needAgain } from "./office.ts";
 
 export const cents = (v: unknown): number => (v === null || v === undefined || v === "" ? 0 : (centsOf(Number(v).toFixed(2)) ?? 0));
 export const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
@@ -140,6 +141,8 @@ export async function saveRun(port: StaffPort, days: RunDays, result: FeeResult,
 async function saveParts(port: StaffPort, run: Row, parts: readonly Part[], result: FeeResult, onPart?: (saved: number, of: number) => void, before = 0): Promise<void> {
   await freeKeys(port);
   const texts = await lineTexts(port, result);
+  // Whoever gets a bill has to be reached, for as long as it is kept.
+  await needAgain(port, ...parts.flatMap((p) => p.bills.map((b) => b.payerId)));
   let saved = before;
   for (const part of parts) {
     // Adminium takes no key under 22 letters, and the sums do not know that.

@@ -12,7 +12,7 @@ import { mayOpen } from "../../staff/nav.ts";
 import { dayAt, today, type StaffPort } from "../../staff/port.ts";
 import { openForFile } from "../../staff/ports/money.ts";
 import { namesOf, trainingsFrom, withoutCertificate, type Uncertain } from "../../staff/ports/sport.ts";
-import { birthdayAt, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
+import { birthdayAt, dayByStatutes, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { stands, whoIsBehind } from "../money/logic/behind.ts";
 
@@ -135,11 +135,12 @@ export function waiting(port: StaffPort, rows: TodayRows, { t, list, gap }: Pick
   }
   for (const n of rows.notices) {
     const [who, by] = [someone(n["person_id"]), idOf(n["guardian_id"])];
-    const sooner = day(n["last_day"])! < on;
+    const statutes = dayByStatutes(port, all.club, n);
+    const sooner = day(n["last_day"])! < on || statutes !== null;
     out.push({
       key: `notice-${String(n["id"])}`, at: String(n["created_at"]), since: since(String(n["created_at"])),
       title: by === null ? t("office.today.leaves", { name: who }) : t("office.today.leavesBy", { name: someone(by), child: str(all.people.get(String(n["person_id"]))?.["first_name"]) ?? who }),
-      sub: t("office.today.lastDay", { day: f.dayYear(day(n["last_day"])!) }),
+      sub: statutes === null ? t("office.today.lastDay", { day: f.dayYear(day(n["last_day"])!) }) : t("office.notice.sooner", { day: f.dayYear(day(n["last_day"])!), by: f.dayYear(statutes) }),
       act: sooner || !isHere(memberOf.get(String(n["member_id"])) ?? {}) ? look("member", String(n["member_id"])) : { label: t("office.today.confirm"), icon: "check", notice: n },
     });
   }

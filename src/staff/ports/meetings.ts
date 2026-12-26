@@ -11,6 +11,7 @@ import { clubOf, listFor, questionsOpen, voteRules, type Club, type Listed, type
 import { isWhole, wordingOf } from "../../screens/meetings/logic/sheet.ts";
 import { addDays } from "../../sepa/days.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
+import { needAgain } from "./office.ts";
 
 const is = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
 const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
@@ -35,7 +36,8 @@ export async function everybody(port: StaffPort, rules: Rules): Promise<Club> {
     port.rows("members", { where: [among("state", ["active", "leaving"])] }), port.rows("people"), port.rows("member_kinds"), port.rows("guardian_links", { where: [is("state", "active")] }), port.rows("households"), port.rows("household_people"),
     rules.vote.lostAfter === null ? [] : port.rows("bills", { where: [is("state", "announced"), is("is_paid", 0)] }),
   ]);
-  return clubOf({ members, people, kinds, links, households, householdPeople, bills });
+  const dues = bills.length === 0 ? [] : await port.rows("dues", { where: [among("bill_id", bills.map((b) => b["id"]))] });
+  return clubOf({ members, people, kinds, links, households, householdPeople, bills, dues });
 }
 export const dayOf = (port: Pick<StaffPort, "zone">, meeting: Row): string => dayIn(String(meeting["starts_at"]), port.zone());
 
@@ -439,6 +441,7 @@ async function fillOffices(port: StaffPort, day: string, items: readonly Row[], 
     // The old term ends first: were the second save lost, the office would stand empty, never with two in it.
     for (const old of terms.filter((x) => String(x["office_id"]) === String(item["office_id"]) && (str(x["to_on"])?.slice(0, 10) ?? "9999") >= day && String(x["from_on"]).slice(0, 10) < day)) await port.update("office_terms", String(old["id"]), { to_on: addDays(day, -1) });
     const until = str(item["until_on"])?.slice(0, 10) ?? null;
+    await needAgain(port, r["elected_id"]);
     await port.save("office_terms", { office_id: item["office_id"], person_id: r["elected_id"], from_on: day, elected_at_id: r["id"], ...(until === null ? {} : { to_on: until, warn_on: addDays(until, -90) }) });
   }
 }

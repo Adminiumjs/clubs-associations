@@ -8,12 +8,15 @@ import { hrefOf } from "../../app/address.ts";
 import { str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { mayOpen } from "../../staff/nav.ts";
 import { today } from "../../staff/port.ts";
-import { confirmNotice, nameOf } from "../../staff/ports/office.ts";
+import { confirmNotice, nameOf, outNow } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Handover, passing } from "./Handover.tsx";
 import { mailto, Office, registerOf, saved, ToBtn, Trouble } from "./parts.tsx";
+import { readClub } from "./panes.tsx";
+import { openSteps } from "./SetUp.tsx";
 import { nextDay, readToday, runWay, waiting, type Waits } from "./today.ts";
 
 export default function Today({ port }: ScreenProps) {
@@ -24,6 +27,9 @@ export default function Today({ port }: ScreenProps) {
   const read = useKept(useAsync(async () => readToday(port, await registerOf(port, version)), [port, version]));
   useEvery(5 * 60_000, read.reload);
   const saving = useSaving();
+  // Whoever sets the club up is told of the steps still open, before the page says that nothing waits.
+  const setsUp = mayOpen(port.me(), port, "setup");
+  const first = useKept(useAsync(async () => (setsUp ? openSteps(await readClub(port), port) : []), [port, version, setsUp]));
   const on = today(port);
   const me = port.me();
   const title = <>{t("nav.today")}<span className="o-comma">{words.comma}</span> <bdi className="d">{f.day(on)}</bdi></>;
@@ -38,12 +44,14 @@ export default function Today({ port }: ScreenProps) {
   const next = nextDay(port, rows);
   const empty = rows.all.members.length === 0;
 
+  const open = first.status === "ready" ? first.value.length : 0;
+
   const does = (item: Waits) => saving.run(async () => {
     if (item.act.notice !== undefined) {
       await confirmNotice(port, item.act.notice);
       saved(t("office.today.confirmed", { name: nameOf(rows.all.people.get(String(item.act.notice["person_id"]))), day: f.dayYear(String(item.act.notice["last_day"])) }));
     } else if (item.act.groups !== undefined) {
-      await port.updateMany("group_members", item.act.groups, { active: false });
+      await port.updateMany("group_members", item.act.groups, outNow(port));
       saved(t("office.today.goneDone"));
     }
   });
@@ -87,9 +95,10 @@ export default function Today({ port }: ScreenProps) {
         </ol>
       ) : passes.length > 0 ? null : (
         <div className="rule row" style={{ paddingTop: 18, gap: 14, alignItems: "flex-start" }}>
-          <Icon name="check" size={30} />
+          <Icon name={open > 0 ? "list-checks" : "check"} size={30} />
           <div>
-            <p style={{ fontSize: 21 }}><b>{t("office.today.nothing")}</b></p>
+            <p style={{ fontSize: 21 }}><b>{open > 0 ? t("office.today.steps", { n: open }) : t("office.today.nothing")}</b></p>
+            {open > 0 ? <p style={{ marginTop: 10 }}><ToBtn view="setup" icon="arrow-right">{t("nav.setup")}</ToBtn></p> : null}
             {next === null ? null : <p style={{ marginTop: 4 }}>{t("office.today.next", { day: f.day(next.at), what: next.what })}</p>}
           </div>
         </div>

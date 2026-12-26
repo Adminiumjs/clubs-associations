@@ -8,15 +8,18 @@ import { useI18n } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/en.ts";
 import { BOOK, PART_IDS } from "../../manifest/parts.ts";
 import type { StaffPort } from "../../staff/port.ts";
+import { isExampleClub } from "../../staff/ports/office.ts";
 import { mayOpen } from "../../staff/nav.ts";
 import { PANES } from "./Settings.tsx";
 import { Reading, useClub, useDrafts, type Club, type PaneProps } from "./panes.tsx";
-import { Office, ToBtn } from "./parts.tsx";
+import { ExampleHere, Office, ToBtn } from "./parts.tsx";
 
 const STEPS = ["club", "departments", "kinds", "year", "bank", "book", "fees", "page", "people", "offices"] as const;
 export type SetUpStep = (typeof STEPS)[number];
 /** Without these the club cannot take anybody in; the others can wait. */
 const FIRST: readonly SetUpStep[] = ["club", "kinds"];
+/** The steps still open, for whoever reads all they are told by: a step nobody can see is not called open. */
+export const openSteps = (club: Club, port: Pick<StaffPort, "has">): SetUpStep[] => STEPS.filter((s) => (s !== "book" || port.has(BOOK)) && !isDone(s, club));
 export function isDone(step: SetUpStep, club: Club): boolean {
   const { row, tables } = club;
   const has = (c: string) => str(row?.[c]) !== null || typeof row?.[c] === "number";
@@ -56,6 +59,7 @@ export default function SetUp({ port, rest }: ScreenProps) {
       say={done.length === steps.length ? t("office.start.all") : t("office.start.say", { n: done.length, all: steps.length })}
       note={<span>{t(ready ? "office.start.ready" : "office.start.need")}</span>}
     >
+      {isExampleClub(club.tables.member_kinds ?? []) ? <ExampleHere /> : null}
       <ol className="rule rows o-steps">
         {steps.map((s, i) => {
           const is = isDone(s, club);

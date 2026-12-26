@@ -7,7 +7,7 @@ import { hrefOf } from "../../app/address.ts";
 import { Day, Dep, Shirt } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, classes, Go, Icon, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
+import { Btn, Go, Icon, type IconName, Say, SelectField, TextArea, TextField, Tick, classes } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -65,6 +65,11 @@ export const Part = ({ title, right, children, small = false, id }: { title: Rea
     <div className="rule">{children}</div>
   </section>
 );
+/** Beside the sample: what may be tried with it, and what would keep it here. */
+export function ExampleHere() {
+  const { t } = useI18n();
+  return <Say tone="info" icon="info" title={t("office.example.title")}>{t("office.example.say")}</Say>;
+}
 /** A line with its icon: something that was found out, or answered. */
 export const Line = ({ icon, children }: { icon: IconName; children: ReactNode }) => <p className="row" style={{ gap: 10, alignItems: "flex-start" }}><Icon name={icon} size={22} style={{ marginTop: 1 }} /><span>{children}</span></p>;
 export const Deps = ({ list }: { list: readonly Row[] }) => {

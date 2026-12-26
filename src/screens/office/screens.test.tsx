@@ -232,6 +232,15 @@ describe("one member", () => {
     await set(String(account));
     expect(mine()).toBe(account);
   });
+  it("shows the board that somebody was excluded, and the reason to the office alone", async () => {
+    const out = (w: World) => Object.assign(memberOf(w, "Brandt", "Jonas"), { state: "excluded", leaves_on: "2027-02-20", left_reason: "Hit somebody", told_on: "2027-02-21" });
+    for (const [as, reads] of [["lena", true], ["petra", false]] as const) {
+      const { world } = await openStaff("today", { as });
+      const { page } = await openStaff("member", { as, rest: String(memberOf(world, "Brandt", "Jonas")["id"]), prepare: out });
+      expect(textOf(main(page)).includes("Hit somebody"), as).toBe(reads);
+      expect(textOf(main(page)).includes("The office knows why"), as).toBe(!reads);
+    }
+  });
   it("is put back on the list by the board alone", async () => {
     const { world } = await openStaff("today", { as: "petra" });
     const grace = memberOf(world, "Okafor", "Grace");
@@ -339,6 +348,11 @@ describe("the certificates", () => {
 });
 
 describe("today", () => {
+  it("does not say that nothing waits while the club is still being set up", async () => {
+    const { page } = await openStaff("today", { as: "petra", prepare: (w) => { const settings = rows(w, "settings")[0]!; nobody(w); rows(w, "settings").push({ id: settings["id"], club_name: "TSV", country: "DE", email: "club@example.com" }); } });
+    expect(textOf(main(page))).not.toContain("Nothing waits");
+    expect(textOf(main(page))).toMatch(/first steps|First steps/);
+  });
   it("names what waits, and forgets what is done", async () => {
     const { page, world } = await openStaff("today", { as: "lena" });
     sample = world;

@@ -15,7 +15,7 @@ import type { Checked, Here, Said, There } from "../../screens/import/logic/chec
 import { addDays, dueAfterNotice, fileDays } from "../../sepa/index.ts";
 import { dayAt, refusalOf, today, type StaffPort } from "../port.ts";
 import { feeInput, keyOf, sheetOf } from "./money.ts";
-import { club, HERE, intoHousehold } from "./office.ts";
+import { club, HERE, intoHousehold, needAgain } from "./office.ts";
 
 const is = (column: string, value: unknown) => ({ column, op: "eq" as const, value });
 const among = (column: string, value: readonly unknown[]) => ({ column, op: "in" as const, value });
@@ -218,6 +218,8 @@ export async function bringIn(port: StaffPort, plan: Plan, options: BringIn): Pr
       ...(m.free ? { fee_exceptions: [{ reason: options.words.free }] } : {}),
     },
   })), plan.members.length);
+  // Whoever the club knew already, and had let go, is on its list again.
+  await needAgain(port, ...plan.members.flatMap((m) => [m.person, m.payer]), ...plan.homes.map((h) => h.payer), ...plan.mandates.map((m) => m.payer), ...plan.open.map((o) => o.payer));
   const memberId = new Map(order.map((i, at) => [i, id(memberRows[at]!)]));
   const leaving = memberRows.filter((m) => day(m["leaves_on"]) !== null && m["state"] === "active").map(id);
   if (leaving.length > 0) await port.updateMany("members", leaving, { state: "leaving" }, { from: { state: "active" } });
@@ -341,7 +343,7 @@ export const NAMED_IN: readonly (readonly [table: string, columns: readonly stri
   ["bills", ["payer_id"], "run"], ["debit_files", [], "file"], ["payments", ["payer_id"], "paid"], ["refunds", ["payer_id"], "paid"], ["arrears", ["payer_id"], "decided"], ["reminders", ["person_id"], "run"], ["debit_lines", ["payer_id"], "file"],
   ["group_members", ["person_id"], "training"], ["pickups", ["person_id"], "training"], ["attendance", ["person_id"], "training"], ["duty_people", ["person_id"], "help"], ["hours", ["person_id"], "help"],
   ["meeting_people", ["person_id", "told_id"], "meeting"], ["motions", ["person_id"], "meeting"], ["office_terms", ["person_id"], "meeting"],
-  ["guardian_links", ["guardian_id", "person_id"], "parents"], ["consents", ["person_id", "given_by_id"], "answers"], ["certificate_notes", ["person_id"], "paper"],
+  ["guardian_links", ["guardian_id", "person_id"], "parents"], ["consents", ["person_id", "given_by_id", "taken_by_id"], "answers"], ["photo_noes", ["person_id", "by_id"], "answers"], ["certificate_notes", ["person_id"], "paper"],
   ["notices", ["person_id", "guardian_id"], "wrote"], ["donations", ["person_id"], "gift"], ["receipts", ["person_id"], "gift"], ["messages", ["person_id"], "wrote"],
   ["proofs", ["person_id"], "paper"], ["fee_exceptions", ["member_id"], "newer"], ["mandates", ["payer_id"], "newer"], ["department_members", ["person_id"], "newer"], ["members", ["person_id", "payer_id"], "newer"], ["households", ["payer_id"], "newer"], ["household_people", ["person_id"], "newer"],
 ];

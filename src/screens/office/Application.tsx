@@ -13,14 +13,14 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { addMonths } from "../../sepa/index.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { accept, alike, applicantAmong, applicants, groupFor, isHere, listOf, nameOf, refuse, startedOn, type Register } from "../../staff/ports/office.ts";
+import { accept, alike, applicantAmong, applicants, groupFor, isHere, isShutOut, listOf, nameOf, refuse, startedOn, type Register } from "../../staff/ports/office.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { activeOf, Line, Office, Part, registerOf, To, ToBtn, Trouble } from "./parts.tsx";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-interface Asked { all: Register; application: Row; list: Row[]; slots: Row[]; started: Record<string, { person: Row; member?: Row }> }
+interface Asked { all: Register; application: Row; list: Row[]; slots: Row[]; /** Links to a child that were ended by hand. */ shut: Row[]; started: Record<string, { person: Row; member?: Row }> }
 type Known = { person: Row; member?: Row } | "other";
 
 export default function Application({ port, rest }: ScreenProps) {
@@ -29,8 +29,8 @@ export default function Application({ port, rest }: ScreenProps) {
   const read = useKept(useAsync(async (): Promise<Asked | null> => {
     const application = await port.row("applications", rest ?? "0");
     if (application === null) return null;
-    const [all, list, slots] = await Promise.all([registerOf(port, version), applicants(port, String(application["id"])), port.has("sport") && port.me().can("training_slots", "read") ? port.rows("training_slots") : []]);
-    return { all, application, list, slots, started: application["state"] === "new" ? await startedOn(port, application, list) : {} };
+    const [all, shut, list, slots] = await Promise.all([registerOf(port, version), port.rows("guardian_links", { where: [{ column: "state", op: "eq", value: "ended" }] }), applicants(port, String(application["id"])), port.has("sport") && port.me().can("training_slots", "read") ? port.rows("training_slots") : []]);
+    return { all, application, list, slots, shut: shut.filter(isShutOut), started: application["state"] === "new" ? await startedOn(port, application, list) : {} };
   }, [port, version, rest]));
   const back = () => goStaff("applications");
   if (read.status === "loading") return <Office title={t("nav.applications")} onBack={back}><Loading /></Office>;
@@ -39,7 +39,7 @@ export default function Application({ port, rest }: ScreenProps) {
   return <One key={String(read.value.application["id"])} port={port} asked={read.value} back={back} />;
 }
 
-function One({ port, asked: { all, application, list, slots, started }, back }: { port: StaffPort; asked: Asked; back: () => void }) {
+function One({ port, asked: { all, application, list, slots, shut, started }, back }: { port: StaffPort; asked: Asked; back: () => void }) {
   const { t, list: say, locale, gap, comma, quote } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -67,6 +67,10 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
   };
   const asks = [...list.map((p) => ({ key: String(p["id"]), who: p, byMail: p === applicant })), ...(applicant === undefined && name !== "" ? [{ key: "applicant", who: application, byMail: true }] : []), ...(application["payer_is"] === "other" ? [{ key: "payer", who: { last_name: application["payer_name"] }, byMail: false }] : [])]
     .flatMap(({ key, who, byMail }) => candidates(key, who, byMail).slice(0, 1).map((person) => ({ key, who, person })));
+  // Whoever filled it in may have been shut out of a child's page: this form doesn't open it again, and the office is told.
+  const isIt = (key: string): string[] => { const k = known[key]; return k === "other" ? [] : k !== undefined ? [String(k.person["id"])] : started[key] !== undefined ? [String(started[key].person["id"])] : asks.filter((q) => q.key === key).map((q) => String(q.person["id"])); };
+  const by = isIt(applicant === undefined ? "applicant" : String(applicant["id"]));
+  const stays = list.filter((p) => p !== applicant).flatMap((p) => shut.filter((g) => by.includes(String(g["guardian_id"])) && isIt(String(p["id"])).includes(String(g["person_id"]))).map((g) => <Say key={String(g["id"])} tone="warn" icon="circle-alert">{t("office.app.shut", { name, child: str(p["first_name"]) ?? nameOf(p), day: f.dayYear(f.dayOf(String(g["ended_at"]))) })}</Say>));
   const open = asks.filter((q) => known[q.key] === undefined);
 
   const groups = Object.fromEntries(list.map((p) => [String(p["id"]), port.has("sport") ? listOf(p["departments_wanted"]).flatMap((d) => groupFor(activeOf(all.groups.values()), d, p["born_on"]) ?? []) : []])) as Record<string, Row[]>;
@@ -96,7 +100,8 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
           {done.map((m, i) => <li key={String(m["id"])} className="row wrap"><Patch no={m["number_seq"]} /><span className="grow"><To view="member" rest={String(m["id"])} className="o-link"><b style={{ fontSize: 19 }}>{list[i] === undefined ? "" : nameOf(list[i])}</b></To>{list[i] === undefined ? null : placeWords(list[i]!)}</span><span className="mut">{t("office.app.from", { day: f.day(day(m["joined_on"])!) })}</span></li>)}
         </ul>
         <p>{mail === null ? t("office.app.noMail") : t("office.app.mailed", { name: first, n: done.length })}</p>
-        {others.some(child) && mail !== null ? <Line icon="eye">{t("office.app.check", { name: first })}</Line> : null}
+        {stays}
+        {others.some(child) && mail !== null && stays.length === 0 ? <Line icon="eye">{t("office.app.check", { name: first })}</Line> : null}
       </Office>
     );
   // ── the refusal, with one line ──
@@ -134,6 +139,7 @@ function One({ port, asked: { all, application, list, slots, started }, back }: 
         <Trouble saving={saving} onRetry={take} />
       </> : undefined}
     >
+      {isNew ? stays : null}
       <div ref={questions} className="rule">
         {Object.keys(started).length > 0 && isNew ? <div style={{ paddingTop: 16 }}><Say tone="info" icon="hourglass" title={t("office.app.broke")}>{t("office.app.brokeSub")}</Say></div> : null}
         {list.length === 0 ? <p style={{ paddingTop: 16 }}>{t(isNew ? "office.app.noPeople" : "office.app.emptiedSub")}</p> : null}

@@ -16,9 +16,9 @@ import { useI18n } from "../../i18n/index.tsx";
 import { named } from "../../lib/names.ts";
 import { carry } from "../../lib/pieces.tsx";
 import { today } from "../../staff/port.ts";
-import { addGuardian, addHousehold, addMember, alike, comeBack, intoHousehold, intoTheirGroups, isHere, nameOf, payerOf, signInWith, type AsWhat } from "../../staff/ports/office.ts";
+import { addHousehold, addMember, alike, askGuardian, comeBack, intoHousehold, intoTheirGroups, isExampleClub, isHere, nameOf, payerOf, signInWith, type AsWhat } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
-import { activeOf, FindPerson, Line, Office, saved, Trouble, useRegister } from "./parts.tsx";
+import { activeOf, ExampleHere, FindPerson, Line, Office, saved, Trouble, useRegister } from "./parts.tsx";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 interface Draft {
@@ -42,7 +42,7 @@ export default function AddMember({ port }: ScreenProps) {
   const saving = useSaving();
   const [form, setForm] = useState(draft);
   const [missing, setMissing] = useState(false);
-  const [done, setDone] = useState<{ member: Row; name: string } | null>(null);
+  const [done, setDone] = useState<{ member: Row; name: string; shut: boolean } | null>(null);
   const first = useRef<HTMLDivElement>(null);
   const on = today(port);
   const set = (patch: Partial<Draft>) => setForm((was) => (draft = { ...was, ...patch }));
@@ -101,14 +101,14 @@ export default function AddMember({ port }: ScreenProps) {
         const mates = housemate === null || housemate["id"] === me ? [] : [{ id: String(housemate["id"]), as: ((): AsWhat => { const b = day(housemate["born_on"]); return b !== null && ageOn(b, on) < 18 ? "child" : "adult"; })() }];
         await addHousehold(port, str(made.person!["last_name"]) ?? form.last.trim(), payer, [...mates, { id: me, as }]);
       }
-      if (child && form.parent && payer !== me) await addGuardian(port, payer, made.person!);
+      const shut = child && form.parent && payer !== me && !(await askGuardian(port, payer, made.person!));
       const name = nameOf(made.person!);
       // The next one of the family keeps what they share; the last name is typed again only where it differs.
       // Only for whoever goes on with the family: somebody who comes back later starts with an empty form, not in this household.
       draft = BLANK;
       setForm({ ...BLANK, last: str(made.person!["last_name"]) ?? "", kind, from, street: form.street, zip: form.zip, town: form.town, with: me, pays: "home", parent: form.parent });
       setMissing(false);
-      setDone({ member: made.member!, name });
+      setDone({ member: made.member!, name, shut });
       saved();
     });
   };
@@ -121,6 +121,7 @@ export default function AddMember({ port }: ScreenProps) {
         act={<><Next icon="plus" line={t("office.new.nextLine")} onPress={() => { draft = form; setDone(null); }}>{t("office.new.next")}</Next><Btn wide icon="plus" onClick={() => { draft = BLANK; setForm(BLANK); setDone(null); }}>{t("office.new.another")}</Btn></>}
       >
         <div className="rule row wrap" style={{ paddingTop: 18 }}>
+          {done.shut ? <Say tone="warn" icon="circle-alert">{t("office.new.shut")}</Say> : null}
           <NextLess id={String(done.member["id"])} name={done.name} />
           <Btn onClick={back}>{t("office.list.back")}</Btn>
         </div>
@@ -129,6 +130,7 @@ export default function AddMember({ port }: ScreenProps) {
   return (
     <Office form title={title} say={t("office.new.say")} onBack={back} act={<><Next icon="check" busy={saving.busy} line={form.first.trim() === "" ? t("office.new.lineNobody") : t("office.new.line", { name: form.first.trim() })} onPress={save}>{t("office.new.save")}</Next>{missing && (Object.values(wrong).some(Boolean) || same.length > 0) ? <p className="bad" role="alert">{t("office.new.missing")}</p> : null}<Trouble saving={saving} onRetry={save} />{draft === BLANK ? null : <Btn wide onClick={() => { draft = BLANK; setForm(BLANK); setMissing(false); saving.clear(); }}>{t("office.new.clear")}</Btn>}</>}>
       <form className="o-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        {isExampleClub(kinds) ? <ExampleHere /> : null}
         <section ref={first} className="rule o-cols" style={{ paddingTop: 18 }}>
           <TextField label={t("office.f.first")} value={known === null ? form.first : (str(known["first_name"]) ?? "")} disabled={known !== null} autoComplete="off" maxLength={80} onChange={(e) => set({ first: e.target.value })} />
           <TextField label={t("office.f.last")} value={known === null ? form.last : (str(known["last_name"]) ?? "")} disabled={known !== null} autoComplete="off" maxLength={80} required error={say(wrong.last, t("office.f.lastMissing"))} onChange={(e) => set({ last: e.target.value })} />

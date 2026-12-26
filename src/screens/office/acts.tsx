@@ -13,7 +13,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { named } from "../../lib/names.ts";
 import { today, type StaffPort } from "../../staff/port.ts";
-import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, join, nameOf, quit, seenProof, signInWith, strike, takeBack, type Register } from "../../staff/ports/office.ts";
+import { addGuardian, answer, change, comeBack, confirmNotice, died, giveNotice, holds, intoGroup, isHere, isShutOut, join, nameOf, quit, seenProof, signInWith, strike, takeBack, tieOf, type Register } from "../../staff/ports/office.ts";
 import { goStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { activeOf, Ask, FindPerson, Line, saved } from "./parts.tsx";
@@ -126,12 +126,14 @@ export function PlaceEnds({ port, all, person, place, onClose }: ActProps & { pl
 
 export function Photos({ port, all, member, person, onClose }: ActProps) {
   const { t } = useI18n();
+  const f = useFormat();
   const saving = useSaving();
   const born = day(person["born_on"]);
   const child = born !== null && ageOn(born, today(port)) < 18;
   const home = all.householdOf.get(String(person["id"]));
   const mates = home === undefined ? [] : all.householdPeople.filter((h) => h["household_id"] === home["id"] && h["as_what"] !== "child").map((h) => all.people.get(String(h["person_id"]))).filter((p) => p !== undefined && p["id"] !== person["id"]) as Row[];
   const payer = home === undefined ? undefined : all.people.get(String(home["payer_id"]));
+  const noes = useAsync(() => port.rows("photo_noes", { where: [{ column: "member_id", op: "eq", value: member["id"] }, { column: "state", op: "eq", value: "stands" }] }), [port, member]);
   const asked = [...(child ? [] : [person]), ...new Map([...mates, ...(payer === undefined || payer["id"] === person["id"] ? [] : [payer])].map((p) => [p["id"], p])).values()];
   const [by, setBy] = useState(String((asked[0] ?? person)["id"]));
   const [now, setNow] = useState(() => Object.fromEntries(Object.keys(PHOTO_ANSWERS).map((c) => [c, yes(member[c])])));
@@ -144,6 +146,12 @@ export function Photos({ port, all, member, person, onClose }: ActProps) {
     <Ask title={t("office.photos.title", { name: nameIn(person) })} go={t("common.save")} saving={saving} onGo={save} onClose={onClose}>
       <p>{t(child ? "office.photos.child" : "office.photos.say")}</p>
       <div>{Object.entries(PHOTO_ANSWERS).map(([c, word]) => <Tick key={c} on={now[c]!} onChange={(on) => setNow({ ...now, [c]: on })} label={t(word)} />)}</div>
+      {noes.status !== "ready" || noes.value.length === 0 ? null : (
+        <Say tone="info" icon="info" title={t("office.photos.noes")}>
+          {noes.value.map((no) => <span key={String(no["id"])} style={{ display: "block" }}>{t("office.photos.noBy", { who: str(no["said_by"]) ?? "", day: f.dayYear(f.dayOf(String(no["since_at"]))), what: t(PHOTO_ANSWERS[String(no["purpose"]) as keyof typeof PHOTO_ANSWERS]) })}</span>)}
+          {t("office.photos.noHolds")}
+        </Say>
+      )}
       {asked.length > 1 ? <SelectField label={t("office.photos.by")} value={by} onChange={(e) => setBy(e.target.value)} options={asked.map((p) => ({ value: String(p["id"]), label: nameOf(p) }))} /> : null}
     </Ask>
   );
@@ -152,12 +160,15 @@ export function Photos({ port, all, member, person, onClose }: ActProps) {
 /** Somebody who may see a child's page: found among the people the club knows, or written down now. */
 export function Parent({ port, all, person, onClose }: ActProps) {
   const { t } = useI18n();
+  const f = useFormat();
   const saving = useSaving();
   const [who, setWho] = useState<string | null>(null);
   const [form, setForm] = useState({ first: "", last: str(person["last_name"]) ?? "", mail: "" });
   const [made, setMade] = useState<Row | null>(null);
   const known = who === null ? null : (all.people.get(who) ?? null);
   const mail = known === null ? form.mail.trim() : (str(known["email"]) ?? "");
+  const before = useAsync(async () => (who === null ? undefined : tieOf(port, who, person)), [port, who, person]);
+  const shut = before.status === "ready" && isShutOut(before.value) ? before.value! : null;
   const save = () => void saving.run(async () => {
     let parent = known ?? made;
     if (parent === null) {
@@ -182,6 +193,7 @@ export function Parent({ port, all, person, onClose }: ActProps) {
           </div>
         </>
       )}
+      {shut === null ? null : <Say tone="warn" icon="circle-alert">{t("office.parent.shut", { name: nameOf(known ?? {}), day: f.dayYear(f.dayOf(String(shut["ended_at"]))) })}</Say>}
       {mail === "" && (known !== null || form.first !== "") ? <Say tone="warn" icon="mail-x">{t("office.parent.noMail")}</Say> : null}
     </Ask>
   );

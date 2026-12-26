@@ -9,6 +9,7 @@ import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { byName } from "../../lib/names.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { cents, sheetOf } from "./money.ts";
+import { outNow } from "./office.ts";
 
 const day = (v: unknown): string | null => str(v)?.slice(0, 10) ?? null;
 const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
@@ -273,7 +274,7 @@ export function fits(group: Row, born: number | null): "yes" | "early" | "late" 
   if (born === null) return "yes";
   return to !== null && born > to ? "early" : from !== null && born < from ? "late" : "yes";
 }
-export const outOf = (port: StaffPort, place: Row): Promise<Row> => port.update("group_members", id(place["id"]), { active: false });
+export const outOf = (port: StaffPort, place: Row): Promise<Row> => port.update("group_members", id(place["id"]), outNow(port));
 export const newTrainer = (port: StaffPort, group: string, user: string, until: string | null): Promise<Row> => port.save("group_staff", { group_id: group, user_id: user, task: "head", from_on: today(port), to_on: until });
 /** One more year for whoever ends: every place of theirs that ends on that day, in these groups. */
 export async function goesOn(port: StaffPort, places: readonly Row[], until: string): Promise<void> {

@@ -13,6 +13,7 @@ import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { accountOfGift, clubAccounts, mainOf } from "./accounts.ts";
 import { cents, day, keyOf } from "./money.ts";
 import { hasAll, makeMonths, makeYear } from "./months.ts";
+import { needAgain } from "./office.ts";
 
 const id = (v: unknown): string => String(v);
 
@@ -391,6 +392,8 @@ export async function noteGift(port: StaffPort, one: Gift, above: number): Promi
   const values = { person_id: one.person, day: one.day, amount: fromCents(one.cents), way: one.way, purpose: one.purpose, ...(one.source === undefined ? {} : { value_source: one.source }), ...(one.bankLine === undefined ? {} : { bank_line_id: one.bankLine }), ...(account === null ? {} : { account_id: account }) };
   // A line of the bank is one gift, whoever notes it.
   const [there] = one.bankLine === undefined ? [] : await port.rows("donations", { where: [{ column: "bank_line_id", op: "eq", value: one.bankLine }] });
+  // Their receipt, and the time it is kept, need them again.
+  if (there === undefined) await needAgain(port, one.person);
   return there ?? port.save("donations", values, { clientKey: keyOf("gift", port.me().id, above, values) });
 }
 export async function lastGift(port: StaffPort): Promise<number> {

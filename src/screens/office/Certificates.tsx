@@ -5,7 +5,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Chip, Icon, TextField } from "../../components/ui.tsx";
-import { byId, num, str, type Row } from "../../data/rows.ts";
+import { byId, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -42,6 +42,8 @@ export default function Certificates({ port }: ScreenProps) {
   const rows = [...newest.values()].sort((a, b) => String(a["next_on"]).localeCompare(String(b["next_on"])));
   const due = rows.filter((n) => day(n["next_on"])! <= addDays(on, SOON));
   const rest = rows.filter((n) => !due.includes(n));
+  // What Adminium ended by itself: nobody looked again in time, or they train nobody any more.
+  const itself = notes.filter((n) => yes(n["by_itself"]) && !newest.has(String(n["person_id"])) && day(n["last_duty_on"])! >= addDays(on, -SOON));
   // Who trains a group today and has shown nothing yet. Somebody who is on no list of the club can't be named here.
   const accounts = new Map([...people.values()].flatMap((p) => (str(p["user_id"]) === null ? [] : [[String(p["user_id"]), p] as const])));
   const missing = new Map<string, { person: Row; groups: string[] }>();
@@ -88,6 +90,12 @@ export default function Certificates({ port }: ScreenProps) {
       )}
       {due.length === 0 ? null : <Part title={t("office.cert.soon")}><ul className="rows">{due.map(row)}</ul></Part>}
       {rest.length === 0 ? null : <Part title={t("office.cert.later")}><ul className="rows">{rest.map(row)}</ul></Part>}
+      {itself.length === 0 ? null : (
+        <Part title={t("office.cert.itself")}>
+          <p style={{ paddingTop: 12 }}>{t("office.cert.itselfSay")}</p>
+          <ul className="rows">{itself.map((n) => <li key={String(n["id"])} className="row wrap"><b className="grow"><bdi>{name(n)}</bdi></b><span className="mut">{f.date(day(n["last_duty_on"])!)}</span></li>)}</ul>
+        </Part>
+      )}
       {open?.what === "see" ? <See port={port} person={open.person} people={[...people.values()]} onClose={() => setOpen(null)} /> : null}
       {open?.what === "end" ? <End port={port} note={open.note} name={open.name} onClose={() => setOpen(null)} /> : null}
     </Office>

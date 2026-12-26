@@ -7,7 +7,7 @@ import { Next, NextTo, StateChip } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Go, Icon, Say, SelectField, TextField } from "../../components/ui.tsx";
-import { idOf, str, type Row } from "../../data/rows.ts";
+import { idOf, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { dayAt, type SignIn, type StaffPort } from "../../staff/port.ts";
@@ -256,6 +256,7 @@ function Reader({ port, book, people, auditors, busy, failed, onSave, onClose }:
   return (
     <Sheet title={t("yr.addReader")} onClose={onClose} foot={<div className="row wrap"><Btn kind="main" busy={busy} onClick={() => { if (!bad && who !== "") onSave(who, to); }}>{t("yr.reader.go")}</Btn><Btn onClick={onClose}>{t("common.cancel")}</Btn></div>}>
       <div className="col">
+        {yes(book.year["example"]) ? <Say tone="info" icon="info" title={t("office.example.title")}>{t("office.example.say")}</Say> : null}
         <p>{t("yr.reader.sub", { year: str(book.year["name"]) ?? "" })}</p>
         {list.length === 0 ? <Say tone="info" icon="circle-help" title={t("yr.reader.nobody")} /> : <SelectField label={t("yr.reader.who")} value={who} onChange={(e) => setWho(e.target.value)} options={list.map((p) => ({ value: p.id, label: p.name }))} />}
         <TextField label={t("yr.reader.until")} type="date" min={book.today} value={to} onChange={(e) => setTo(e.target.value)} hint={bad ? undefined : f.day(to)} error={bad ? t("yr.reader.bad") : undefined} />

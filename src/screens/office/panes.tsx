@@ -194,6 +194,7 @@ export function YearPane(props: PaneProps) {
       { c: "motion_days", is: "number", min: 0, max: 120, hint: "office.set.h.motion_days" },
       { c: "proxies_most", is: "number", min: 0, max: 20, need: true, hint: "office.set.h.proxies_most" }, { c: "vote_lost_after", is: "number", min: 0, max: 730, hint: "office.set.h.vote_lost_after" },
       { c: "quorum", is: "number", min: 1, max: 100, hint: "office.set.h.quorum" }, { c: "abstentions_count", is: "tick", hint: "office.set.h.abstentions_count" },
+      { c: "appeal_to_board", is: "tick", hint: "office.set.h.appeal_to_board" },
       { c: "parent_check_days", is: "number", min: 1, max: 60, hint: "office.set.h.parent_check_days" },
     ]}>
       {yes(props.club.row?.["voting_said"]) ? null : <Say tone="info" icon="circle-help" title={t("office.set.voting")}>{t("office.set.votingSub")}</Say>}

@@ -11,7 +11,7 @@ import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { dayAt, today, type StaffPort } from "../../staff/port.ts";
-import { ageOf, birthdayAt, canTakeBack, checkGuardian, confirmNotice, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
+import { ageOf, birthdayAt, canTakeBack, checkGuardian, confirmNotice, dayByStatutes, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, showBoard, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Back, Died, Membership, Menu, Notice, OtherDay, Parent, Photos, PlaceEnds, Places, Proof, SignsInAs, Strike, TakeBack, type Act } from "./acts.tsx";
@@ -103,6 +103,8 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
 
   // ── what it says beside the number ──
   const open = more.notices.find((n) => n["state"] === "new");
+  const due = open === undefined ? null : dayByStatutes(port, all.club, open);
+  const confirm = (to?: string) => does(() => confirmNotice(port, open!, to), t("office.today.confirmed", { name: nameOf(person), day: f.dayYear(to ?? day(open!["last_day"])!) }));
   const confirmed = more.notices.find((n) => n["state"] === "confirmed");
   const last = day(member["leaves_on"]) ?? day(open?.["last_day"]);
   const bornWords = born !== null ? t("office.member.born", { day: f.date(born) }) : str(person["birth_year"]) !== null ? t("office.member.bornIn", { year: String(person["birth_year"]) }) : null;
@@ -151,7 +153,9 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
 
   const sentStruck = more.mails.find((m) => (m["kind"] === "struck" || m["kind"] === "struck_child") && dayAt(port, m["created_at"])! >= (last ?? on));
   const ended = state === "struck" || state === "excluded";
-  if (letter && ended)
+  // Why: the office reads it, and the board only where an appeal goes to it. Nobody prints a letter with a hole in it.
+  const reason = str(member["left_reason"]) ?? str(member["board_reason"]);
+  if (letter && ended && reason !== null)
     return (
       <Office title={t("office.letter.title", { name: nameOf(person) })} onBack={() => setLetter(false)}
         act={<><PrintBtn kind="main">{t("office.letter.print")}</PrintBtn><Btn wide icon="check" busy={saving.busy} onClick={() => void saving.run(async () => { await told(port, member, on); setLetter(false); saved(t("office.letter.kept")); })}>{t("office.letter.posted")}</Btn><Trouble saving={saving} /></>}>
@@ -160,8 +164,8 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     );
 
   const next = !writes ? null
-    : open !== undefined && here ? <Next icon="check" busy={saving.busy} line={t("office.member.waits", { name: str(all.people.get(String(open["guardian_id"]))?.["first_name"]) ?? first })} onPress={() => does(() => confirmNotice(port, open), t("office.today.confirmed", { name: nameOf(person), day: f.dayYear(day(open["last_day"])!) }))}>{t("office.member.confirm")}</Next>
-      : ended && member["told_on"] == null ? <Next icon="printer" line={t("office.member.mustHear", { name: first })} onPress={() => setLetter(true)}>{t("office.today.letter")}</Next>
+    : open !== undefined && here ? <Next icon="check" busy={saving.busy} line={t("office.member.waits", { name: str(all.people.get(String(open["guardian_id"]))?.["first_name"]) ?? first })} onPress={() => confirm(due ?? undefined)}>{due === null ? t("office.member.confirm") : t("office.notice.confirmDay", { day: f.dayYear(due) })}</Next>
+      : ended && reason !== null && member["told_on"] == null ? <Next icon="printer" line={t("office.member.mustHear", { name: first })} onPress={() => setLetter(true)}>{t("office.today.letter")}</Next>
         : here && child && payer === null ? <Next icon="arrow-right" line={t("office.member.noPayer")} onPress={() => goStaff("household", home === undefined ? `p${id}` : String(home["id"]))}>{t("office.member.choosePayer")}</Next>
           : null;
   return (
@@ -178,9 +182,10 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
       </>}
       act={<>
         {next}
+        {open !== undefined && due !== null && writes && here ? <Btn wide disabled={saving.busy} onClick={() => confirm()}>{t("office.notice.confirmDay", { day: f.dayYear(day(open["last_day"])!) })}</Btn> : null}
         {open !== undefined && writes && here ? <><Btn wide disabled={saving.busy} onClick={() => setAct("day")}>{t("office.member.otherDay")}</Btn><Btn wide disabled={saving.busy} onClick={() => does(() => withdrawNotice(port, open), t("office.member.stayed", { name: first }))}>{t("office.member.stays", { name: first })}</Btn></> : null}
         {state === "leaving" && open === undefined && writes ? <Btn wide disabled={saving.busy} onClick={() => does(() => (confirmed === undefined ? stay(port, member) : withdrawNotice(port, confirmed)), t("office.member.stayed", { name: first }))}>{t("office.member.stays", { name: first })}</Btn> : null}
-        {ended && member["told_on"] != null ? <Btn wide icon="printer" onClick={() => setLetter(true)}>{t("office.member.letterAgain")}</Btn> : null}
+        {ended && reason !== null && member["told_on"] != null ? <Btn wide icon="printer" onClick={() => setLetter(true)}>{t("office.member.letterAgain")}</Btn> : null}
         {mail === null || state === "died" ? null : <WriteTo wide to={mail}>{t("office.today.write", { name: str(mail["first_name"]) ?? nameOf(mail) })}</WriteTo>}
         {writes && here ? <Btn wide icon="pencil" onClick={() => setAct("menu")}>{t("office.member.change")}</Btn> : null}
         {ended && current === undefined && me.roles.includes("board") && canTakeBack(member, on) ? <Btn wide icon="undo-2" onClick={() => setAct("takeBack")}>{t("office.member.takeBack")}</Btn> : null}
@@ -191,6 +196,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
       {state === "died" ? <Say tone="n" icon="mail-x" title={t("office.member.nothing", { name: first })}>{t("office.member.nothingSub")}</Say> : null}
       {here && person["bounced_at"] != null ? <Say tone="warn" icon="mail-x" title={t("office.home.bounced", { name: nameOf(person), day: f.date(String(person["bounced_at"])) })} act={writes ? <Btn onClick={() => setAct("person")}>{t("office.home.newMail")}</Btn> : undefined}>{t("office.home.bouncedSub")}</Say> : null}
       {here && born !== null && birthdayAt(born, 18) <= addDays(on, 30) && birthdayAt(born, 18) >= addDays(on, -365) && str(person["email"]) === null ? <Say tone="warn" icon="cake" title={t(age! >= 18 ? "office.today.isEighteen" : "office.today.eighteen", { name: nameOf(person), day: f.date(birthdayAt(born, 18)) })} act={writes ? <Btn onClick={() => setAct("person")}>{t("office.member.ownMail")}</Btn> : undefined}>{t("office.today.eighteenSub")}</Say> : null}
+      {open !== undefined && due !== null && here ? <Say tone="warn" icon="calendar-x">{t("office.notice.sooner", { day: f.dayYear(day(open["last_day"])!), by: f.dayYear(due) })}</Say> : null}
       {toCheck.map((g) => (
         <Say key={String(g["id"])} tone="warn" icon="eye" title={t("office.tie.ask", { name: who(g["guardian_id"]), child: first })}
           act={me.can("guardian_links", "update") ? <span className="row wrap" style={{ gap: 8 }}><Btn disabled={saving.busy} onClick={() => does(() => checkGuardian(port, g), t("office.tie.checked"))}>{t("office.tie.yes")}</Btn><Btn disabled={saving.busy} onClick={() => does(() => endGuardian(port, g), t("office.tie.ended"))}>{t("office.tie.no")}</Btn></span> : undefined}>
@@ -199,7 +205,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
       ))}
       {ended ? (
         <>
-          <Part title={t("office.member.decided")}><blockquote dir="auto" className="o-quote" style={{ margin: "14px 0 10px", whiteSpace: "pre-line" }}>{quote(str(member["left_reason"])!)}</blockquote><p>{t("office.member.decidedOn", { day: f.dayYear(last ?? on) })}</p></Part>
+          <Part title={t("office.member.decided")}>{reason === null ? <p style={{ marginTop: 14 }}>{t("office.member.noReason")}</p> : <blockquote dir="auto" className="o-quote" style={{ margin: "14px 0 10px", whiteSpace: "pre-line" }}>{quote(reason)}</blockquote>}<p>{t("office.member.decidedOn", { day: f.dayYear(last ?? on) })}</p>{writes && str(member["left_reason"]) !== null && yes(all.club["appeal_to_board"]) ? member["board_reason"] != null ? <p className="mut">{t("office.member.boardReads")}</p> : <p style={{ marginTop: 10 }}><Btn disabled={saving.busy} onClick={() => does(() => showBoard(port, member))}>{t("office.member.showBoard")}</Btn></p> : null}</Part>
           <Part title={t("office.member.letter")}>
             <div className="row wrap" style={{ paddingTop: 12 }}>
               <p className="grow">{member["told_on"] == null ? t("office.member.letterSay") : t("office.member.letterSent", { day: f.dayYear(day(member["told_on"])!) })}</p>

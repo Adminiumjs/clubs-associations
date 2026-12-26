@@ -9,7 +9,7 @@ import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today } from "../../staff/port.ts";
-import { change, nameOf } from "../../staff/ports/office.ts";
+import { change, nameOf, needAgain } from "../../staff/ports/office.ts";
 import { passing } from "./Handover.tsx";
 import type { PaneProps } from "./panes.tsx";
 import { Ask, FindPerson, saved, To, useRegister } from "./parts.tsx";
@@ -296,6 +296,7 @@ function TermSheet({ port, all, office, now, onClose }: { port: PaneProps["port"
   const keep = () => void saving.run(async () => {
     // The old term ends first: were the second save lost, the office would stand empty, never with two in it.
     if (now !== null && ends) await change(port, "office_terms", now, { to_on: addDays(from, -1) });
+    await needAgain(port, who!["id"]);
     await port.save("office_terms", { office_id: office["id"], person_id: who!["id"], from_on: from, ...(to === "" ? {} : { to_on: to, warn_on: addDays(to, -90) }) });
     saved(t("office.set.saved"));
     onClose();

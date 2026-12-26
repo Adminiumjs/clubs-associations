@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "name": "@adminiumjs/app-clubs",
+      "version": "0.1.0",
+      "integrity": "sha512-l61VI06LnhV0fbcTzsljqBRzIbYlK12FxlHpk1O9Ejz7ey6QJvHJsgzY7IQ7Q3RCcWmo17YOYj9iq36id8w+XQ==",
+      "publishedAt": "2026-12-26T23:05:30.000Z"
+    }
+  ]
+}

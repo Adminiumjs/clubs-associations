@@ -222,6 +222,13 @@ describe("the figures", () => {
     expect(years.reduce((a, b) => a + b, 0)).toBe(facts[4]);
     expect(textOf(page.querySelector(".sp-honours"))).toBe("50 yearssince 1977Dirk NaumannRuth Seidel40 yearssince 1987Goran IlicWalter Pereira25 yearssince 2002Eva SchäferLars BauerThomas HornUwe Zander");
   });
+  it("shows whoever may not read who is a woman or a man one column, and calls nobody silent", async () => {
+    phone(false);
+    const { page } = await openStaff("figures", { as: "petra" });
+    expect([...page.querySelectorAll(".sp-facts dt")].map(textOf)).toEqual(["Together"]);
+    expect(textOf(page.querySelector(".sp-facts dd"))).toBe(number(page));
+    expect(["have not answered", "The office alone sees", "Women"].map((words) => textOf(page).includes(words))).toEqual([false, true, false]);
+  });
   it("copies the table of one department, a cell for each figure", async () => {
     phone(false);
     let copied = "";

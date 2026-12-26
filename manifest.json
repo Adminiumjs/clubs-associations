@@ -19784,8 +19784,7 @@
             "rules": {
               "copy": {
                 "via": "meeting_id",
-                "from": "called",
-                "mode": "always"
+                "from": "called"
               }
             }
           }
@@ -27486,6 +27485,30 @@
             "correct_why"
           ]
         },
+        "agenda_items": {
+          "creatable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
+          ],
+          "writable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
+          ]
+        },
         "people": {
           "readable": [
             "id",
@@ -27560,11 +27583,9 @@
             "country",
             "born_on",
             "birth_year",
-            "gender",
             "language",
             "user_id",
             "help_ok",
-            "note",
             "bounced_at",
             "no_mail_since",
             "no_mail_reason",
@@ -27648,39 +27669,6 @@
             "hours_open",
             "hours_told_at",
             "import_part_id"
-          ]
-        },
-        "application_people": {
-          "readable": [
-            "id",
-            "created_at",
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "kind_id",
-            "departments_wanted",
-            "consents"
-          ],
-          "creatable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
-          ],
-          "writable": [
-            "application_id",
-            "first_name",
-            "last_name",
-            "born_on",
-            "gender",
-            "kind_id",
-            "departments_wanted",
-            "consents"
           ]
         },
         "certificate_notes": {
@@ -28340,6 +28328,28 @@
             "has_pickup"
           ]
         },
+        "application_people": {
+          "creatable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ],
+          "writable": [
+            "application_id",
+            "first_name",
+            "last_name",
+            "born_on",
+            "gender",
+            "kind_id",
+            "departments_wanted",
+            "consents"
+          ]
+        },
         "notices": {
           "creatable": [
             "person_id",
@@ -28471,30 +28481,6 @@
             "invite_by",
             "began_at",
             "ended_at"
-          ]
-        },
-        "agenda_items": {
-          "creatable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
-          ],
-          "writable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
           ]
         },
         "meeting_people": {
@@ -29736,6 +29722,30 @@
             "correct_why"
           ]
         },
+        "agenda_items": {
+          "creatable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
+          ],
+          "writable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
+          ]
+        },
         "members": {
           "writable": [
             "person_id",
@@ -30408,30 +30418,6 @@
             "invite_by",
             "began_at",
             "ended_at"
-          ]
-        },
-        "agenda_items": {
-          "creatable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
-          ],
-          "writable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
           ]
         },
         "meeting_people": {
@@ -31698,6 +31684,30 @@
             "accepted",
             "corrects_id",
             "correct_why"
+          ]
+        },
+        "agenda_items": {
+          "creatable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
+          ],
+          "writable": [
+            "meeting_id",
+            "position",
+            "title",
+            "text",
+            "kind",
+            "needs",
+            "question",
+            "office_id",
+            "until_on"
           ]
         },
         "people": {
@@ -33073,30 +33083,6 @@
             "invite_by",
             "began_at",
             "ended_at"
-          ]
-        },
-        "agenda_items": {
-          "creatable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
-          ],
-          "writable": [
-            "meeting_id",
-            "position",
-            "title",
-            "text",
-            "kind",
-            "needs",
-            "question",
-            "office_id",
-            "until_on"
           ]
         },
         "meeting_people": {

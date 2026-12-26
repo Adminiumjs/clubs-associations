@@ -19,7 +19,7 @@ import { goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Line, Office, Part } from "../office/parts.tsx";
 
-const COLUMNS = [...ANSWERS, "all"] as const;
+const SPLIT = [...ANSWERS, "all"] as const;
 const WHOLE = "";
 export default function Figures({ port }: ScreenProps) {
   const { t, locale, colon, comma } = useI18n();
@@ -37,7 +37,8 @@ export default function Figures({ port }: ScreenProps) {
   }, [value, day, department, port]);
   if (read.status === "loading") return <Office title={t("nav.figures")}><Loading /></Office>;
   if (read.status === "error") return <Office title={t("nav.figures")}><NotRead error={read.error} onRetry={read.reload} /></Office>;
-  const { departments } = read.value;
+  const { departments, split } = read.value;
+  const COLUMNS = split ? SPLIT : (["all"] as const);
   const number = (n: number) => new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale).format(n);
   const cell = (n: number) => (n === 0 ? "–" : number(n));
   const choose = <TextField label={t("sp.fig.day")} type="date" value={day} onChange={(e) => setDay(e.target.value)} />;
@@ -86,7 +87,8 @@ export default function Figures({ port }: ScreenProps) {
         {choose}
       </div>
       <dl className="rule sp-facts">{COLUMNS.map((k) => <div key={k}><dt>{t(k === "all" ? "sp.fig.together" : k === "no_answer" ? "sp.fig.noAnswer" : k === "diverse" ? "sp.fig.diverseLong" : `sp.fig.${k}`)}</dt><dd>{number(all.total[k])}</dd></div>)}</dl>
-      {all.total.no_answer === 0 ? null : <Line icon="info">{t("sp.fig.noAnswers", { n: all.total.no_answer })}</Line>}
+      {split ? null : <Line icon="info">{t("sp.fig.noSplit")}</Line>}
+      {!split || all.total.no_answer === 0 ? null : <Line icon="info">{t("sp.fig.noAnswers", { n: all.total.no_answer })}</Line>}
       {all.notReported === 0 ? null : <Line icon="info">{t("sp.fig.notReported", { n: all.notReported })}</Line>}
       {all.noLastDay.length === 0 ? null : <Line icon="circle-alert">{t("sp.fig.noLastDay", { n: all.noLastDay.length, names: all.noLastDay.slice(0, 8).join(comma) })}</Line>}
       <section>

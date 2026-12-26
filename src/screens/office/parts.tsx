@@ -162,7 +162,7 @@ export function Ask({ title, go, saving, onGo, onClose, off = false, taken, chil
     </Sheet>
   );
 }
-/** What is known of somebody, from whom letters go out to: the same form for a member and for a payer who is none. */
+/** What only the office reads is not asked of anybody else: an empty field would say there is nothing. What is known of somebody, from whom letters go out to: the same form for a member and for a payer who is none. */
 export function PersonSheet({ port, all, person, onClose }: { port: StaffPort; all: Register; person: Row; onClose: () => void }) {
   const { t, comma } = useI18n();
   const saving = useSaving();
@@ -188,14 +188,14 @@ export function PersonSheet({ port, all, person, onClose }: { port: StaffPort; a
         <TextField label={t("office.f.first")} maxLength={80} {...field("first_name")} />
         <TextField label={t("office.f.last")} maxLength={80} required {...field("last_name")} />
         <TextField label={t("office.f.born")} type="date" {...field("born_on")} />
-        <SelectField label={t("office.f.gender")} hint={t("office.f.genderHint")} value={form["gender"]!} onChange={(e) => setForm({ ...form, gender: e.target.value })} options={[{ value: "", label: t("common.notSaid") }, ...(["female", "male", "diverse", "no_answer"] as const).map((g) => ({ value: g, label: t(`office.gender.${g}`) }))]} />
+        {"gender" in person ? <SelectField label={t("office.f.gender")} hint={t("office.f.genderHint")} value={form["gender"]!} onChange={(e) => setForm({ ...form, gender: e.target.value })} options={[{ value: "", label: t("common.notSaid") }, ...(["female", "male", "diverse", "no_answer"] as const).map((g) => ({ value: g, label: t(`office.gender.${g}`) }))]} /> : null}
         <div className="wide"><TextField label={t("office.f.street")} maxLength={120} {...field("street")} /></div>
         <TextField label={t("office.f.zip")} maxLength={12} {...field("zip")} />
         <TextField label={t("office.f.town")} maxLength={80} {...field("town")} />
         {moved && mates.length > 0 ? <div className="wide"><Tick on={together} onChange={setTogether} label={t("office.person.together", { n: mates.length })} sub={<bdi>{mates.map(nameOf).join(comma)}</bdi>} /></div> : null}
         <TextField label={t("office.f.mail")} type="email" maxLength={254} hint={other === undefined ? undefined : t("office.f.mailShared", { name: nameOf(other) })} {...field("email")} />
         <TextField label={t("office.f.phone")} type="tel" maxLength={32} {...field("phone")} />
-        <div className="wide"><TextArea label={t("office.f.note")} maxLength={500} rows={2} {...field("note")} /></div>
+        {"note" in person ? <div className="wide"><TextArea label={t("office.f.note")} maxLength={500} rows={2} {...field("note")} /></div> : null}
       </div>
     </Ask>
   );

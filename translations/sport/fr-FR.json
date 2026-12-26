@@ -376,6 +376,7 @@
     "one": "{n} personne n’a pas répondu. Elle a sa propre colonne.",
     "other": "{n} personnes n’ont pas répondu. Elles ont leur propre colonne."
   },
+  "sp.fig.noSplit": "Seul le secrétariat voit qui est une femme ou un homme. Pour la fédération, demande-lui de copier le tableau.",
   "sp.fig.notReported": {
     "one": "{n} de plus, d’un type que l’association ne déclare pas, n’est pas compté ici.",
     "other": "{n} de plus, d’un type que l’association ne déclare pas, ne sont pas comptés ici."

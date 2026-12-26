@@ -376,6 +376,7 @@
     "one": "Én person har ikke svaret og har sin egen kolonne.",
     "other": "{n} personer har ikke svaret. De har deres egen kolonne."
   },
+  "sp.fig.noSplit": "Kun kontoret ser, hvem der er kvinde eller mand. Lad kontoret kopiere tabellen til forbundet.",
   "sp.fig.notReported": {
     "one": "Én mere har en medlemstype, som foreningen ikke indberetter, og tæller ikke med her.",
     "other": "{n} mere har en medlemstype, som foreningen ikke indberetter, og tæller ikke med her."

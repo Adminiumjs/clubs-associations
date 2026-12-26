@@ -94,7 +94,7 @@ Das erste Blatt bleibt, wie es unterschrieben wurde. Geschrieben am Di., 14. Apr
 const itemsOf = (s: Sample, meeting: string, list: readonly Item[]) =>
   list.forEach((i, at) =>
     s.add("agenda_items", only("agenda_items", {
-      meeting_id: link(meeting), position: at + 1, title: i.title, text: i.text ?? null, kind: i.kind, needs: i.needs ?? "simple", question: i.question ?? null,
+      meeting_id: link(meeting), late: 0, position: at + 1, title: i.title, text: i.text ?? null, kind: i.kind, needs: i.needs ?? "simple", question: i.question ?? null,
       office_id: i.office === undefined ? null : link(`office:${i.office}`), until_on: i.until ?? null,
     }), `${meeting}:item:${String(at + 1)}`));
 

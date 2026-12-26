@@ -49,7 +49,8 @@ export const AGENDA_ITEMS: Table = table(
     fk("office_id", "offices", "Office to be filled", true),
     date("until_on", "Elected until", opt),
     // Taken in by the meeting itself, after everybody was invited.
-    int("late", "Came in at the meeting", { default: 0, rules: taken("meeting_id", "called") }),
+    // Filled in when the item is written: nobody types it but the made-up club, whose meetings come in when they are long over.
+    int("late", "Came in at the meeting", { default: 0, rules: { copy: { via: "meeting_id", from: "called" } } }),
   ],
   { keyField: "title", module: PART },
 );

@@ -432,9 +432,11 @@ export async function bringUpToDate(port: StaffPort, stale: ReadonlyMap<number |
 }
 
 // ── the figures ──────────────────────────────────────────────────────────────
-export async function figureInput(port: StaffPort): Promise<{ input: FigureInput; departments: Row[]; club: Row | null }> {
+/** `split`: whether whoever looks may read who is a woman or a man. Without it there is one column, and nobody "has not answered". */
+export async function figureInput(port: StaffPort): Promise<{ input: FigureInput; departments: Row[]; club: Row | null; split: boolean }> {
   const [settings, people, members, kinds, places, departments] = await Promise.all([port.rows("settings", { limit: 1 }), port.rows("people"), port.rows("members"), port.rows("member_kinds"), port.rows("department_members"), port.rows("departments", { order: "position.asc" })]);
   return {
+    split: people.length === 0 || people.some((p) => "gender" in p),
     club: settings[0] ?? null, departments: departments.filter((d) => yes(d["active"] ?? true) || places.some((p) => p["department_id"] === d["id"])),
     input: {
       people: people.map((p) => ({ id: id(p["id"]), name: str(p["name"]) ?? "–", bornOn: day(p["born_on"]), birthYear: num(p["birth_year"]), gender: str(p["gender"]) })),

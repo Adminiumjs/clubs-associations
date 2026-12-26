@@ -376,6 +376,7 @@
     "one": "One person has not answered, and has a column of their own.",
     "other": "{n} people have not answered. They have a column of their own."
   },
+  "sp.fig.noSplit": "The office alone sees who is a woman or a man. For the association, let the office copy the table.",
   "sp.fig.notReported": {
     "one": "One more is of a kind the club does not report, and is not counted here.",
     "other": "{n} more are of a kind the club does not report, and are not counted here."

@@ -402,6 +402,7 @@
     "few": "{n} lidé pohlaví neuvedli. Mají vlastní sloupec.",
     "other": "{n} lidí pohlaví neuvedlo. Mají vlastní sloupec."
   },
+  "sp.fig.noSplit": "Kdo je žena a kdo muž, vidí jen kancelář. Tabulku pro svaz ať zkopíruje ona.",
   "sp.fig.notReported": {
     "one": "Jeden další je druhu, který spolek nehlásí, a nepočítá se tu.",
     "few": "{n} další jsou druhu, který spolek nehlásí, a nepočítají se tu.",

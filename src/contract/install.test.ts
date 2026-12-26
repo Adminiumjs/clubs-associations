@@ -90,7 +90,7 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         const wrong: string[] = [];
         for (const table of TABLES) {
           const counted = (c: Column) => typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object" || (c.rules?.["formula"] as { daysBetween?: unknown } | undefined)?.daysBetween !== undefined;
-          const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined)));
+          const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup", "copy"].some((rule) => c.rules?.[rule] !== undefined)));
           const want = said.get(table.ref) ?? [];
           if (worked.length === 0 || want.length === 0) continue;
           const got = (await rows(table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));

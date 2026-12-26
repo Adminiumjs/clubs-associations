@@ -6,6 +6,7 @@ import { takeAlong } from "../data/public/my-data.ts";
 import type { PublicPort } from "../data/public/port.ts";
 import { everybody, planOf, rulesOf } from "../staff/ports/meetings.ts";
 import { addHousehold, outOfHousehold } from "../staff/ports/office.ts";
+import { figureInput } from "../staff/ports/sport.ts";
 import { clubOn, ok, until, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 import { unzip } from "../testing/unzip.ts";
@@ -37,6 +38,10 @@ for (const [engine, there] of ENGINES)
         };
         expect(await seen("secretary")).toEqual(["Lives apart, the address is secret", "female", "Hit somebody", "excluded"]);
         for (const who of ["treasurer", "board", "setup"] as const) expect(await seen(who), who).toEqual([null, null, null, "excluded"]);
+        // What it can't read it can't write over, and no figure calls it an answer that is missing.
+        for (const patch of [{ note: "Moved" }, { gender: "male" }]) expect((await co.change(as("board"), "people", one.person["id"], patch)).status).toBeGreaterThanOrEqual(400);
+        ok(await co.change(as("board"), "people", one.person["id"], { phone: "0400 5" }));
+        expect([(await figureInput(await co.portOf("board"))).split, (await figureInput(await co.portOf("secretary"))).split]).toEqual([false, true]);
       });
       it("a trainer reads nobody who has left the group", async () => {
         const kim = await co.join("Kim", "Weg", "2016-01-01", { member: { trainer_phone: "0400 9" } });

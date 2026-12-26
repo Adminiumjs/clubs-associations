@@ -307,6 +307,7 @@
   "sp.fig.all": "全部",
   "sp.fig.together": "合計",
   "sp.fig.noAnswers": "有 {n} 人未說明，單獨列為一欄。",
+  "sp.fig.noSplit": "只有辦公室能看到性別。給協會的表格請由辦公室複製。",
   "sp.fig.notReported": "另有 {n} 人屬於社團不呈報的會員類別，不計入這裡。",
   "sp.fig.noLastDay": "有 {n} 人已離開，但沒有人登記日期：{names}。不計入這裡。",
   "sp.fig.byYear": "依出生年份",

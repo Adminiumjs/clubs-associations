@@ -36,6 +36,9 @@ describe("the file an operator adds", () => {
     for (const [mail] of text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(mail.endsWith("example.com"), mail).toBe(true);
     expect(num(memoryRows().get("settings")!.length)).toBe(1);
   });
+  it("has no item of an old meeting that came in at the meeting", () => {
+    expect([...new Set(sampleWorld().rows.get("agenda_items")!.map((i) => Number(i["late"])))]).toEqual([0]);
+  });
   it("says nothing about the club itself: no name, no account, no tax office, and nothing that would be kept with them", () => {
     expect(buildSample().tables.map((t) => t.ref)).not.toContain("settings");
     expect(text).not.toMatch(/"(settings_id|tax_\w+|iban_last4)"|Finanzamt|Kanzlei/);

@@ -43,6 +43,7 @@ const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "sequence", "f
 const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode !== "always"));
 /** Written by Adminium: with what a payment service says, or as the rest of a sum. */
 const ANSWERED: Record<string, string[]> = {
+  agenda_items: ["late"],
   bills: ["balance", "link_token"],
   bank_lines: ["left"],
   mandates: ["link_token"],
@@ -107,11 +108,15 @@ const BOARD_PERMISSIONS = [
 const MONTHS: Limit = { creatable: ["year_id", "n", "name", "from_on", "to_on"], writable: ["state", "held"] };
 /** A count is written once: a wrong one is put right by a second row that names it. */
 const COUNTED: Limit = { writable: ["accepted"] };
+/** Whether an item came in at the meeting is known by the meeting. */
+const ITEMS: Limit = { creatable: typed("agenda_items"), writable: typed("agenda_items") };
 const BOARD_LIMITS: Record<string, Limit> = {
   results: COUNTED,
-  people: { readable: PEOPLE_PLAIN },
+  agenda_items: ITEMS,
+  // What it can't read it doesn't write over either.
+  people: { readable: PEOPLE_PLAIN, creatable: typed("people"), writable: typed("people", ["note", "gender"]) },
+  // An application it reads whole: it may take it in, and what the form says goes with the person.
   members: { readable: MEMBERS_BOARD },
-  application_people: { readable: allBut("application_people", ["gender"]) },
   certificate_notes: STANDING,
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
   mandates: { readable: ["id", "payer_id", "last4", "state", "signed_on", "how", "lapses_on"] },
@@ -184,6 +189,7 @@ const SECRETARY_PERMISSIONS = [
 ];
 const SECRETARY_LIMITS: Record<string, Limit> = {
   results: COUNTED,
+  agenda_items: ITEMS,
   // Only the board takes back what the board decided.
   members: { writable: typed("members", ["taken_back_at"]), creatable: typed("members", ["taken_back_at"]) },
   applications: { readable: allBut("applications", OF_THE_ACCOUNT), writable: typed("applications", OF_THE_ACCOUNT), creatable: typed("applications", OF_THE_ACCOUNT) },
@@ -251,7 +257,7 @@ const AUDITOR_LIMITS: Record<string, Limit> = {
 /** What comes in with a list of members, and goes again when that list is taken back. */
 const OF_A_LIST = ["people", "households", "household_people", "members", "department_members", "proofs", "fee_exceptions", "mandates", "fee_runs", "fee_run_parts", "bills", "dues", "messages", "import_parts"];
 /** A club that comes with its members keeps their numbers: only here somebody types one. */
-const SET_UP_LIMITS: Record<string, Limit> = { results: COUNTED, people: { readable: PEOPLE_PLAIN }, members: { readable: MEMBERS_PLAIN, creatable: [...typed("members"), "number_seq"] }, application_people: { readable: allBut("application_people", ["gender"]) } };
+const SET_UP_LIMITS: Record<string, Limit> = { results: COUNTED, agenda_items: ITEMS, people: { readable: PEOPLE_PLAIN }, members: { readable: MEMBERS_PLAIN, creatable: [...typed("members"), "number_seq"] }, application_people: { readable: allBut("application_people", ["gender"]) } };
 const SET_UP_PERMISSIONS = [
   "app:@:staff",
   "legal:@:edit",

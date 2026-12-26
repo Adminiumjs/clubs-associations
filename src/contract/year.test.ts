@@ -25,7 +25,7 @@ import { bankAccounts, keep, readFor, readUntil, type Answer, type Found } from 
 import { answerOf } from "../screens/money/logic/answers.ts";
 import { whoIsBehind } from "../screens/money/logic/behind.ts";
 import { readyFor } from "../screens/money/logic/file.ts";
-import type { StaffPort } from "../staff/port.ts";
+import { newKey, type StaffPort } from "../staff/port.ts";
 import {
   accountsOf, beside, bankShows, checksOf, closeMonth, closeYear, issue, letRead, nameGiver, openNext, paidIn, place, readBook, readGifts, setCounted, sort, sortBetween, sortPayout, toAuditors, writeCharge, writeMissing, type Book,
 } from "../staff/ports/book.ts";
@@ -287,7 +287,7 @@ for (const [engine, there] of ENGINES)
       expect(hours.filter((h) => h["duty_id"] !== null).reduce((n, h) => n + num(h["minutes"])!, 0)).toBe(day1.minutes);
       const someone = await personOf("Volker Thomsen");
       const volker = await co.find("members", (m) => id(m["person_id"]) === id(someone["id"]));
-      await giveHours(lena!, volker, { what: "Roof", day: "2027-04-20", minutes: 600, department: null }, 1);
+      await giveHours(lena!, volker, { what: "Roof", day: "2027-04-20", minutes: 600, department: null }, 1, newKey());
       const all = await season(lena!);
       await bringUpToDate(lena!, all.stale);
       const members = new Map((await co.rows("members")).map((m) => [id(m["id"]), m]));

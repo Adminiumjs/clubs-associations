@@ -149,6 +149,7 @@ export const HOURS_DONE: Table = table(
     // Read by the member and by a parent for their child, so it is not marked personal: a word about the work, not about somebody.
     text("refused_why", 200, "Why not counted", { ...opt, rules: { personal: false } }),
     staffUser("confirmed_by", "Confirmed by", { ...opt, maxLength: 36, rules: who({ column: "state", values: ["confirmed"] }) }),
+    pressKey,
   ],
   // A shift counts once for a member, whoever presses.
   { module: HOURS, unique: [["duty_id", "member_id"]], belongs: [{ via: "department_id" }] },

@@ -390,8 +390,8 @@ export async function countDay(port: StaffPort, duties: readonly Row[], here: (h
   return { people: counted.size, minutes };
 }
 /** Hours by hand, for a member who helped without a list. */
-export const giveHours = (port: StaffPort, member: Row, work: { what: string; day: string; minutes: number; department: string | null }, startsMonth: number): Promise<Row> =>
-  port.save("hours", { member_id: id(member["member_id"] ?? member["id"]), person_id: member["person_id"], department_id: work.department, day: work.day, season: seasonOf(work.day, startsMonth), minutes: work.minutes, what: work.what.trim(), state: "confirmed" });
+export const giveHours = (port: StaffPort, member: Row, work: { what: string; day: string; minutes: number; department: string | null }, startsMonth: number, clientKey: string): Promise<Row> =>
+  port.save("hours", { member_id: id(member["member_id"] ?? member["id"]), person_id: member["person_id"], department_id: work.department, day: work.day, season: seasonOf(work.day, startsMonth), minutes: work.minutes, what: work.what.trim(), state: "confirmed" }, { clientKey });
 export const confirmHours = (port: StaffPort, note: Row): Promise<Row> => port.update("hours", id(note["id"]), { state: "confirmed" }, undefined, { state: "noted" });
 export const refuseHours = (port: StaffPort, note: Row, why: string): Promise<Row> => port.update("hours", id(note["id"]), { state: "refused", refused_why: why.trim() || null }, undefined, { state: "noted" });
 

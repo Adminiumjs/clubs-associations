@@ -233,6 +233,7 @@
   "mb.owe.gone": "Diese Rechnung ist nicht hier",
   "mb.owe.goneSub": "Sie gehört jemand anderem, oder der Verein hat sie zurückgenommen.",
   "mb.owe.debit": "Für {y}. Wir buchen es am {d} von Ihrem Konto {a} ab. Sie müssen nichts tun.",
+  "mb.owe.debitTold": "Für {y}. Wir buchen am {d} {m} von Ihrem Konto {a} ab, den angekündigten Betrag. Der Rest bleibt offen, bis Sie von uns hören.",
   "mb.owe.inFile": "Für {y}. Es steht in der Bankdatei für {d}.",
   "mb.owe.paid": "Für {y}. Es ist bezahlt, vielen Dank.",
   "mb.owe.paidOn": "Für {y}. Bezahlt am {d}, vielen Dank.",

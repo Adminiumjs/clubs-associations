@@ -238,6 +238,7 @@
   "mb.owe.gone": "Tato výzva tu není",
   "mb.owe.goneSub": "Patří někomu jinému, nebo ji spolek vzal zpět.",
   "mb.owe.debit": "Za {y}. Strhneme to {d} z vašeho účtu {a}. Nemusíte nic dělat.",
+  "mb.owe.debitTold": "Za {y}. Dne {d} strhneme z vašeho účtu {a} {m}, tedy oznámenou částku. Zbytek zůstává otevřený, dokud se neozveme.",
   "mb.owe.inFile": "Za {y}. Je v souboru pro banku na {d}",
   "mb.owe.paid": "Za {y}. Zaplaceno, děkujeme.",
   "mb.owe.paidOn": "Za {y}. Zaplaceno {d}, děkujeme.",

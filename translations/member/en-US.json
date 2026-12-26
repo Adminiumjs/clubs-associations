@@ -233,6 +233,7 @@
   "mb.owe.gone": "This bill is not here",
   "mb.owe.goneSub": "It belongs to somebody else, or the club has taken it back.",
   "mb.owe.debit": "For {y}. We take it from your account {a} on {d}. You need do nothing.",
+  "mb.owe.debitTold": "For {y}. We take {m} from your account {a} on {d}, the sum you were told. The rest stays open until you hear from us.",
   "mb.owe.inFile": "For {y}. It is in the bank file for {d}.",
   "mb.owe.paid": "For {y}. It is paid, thank you.",
   "mb.owe.paidOn": "For {y}. Paid on {d}, thank you.",

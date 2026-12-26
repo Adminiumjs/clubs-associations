@@ -1,5 +1,5 @@
 /** Helping hours: what members put down themselves, hours by hand, and for the office who still owes how many this season. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Next } from "../../components/club.tsx";
 import { useKept, useSaving } from "../../components/saving.tsx";
@@ -10,7 +10,8 @@ import { daysOf, inHours, seasonOf, twice } from "../../figures/index.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { byName } from "../../lib/names.ts";
-import { today, type StaffPort } from "../../staff/port.ts";
+import { newKey, today, type StaffPort } from "../../staff/port.ts";
+import { keyOf } from "../../staff/ports/money.ts";
 import { bringUpToDate, confirmHours, giveHours, helping, hoursRow, refuseHours, season, seesSeason, type Helping, type Season } from "../../staff/ports/sport.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -110,11 +111,13 @@ function Give({ port, all, onClose }: { port: StaffPort; all: Helping; onClose: 
   const saving = useSaving();
   const office = port.me().can("members", "create");
   const [who, setWho] = useState<Row | null>(null);
+  // Pressed again after a lost answer it is the same press; with another day or length it is another one.
+  const press = useRef(newKey());
   const [work, setWork] = useState({ what: "", day: today(port), hours: "", department: office ? "" : (str(all.departments[0]?.["id"]) ?? "") });
   const minutes = Math.round(Number(work.hours.replace(",", ".")) * 60);
   const good = minutes >= 1 && minutes <= 1_440;
   const go = () => void saving.run(async () => {
-    await giveHours(port, who!, { what: work.what, day: work.day, minutes, department: work.department === "" ? null : work.department }, all.startsMonth);
+    await giveHours(port, who!, { what: work.what, day: work.day, minutes, department: work.department === "" ? null : work.department }, all.startsMonth, keyOf(press.current, who!["id"], work));
     saved(t("sp.hours.given", { name: str(who!["name"]) ?? "" }));
     onClose();
   });

@@ -233,6 +233,7 @@
   "mb.owe.gone": "Cette facture n’est pas ici",
   "mb.owe.goneSub": "Elle concerne quelqu’un d’autre, ou l’association l’a retirée.",
   "mb.owe.debit": "Pour {y}. Le {d}, nous prélevons sur votre compte {a}. Vous n’avez rien à faire.",
+  "mb.owe.debitTold": "Pour {y}. Le {d}, nous prélevons {m} sur votre compte {a}, le montant annoncé. Le reste demeure ouvert jusqu’à notre prochain message.",
   "mb.owe.inFile": "Pour {y}. Le prélèvement du {d} est déjà parti à la banque.",
   "mb.owe.paid": "Pour {y}. C’est payé, merci.",
   "mb.owe.paidOn": "Pour {y}. Payé le {d}, merci.",

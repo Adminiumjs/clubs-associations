@@ -60,8 +60,10 @@ function Bill({ port, family, owing, bill, reload, onWrong }: { port: PublicPort
   const canPay = paying.can === true && row["can_pay"] !== false && row["can_pay"] !== 0 && isOpen(bill) && standing !== "in_file" && !waits;
   const sum = f.money(settled && !credit ? (num(row["total"]) ?? 0) : Math.abs(bill.open));
   const account = <b><bdi dir="ltr">… {str(owing.mandate?.["last4"]) ?? ""}</bdi></b>;
+  const told = num(row["to_debit"]) ?? bill.open;
   const says: Record<BillOf["standing"], ReactNode> = {
-    debit: rich("mb.owe.debit", { y, a: account, d: due }),
+    // A bill that grew since it was told: only what was told is taken.
+    debit: told < bill.open ? rich("mb.owe.debitTold", { y, a: account, d: due, m: <b>{f.money(told)}</b> }) : rich("mb.owe.debit", { y, a: account, d: due }),
     in_file: rich("mb.owe.inFile", { y, d: due }),
     paid: bill.paidOn === null ? t("mb.owe.paid", { y }) : rich("mb.owe.paidOn", { y, d: <b>{f.day(bill.paidOn)}</b> }),
     transfer: rich("mb.owe.transfer", { y, d: due }),

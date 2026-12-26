@@ -233,6 +233,7 @@
   "mb.owe.gone": "Regningen er ikke her",
   "mb.owe.goneSub": "Den hører til en anden, eller foreningen har trukket den tilbage.",
   "mb.owe.debit": "For {y}. Vi hæver det {d} på din konto {a}. Du skal ikke gøre noget.",
+  "mb.owe.debitTold": "For {y}. Vi hæver {m} på din konto {a} den {d}, det varslede beløb. Resten står åbent, til du hører fra os.",
   "mb.owe.inFile": "For {y}. Det er med i bankfilen til {d}.",
   "mb.owe.paid": "For {y}. Det er betalt, tak.",
   "mb.owe.paidOn": "For {y}. Betalt {d}, tak.",

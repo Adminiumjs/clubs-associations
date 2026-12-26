@@ -307,7 +307,7 @@ for (const [engine, there] of ENGINES)
       const noted = await co.make("hours", { member_id: the.tom.member["id"], person_id: the.tom.person["id"], season: "2027", day: "2027-01-20", minutes: 60, what: "Snow", state: "noted", department_id: co.at.swimming["id"] });
       await confirmHours(lena, noted);
       expect(await code(confirmHours(lena, noted))).toBe("ROW_CHANGED");
-      await giveHours(lena, { ...the.tom.member, person_id: the.tom.person["id"] }, { what: "Roof", day: "2026-12-30", minutes: 600, department: null }, 1);
+      await giveHours(lena, { ...the.tom.member, person_id: the.tom.person["id"] }, { what: "Roof", day: "2026-12-30", minutes: 600, department: null }, 1, newKey());
       // What was done in December belongs to the season before.
       expect(open(await season(lena), the.tom.member)).toBe(540);
       const wrong = await co.make("hours", { member_id: the.tom.member["id"], person_id: the.tom.person["id"], season: "2027", day: "2027-01-21", minutes: 60, what: "Nothing", state: "noted", department_id: co.at.swimming["id"] });

@@ -209,7 +209,7 @@ export async function moveOver(port: StaffPort, book: Book, one: { from: string;
   const listed = (account: string) => day(book.accounts.find((a) => id(a["id"]) === account)?.["list_until"]) !== null;
   const there = (await port.rows("entries", { where: [{ column: "between_key", op: "eq", value: one.key }] })).map(entryOf);
   for (const [account, sum] of [[one.from, -one.cents], [one.to, one.cents]] as const)
-    if (!listed(account) && !there.some((e) => e.accountId === account)) await port.save("entries", written(book, one.day, { account_id: account, category_id: category, amount: fromCents(sum), text: one.text.slice(0, 200), between_key: one.key }));
+    if (!listed(account) && !there.some((e) => e.accountId === account)) await port.save("entries", written(book, one.day, { account_id: account, category_id: category, amount: fromCents(sum), text: one.text.slice(0, 200), between_key: one.key }), { clientKey: keyOf("move", one.key, account) });
 }
 /** A half that waits for just this sum, in another account: the line of the bank is its other end. */
 export const waitingHalf = (entry: Entry, halves: readonly { key: string; list: Entry[]; cents: number }[]): string | null => halves.filter((h) => h.cents === -entry.cents && h.list.every((e) => e.betweenKey !== null && e.accountId !== entry.accountId)).map((h) => h.key).sort()[0] ?? null;
@@ -220,7 +220,7 @@ export async function sortBetween(port: StaffPort, book: Book, entry: Entry, oth
   const category = await betweenCategory(port, names.between);
   const key = "key" in other ? other.key : `move-${entry.id}`;
   if ("account" in other && (await port.rows("entries", { where: [{ column: "between_key", op: "eq", value: key }] })).every((r) => id(r["id"]) === entry.id))
-    await port.save("entries", written(book, openDay(book, entry.day), { account_id: other.account, category_id: category, amount: fromCents(-entry.cents), text: names.text.slice(0, 200), between_key: key }));
+    await port.save("entries", written(book, openDay(book, entry.day), { account_id: other.account, category_id: category, amount: fromCents(-entry.cents), text: names.text.slice(0, 200), between_key: key }), { clientKey: keyOf("move", key, other.account) });
   await port.update("entries", entry.id, { category_id: category, between_key: key, sorted: true });
 }
 /** The account the pay service holds the club's money in, made when the first payout needs it. */
@@ -236,9 +236,9 @@ export async function sortPayout(port: StaffPort, book: Book, entry: Entry, one:
   const category = await betweenCategory(port, names.between);
   const key = `payout-${entry.id}`;
   const there = (await port.rows("entries", { where: [{ column: "account_id", op: "eq", value: one.account }, { column: "day", op: "eq", value: openDay(book, entry.day) }] })).map(entryOf);
-  if (!there.some((e) => e.betweenKey === key)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: category, amount: fromCents(-entry.cents), text: names.payout.slice(0, 200), between_key: key }));
+  if (!there.some((e) => e.betweenKey === key)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: category, amount: fromCents(-entry.cents), text: names.payout.slice(0, 200), between_key: key }), { clientKey: keyOf("payout", entry.id, one.account) });
   // The fee has no key of its own: its text names the payout, and there is one a payout.
-  if (one.fee !== 0 && !there.some((e) => e.betweenKey === null && e.text === names.fee && e.cents === -one.fee)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: one.feeCategory, amount: fromCents(-one.fee), text: names.fee.slice(0, 200) }));
+  if (one.fee !== 0 && !there.some((e) => e.betweenKey === null && e.text === names.fee && e.cents === -one.fee)) await port.save("entries", written(book, openDay(book, entry.day), { account_id: one.account, category_id: one.feeCategory, amount: fromCents(-one.fee), text: names.fee.slice(0, 200) }), { clientKey: keyOf("payout-fee", entry.id, one.account) });
   await port.update("entries", entry.id, { category_id: category, between_key: key, sorted: true });
 }
 /** What a line says that belongs to a day of a closed month, and so stands on the first open one. */

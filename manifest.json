@@ -17930,6 +17930,26 @@
                 }
               }
             }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Vorgangsschlüssel",
+              "fr-FR": "Clé d’action",
+              "da-DK": "Handlingsnøgle",
+              "cs-CZ": "Klíč akce",
+              "ar-EG": "مفتاح الإجراء",
+              "zh-CN": "操作标识",
+              "zh-TW": "操作識別碼"
+            },
+            "rules": {
+              "retryKey": true
+            }
           }
         ],
         "module": "hours",
@@ -27183,7 +27203,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ],
           "writable": [
             "person_id",
@@ -27196,7 +27217,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ]
         },
         "meetings": {
@@ -29006,7 +29028,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ],
           "writable": [
             "person_id",
@@ -29019,7 +29042,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ]
         },
         "meetings": {
@@ -29586,7 +29610,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ],
           "writable": [
             "person_id",
@@ -29599,7 +29624,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ]
         },
         "certificate_notes": {
@@ -31548,7 +31574,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ],
           "writable": [
             "person_id",
@@ -31561,7 +31588,8 @@
             "duty_id",
             "guardian_id",
             "state",
-            "refused_why"
+            "refused_why",
+            "client_key"
           ]
         },
         "meetings": {

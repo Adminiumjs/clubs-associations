@@ -159,11 +159,12 @@ for (const [engine, there] of ENGINES)
       const [first] = await items();
       expect([await said(lena!.update("agenda_items", String(first!["id"]), { title: "Something else" })), await said(petra!.remove("agenda_items", String(first!["id"])))].includes("taken")).toBe(false);
       const motion = await lena!.save("motions", { meeting_id: meeting, person_id: m["dirk"]!.person["id"], title: "Two benches", text: "For up to 600 euros.", received_on: "2027-02-15", state: "urgent" });
-      const take = (port: StaffPort) => takeMotion(port, motion, { title: "Two benches", text: "For up to 600 euros.", kind: "decision", question: "Shall the club buy two benches?", late: true });
+      const take = (port: StaffPort) => takeMotion(port, motion, { title: "Two benches", text: "For up to 600 euros.", kind: "decision", question: "Shall the club buy two benches?" });
       const got = await take(lena!);
       expect((await take(petra!))["id"]).toBe(got["id"]);
       expect((await items()).map((i) => [num(i["position"]), i["title"]]).at(-1)).toEqual([5, "Two benches"]);
       expect(await motionsOf(lena!, meeting)).toMatchObject([{ state: "on_agenda" }]);
+      expect((await items()).map((i) => Boolean(num(i["late"])))).toEqual([false, false, false, false, true]);
     });
 
     it("shows a member the invitation, and neither the list, nor a result, nor the minutes", async () => {

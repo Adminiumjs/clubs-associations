@@ -134,6 +134,8 @@
     "other": "{n} personnes n’avaient pas de facture la dernière fois : {who}."
   },
   "mo.odd.no_payer": "{first} : personne ne paie. Sans cela, il n’y a pas de facture.",
+  "mo.odd.payer_died": "{payer} est décédé(e). Qui paie maintenant pour {first} ? En attendant, il n’y a pas de facture.",
+  "mo.odd.payer_died_self": "{who} est décédé(e), selon l’information reçue. Il n’y a pas de facture. Le secrétariat doit encore mettre fin à l’adhésion.",
   "mo.odd.part_billed": "{fee} : une partie de cette période a déjà été facturée, selon un autre rythme. Le prix normal est de {a}, il reste {b} à facturer.",
   "mo.odd.earlier_membership": "{first} avait déjà une adhésion pendant cette période, et elle a été facturée. Le prix normal pour {fee} est de {a}, il reste {b} à facturer.",
   "mo.odd.no_birth_date": "{first} n’a pas de date de naissance. Le prix adulte a été pris.",
@@ -154,6 +156,10 @@
   "mo.many.no_payer": {
     "one": "Pour {n} personne, il manque qui paie. Sans cela, il n’y a pas de facture.",
     "other": "Pour {n} personnes, il manque qui paie. Sans cela, il n’y a pas de facture."
+  },
+  "mo.many.payer_died": {
+    "one": "La personne qui payait pour {n} membre est décédée. Qui paie maintenant ?",
+    "other": "Les personnes qui payaient pour {n} membres sont décédées. Qui paie maintenant ?"
   },
   "mo.many.part_billed": {
     "one": "Une partie de cette période a déjà été facturée pour {n} cotisation. Seul le reste peut encore être facturé.",
@@ -343,6 +349,7 @@
   "mo.stands.part_billed": "une partie déjà facturée avant ; le reste a été laissé de côté.",
   "mo.stands.earlier_membership": "déjà facturé sous une adhésion précédente ; le reste a été laissé de côté.",
   "mo.stands.no_payer": "personne ne paie, donc pas de facture.",
+  "mo.stands.payer_died": "la personne qui payait est décédée, donc pas de facture.",
   "mo.stands.no_birth_date": "sans date de naissance, prix adulte.",
   "mo.stands.no_band": "aucune ligne ne correspond, prix normal.",
   "mo.stands.proof_ended": "plus de justificatif valable, prix entier.",
@@ -558,6 +565,7 @@
   "mo.letter.ref": "Référence : {n}",
   "mo.letter.wrong": "Quelque chose n’est pas juste ? Dites-le-nous avant ce jour, et nous réglerons cela ensemble.",
   "mo.letter.bye": "Bien cordialement, {club}",
+  "mo.letter.died": "{who} : pas de lettre, car le club est informé du décès.",
   "mo.know.more": {
     "one": "{who} et {n} autre",
     "other": "{who} et {n} autres"
@@ -654,6 +662,7 @@
     "other": "{n} prélèvements ne peuvent pas entrer dans un fichier"
   },
   "mo.file.no-mandate": "Il n’y a plus de mandat valable.",
+  "mo.file.died": "La personne qui payait est décédée. Rien n’est prélevé.",
   "mo.file.holder": "Il manque pour ce compte un nom de titulaire lisible par une banque.",
   "mo.file.iban": "Le numéro de compte n’est pas complet.",
   "mo.file.signed": "Le mandat porte une date à venir.",
@@ -1140,6 +1149,9 @@
   "mo.late.wait": "Attendre jusqu’à une date",
   "mo.late.boardSees": "Le bureau décide sur cette page.",
   "mo.late.strikes": "L’application ne radie personne. Si le bureau le décide, le secrétariat note la date et la raison, et envoie une lettre.",
+  "mo.late.dead": "Impayé, et la personne qui payait est décédée",
+  "mo.late.deadSay": "Aucun mail, aucune lettre et aucun prélèvement ne part. Tu décides toi-même : attendre, annuler la facture ou demander une fois à la famille.",
+  "mo.late.deadBill": "Voir la facture",
   "mo.late.waitTitle": "{who} : ce que le bureau a décidé",
   "mo.late.waitSub": "Jusqu’à la date indiquée, personne n’envoie de rappel. S’il reste alors quelque chose à payer, cela revient au bureau.",
   "mo.late.waitPast": "Prenez une date à venir.",

@@ -154,6 +154,8 @@
     "other": "{n} plátců minule výzvu nemělo: {who}."
   },
   "mo.odd.no_payer": "{first}: chybí plátce. Bez něj výzva nevznikne.",
+  "mo.odd.payer_died": "{payer}: tato osoba zemřela. Kdo teď platí za tohoto člena ({first})? Do té doby výzva nevznikne.",
+  "mo.odd.payer_died_self": "{who}: podle zprávy, kterou klub dostal, tato osoba zemřela. Výzva nevznikne. Kancelář ještě musí ukončit členství.",
   "mo.odd.part_billed": "{fee}: část tohoto období už byla předepsaná v jiném rytmu. Běžná cena je {a}, předepsat zbývá {b}.",
   "mo.odd.earlier_membership": "{first}: v tomto období už tu členství bylo a bylo předepsané. Běžná cena, {fee}: {a}, předepsat zbývá {b}.",
   "mo.odd.no_birth_date": "{first}: chybí datum narození. Počítá se cena pro dospělé.",
@@ -175,6 +177,11 @@
     "one": "Bez plátce: {n} člen. Bez něj výzva nevznikne.",
     "few": "Bez plátce: {n} členové. Bez něj výzva nevznikne.",
     "other": "Bez plátce: {n} členů. Bez něj výzva nevznikne."
+  },
+  "mo.many.payer_died": {
+    "one": "U {n} člena zemřel plátce. Kdo platí teď?",
+    "few": "U {n} členů zemřel plátce. Kdo platí teď?",
+    "other": "U {n} členů zemřel plátce. Kdo platí teď?"
   },
   "mo.many.part_billed": {
     "one": "Část tohoto období už byla předepsaná: {n} příspěvek. Předepsat jde jen zbytek.",
@@ -389,6 +396,7 @@
   "mo.stands.part_billed": "část už byla předepsaná dřív, zbytek se vynechal.",
   "mo.stands.earlier_membership": "už předepsáno v rámci dřívějšího členství, zbytek se vynechal.",
   "mo.stands.no_payer": "chybí plátce, výzva nevznikne.",
+  "mo.stands.payer_died": "plátce zemřel, výzva nevznikne.",
   "mo.stands.no_birth_date": "chybí datum narození, platí cenu pro dospělé.",
   "mo.stands.no_band": "žádný řádek příspěvku se nehodí, platí běžnou cenu.",
   "mo.stands.proof_ended": "už nemá platný doklad, platí plnou cenu.",
@@ -624,6 +632,7 @@
   "mo.letter.ref": "Označení platby: {n}",
   "mo.letter.wrong": "Něco nesedí? Dejte nám prosím vědět před tímto dnem a společně to vyřešíme.",
   "mo.letter.bye": "Se srdečným pozdravem {club}",
+  "mo.letter.died": "{who}: dopis není, klub ví o úmrtí.",
   "mo.know.more": {
     "one": "{who} a {n} další",
     "few": "{who} a {n} další",
@@ -732,6 +741,7 @@
     "other": "{n} inkas do souboru nemůže"
   },
   "mo.file.no-mandate": "Platný mandát už chybí.",
+  "mo.file.died": "Plátce zemřel. Nic se nestrhne.",
   "mo.file.holder": "U účtu chybí jméno majitele, které by banka přečetla.",
   "mo.file.iban": "Číslo účtu není úplné.",
   "mo.file.signed": "Mandát má datum v budoucnosti.",
@@ -1266,6 +1276,9 @@
   "mo.late.wait": "Počkat do určitého dne",
   "mo.late.boardSees": "Výbor o tom rozhoduje na této stránce.",
   "mo.late.strikes": "Aplikace nikoho nevyškrtne. Pokud tak výbor rozhodne, kancelář zapíše den a důvod a pošle dopis.",
+  "mo.late.dead": "Otevřené, a plátce zemřel",
+  "mo.late.deadSay": "Neodejde žádný mail, dopis ani inkaso. Rozhodneš ručně: počkat, výzvu zrušit, nebo se jednou zeptat rodiny.",
+  "mo.late.deadBill": "K výzvě",
   "mo.late.waitTitle": "{who}: jak výbor rozhodl",
   "mo.late.waitSub": "Do uvedeného dne nikdo neposílá upomínky. Pokud pak ještě něco zbývá zaplatit, vrátí se to výboru.",
   "mo.late.waitPast": "Vyberte den, který teprve přijde.",

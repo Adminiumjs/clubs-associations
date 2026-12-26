@@ -3,6 +3,7 @@ import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows
 import { dayIn } from "../../../i18n/format.ts";
 import { addDays, checkCreditorId, checkFile, checkIban, dueAfterNotice, fileDays, isDay, nextDue, NOTICE_DAYS, write } from "../../../sepa/index.ts";
 import { cents, cleanIban, day, toDebit, undecided } from "../../../staff/ports/money.ts";
+import { hasDied } from "../../../staff/ports/office.ts";
 import { today, type StaffPort } from "../../../staff/port.ts";
 import { byPost } from "./behind.ts";
 
@@ -21,7 +22,7 @@ export interface Apart {
 }
 /** A bill that grew after the payer was told: the file takes the sum they know. */
 export interface Raised { bill: Row; told: number; now: number; due: string }
-export interface Unfit { bill: Row; why: "no-mandate" | "holder" | "iban" | "own" | "reference" | "signed" }
+export interface Unfit { bill: Row; why: "no-mandate" | "holder" | "iban" | "own" | "reference" | "signed" | "died" }
 export interface Ready {
   due: string;
   run: Row | null;
@@ -99,6 +100,7 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
   for (const bill of mine) {
     const mandate = mandates.get(id(bill["mandate_id"]));
     const holder = write(str(mandate?.["holder"]) ?? "", 70);
+    if (hasDied(people.get(id(bill["payer_id"])))) { out.unfit.push({ bill, why: "died" }); continue; }
     if (mandate === undefined || mandate["state"] !== "active") { out.unfit.push({ bill, why: "no-mandate" }); continue; }
     if (holder.text === "") { out.unfit.push({ bill, why: "holder" }); continue; }
     if (!checkIban(str(mandate["iban"]) ?? "").ok) { out.unfit.push({ bill, why: "iban" }); continue; }

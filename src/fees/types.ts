@@ -211,11 +211,11 @@ export interface HouseholdPrice {
 
 export interface HoursResult { memberId: string; ruleId: string; code: string; term: string; owed: number; done: number; missing: number; amount: Cents }
 
-export type HeldWhy = "no_payer" | "part_billed" | "earlier_membership" | "later";
+export type HeldWhy = "no_payer" | "payer_died" | "part_billed" | "earlier_membership" | "later";
 export interface Held { why: HeldWhy; payerId?: string; line: Line; keys?: readonly string[]; rest?: Cents }
 
 export type FindingKind =
-  | "no_payer" | "part_billed" | "earlier_membership"
+  | "no_payer" | "payer_died" | "part_billed" | "earlier_membership"
   | "no_birth_date" | "no_band" | "proof_ended" | "turned_18" | "turns_18"
   | "exception_without_reason" | "exception_without_fee" | "two_exceptions"
   | "two_households" | "household_price_unknown"

@@ -134,6 +134,8 @@
     "other": "{n} Personen hatten beim letzten Mal keine Rechnung: {who}."
   },
   "mo.odd.no_payer": "Für {first} zahlt niemand. Ohne das gibt es keine Rechnung.",
+  "mo.odd.payer_died": "{payer} ist gestorben. Wer zahlt jetzt für {first}? Bis das feststeht, gibt es keine Rechnung.",
+  "mo.odd.payer_died_self": "{who} ist gestorben, so wurde es dem Verein gemeldet. Es gibt keine Rechnung. Das Büro muss die Mitgliedschaft noch beenden.",
   "mo.odd.part_billed": "{fee}: Ein Teil dieser Zeit wurde schon in einem anderen Rhythmus berechnet. Der normale Preis ist {a}, davon sind {b} noch nicht berechnet.",
   "mo.odd.earlier_membership": "{first} war in dieser Zeit schon einmal Mitglied, und dafür gab es eine Rechnung. Der normale Preis für {fee} ist {a}, davon sind {b} noch nicht berechnet.",
   "mo.odd.no_birth_date": "Von {first} fehlt der Geburtstag. Es gilt der Preis für Erwachsene.",
@@ -154,6 +156,10 @@
   "mo.many.no_payer": {
     "one": "Für {n} Mitglied zahlt niemand. Ohne das gibt es keine Rechnung.",
     "other": "Für {n} Mitglieder zahlt niemand. Ohne das gibt es keine Rechnung."
+  },
+  "mo.many.payer_died": {
+    "one": "Bei {n} Mitglied ist gestorben, wer gezahlt hat. Wer zahlt jetzt?",
+    "other": "Bei {n} Mitgliedern ist gestorben, wer gezahlt hat. Wer zahlt jetzt?"
   },
   "mo.many.part_billed": {
     "one": "Bei {n} Beitrag wurde ein Teil dieser Zeit schon berechnet. Berechnet werden kann nur noch der Rest.",
@@ -343,6 +349,7 @@
   "mo.stands.part_billed": "ein Teil wurde schon berechnet; der Rest blieb weg.",
   "mo.stands.earlier_membership": "hatte schon eine Rechnung aus einer früheren Mitgliedschaft; der Rest blieb weg.",
   "mo.stands.no_payer": "niemand zahlt, deshalb gibt es keine Rechnung.",
+  "mo.stands.payer_died": "wer gezahlt hat, ist gestorben; deshalb gibt es keine Rechnung.",
   "mo.stands.no_birth_date": "hat keinen Geburtstag eingetragen und zahlt wie Erwachsene.",
   "mo.stands.no_band": "passt in keine Stufe des Beitrags und zahlt den normalen Preis.",
   "mo.stands.proof_ended": "hat keinen gültigen Nachweis mehr und zahlt den vollen Preis.",
@@ -558,6 +565,7 @@
   "mo.letter.ref": "Verwendungszweck: {n}",
   "mo.letter.wrong": "Stimmt etwas nicht? Bitte sagen Sie uns vor diesem Tag Bescheid, dann bringen wir es gemeinsam in Ordnung.",
   "mo.letter.bye": "Freundliche Grüße, {club}",
+  "mo.letter.died": "{who}: kein Brief, denn der Verein weiß vom Tod.",
   "mo.know.more": {
     "one": "{who} und {n} weitere Person",
     "other": "{who} und {n} weitere"
@@ -654,6 +662,7 @@
     "other": "{n} Lastschriften können nicht in eine Datei"
   },
   "mo.file.no-mandate": "Es gibt kein gültiges Mandat mehr.",
+  "mo.file.died": "Wer gezahlt hat, ist gestorben. Es wird nichts abgebucht.",
   "mo.file.holder": "Beim Konto fehlt ein Name, den eine Bank lesen kann.",
   "mo.file.iban": "Die Kontonummer ist nicht vollständig.",
   "mo.file.signed": "Das Datum auf dem Mandat liegt in der Zukunft.",
@@ -1140,6 +1149,9 @@
   "mo.late.wait": "Bis zu einem Tag warten",
   "mo.late.boardSees": "Der Vorstand entscheidet das auf dieser Seite.",
   "mo.late.strikes": "Die App streicht niemanden. Wenn der Vorstand das entscheidet, trägt das Büro Tag und Grund ein und schickt einen Brief.",
+  "mo.late.dead": "Offen, und wer zahlte, ist gestorben",
+  "mo.late.deadSay": "Es geht keine Mail, kein Brief und keine Abbuchung hinaus. Du entscheidest von Hand: warten, die Rechnung zurücknehmen oder die Familie einmal fragen.",
+  "mo.late.deadBill": "Zur Rechnung",
   "mo.late.waitTitle": "{who}: was der Vorstand entschieden hat",
   "mo.late.waitSub": "Bis zu dem Tag, den du nennst, geht keine Erinnerung hinaus. Ist dann noch etwas offen, kommt es wieder zum Vorstand.",
   "mo.late.waitPast": "Nimm einen Tag, der noch kommt.",

@@ -81,9 +81,11 @@ export function workOutFor(input: FeeInput, again?: Again): FeeResult {
   const asked = items.filter((item) => !only || only.has(item.payerId));
   const held: Held[] = [];
   const byPayer = new Map<string, Item[]>();
+  // Nobody writes a bill to the dead: whom they paid for needs somebody else first.
+  const dead = new Set((input.payers ?? []).flatMap((payer) => (payer.noMail === "died" ? [payer.personId] : [])));
   for (const item of asked) {
     if (item.state === "billed") continue;
-    const why: HeldWhy | undefined = item.state === "held" ? item.heldWhy : item.noPayer ? "no_payer" : later.has(item.payerId) ? "later" : undefined;
+    const why: HeldWhy | undefined = item.state === "held" ? item.heldWhy : item.noPayer ? "no_payer" : dead.has(item.payerId) ? "payer_died" : later.has(item.payerId) ? "later" : undefined;
     if (!why) {
       const mine = byPayer.get(item.payerId);
       if (mine) mine.push(item);
@@ -95,6 +97,7 @@ export function workOutFor(input: FeeInput, again?: Again): FeeResult {
       ...(item.heldKeys ? { keys: item.heldKeys } : {}), ...(item.state === "held" ? { rest: item.rest ?? 0 } : {}),
     });
     if (why === "no_payer") tell({ kind: "no_payer", level: "held", memberId: item.member.id }, item.member.id);
+    else if (why === "payer_died") tell({ kind: "payer_died", level: "held", memberId: item.member.id, payerId: item.payerId }, item.member.id);
     else if (why !== "later") tell({ kind: why, level: "held", memberId: item.member.id, payerId: item.payerId, code: item.code, term: item.term, key: item.key, amount: item.single, other: item.rest ?? 0 }, item.key);
   }
 

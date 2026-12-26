@@ -9,7 +9,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Next, NextTo, PrintBtn, Sum } from "../../components/club.tsx";
 import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Icon, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
+import { Btn, Go, Icon, Say, SelectField, TextArea, TextField } from "../../components/ui.tsx";
 import { byId, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -20,6 +20,7 @@ import { refusalOf, today, type StaffPort } from "../../staff/port.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { LetterPage, PayTo } from "./Letters.tsx";
 import { bankAccount, readTo } from "./logic/bank.ts";
+import { hasDied } from "../../staff/ports/office.ts";
 import { byPost, chargeOf, decide, isFresh, stands, type Decided, remind, roundOf, whoIsBehind, type Behind as Who, type Late } from "./logic/behind.ts";
 import { Going, Head, MoneyPage, namesOf, NotYet, Sect, useRows, useStay } from "./parts.tsx";
 
@@ -55,7 +56,7 @@ export default function Behind({ port }: ScreenProps) {
   const decides = port.me().can("arrears", "create");
   const fresh = isFresh(until, now);
   const what = (l: Late): ReactNode => l.bills.map((b, i) => <span key={String(b.bill["id"])}>{i === 0 ? null : comma}<bdi>{titles.get(String(b.bill["run_id"])) ?? t("mo.find.bill", { n: String(b.bill["number_seq"]), d: f.dayYear(day(b.bill["due_on"])!) })}</bdi>{b.back ? <span className="mut">{comma}{t("mo.late.back")}</span> : null}</span>);
-  const post = sent.filter((x) => byPost(x.payer));
+  const post = sent.filter((x) => byPost(x.payer) && !hasDied(x.payer));
   const round = roundOf(who.remind, now);
   const mails = new Set(round.filter((r) => !byPost(r.payer)).map((r) => String(r.payer["id"]))).size;
   const papers = who.remind.length - mails;
@@ -113,6 +114,12 @@ export default function Behind({ port }: ScreenProps) {
       {who.remind.length === 0 ? null : <Sect title={t(mine ? "mo.late.toRemind" : "mo.late.treasurerReminds", { n: who.remind.length })}>{payers}</Sect>}
       {mine ? theirs : null}
       {who.waiting.length === 0 ? null : <Sect title={t("mo.late.decided")}><ul className="mo-lines">{who.waiting.map((l) => <BoardOne key={String(l.payer["id"])} late={l} now={now} by={read.value.by} titles={titles} {...(decides ? { onWait: () => setWait(l) } : {})} />)}</ul></Sect>}
+      {who.dead.length === 0 ? null : (
+        <Sect title={t("mo.late.dead")}>
+          <p>{t("mo.late.deadSay")}</p>
+          <ul className="mo-rows">{who.dead.map((l) => { const run = l.bills.map((b) => str(b.bill["run_id"])).find((r) => r !== null); return <li key={String(l.payer["id"])}><span className="grow"><b><bdi>{str(l.payer["name"])}</bdi></b><br /><span className="mut">{what(l)}</span></span><Sum of={l.open / 100} />{run === undefined || run === null ? null : <Go className="btn" href={hrefOf("run", run)} onGo={() => goStaff("run", run)}>{t("mo.late.deadBill")}</Go>}</li>; })}</ul>
+        </Sect>
+      )}
       {who.soon.length + who.again.length === 0 ? null : (
         <Sect title={t("mo.late.notYet")}><ul className="mo-rows">{[...who.soon, ...who.again].map((l) => { const b = l.bills.find((x) => x.again !== null) ?? l.bills[0]!; return <li key={String(l.payer["id"])}><span className="grow"><b><bdi>{str(l.payer["name"])}</bdi></b><br /><span className="mut">{what(l)}. {b.again === null ? t(b.level === 0 ? "mo.late.from" : "mo.late.lastFrom", { d: f.day(b.level >= 2 ? addDays(b.told ?? now, num(club["first_after_days"]) ?? 14) : b.from) }) : t("mo.late.debitOn", { d: f.day(b.again) })}</span></span><Sum of={l.open / 100} /></li>; })}</ul></Sect>
       )}

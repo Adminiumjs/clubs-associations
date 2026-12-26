@@ -10,6 +10,7 @@ import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows
 import { referenceOf } from "../../../lib/reference.ts";
 import { addDays, dueAfterNotice } from "../../../sepa/index.ts";
 import { booked, cameBack, cents, day, keyOf, moveDue, noteRefund, tellAnew } from "../../../staff/ports/money.ts";
+import { needAgain, noMail } from "../../../staff/ports/office.ts";
 import { refusalOf, today, type StaffPort } from "../../../staff/port.ts";
 
 const euros = (c: number): string => (c / 100).toFixed(2);
@@ -200,7 +201,7 @@ export async function comesNext(port: StaffPort, club: Row, line: Row, next: Nex
   if (next === "again") return moveDue(port, [bill], againOn(port, club));
   if (next !== "transfer") await endMandate(port, id(line["payer_id"]), idOf(line["mandate_id"]));
   if (bill["way"] === "debit") await port.update("bills", id(bill["id"]), { way: "transfer" });
-  if (next === "stop") await port.update("people", id(line["payer_id"]), { no_mail_since: on, no_mail_reason: "died" });
+  if (next === "stop") await port.update("people", id(line["payer_id"]), noMail(on, "died"));
 }
 /** The account is no good any more: no debit from it, whoever presses next. */
 export async function endMandate(port: StaffPort, payer: string, mandate: string | null): Promise<void> {
@@ -211,6 +212,7 @@ export async function endMandate(port: StaffPort, payer: string, mandate: string
 }
 /** A new account, from the paper the payer signed: the old mandate ends by itself, and what is open is debited from the new one, told in time. */
 export async function newAccount(port: StaffPort, club: Row, payer: string, account: { holder: string; iban: string; signedOn: string }): Promise<Row> {
+  await needAgain(port, payer);
   const mandate = await port.save("mandates", { payer_id: payer, typed_holder: account.holder, typed_iban: account.iban, typed_last4: account.iban.slice(-4), signed_on: account.signedOn, how: "paper" });
   await port.update("people", payer, { mandate_id: mandate["id"] });
   const open = await port.rows("bills", { where: [{ column: "payer_id", op: "eq", value: payer }, { column: "state", op: "eq", value: "announced" }, { column: "balance", op: "gt", value: 0 }] });

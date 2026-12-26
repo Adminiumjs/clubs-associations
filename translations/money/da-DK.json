@@ -134,6 +134,8 @@
     "other": "{n} betalere fik ingen regning sidste gang: {who}."
   },
   "mo.odd.no_payer": "{first} har ingen betaler. Uden en er der ingen regning.",
+  "mo.odd.payer_died": "{payer} er død. Hvem betaler nu for {first}? Indtil det er afklaret, er der ingen regning.",
+  "mo.odd.payer_died_self": "{who} er død, har foreningen fået at vide. Der er ingen regning. Kontoret skal stadig afslutte medlemskabet.",
   "mo.odd.part_billed": "{fee}: En del af perioden er opkrævet før, i en anden rytme. Den normale pris er {a}, og {b} af den er ikke opkrævet endnu.",
   "mo.odd.earlier_membership": "{first} var medlem tidligere i perioden og fik en regning dengang. Den normale pris for {fee} er {a}, og {b} af den er ikke opkrævet endnu.",
   "mo.odd.no_birth_date": "{first} har ingen fødselsdato. Prisen for voksne er brugt.",
@@ -154,6 +156,10 @@
   "mo.many.no_payer": {
     "one": "{n} medlem har ingen betaler. Uden en er der ingen regning.",
     "other": "{n} medlemmer har ingen betaler. Uden en er der ingen regning."
+  },
+  "mo.many.payer_died": {
+    "one": "Betaleren for {n} medlem er død. Hvem betaler nu?",
+    "other": "Betalerne for {n} medlemmer er døde. Hvem betaler nu?"
   },
   "mo.many.part_billed": {
     "one": "For {n} kontingent er en del af perioden opkrævet før. Kun resten kan stadig opkræves.",
@@ -343,6 +349,7 @@
   "mo.stands.part_billed": "en del er opkrævet før; resten er udeladt.",
   "mo.stands.earlier_membership": "fik regning under et tidligere medlemskab; resten er udeladt.",
   "mo.stands.no_payer": "har ingen betaler og får ingen regning.",
+  "mo.stands.payer_died": "betaleren er død, så der er ingen regning.",
   "mo.stands.no_birth_date": "har ingen fødselsdato og betaler som voksen.",
   "mo.stands.no_band": "passer ikke på noget kontingenttrin og betaler den normale pris.",
   "mo.stands.proof_ended": "har ikke længere gyldig dokumentation og betaler fuld pris.",
@@ -558,6 +565,7 @@
   "mo.letter.ref": "Reference: {n}",
   "mo.letter.wrong": "Er der noget, der ikke passer? Sig det til os før den dag, så får vi det på plads sammen.",
   "mo.letter.bye": "Venlig hilsen {club}",
+  "mo.letter.died": "{who}: intet brev, for foreningen ved, at personen er død.",
   "mo.know.more": {
     "one": "{who} og {n} mere",
     "other": "{who} og {n} flere"
@@ -654,6 +662,7 @@
     "other": "{n} debiteringer kan ikke komme i en fil"
   },
   "mo.file.no-mandate": "Der er ikke længere et gyldigt mandat.",
+  "mo.file.died": "Betaleren er død. Der trækkes ikke noget.",
   "mo.file.holder": "Kontoen har ikke et navn på kontohaveren, som en bank kan læse.",
   "mo.file.iban": "Kontonummeret er ikke fuldstændigt.",
   "mo.file.signed": "Mandatet har en dato i fremtiden.",
@@ -1140,6 +1149,9 @@
   "mo.late.wait": "Vent til en dag",
   "mo.late.boardSees": "Bestyrelsen beslutter det på denne side.",
   "mo.late.strikes": "Appen sletter ingen. Hvis bestyrelsen beslutter det, noterer kontoret dagen og grunden og sender et brev.",
+  "mo.late.dead": "Åbent, og betaleren er død",
+  "mo.late.deadSay": "Der går ingen mail, intet brev og ingen opkrævning ud. Du bestemmer selv: vent, tag regningen tilbage, eller spørg familien én gang.",
+  "mo.late.deadBill": "Til regningen",
   "mo.late.waitTitle": "{who}: hvad bestyrelsen besluttede",
   "mo.late.waitSub": "Indtil den dag, du angiver, bliver ingen påmindelse sendt. Hvis noget stadig er åbent da, kommer det tilbage til bestyrelsen.",
   "mo.late.waitPast": "Vælg en dag, der ikke er kommet endnu.",

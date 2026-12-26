@@ -214,7 +214,7 @@ function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Questio
   const payer = x.payerId === undefined || x.payerId === String(person) ? null : nameOf(names.people, x.payerId);
   const many = q.all.length > 1;
   const values = { who, first: firstOf(names.people, person), payer: payer ?? who, a: m(x.amount), b: m(x.other), d: x.day === undefined ? "" : f.date(x.day), due: f.day(due), fee: feeOfCode(names, x.code), n: q.all.length, p: x.other !== undefined && x.other > 0 ? Math.round(Math.abs((x.amount ?? 0) / x.other - 1) * 100) : 0 };
-  const stays = x.kind === "mandate_ends" && (x.day ?? "") >= due ? "_soon" : x.kind === "turned_18" && payer === null ? "_self" : x.kind === "far_off_last" && (x.amount ?? 0) < (x.other ?? 0) ? "_less" : "";
+  const stays = x.kind === "mandate_ends" && (x.day ?? "") >= due ? "_soon" : ["turned_18", "payer_died"].includes(x.kind) && payer === null ? "_self" : x.kind === "far_off_last" && (x.amount ?? 0) < (x.other ?? 0) ? "_less" : "";
   const why = many ? t(`mo.many.${q.kind}` as "mo.many.far_off_last", values) : t(`mo.odd.${q.kind}${stays}` as "mo.odd.far_off_last", values);
   const set = (next: Said) => say(next);
   if (isAnswered(q, said)) {
@@ -226,12 +226,12 @@ function OneQuestion({ q, due, names, result, said, say, onPrice }: { q: Questio
   return (
     <Ask who={many ? t("mo.odd.several", { n: q.all.length }) : who} why={<>{why}{shown ? <span style={{ display: "block", paddingTop: 8 }}>{q.all.map((one) => { const id = names.members.get(one.memberId ?? "")?.["person_id"] ?? one.payerId; return <span key={one.id} style={{ display: "block" }}><b><bdi>{nameOf(names.people, id)}</bdi></b>{one.amount === undefined || one.other === undefined ? null : `${colon}${m(one.amount)}${aside(m(one.other))}`}</span>; })}</span> : null}</>}>
       {x.key !== undefined && x.level === "held" && (x.other ?? 0) > 0 ? <Btn onClick={() => set(rest(q, said))}>{many ? t("mo.odd.restAll") : t("mo.odd.rest", { m: m(x.other) })}</Btn> : null}
-      <Btn onClick={() => set(seen(q, said))}>{t(x.kind === "no_payer" ? "mo.odd.without" : x.level === "held" ? "mo.odd.nothingMore" : many ? "mo.odd.allFine" : x.kind === "payer_unreachable" ? "mo.odd.letter" : "mo.odd.right")}</Btn>
+      <Btn onClick={() => set(seen(q, said))}>{t(["no_payer", "payer_died"].includes(x.kind) ? "mo.odd.without" : x.level === "held" ? "mo.odd.nothingMore" : many ? "mo.odd.allFine" : x.kind === "payer_unreachable" ? "mo.odd.letter" : "mo.odd.right")}</Btn>
       {many ? <Btn onClick={() => setShown(!shown)} aria-expanded={shown}>{t(shown ? "mo.odd.hide" : "mo.odd.show")}</Btn> : null}
       {!many && x.level === "look" && x.payerId !== undefined && !["payer_unreachable", "mandate_ends"].includes(x.kind) ? <Btn onClick={() => onPrice(x.payerId!, x.memberId)}>{t("mo.price.other")}</Btn> : null}
       {!many && x.kind === "mandate_ends" && x.payerId !== undefined ? <Go className="btn" href={hrefOf("returned", `payer-${x.payerId}`)} onGo={() => goStaff("returned", `payer-${x.payerId!}`)}>{t("mo.odd.account")}</Go> : null}
-      {!many && x.memberId !== undefined && ["no_payer", "no_birth_date", "proof_ended", "turned_18"].includes(x.kind) ? <Go className="btn" href={hrefOf("member", x.memberId)} onGo={() => goStaff("member", x.memberId)}>{t("mo.odd.member")}</Go> : null}
-      {x.kind === "no_payer" ? null : <Btn onClick={() => set(later(q, said))}>{t("mo.odd.later")}</Btn>}
+      {!many && x.memberId !== undefined && ["no_payer", "payer_died", "no_birth_date", "proof_ended", "turned_18"].includes(x.kind) ? <Go className="btn" href={hrefOf("member", x.memberId)} onGo={() => goStaff("member", x.memberId)}>{t("mo.odd.member")}</Go> : null}
+      {["no_payer", "payer_died"].includes(x.kind) ? null : <Btn onClick={() => set(later(q, said))}>{t("mo.odd.later")}</Btn>}
     </Ask>
   );
 }

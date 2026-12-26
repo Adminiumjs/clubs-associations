@@ -6,6 +6,7 @@ import { byId, groupBy, num, str, yes, type Row } from "../../../data/rows.ts";
 import { fromCents } from "../../../fees/index.ts";
 import { addDays, daysBetween } from "../../../sepa/index.ts";
 import { cents, day, keyOf } from "../../../staff/ports/money.ts";
+import { hasDied } from "../../../staff/ports/office.ts";
 import { today, type StaffPort } from "../../../staff/port.ts";
 
 const id = (v: unknown): string => String(v);
@@ -44,6 +45,8 @@ export interface Behind {
   board: Late[];
   /** The board has decided, and the day it named is still ahead: nobody reminds them. */
   waiting: Late[];
+  /** The payer has died. Nothing goes out for them by itself; the treasurer decides by hand what becomes of the sum. */
+  dead: Late[];
   credits: { payer: Row; bill: Row; sum: number; refund: Row | null; other: Row | null }[];
   payers: number;
   bills: number;
@@ -79,15 +82,17 @@ export async function whoIsBehind(port: StaffPort, club: Row): Promise<Behind> {
   };
   const decision = new Map(arrears.map((a) => [id(a["payer_id"]), a]));
   const byPayer = groupBy(bills.filter((b) => cents(b["balance"]) > 0 && (num(b["in_file"]) ?? 0) === 0), "payer_id");
-  const out: Behind = { remind: [], soon: [], again: [], board: [], waiting: [], credits: [], payers: 0, bills: 0, open: 0, today: rounds.filter((r) => day(r["day"]) === now).reduce((n, r) => n + reminders.filter((x) => id(x["round_id"]) === id(r["id"])).length, 0), next: null };
+  const out: Behind = { remind: [], soon: [], again: [], board: [], waiting: [], dead: [], credits: [], payers: 0, bills: 0, open: 0, today: rounds.filter((r) => day(r["day"]) === now).reduce((n, r) => n + reminders.filter((x) => id(x["round_id"]) === id(r["id"])).length, 0), next: null };
   for (const [payer, list] of byPayer) {
-    const mine = list.map(open).filter((o) => day(o.bill["due_on"])! < now || o.again !== null);
+    const gone = hasDied(person.get(payer));
+    const mine = list.map(open).filter((o) => gone || day(o.bill["due_on"])! < now || o.again !== null);
     if (mine.length === 0) continue;
     const late: Late = { payer: person.get(payer) ?? { id: payer }, bills: mine, open: mine.reduce((n, o) => n + o.open, 0), since: day(mine[0]!.bill["due_on"])!, decided: decision.get(payer) ?? null };
     out.payers += 1;
     out.bills += mine.length;
     out.open += late.open;
-    if (stands(late.decided, now)) out.waiting.push(late);
+    if (gone) out.dead.push(late);
+    else if (stands(late.decided, now)) out.waiting.push(late);
     else if (mine.some((o) => o.level >= 2 && addDays(o.told ?? now, first) <= now)) out.board.push(late);
     else if (mine.some((o) => mayRemind(o, now))) out.remind.push(late);
     else if (mine.every((o) => o.again !== null)) out.again.push(late);

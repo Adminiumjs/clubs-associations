@@ -134,6 +134,8 @@
     "other": "{n} payers had no bill the last time: {who}."
   },
   "mo.odd.no_payer": "{first} has no payer. Without one there is no bill.",
+  "mo.odd.payer_died": "{payer} has died. Who pays for {first} now? Until somebody does, there is no bill.",
+  "mo.odd.payer_died_self": "{who} has died, as the club was told. There is no bill. The office still has to end the membership.",
   "mo.odd.part_billed": "{fee}: a part of this time was billed before, by another rhythm. The regular price is {a}, {b} of it is not billed yet.",
   "mo.odd.earlier_membership": "{first} was a member before in this time and was billed then. The regular price of {fee} is {a}, {b} of it is not billed yet.",
   "mo.odd.no_birth_date": "{first} has no birth date. The price for grown-ups was taken.",
@@ -154,6 +156,10 @@
   "mo.many.no_payer": {
     "one": "{n} member has no payer. Without one there is no bill.",
     "other": "{n} members have no payer. Without one there is no bill."
+  },
+  "mo.many.payer_died": {
+    "one": "The payer of {n} member has died. Who pays now?",
+    "other": "The payers of {n} members have died. Who pays now?"
   },
   "mo.many.part_billed": {
     "one": "For {n} fee a part of this time was billed before. Only what is left can still be billed.",
@@ -343,6 +349,7 @@
   "mo.stands.part_billed": "a part was billed before; the rest was left out.",
   "mo.stands.earlier_membership": "was billed under an earlier membership; the rest was left out.",
   "mo.stands.no_payer": "has no payer and gets no bill.",
+  "mo.stands.payer_died": "had a payer who has died, and gets no bill.",
   "mo.stands.no_birth_date": "has no birth date and pays as a grown-up.",
   "mo.stands.no_band": "fits no line of the fee and pays the regular price.",
   "mo.stands.proof_ended": "has no valid proof any more and pays the full price.",
@@ -558,6 +565,7 @@
   "mo.letter.ref": "Reference: {n}",
   "mo.letter.wrong": "Is something not right? Please tell us before that day, and we will put it in order together.",
   "mo.letter.bye": "Kind regards, {club}",
+  "mo.letter.died": "{who}: there is no letter, because the club knows that they have died.",
   "mo.know.more": {
     "one": "{who} and {n} more",
     "other": "{who} and {n} more"
@@ -654,6 +662,7 @@
     "other": "{n} debits can't go into a file"
   },
   "mo.file.no-mandate": "There is no valid permission to debit any more.",
+  "mo.file.died": "The payer has died. Nothing is debited.",
   "mo.file.holder": "The account has no holder's name that a bank could read.",
   "mo.file.iban": "The account number is not complete.",
   "mo.file.signed": "The permission to debit is dated in the future.",
@@ -1140,6 +1149,9 @@
   "mo.late.wait": "Wait until a day",
   "mo.late.boardSees": "The board decides it on this page.",
   "mo.late.strikes": "The app strikes nobody. If the board decides that, the office writes down the day and the reason, and sends a letter.",
+  "mo.late.dead": "Open, and the payer has died",
+  "mo.late.deadSay": "No mail, no letter and no debit goes out. You decide by hand: wait, take the bill back, or ask the family once.",
+  "mo.late.deadBill": "To the bill",
   "mo.late.waitTitle": "{who}: what the board decided",
   "mo.late.waitSub": "Until the day you name nobody reminds them. If something is still open then, it comes back to the board.",
   "mo.late.waitPast": "Take a day that is still to come.",

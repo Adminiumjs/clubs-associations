@@ -239,6 +239,13 @@ describe("who is behind", () => {
     expect(has(page, /^Remind/)).toBe(false);
     expect(cents(billOf(world, "Anke Weiss")["balance"])).toBe(134_50);
   });
+  it("sends whoever has died nothing, and leaves the open sum to the treasurer", async () => {
+    let name = "";
+    const { page, world } = await openStaff("behind", { as: "murat", prepare: (w) => { const late = w.rows.get("bills")!.find((b) => b["state"] === "announced" && b["way"] === "transfer" && Number(b["balance"]) > 0)!; const who = w.rows.get("people")!.find((p) => p["id"] === late["payer_id"])!; name = String(who["name"]); Object.assign(who, { no_mail_since: "2027-02-20", no_mail_reason: "died", gets_mail: false }); } });
+    expect(textOf(page)).toContain("Open, and the payer has died");
+    expect(textOf(page)).toContain(name);
+    expect(world.rows.get("reminders")!.length).toBeGreaterThan(0);
+  });
   it("gives the board its own part first, and no button to remind", async () => {
     const { page } = await at("march", "petra", "behind");
     const text = textOf(page);

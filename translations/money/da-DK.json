@@ -692,6 +692,7 @@
   "mo.file.need.name": "kontohaveren",
   "mo.file.need.iban": "kontonummeret",
   "mo.file.need.creditor": "kreditor-id’et",
+  "mo.file.need.euro": "euro som valuta, den eneste, bankerne opkræver i",
   "mo.file.before": "Før en fil kan laves",
   "mo.file.fill": "Til indstillingerne",
   "mo.file.changed": "Foreningens konto er ikke den fra den sidste fil.",

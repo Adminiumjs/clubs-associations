@@ -199,5 +199,8 @@ describe("from the file to the money", () => {
     await uploaded(murat, String(file!["id"]), "x");
     expect(await clubAccount(murat, { ...(await club()), creditor_iban: "DE89370400440532013000" })).toMatchObject({ before: "0815", last4: "3000" });
     expect((await clubAccount(murat, { ...(await club()), creditor_iban: "DE00", creditor_id: null, creditor_name: "" })).missing).toEqual(["name", "iban", "creditor"]);
+    await murat.setCurrency("CHF");
+    expect((await clubAccount(murat, await club())).missing).toEqual(["euro"]);
+    await murat.setCurrency("EUR");
   });
 });

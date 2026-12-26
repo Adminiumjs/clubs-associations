@@ -48,13 +48,13 @@ export interface Opened {
   world: World;
 }
 /** A staff screen on the made-up club, as somebody who works there (`petra` of the board, `murat` the treasurer, `lena` the secretary, `ines`, `tobias`, `goran`, `ruth`, `nils`). */
-export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void } = {}): Promise<Opened> {
+export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void; /** What Adminium counts money in; null while nobody has said it. */ currency?: string | null; /** The administrator of the Adminium itself, who holds no role of the app. */ admin?: boolean } = {}): Promise<Opened> {
   await clean();
   const world = sampleWorld(options.now);
   options.prepare?.(world);
   const person = SAMPLE_PEOPLE.find((p) => p.id === (options.as ?? "petra"));
   if (person === undefined) throw new Error(`nobody of the sample is called "${String(options.as)}"`);
-  const port = sampleStaff(world, person);
+  const port = sampleStaff(world, options.admin === true ? { ...person, roles: [] } : person, options.currency === undefined ? {} : { currency: options.currency });
   staff.set({ port, view, rest: options.rest ?? null, toast: null, menuOpen: false });
   await enter(port);
   return { page: await draw(<StaffApp />, options.locale), world };

@@ -692,6 +692,7 @@
   "mo.file.need.name": "der Kontoinhaber",
   "mo.file.need.iban": "die Kontonummer",
   "mo.file.need.creditor": "die Gläubiger-ID",
+  "mo.file.need.euro": "der Euro als Währung, denn nur darin ziehen Banken Lastschriften ein",
   "mo.file.before": "Bevor eine Datei erstellt werden kann",
   "mo.file.fill": "Zu den Einstellungen",
   "mo.file.changed": "Das Vereinskonto ist nicht mehr das der letzten Datei.",

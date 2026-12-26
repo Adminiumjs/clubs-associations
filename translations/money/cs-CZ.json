@@ -774,6 +774,7 @@
   "mo.file.need.name": "majitel účtu",
   "mo.file.need.iban": "číslo účtu",
   "mo.file.need.creditor": "identifikátor věřitele SEPA",
+  "mo.file.need.euro": "euro jako měna, jen v něm banky inkasují",
   "mo.file.before": "Než půjde soubor vytvořit",
   "mo.file.fill": "Přejít do nastavení",
   "mo.file.changed": "Účet spolku je jiný než v posledním souboru.",

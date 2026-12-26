@@ -1020,6 +1020,7 @@
   "mo.file.need.name": "صاحب الحساب",
   "mo.file.need.iban": "رقم الحساب",
   "mo.file.need.creditor": "رقم الدائن",
+  "mo.file.need.euro": "اليورو عملةً، فالبنوك لا تخصم إلا به",
   "mo.file.before": "قبل إعداد الملف",
   "mo.file.fill": "إلى الإعدادات",
   "mo.file.changed": "حساب النادي ليس حساب الملف السابق.",

@@ -446,6 +446,7 @@
   "mo.file.need.name": "账户持有人",
   "mo.file.need.iban": "账号",
   "mo.file.need.creditor": "收款人识别号",
+  "mo.file.need.euro": "以欧元为货币（银行只以欧元扣款）",
   "mo.file.before": "生成文件之前",
   "mo.file.fill": "前往设置",
   "mo.file.changed": "社团账户和上一个文件里的不同。",

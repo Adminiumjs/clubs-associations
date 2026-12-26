@@ -692,6 +692,7 @@
   "mo.file.need.name": "le titulaire du compte",
   "mo.file.need.iban": "le numéro de compte",
   "mo.file.need.creditor": "l’identifiant créancier SEPA",
+  "mo.file.need.euro": "l’euro comme devise, la seule dans laquelle les banques prélèvent",
   "mo.file.before": "Avant de pouvoir créer un fichier",
   "mo.file.fill": "Voir les réglages",
   "mo.file.changed": "Le compte de l’association n’est pas celui du dernier fichier.",

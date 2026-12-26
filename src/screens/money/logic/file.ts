@@ -131,7 +131,7 @@ export async function readyFor(port: StaffPort, asked: { run?: string; due?: str
 
 export interface ClubAccount {
   /** What the club has not filled in yet, or what can't be right. */
-  missing: ("name" | "iban" | "creditor")[];
+  missing: ("name" | "iban" | "creditor" | "euro")[];
   last4: string;
   /** The account the bank booked the last file into, when it is another one. */
   before: string | null;
@@ -146,6 +146,8 @@ export async function clubAccount(port: StaffPort, club: Row): Promise<ClubAccou
   if (write(str(club["creditor_name"]) ?? "", 70).text === "") missing.push("name");
   if (!iban.ok) missing.push("iban");
   if (!checkCreditorId(str(club["creditor_id"]) ?? "").ok) missing.push("creditor");
+  // A bank collects debits in euros only: a sum in another currency must not go out with the same number.
+  if (port.currency() !== "EUR") missing.push("euro");
   const gone = await port.rows("debit_files", { where: [{ column: "state", op: "in", value: ["sent", "booked"] }], order: "id.desc" });
   const last = str(gone[0]?.["creditor_iban"]);
   const now = iban.ok ? iban.iban : null;

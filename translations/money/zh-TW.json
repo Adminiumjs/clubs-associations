@@ -446,6 +446,7 @@
   "mo.file.need.name": "帳戶持有人",
   "mo.file.need.iban": "帳號",
   "mo.file.need.creditor": "收款人識別碼",
+  "mo.file.need.euro": "以歐元為貨幣（銀行只以歐元扣款）",
   "mo.file.before": "產生檔案之前",
   "mo.file.fill": "前往設定",
   "mo.file.changed": "社團帳戶和上一個檔案裡的不同。",

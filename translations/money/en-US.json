@@ -692,6 +692,7 @@
   "mo.file.need.name": "the account holder",
   "mo.file.need.iban": "the account number",
   "mo.file.need.creditor": "the creditor identifier",
+  "mo.file.need.euro": "the euro as currency, the only one banks collect debits in",
   "mo.file.before": "Before a file can be made",
   "mo.file.fill": "To the settings",
   "mo.file.changed": "The club's account is not the one of the last file.",

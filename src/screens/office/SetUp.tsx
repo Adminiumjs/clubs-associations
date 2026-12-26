@@ -11,7 +11,7 @@ import type { StaffPort } from "../../staff/port.ts";
 import { isExampleClub } from "../../staff/ports/office.ts";
 import { mayOpen } from "../../staff/nav.ts";
 import { PANES } from "./Settings.tsx";
-import { Reading, useClub, useDrafts, type Club, type PaneProps } from "./panes.tsx";
+import { needsCurrency, Reading, useClub, useDrafts, type Club, type PaneProps } from "./panes.tsx";
 import { ExampleHere, Office, ToBtn } from "./parts.tsx";
 
 const STEPS = ["club", "departments", "kinds", "year", "bank", "book", "fees", "page", "people", "offices"] as const;
@@ -24,7 +24,7 @@ export function isDone(step: SetUpStep, club: Club): boolean {
   const { row, tables } = club;
   const has = (c: string) => str(row?.[c]) !== null || typeof row?.[c] === "number";
   switch (step) {
-    case "club": return has("club_name") && has("country") && has("email");
+    case "club": return has("club_name") && has("country") && has("email") && !needsCurrency(club);
     case "departments": return (tables.departments ?? []).length > 0;
     case "kinds": return (tables.member_kinds ?? []).length > 0;
     case "year": return yes(row?.["voting_said"]);

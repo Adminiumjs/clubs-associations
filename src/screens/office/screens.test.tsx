@@ -69,6 +69,22 @@ describe("an empty club", () => {
 });
 
 describe("the first steps", () => {
+  it("ask for the currency while Adminium has none, and set it there before the club is saved", async () => {
+    const { page, world } = await openStaff("setup", { admin: true, rest: "club", currency: null });
+    expect(textOf(main(page))).toContain("9 of 10 done");
+    await press(control(page, "Save and go on"));
+    expect(textOf(main(page))).toContain("This is needed.");
+    await type(field(page, "Currency"), "DKK");
+    await press(control(page, "Save and go on"));
+    expect(await staff.get().port!.money()).toMatchObject({ currency: "DKK" });
+    expect(rows(world, "settings")[0]).toMatchObject({ currency: "DKK" });
+    expect(textOf(main(page))).toContain("All done");
+  });
+  it("only tell whoever cannot set it", async () => {
+    const { page } = await openStaff("setup", { as: "petra", rest: "club", currency: null });
+    expect(textOf(main(page))).toContain("No currency is set in Adminium yet");
+    expect(page.querySelectorAll("main select")).toHaveLength(2);
+  });
   it("open at the step the address names", async () => {
     const { page } = await openStaff("setup", { as: "petra", rest: "bank" });
     expect(control(page, /bank account/).getAttribute("aria-expanded")).toBe("true");

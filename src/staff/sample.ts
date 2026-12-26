@@ -37,9 +37,9 @@ function heldNow(person: SamplePerson): SamplePerson {
 }
 /** What the sample says where Adminium is asked beyond rows: by method and the start of the path (`POST /api/v1/payments/`). */
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], off = [] as readonly PartKey[], calls = {} as Readonly<Record<string, SampleCall>> } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], off = [] as readonly PartKey[], calls = {} as Readonly<Record<string, SampleCall>>, currency: starts = "EUR" as string | null } = {}): StaffPort {
   const files = new Map<string, string>();
-  let currency = "EUR";
+  let currency = starts;
   const person = heldNow(someone);
   const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, roles: rolesOf(someone.roles, someone.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
   // As a server answers: later, and never the rows themselves.
@@ -59,7 +59,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     me: () => me,
     now: () => world.now(),
     zone: () => world.zone,
-    currency: () => currency,
+    currency: () => currency ?? "EUR",
     addOns: () => addOns,
     has: (part) => !off.includes(part),
     rows,

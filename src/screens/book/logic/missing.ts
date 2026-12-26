@@ -61,8 +61,27 @@ export function unlike(want: readonly Missing[], entries: readonly Entry[]): { e
 }
 
 // ── the bank's own list beside the book ──
-export interface BankLine { id: string; day: string; cents: number; state: string; name: string | null; text: string | null }
-export const bankLineOf = (row: Row): BankLine => ({ id: String(row["id"]), day: day(row["day"]) ?? "", cents: cents(row["amount"]), state: String(row["state"]), name: str(row["name"]), text: str(row["text"]) });
+export interface BankLine {
+  id: string;
+  day: string;
+  cents: number;
+  state: string;
+  name: string | null;
+  text: string | null;
+  /** The bank account whose list it stands on. */
+  accountId?: string | null;
+  /** The reference of the one debit it speaks of. */
+  ref?: string | null;
+}
+function refOf(details: unknown): string | null {
+  try {
+    return str((JSON.parse(str(details) ?? "{}") as { endToEnd?: unknown }).endToEnd);
+  } catch {
+    // Kept by another version: the sum and the day are left to go by.
+    return null;
+  }
+}
+export const bankLineOf = (row: Row): BankLine => ({ id: String(row["id"]), day: day(row["day"]) ?? "", cents: cents(row["amount"]), state: String(row["state"]), name: str(row["name"]), text: str(row["text"]), accountId: idOf(row["account_id"]), ref: refOf(row["details"]) });
 export interface Beside {
   /** The days that can be compared: from the first line of the list to the last day it was read for. Null: there is no list. */
   from: string | null;
@@ -84,17 +103,19 @@ export interface Beside {
 const APART = 5;
 const apart = (a: string, b: string): number => Math.abs(Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000;
 
+export interface Noted { payments: readonly Row[]; gifts: readonly Row[]; returned: readonly Row[] }
+export interface Pairs {
+  /** Lines of the bank the book has nothing for. */
+  open: BankLine[];
+  /** Lines of the book the bank has nothing for. */
+  left: Entry[];
+  charges: Beside["charges"];
+}
 /**
- * Whether the book holds for the bank account just what the bank's list says. Lines are put together by what links them (the
- * line itself, or the payments noted on it), then by sum and nearest day; what is left on either side is named.
+ * The lines of the bank beside the lines of the book on that account. Put together by what links them (the line itself, the
+ * payments noted on it, the reference of a debit that came back), then by sum and nearest day; the rest is what one side has alone.
  */
-export function besideTheBank(lines: readonly BankLine[], entries: readonly Entry[], noted: { payments: readonly Row[]; gifts: readonly Row[]; returned: readonly Row[] }, account: string, listUntil: string | null, start: string): Beside {
-  const known = lines.filter((l) => l.state !== "ignored");
-  const first = known.reduce<string | null>((min, l) => (min === null || l.day < min ? l.day : min), null);
-  const empty: Beside = { from: null, to: null, bank: 0, book: 0, difference: 0, onlyBank: [], onlyBook: [], charges: [], agrees: true };
-  if (first === null || listUntil === null) return empty;
-  const [from, to] = [first > start ? first : start, listUntil];
-  const within = (at: string) => at >= from && at <= to;
+export function pairUp(lines: readonly BankLine[], entries: readonly Entry[], noted: Noted, account: string): Pairs {
   const mine = entries.filter((e) => e.accountId === account && e.cents !== 0);
   const left = new Set(mine);
   const byId = new Map(entries.map((e) => [e.id, e]));
@@ -112,7 +133,7 @@ export function besideTheBank(lines: readonly BankLine[], entries: readonly Entr
     const root = rootOf(byId, e);
     return e.bankLineId ?? root.bankLineId ?? (root.from?.link === "payment_id" ? paid.get(root.from.id) : root.from?.link === "donation_id" ? given.get(root.from.id) : undefined);
   };
-  const open = new Map(known.map((l) => [l.id, l]));
+  const open = new Map(lines.map((l) => [l.id, l]));
   const byLine = new Map<string, Entry[]>();
   for (const e of left) {
     const line = lineOf(e);
@@ -123,27 +144,50 @@ export function besideTheBank(lines: readonly BankLine[], entries: readonly Entr
       open.delete(line);
       for (const e of list) left.delete(e);
     }
+  const charges: Beside["charges"] = [];
+  /** A debit that came back, and the bank's line of it: what the line holds beyond the debit is the bank's charge. */
+  const cameBack = (e: Entry, l: BankLine): void => {
+    const took = e.cents - l.cents;
+    const own = byLine.get(l.id) ?? [];
+    if (own.reduce((n, x) => n + x.cents, 0) !== (own.length === 0 ? 0 : -took)) return;
+    open.delete(l.id);
+    for (const x of [e, ...own]) left.delete(x);
+    if (own.length === 0 && took > 0) charges.push({ line: l, cents: -took });
+  };
+  const debitOf = (row: Row): Entry | undefined => [...left].find((x) => x.from?.link === "line_id" && x.from.id === String(row["id"]));
+  // By its reference first: whoever noted the return by hand may have written another day, and no charge.
+  for (const row of noted.returned) {
+    const [e, ref] = [debitOf(row), str(row["end_to_end"])];
+    const l = e === undefined || ref === null ? undefined : [...open.values()].find((x) => x.ref === ref && x.cents <= e.cents);
+    if (e !== undefined && l !== undefined) cameBack(e, l);
+  }
   for (const l of [...open.values()].sort((a, b) => a.day.localeCompare(b.day))) {
-    const near = [...left].filter((e) => e.cents === l.cents && apart(e.day, l.day) <= APART).sort((a, b) => apart(a.day, l.day) - apart(b.day, l.day))[0];
+    // What belongs to another line of the bank is not this one's.
+    const near = [...left].filter((e) => e.cents === l.cents && apart(e.day, l.day) <= APART && (lineOf(e) ?? l.id) === l.id).sort((a, b) => apart(a.day, l.day) - apart(b.day, l.day))[0];
     if (near === undefined) continue;
     left.delete(near);
     open.delete(l.id);
   }
-  const charges: Beside["charges"] = [];
   for (const row of noted.returned) {
-    const took = cents(row["bank_charge"]);
-    const e = took <= 0 ? undefined : [...left].find((x) => x.from?.link === "line_id" && x.from.id === String(row["id"]));
-    const l = e === undefined ? undefined : [...open.values()].filter((x) => x.cents === e.cents - took && apart(x.day, e.day) <= APART).sort((a, b) => apart(a.day, e.day) - apart(b.day, e.day))[0];
-    if (e === undefined || l === undefined) continue;
-    const noted = byLine.get(l.id) ?? [];
-    if (noted.reduce((n, x) => n + x.cents, 0) !== (noted.length === 0 ? 0 : -took)) continue;
-    open.delete(l.id);
-    for (const x of [e, ...noted]) left.delete(x);
-    if (noted.length === 0 && within(l.day)) charges.push({ line: l, cents: -took });
+    const [e, took] = [debitOf(row), cents(row["bank_charge"])];
+    const l = e === undefined || took <= 0 ? undefined : [...open.values()].filter((x) => x.cents === e.cents - took && apart(x.day, e.day) <= APART).sort((a, b) => apart(a.day, e.day) - apart(b.day, e.day))[0];
+    if (e !== undefined && l !== undefined) cameBack(e, l);
   }
-  const onlyBank = [...open.values()].filter((l) => within(l.day));
-  const onlyBook = [...left].filter((e) => within(e.day));
-  const [bank, book] = [known.filter((l) => within(l.day)).reduce((n, l) => n + l.cents, 0), mine.filter((e) => within(e.day)).reduce((n, e) => n + e.cents, 0)];
+  return { open: [...open.values()], left: [...left], charges };
+}
+/** Whether the book holds for the bank account just what the bank's list says; what is left on either side is named. */
+export function besideTheBank(lines: readonly BankLine[], entries: readonly Entry[], noted: Noted, account: string, listUntil: string | null, start: string): Beside {
+  const known = lines.filter((l) => l.state !== "ignored" && (l.accountId ?? account) === account);
+  const first = known.reduce<string | null>((min, l) => (min === null || l.day < min ? l.day : min), null);
+  if (first === null || listUntil === null) return { from: null, to: null, bank: 0, book: 0, difference: 0, onlyBank: [], onlyBook: [], charges: [], agrees: true };
+  const [from, to] = [first > start ? first : start, listUntil];
+  const within = (at: string) => at >= from && at <= to;
+  const pairs = pairUp(known, entries, noted, account);
+  const onlyBank = pairs.open.filter((l) => within(l.day));
+  const onlyBook = pairs.left.filter((e) => within(e.day));
+  const charges = pairs.charges.filter((c) => within(c.line.day));
+  const mine = entries.filter((e) => e.accountId === account && within(e.day));
+  const [bank, book] = [known.filter((l) => within(l.day)).reduce((n, l) => n + l.cents, 0), mine.reduce((n, e) => n + e.cents, 0)];
   // Not bank less book: a pair that lies across the edge of the days is no difference.
   const difference = onlyBank.reduce((n, l) => n + l.cents, 0) + charges.reduce((n, c) => n + c.cents, 0) - onlyBook.reduce((n, e) => n + e.cents, 0);
   return { from, to, bank, book, difference, onlyBank, onlyBook, charges, agrees: onlyBank.length + onlyBook.length + charges.length === 0 };

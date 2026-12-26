@@ -379,6 +379,8 @@
   "yr.toClose": "Før {year} kan afsluttes",
   "yr.over": "{year} er slut",
   "yr.notOver": "Det løber til {d}.",
+  "yr.beforeClosed": "Året før er afsluttet",
+  "yr.beforeOpen": "{year} er stadig åbent og afsluttes først",
   "yr.nextOpen": "{year} er åbent",
   "yr.since": "siden {d}",
   "yr.unseen": "Intet her siger det. Kassereren ser bankfilerne og står inde for det.",

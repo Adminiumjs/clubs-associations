@@ -391,6 +391,8 @@
   "yr.toClose": "Než půjde uzavřít rok {year}",
   "yr.over": "Rok {year} skončil",
   "yr.notOver": "Běží do {d}.",
+  "yr.beforeClosed": "Předchozí rok je uzavřený",
+  "yr.beforeOpen": "Rok {year} je ještě otevřený a uzavírá se první",
   "yr.nextOpen": "Rok {year} je otevřený",
   "yr.since": "od {d}",
   "yr.unseen": "Nic to tu nepotvrzuje. Soubory pro banku vidí pokladník a ručí za to.",

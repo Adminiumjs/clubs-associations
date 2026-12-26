@@ -99,7 +99,7 @@ export function LineAsk(props: One) {
   } else if (p.kind === "paid-already") {
     const id = p.billIds[0]!;
     why = <>{why}{gap}{t("mo.line.paidAlready", { who: payerOf(id), n: String(bill(id)["number_seq"]) })}</>;
-    acts = [btn("keep", t("mo.line.keep", { m: m(b.cents) }), pay(id)), btn("back", t("mo.line.payBack", { m: m(b.cents) }), pay(id, { back: true })), other];
+    acts = [btn("noted", t("mo.line.noted"), { do: "noted" }), btn("keep", t("mo.line.keep", { m: m(b.cents) }), pay(id)), btn("back", t("mo.line.payBack", { m: m(b.cents) }), pay(id, { back: true })), other];
   } else if (p.kind === "file") {
     const file = know.files.find((x) => x.id === p.fileId)!;
     const waits = file.lines.filter((l) => l.state === "sent" && l.cents === p.missingCents);

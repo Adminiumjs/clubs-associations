@@ -116,6 +116,15 @@ describe("the bank's list beside the book", () => {
     const after = besideTheBank(list, [...book, line("2027-02-18", -3_50, { bankLineId: "1" })], { ...none, returned }, "bank", "2027-02-28", "2027-01-01");
     expect([after.difference, after.agrees]).toEqual([0, true]);
   });
+  it("knows a debit that came back by its reference, whatever day and charge somebody wrote down by hand", () => {
+    const back = line("2027-02-10", -60_00, { from: { link: "line_id", id: "7" } });
+    const list = [{ ...bank("1", "2027-02-18", -63_50), ref: "E2E-7" }, bank("2", "2027-02-18", -60_00)];
+    for (const charge of [null, "0.00", "3.00", "3.50"]) {
+      const found = besideTheBank(list, [back], { ...none, returned: [{ id: 7, end_to_end: "E2E-7", bank_charge: charge }] }, "bank", "2027-02-28", "2027-01-01");
+      expect([found.charges.map((c) => [c.line.id, c.cents]), found.onlyBank.map((l) => l.id), found.onlyBook], String(charge)).toEqual([[["1", -3_50]], ["2"], []]);
+    }
+  });
+  it("leaves the lines of another account's list alone", () => expect(besideTheBank([bank("1", "2027-02-01", 50_00), { ...bank("2", "2027-02-02", 7_00), accountId: "other" }], [line("2027-02-01", 50_00)], none, "bank", "2027-02-28", "2027-01-01").agrees).toBe(true));
   it("does not agree because two wrong sums cancel out", () => {
     const found = besideTheBank([bank("1", "2027-02-01", 50_00), bank("2", "2027-02-01", -50_00)], [], none, "bank", "2027-02-28", "2027-01-01");
     expect([found.difference, found.agrees]).toEqual([0, false]);
@@ -185,6 +194,12 @@ describe("a year and its closing", () => {
     ["everything is there", [next], [], counted(100), true], ["no next year", [], [], counted(100), false], ["nobody counted", [next], [], counted(null), false], ["a difference without a word", [next], [], counted(90), false], ["a difference with one", [next], [], counted(90, "miscounted"), true],
     ["a line of another year", [next], [line("2027-01-04", 1, { fits: false })], counted(100), false], ["a line to sort", [next], [line("2026-01-04", 1, { sorted: false })], counted(100), false],
   ] as const)("%s", (_, years, entries, lines, ready) => expect(yearChecks(year, [year, ...years], entries, lines, more).ready).toBe(ready));
+  it("waits for the year before it, and hands over to the one that begins the day after", () => {
+    const [y27, y28] = [{ id: "n", name: "2027", from_on: "2027-01-01", to_on: "2027-12-31", state: "checking" }, { id: "o", name: "2028", from_on: "2028-01-01", to_on: "2028-12-31", state: "open" }];
+    const late = { ...more, today: "2028-03-01" };
+    const at = (of: typeof year, years: readonly (typeof year)[]) => { const c = yearChecks(of, years, [], counted(100), late); return [c.ready, c.before?.["id"] ?? null, c.next?.["id"] ?? null]; };
+    expect([at(y27, [year, y27, y28]), at(year, [y28, y27, year]), at(y27, [{ ...year, state: "closed" }, y27, y28]), at(year, [year, y28])]).toEqual([[false, "y", "o"], [true, null, "n"], [true, null, "o"], [false, null, null]]);
+  });
   it.each([["2027-01-01", "2027-12-31", { name: "2028", from: "2028-01-01", to: "2028-12-31" }], ["2026-07-01", "2027-06-30", { name: "2027/28", from: "2027-07-01", to: "2028-06-30" }], ["2023-03-01", "2024-02-29", { name: "2024/25", from: "2024-03-01", to: "2025-02-28" }]])("%s is followed by the right days", (from_on, to_on, then) => expect(yearAfter({ from_on, to_on })).toEqual(then));
   it("has the months of a year that begins in July", () => expect([monthsOf("2026-07-01", "2027-06-30").length, monthsOf("2026-07-01", "2027-06-30").at(-1)]).toEqual([12, "2027-06"]));
 });

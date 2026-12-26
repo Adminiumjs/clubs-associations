@@ -59,9 +59,17 @@ export function monthChecks(month: string, at: CheckInput): MonthChecks {
   return { ...out, ok: all && out.listRead !== false, quiet: all && out.listRead === false };
 }
 
+const [firstDay, lastDay] = [(y: Row): string => String(y["from_on"]).slice(0, 10), (y: Row): string => String(y["to_on"]).slice(0, 10)];
+/** The year that begins the day after this one ends: it, and no later one, begins with what this one leaves. */
+export const nextOf = (year: Row, years: readonly Row[]): Row | null => years.find((y) => firstDay(y) === yearAfter(year).from) ?? null;
+/** The oldest year before this one that is not closed. */
+export const stillOpen = (year: Row, years: readonly Row[]): Row | null => years.filter((y) => y["state"] !== "closed" && lastDay(y) < firstDay(year)).sort((a, b) => firstDay(a).localeCompare(firstDay(b)))[0] ?? null;
+
 export interface YearChecks {
   /** The next year, and the day it was opened. */
   next: Row | null;
+  /** A year before this one that is still open: it is closed first. */
+  before: Row | null;
   unsorted: number;
   missing: Missing[];
   /** What this person may not read, and so cannot check. */
@@ -78,12 +86,11 @@ export interface YearChecks {
 }
 export function yearChecks(year: Row, years: readonly Row[], entries: readonly Entry[], lines: readonly AccountLine[], more: { missing: readonly Missing[]; unseen: boolean; between: ReadonlySet<string>; accounts: readonly Row[]; openings: ReadonlyMap<string, number>; today: string }): YearChecks {
   const to = String(year["to_on"]).slice(0, 10);
-  const next = [...years].sort((a, b) => String(a["from_on"]).localeCompare(String(b["from_on"]))).find((y) => String(y["from_on"]).slice(0, 10) > to && y["state"] !== "closed") ?? null;
   const out = {
-    next, unsorted: entries.filter((e) => !e.sorted).length, missing: [...more.missing], unseen: more.unseen, wrongYear: entries.filter((e) => !e.fits), halves: halves(entries, more.between), below: belowIn(more.accounts, entries, more.openings),
+    next: nextOf(year, years), before: stillOpen(year, years), unsorted: entries.filter((e) => !e.sorted).length, missing: [...more.missing], unseen: more.unseen, wrongYear: entries.filter((e) => !e.fits), halves: halves(entries, more.between), below: belowIn(more.accounts, entries, more.openings),
     notCounted: lines.filter((l) => l.is === null && yes(l.account["active"] ?? true)), unexplained: lines.filter((l) => l.difference !== null && l.difference !== 0 && l.note === null), over: more.today > to,
   };
-  return { ...out, ready: out.over && next !== null && out.unsorted === 0 && out.missing.length === 0 && out.wrongYear.length === 0 && out.halves.length === 0 && out.below.length === 0 && out.notCounted.length === 0 && out.unexplained.length === 0 };
+  return { ...out, ready: out.over && out.next !== null && out.before === null && out.unsorted === 0 && out.missing.length === 0 && out.wrongYear.length === 0 && out.halves.length === 0 && out.below.length === 0 && out.notCounted.length === 0 && out.unexplained.length === 0 };
 }
 /** What the new year begins with in each account: what was really there on the last day, and only without a count what the book says. */
 export const carriedOver = (lines: readonly AccountLine[]): { account: string; cents: number }[] => lines.map((l) => ({ account: l.id, cents: l.is ?? l.should }));

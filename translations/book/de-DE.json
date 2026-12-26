@@ -379,6 +379,8 @@
   "yr.toClose": "Bevor {year} abgeschlossen werden kann",
   "yr.over": "{year} ist vorbei",
   "yr.notOver": "Es läuft bis {d}.",
+  "yr.beforeClosed": "Das Jahr davor ist abgeschlossen",
+  "yr.beforeOpen": "{year} ist noch offen und wird zuerst abgeschlossen",
   "yr.nextOpen": "{year} ist offen",
   "yr.since": "seit {d}",
   "yr.unseen": "Hier steht nichts davon. Wer die Kasse führt, sieht die Bankdateien und steht dafür ein.",

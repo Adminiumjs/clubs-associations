@@ -379,6 +379,8 @@
   "yr.toClose": "Avant de clore {year}",
   "yr.over": "{year} est terminé",
   "yr.notOver": "Il court jusqu’au {d}.",
+  "yr.beforeClosed": "L’exercice précédent est clos",
+  "yr.beforeOpen": "{year} est encore ouvert et se clôt d’abord",
   "yr.nextOpen": "{year} est ouvert",
   "yr.since": "depuis le {d}",
   "yr.unseen": "Rien ici ne le montre. La trésorerie voit les fichiers de prélèvement et en répond.",

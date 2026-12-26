@@ -379,6 +379,8 @@
   "yr.toClose": "Before {year} can close",
   "yr.over": "{year} is over",
   "yr.notOver": "It runs until {d}.",
+  "yr.beforeClosed": "The year before it is closed",
+  "yr.beforeOpen": "{year} is still open and is closed first",
   "yr.nextOpen": "{year} is open",
   "yr.since": "since {d}",
   "yr.unseen": "Nothing here says so. The treasurer sees the bank files and answers for this.",

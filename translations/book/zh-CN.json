@@ -343,6 +343,8 @@
   "yr.toClose": "{year} 年度结账之前",
   "yr.over": "{year} 年度已结束",
   "yr.notOver": "到 {d} 为止。",
+  "yr.beforeClosed": "上一年度已结账",
+  "yr.beforeOpen": "{year} 年度尚未结账，要先结",
   "yr.nextOpen": "{year} 年度已开启",
   "yr.since": "自 {d} 起",
   "yr.unseen": "这里没有相关信息。财务能看到扣款文件，并为此负责。",

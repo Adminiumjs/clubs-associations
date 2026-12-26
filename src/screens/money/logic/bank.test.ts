@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { num, str, type Row } from "../../../data/rows.ts";
 import type { World } from "../../../data/world.ts";
 import type { StaffPort } from "../../../staff/port.ts";
-import { cents } from "../../../staff/ports/money.ts";
+import { lastGift, lastNumber, noteGift, readBook, returnGift, writeDown } from "../../../staff/ports/book.ts";
+import { cents, noteRefund, refundPaid } from "../../../staff/ports/money.ts";
+import { pairUp } from "../../book/logic/missing.ts";
 import { madeUpIban } from "../../../sepa/made-up.ts";
 import { evening } from "../testing/evening.ts";
 import { losing } from "../testing/slow.ts";
@@ -131,6 +133,39 @@ describe("saving", () => {
     expect(await refunds()).toEqual([["dropped", 24_00]]);
     await keep(murat, [{ found: (await waiting(murat, await known(murat)))[0]!, answer }], { club, account, words });
     expect(await refunds()).toEqual([["dropped", 24_00], ["noted", 24_00]]);
+  });
+});
+
+describe("money that was put down by hand before the list came", () => {
+  const out = (name: string, day: string, sum: number, n = ""): { found: Found; answer: Answer } => ({
+    found: { booking: { kind: sum < 0 ? "out" : "in", iban: null, endToEnd: null, mandateRef: null, batchRef: null, back: null, payments: null, day, cents: sum, name, text: "", mark: `${name}${n}` }, proposal: { kind: "none" }, row: null, maybe: false }, answer: { do: "entry" },
+  });
+  const onBank = async () => (await murat.rows("entries")).filter((e) => String(e["account_id"]) === String(account["id"]));
+  it("is not written a second time: a referee, a refund, a gift, a gift sent back", async () => {
+    const book = async () => (await readBook(murat, String(club["open_year_id"])))!;
+    const category = String((await murat.rows("categories", { where: [{ column: "way", op: "eq", value: "out" }] }))[0]!["id"]);
+    await writeDown(murat, await book(), { day: "2027-02-12", cents: -31_70, accountId: String(account["id"]), categoryId: category, text: "Referee" }, await lastNumber(murat));
+    const eva = billOf(world, "Eva Schäfer");
+    const refund = await noteRefund(murat, String(eva["id"]), 11_10, "Paid twice", "refund-by-hand-000000000001");
+    await refundPaid(murat, String(refund["id"]), "2027-02-12", String(account["id"]));
+    const gift = await noteGift(murat, { person: String(personOf(world, "Eva Schäfer")["id"]), day: "2027-02-11", cents: 77_70, way: "bank", purpose: "Youth" }, await lastGift(murat));
+    await returnGift(murat, String(gift["id"]), "2027-02-13", null);
+    const before = await onBank();
+    const lines = [out("Referee", "2027-02-13", -31_70), out("Another referee", "2027-02-13", -31_70), out("Eva", "2027-02-12", -11_10), out("Eva", "2027-02-11", 77_70, "gift"), out("Eva", "2027-02-15", -77_70, "back"), out("Hall", "2027-02-15", -48_00)];
+    for (let twice = 0; twice < 2; twice += 1) await keep(murat, lines, { club, account, words });
+    const now = await book();
+    // The second referee and the hall are new; the four others stand there already, or come by themselves.
+    expect((await onBank()).filter((e) => !before.some((b) => b["id"] === e["id"])).map((e) => cents(e["amount"])).sort((a, b) => a - b)).toEqual([-48_00, -31_70]);
+    const held = pairUp([...now.bank!.values()], [...now.entries, ...now.missing.map((m) => ({ ...now.entries[0]!, id: `m${m.id}`, day: m.day, cents: m.cents, accountId: String(account["id"]), bankLineId: null, correctsId: null, from: { link: m.link, id: m.id } }))], { payments: [], gifts: [], returned: [] }, String(account["id"]));
+    expect(held.open).toEqual([]);
+    expect((await murat.rows("bank_lines")).every((l) => l["state"] === "matched")).toBe(true);
+  });
+  it("finds its place when somebody says it is there, and pays no bill twice", async () => {
+    const eva = billOf(world, "Eva Schäfer");
+    const line = out("Eva", "2027-02-12", 60_00);
+    const paid = (await murat.rows("payments")).length;
+    await keep(murat, [{ ...line, answer: { do: "noted" } }], { club, account, words });
+    expect([(await murat.rows("bank_lines"))[0]!["state"], (await murat.rows("payments")).length, await balance(eva)]).toEqual(["matched", paid, cents(eva["balance"])]);
   });
 });
 

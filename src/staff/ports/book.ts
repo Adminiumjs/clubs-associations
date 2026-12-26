@@ -6,9 +6,9 @@
 import { byId, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { fromCents } from "../../fees/index.ts";
 import { inTwo, named } from "../../lib/names.ts";
-import { closings, isShut, monthChecks, shutUntil, yearAfter, carriedOver, type Closing, type MonthChecks } from "../../screens/book/logic/closing.ts";
+import { closings, isShut, monthChecks, nextOf, stillOpen, shutUntil, yearAfter, carriedOver, type Closing, type MonthChecks } from "../../screens/book/logic/closing.ts";
 import { accountLines, betweenIn, BETWEEN, entryOf, holds, lastOf, LINKS, monthOf, openingsOf, type AccountLine, type Entry, type Link } from "../../screens/book/logic/entries.ts";
-import { bankLineOf, besideTheBank, expected, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
+import { bankLineOf, besideTheBank, expected, pairUp, unlike, without, type BankLine, type Beside, type Missing, type Sources } from "../../screens/book/logic/missing.ts";
 import { refusalOf, today, type Condition, type StaffPort } from "../port.ts";
 import { accountOfGift, clubAccounts, mainOf } from "./accounts.ts";
 import { cents, day, keyOf } from "./money.ts";
@@ -143,6 +143,33 @@ export async function bankShows(port: StaffPort, book: Book, until: string): Pro
 }
 
 // ── sorting ──
+/**
+ * What of these lines of the bank the book does not have yet, in cents, by line: the whole sum, or only the charge where the debit
+ * that came back stands there already. A line that is not named has its place: written down by hand, or by the refund, the gift or the
+ * payment it is of. Each line is looked for in the year of its own day.
+ */
+export async function notInBook(port: StaffPort, rows: readonly Row[]): Promise<Map<string, number>> {
+  const out = new Map(rows.map((r) => [id(r["id"]), cents(r["amount"])]));
+  if (rows.length === 0 || !port.me().can("entries", "read")) return out;
+  const yearOf = await port.rows("book_years").then((years) => (on: string) => idOf(years.find((y) => day(y["from_on"])! <= on && day(y["to_on"])! >= on)?.["id"]));
+  for (const year of new Set(rows.map((r) => yearOf(day(r["day"])!)))) {
+    const book = year === null ? null : await readBook(port, year);
+    if (book === null || book.bank === null) continue;
+    // What Adminium is about to write by itself is as good as written.
+    const coming = book.missing.map((m, i): Entry => ({ id: `missing-${String(i)}`, no: 0, yearId: year, accountId: m.accountId ?? idOf(book.main?.["id"]), categoryId: null, day: m.day, fits: true, cents: m.cents, text: m.text, photo: null, sorted: false, countDay: null, correctsId: null, betweenKey: null, bankLineId: null, from: { link: m.link, id: m.id }, createdAt: "" }));
+    const list = [...book.bank.values()].filter((l) => l.state !== "ignored");
+    for (const account of new Set(rows.map((r) => id(r["account_id"])))) {
+      const { open, charges } = pairUp(list.filter((l) => l.accountId === account), [...book.entries, ...coming], { payments: book.sources.payments ?? [], gifts: book.sources.gifts ?? [], returned: book.sources.returned ?? [] }, account);
+      const left = new Map([...open.map((l) => [l.id, l.cents] as const), ...charges.map((c) => [c.line.id, c.cents] as const)]);
+      for (const r of rows) if (yearOf(day(r["day"])!) === year && id(r["account_id"]) === account) {
+        const sum = left.get(id(r["id"]));
+        if (sum === undefined) out.delete(id(r["id"]));
+        else out.set(id(r["id"]), sum);
+      }
+    }
+  }
+  return out;
+}
 /** A line has its place: its category, unless the one it came with is right. */
 export const sort = (port: StaffPort, line: string, category?: string): Promise<Row> => port.update("entries", line, { ...(category === undefined ? {} : { category_id: category }), sorted: true });
 /**
@@ -313,9 +340,16 @@ export const toAuditors = (port: StaffPort, year: string): Promise<Row> => port.
 export const fromAuditors = (port: StaffPort, year: string): Promise<Row> => port.update("book_years", year, { state: "open" }, { state: "checking" });
 /** For good: Adminium takes it only from the board, and only with every line sorted and in its own year. */
 export const close = (port: StaffPort, year: string): Promise<Row> => port.update("book_years", year, { state: "closed" });
-/** First the new year gets its first day's sums from the old one's last, then the old one is shut: afterwards nobody could look them up in an open year. */
-export async function closeYear(port: StaffPort, book: Book, next: string): Promise<void> {
-  await carry(port, book, next);
+/**
+ * First the new year gets its first day's sums from the old one's last, then the old one is shut: afterwards nobody could look them up
+ * in an open year. Years are closed in their order, and each hands over only to the one that begins the day after it: a later one closed
+ * first would have handed on sums the older one still changes.
+ */
+export async function closeYear(port: StaffPort, book: Book): Promise<void> {
+  const years = await port.rows("book_years");
+  const next = nextOf(book.year, years);
+  if (stillOpen(book.year, years) !== null || next === null) throw new Error("this year is not ready");
+  if (next["state"] !== "closed") await carry(port, book, id(next["id"]));
   if ((await port.row("book_years", id(book.year["id"])))?.["state"] !== "closed") await close(port, id(book.year["id"]));
 }
 export async function letRead(port: StaffPort, year: string, person: string, from: string | null, to: string): Promise<void> {

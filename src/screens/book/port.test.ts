@@ -220,7 +220,6 @@ describe("a month", () => {
 describe("the year", () => {
   it("goes on into the next with what was counted, and is shut by the board alone", async () => {
     const id = await yearNamed("2026");
-    const next = await yearNamed("2027");
     const petra = as("petra");
     let b = await book(petra, id);
     await setCounted(petra, id, acc(b, "cash_box"), 210_00, "4.30 missing since the club evening");
@@ -228,9 +227,10 @@ describe("the year", () => {
     expect(accountsOf(b).find((a) => a.account["kind"] === "cash_box")).toMatchObject({ should: 214_30, is: 210_00, difference: -4_30 });
     // The new year is begun with it at once, though the old one is still open.
     expect((await book()).openings.get(acc(b, "cash_box"))).toBe(210_00);
-    await expect(closeYear(murat, b, next)).rejects.toThrow();
-    await closeYear(petra, b, next);
-    await closeYear(petra, b, next);
+    await expect(closeYear(murat, b)).rejects.toThrow();
+    await expect(closeYear(petra, await book(petra, await yearNamed("2027"))), "the one before it is still open").rejects.toThrow("not ready");
+    await closeYear(petra, b);
+    await closeYear(petra, b);
     expect([(await petra.row("book_years", id))!["state"], (await book()).openings.get(acc(b, "cash_box"))]).toEqual(["closed", 210_00]);
     await expect(murat.save("entries", { year_id: id, account_id: acc(b, "cash_box"), day: "2026-12-31", amount: "1.00", sorted: true })).rejects.toThrow();
     await expect(sort(murat, b.entries[0]!.id, cat(b, "Repairs"))).rejects.toThrow();

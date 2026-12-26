@@ -242,9 +242,8 @@ for (const [engine, there] of ENGINES)
       expect([held["state"], terms.map((t) => [id(t["person_id"]), day(t["from_on"]), day(t["to_on"])])]).toEqual(["signed", [[id(nils["id"]), "2027-03-19", "2029-03-31"]]]);
 
       // The board is discharged: 2026 is closed for good, and what each account held is what 2027 began with.
-      const next = id((await co.find("book_years", (y) => y["name"] === "2027"))["id"]);
       const before = await book(petra!, "2026");
-      await closeYear(petra!, before, next);
+      await closeYear(petra!, before);
       const now = await book();
       expect((await co.find("book_years", (y) => y["name"] === "2026"))["state"]).toBe("closed");
       for (const a of accountsOf(before)) expect([a.id, now.openings.get(a.id) ?? 0]).toEqual([a.id, a.is]);
@@ -320,13 +319,13 @@ for (const [engine, there] of ENGINES)
       await agrees("December");
       await closeMonths(["2027-07", "2027-08", "2027-09", "2027-10", "2027-11", "2027-12"]);
       const year = id((await co.find("book_years", (y) => y["name"] === "2027"))["id"]);
-      const next = await openNext(petra!, await book(petra!));
+      await openNext(petra!, await book(petra!));
       for (const a of accountsOf(await book())) await setCounted(murat!, year, a.id, a.should, null);
       await letRead(petra!, year, co.staff.auditor.id, "2028-01-05", "2028-02-05");
       await toAuditors(petra!, year);
       const [seen, mine] = [await readBook(ruth!, null), await book()];
       expect([yearSheet(seen!.entries, seen!.categories).result, accountsOf(seen!).map((a) => a.difference)]).toEqual([yearSheet(mine.entries, mine.categories).result, [0, 0, 0]]);
-      await closeYear(petra!, await book(petra!), id(next["id"]));
+      await closeYear(petra!, await book(petra!));
       const after = await book(murat!, "2028");
       for (const a of accountsOf(await book())) expect([a.id, after.openings.get(a.id) ?? 0]).toEqual([a.id, a.is]);
       expect(await murat!.save("entries", { year_id: year, account_id: after.accounts[0]!["id"], day: "2027-12-30", amount: "1.00", sorted: true }).then(() => "taken", () => "refused")).toBe("refused");

@@ -124,6 +124,8 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
     if (books && (checks.unsorted > 0 || checks.wrongYear.length > 0 || checks.halves.length > 0 || checks.missing.length > 0)) return <NextTo href={hrefOf("book", `y-${id}`)} onGo={() => goStaff("book", `y-${id}`)} line={t("yr.toBook")}>{t("yr.toBookGo", { year: name })}</NextTo>;
     if (checks.notCounted.length > 0) return <Next icon="scale" line={t("yr.countLine", { d: f.day(dayOf(year["to_on"])!) })} onPress={() => setCounting(true)}>{t("yr.countGo")}</Next>;
     if (short !== undefined) return undefined;
+    // The one before it is closed first, whoever audits which.
+    if (state !== "open" && checks.before !== null) return <NextTo href={hrefOf("year", String(checks.before["id"]))} onGo={() => goStaff("year", String(checks.before!["id"]))} line={t("yr.beforeOpen", { year: str(checks.before["name"]) ?? "" })}>{t("yr.of", { year: str(checks.before["name"]) ?? "" })}</NextTo>;
     if (state === "open") return <Next icon="eye" busy={saving.busy} line={t("yr.auditLine")} onPress={() => write(() => toAuditors(port, id), t("yr.auditDone"))}>{t("yr.auditGo")}</Next>;
     if (board && checks.ready) return <><Next icon="lock" busy={saving.busy} line={t("yr.closeLine")} onPress={() => setOpen("close")}>{t("yr.closeGo", { year: name })}</Next><p className="sm">{t("yr.closeSub", { year: nextName })}</p></>;
     return undefined;
@@ -133,6 +135,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
       <h2 style={{ fontSize: 19, marginBottom: 10 }}>{t("yr.toClose", { year: name })}</h2>
       <ul className="rule">
         <Check ok={checks.over} title={t("yr.over", { year: name })}>{checks.over ? null : t("yr.notOver", { d: f.date(dayOf(year["to_on"])!) })}</Check>
+        {book.years.some((y) => dayOf(y["to_on"])! < dayOf(year["from_on"])!) ? <Check ok={checks.before === null} title={t("yr.beforeClosed")}>{checks.before === null ? null : t("bk.month.beforeSub", { m: str(checks.before["name"]) ?? "" })}</Check> : null}
         <Check ok={next !== null} title={t("yr.nextOpen", { year: nextName })}>{next === null || dayOf(next["created_at"]) === null ? null : t("yr.since", { d: f.date(dayOf(next["created_at"])!) })}</Check>
         <Check ok={checks.unsorted === 0} title={t("bk.month.sorted")}>{checks.unsorted === 0 ? null : t("bk.month.unsorted", { n: checks.unsorted })}</Check>
         <Check ok={checks.missing.length === 0} title={t("bk.month.nothingMissing")}>{checks.missing.length > 0 ? t("bk.month.missing", { n: checks.missing.length }) : checks.unseen ? t("yr.unseen") : null}</Check>
@@ -166,11 +169,11 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
       {papers}
       {open === "auditor" ? <Reader port={port} book={book} people={all.people} auditors={all.auditors} busy={saving.busy} failed={<Failed saving={saving} />} onClose={() => setOpen(null)} onSave={(who, to) => write(() => letRead(port, id, who, book.today, to), t("yr.reader.done"))} /> : null}
       {open === "close" && next !== null ? (
-        <Sheet title={t("yr.closeGo", { year: name })} onClose={() => setOpen(null)} foot={<div className="row wrap"><Btn kind="main" icon="lock" busy={saving.busy} onClick={() => write(() => closeYear(port, book, String(next["id"])), t("yr.closeDone", { year: name }))}>{t("yr.closeGo", { year: name })}</Btn><Btn onClick={() => setOpen(null)}>{t("common.cancel")}</Btn></div>}>
+        <Sheet title={t("yr.closeGo", { year: name })} onClose={() => setOpen(null)} foot={<div className="row wrap"><Btn kind="main" icon="lock" busy={saving.busy} onClick={() => write(() => closeYear(port, book), t("yr.closeDone", { year: name }))}>{t("yr.closeGo", { year: name })}</Btn><Btn onClick={() => setOpen(null)}>{t("common.cancel")}</Btn></div>}>
           <div className="col">
             <p>{t("yr.closeAsk", { year: name, m: m(sheet.result) })}</p>
             <dl className="facts rule">{lines.map((l) => <div key={l.id}><dt className="mut"><bdi>{str(l.account["name"])}</bdi></dt><dd><b>{m(l.is ?? l.should)}</b></dd></div>)}</dl>
-            <p>{t("yr.closeOpening", { year: nextName })}</p>
+            {next["state"] === "closed" ? null : <p>{t("yr.closeOpening", { year: nextName })}</p>}
             <Note icon="lock">{t("yr.closeSub", { year: nextName })}</Note>
             <Failed saving={saving} />
           </div>

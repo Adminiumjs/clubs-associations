@@ -437,8 +437,8 @@ for (const [engine, there] of ENGINES)
       await sort(murat, String(row["id"]));
       await setCounted(petra, year, box, 79_00, "5.00 missing, looked for");
       expect(await refused(murat.update("book_years", year, { state: "closed" }))).not.toBe("taken");
-      await closeYear(petra, await book(petra), String(next["id"]));
-      await closeYear(petra, await book(petra), String(next["id"]));
+      await closeYear(petra, await book(petra));
+      await closeYear(petra, await book(petra));
       const after = await readBook(murat, String(next["id"]));
       expect([(await petra.row("book_years", year))!["state"], after!.openings.get(box), after!.openings.get(bank())]).toEqual(["closed", 79_00, 692_90]);
       expect(await refused(murat.save("entries", { year_id: year, account_id: box, day: "2027-12-31", amount: "1.00", sorted: true }))).not.toBe("taken");

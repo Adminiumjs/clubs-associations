@@ -4,6 +4,7 @@
  * Nothing here moves money. A line is known by its mark, a payment by the line and the bill it is for, so the same list read
  * twice, a save that lost its answer and a second treasurer at the same moment all end in one row each.
  */
+import { notInBook } from "../../../staff/ports/book.ts";
 import { compare, match, readBankList, reasonOf, type AccountList, type Booking, type BankList, type CsvWish, type OpenBill, type Part, type Proposal, type Reason, type SentFile } from "../../../bank-list/index.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../../data/rows.ts";
 import { referenceOf } from "../../../lib/reference.ts";
@@ -37,6 +38,8 @@ export type Answer =
   | { do: "entry" }
   /** Read already from another kind of list, or nothing the club keeps. */
   | { do: "ignore" }
+  /** The club has put it down by hand already: the line finds its place, and nothing is written. */
+  | { do: "noted" }
   | { do: "later" };
 
 export interface Known {
@@ -145,7 +148,7 @@ export function byItself(one: Found): Answer | null {
   if (p.kind === "bills" && p.sure) return { do: "pay", parts: p.parts };
   if (p.kind === "file" && p.sure && p.missingCents === 0) return { do: "file", fileId: p.fileId, refused: [] };
   // Marked already, by hand or from an earlier list: the line only finds its place.
-  if (p.kind === "returned" && p.state === "already") return { do: "returned", lineId: p.lineId, fileId: p.fileId, reason: p.reason.code, charge: 0, next: "later" };
+  if (p.kind === "returned" && p.state === "already") return { do: "returned", lineId: p.lineId, fileId: p.fileId, reason: p.reason.code, charge: p.chargeCents, next: "later" };
   if (p.kind === "debit" && p.sure) return { do: "debit", lineId: p.lineId };
   // The bank's own charge has no payer and no bill.
   if (one.booking.kind === "charge" && p.kind === "none") return { do: "entry" };
@@ -178,6 +181,9 @@ export async function giveBack(port: StaffPort, club: Row, { line, reason, on, t
     await putCharge(port, line, chargeOn(club, took), words);
     await cameBack(port, id(line["id"]), reason, on, took);
     await closeFile(port, id(line["file_id"]));
+  } else if (now["state"] === "returned" && took > 0 && cents(now["bank_charge"]) !== took) {
+    // Put down by hand before the bank's list came: what the bank kept is what its own line says.
+    await port.update("debit_lines", id(line["id"]), { bank_charge: euros(took) });
   }
   await comesNext(port, club, { ...now, reason }, next, on);
 }
@@ -231,11 +237,19 @@ export interface Keep {
  * finds its file booked. Broken off, the rest is still there: a line that has its row and its place is passed over.
  */
 export async function keep(port: StaffPort, lines: readonly { found: Found; answer: Answer }[], { club, account, words, onLine }: Keep): Promise<void> {
-  const rank = { file: 0, debit: 1, returned: 2, charge: 3, pay: 4, entry: 5, ignore: 6, later: 7 } as const;
+  const rank = { file: 0, debit: 1, returned: 2, pay: 3, noted: 4, ignore: 5, charge: 6, entry: 7, later: 8 } as const;
   const order = [...lines].sort((a, b) => rank[a.answer.do] - rank[b.answer.do]);
   let done = 0;
+  // What goes into the book is looked for there first, all of it together: money written down by hand is not written twice.
+  let fresh: Map<string, number> | null = null;
+  const forBook = async (): Promise<Map<string, number>> => {
+    const rows: Row[] = [];
+    for (const { found, answer } of order) if (answer.do === "entry" || answer.do === "charge") rows.push(await rowOf(port, found, account));
+    return notInBook(port, rows.filter((r) => r["state"] === "new"));
+  };
   for (const { found, answer } of order) {
-    await keepOne(port, found, answer, club, account, words);
+    if (fresh === null && (answer.do === "entry" || answer.do === "charge") && idOf(club["open_year_id"]) !== null) fresh = await forBook();
+    await keepOne(port, found, answer, club, account, words, fresh);
     onLine?.((done += 1), order.length);
   }
 }
@@ -251,7 +265,7 @@ async function rowOf(port: StaffPort, { row, booking }: Found, account: Row): Pr
     return found;
   }
 }
-async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row, account: Row, words: Keep["words"]): Promise<void> {
+async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row, account: Row, words: Keep["words"], fresh: ReadonlyMap<string, number> | null): Promise<void> {
   const row = await rowOf(port, found, account);
   if (row["state"] !== "new" || answer.do === "later") return;
   const { booking } = found;
@@ -276,8 +290,9 @@ async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row,
     const line = await port.row("debit_lines", answer.lineId);
     if (line !== null) await putCharge(port, line, answer.cents, words.returned(booking.day));
   }
-  if ((answer.do === "entry" || answer.do === "charge") && idOf(club["open_year_id"]) !== null && (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).length === 0)
-    await port.save("entries", { account_id: account["id"], day: booking.day, amount: euros(booking.cents), text: [booking.name, booking.text].filter((x) => x !== "").join(", ").slice(0, 200), bank_line_id: row["id"], sorted: false });
+  const sum = fresh?.get(id(row["id"]));
+  if ((answer.do === "entry" || answer.do === "charge") && sum !== undefined && (await port.rows("entries", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).length === 0)
+    await port.save("entries", { account_id: account["id"], day: booking.day, amount: euros(sum), text: [booking.name, booking.text].filter((x) => x !== "").join(", ").slice(0, 200), bank_line_id: row["id"], sorted: false });
   const left = answer.do === "pay" ? booking.cents - answer.parts.reduce((all, p) => all + p.cents, 0) : 0;
   // What is left of a transfer keeps it on the list until somebody has said where it goes.
   if (left === 0) await port.update("bank_lines", id(row["id"]), { state: answer.do === "ignore" ? "ignored" : "matched" });

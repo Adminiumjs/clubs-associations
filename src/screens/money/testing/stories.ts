@@ -101,6 +101,8 @@ export function beforeList(world: World): void {
   world.rows.set("dues", world.rows.get("dues")!.filter((d) => d["kind"] !== "returned"));
   world.rows.set("payments", world.rows.get("payments")!.filter((p) => p["method"] === "online"));
   empty(world, "bank_lines");
+  // What the book had from the list goes with it.
+  world.rows.set("entries", world.rows.get("entries")!.filter((e) => e["bank_line_id"] === null || e["bank_line_id"] === undefined));
   for (const f of world.rows.get("debit_files")!) f["state"] = "sent";
   for (const l of world.rows.get("debit_lines")!) Object.assign(l, { state: "sent", reason: null, returned_on: null, bank_charge: null });
   world.rows.get("accounts")![0]!["list_until"] = null;

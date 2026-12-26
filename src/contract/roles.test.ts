@@ -99,7 +99,9 @@ for (const [engine, there] of ENGINES)
       const seen = await co.row("bills", bill!["id"], as("secretary"));
       expect(seen).toHaveProperty("is_paid");
       hides(seen, "total", "balance", "paid", "owed");
-      for (const table of ["dues", "payments", "entries", "debit_files", "bank_lines", "donations", "certificate_notes"]) no(await as("secretary").get(co.url(table)));
+      for (const table of ["payments", "entries", "debit_files", "bank_lines", "donations", "certificate_notes"]) no(await as("secretary").get(co.url(table)));
+      // For whom something is open, which may cost them their vote; not what, and not how much.
+      expect(Object.keys((await co.rows("dues", as("secretary")))[0]!).sort()).toEqual(["bill_id", "id", "member_id"]);
       no(await as("secretary").get(co.url("mandates")));
       ok(await co.change(as("secretary"), "people", the.mother.person["id"], { street: "Lindenweg 2" }));
       ok(await co.change(as("secretary"), "people", the.mother.person["id"], { user_id: co.staff.board.id }));

@@ -6,7 +6,8 @@ that says so.
 ## Look around first
 
 You can load a made-up club when you install the app: 240 members, a fee run, a meeting, a book. Look around in it, then take it
-out again before you type in your own members.
+out again before you type in your own members. It has people and money, but no name, bank account or tax office: those are yours to
+type under **First steps**, and what you typed there stays when the made-up club goes.
 
 ## The first evening: First steps
 

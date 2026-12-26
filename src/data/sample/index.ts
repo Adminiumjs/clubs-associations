@@ -3,6 +3,7 @@
  * each part of the app adds its own rows (`office.ts`, `money.ts` …).
  *
  *   sampleWorld()   the club in memory, for a page on the sample
+ *   fileWorld()     the same club as the file has it: without a word about the club itself
  *   buildSample()   the file an operator adds from Adminium, in the `adminium.sample/1` format
  *
  * Dates in the file count from that Monday, so a sample added on any day keeps each date's weekday. Every address is on
@@ -38,7 +39,7 @@ const ORDER = [
   "payments", "refunds", "reminder_rounds", "reminders", "donations", "receipts", "receipt_lines", "entries",
 ];
 /** Two rows that point at each other: the file names the one that is written first, and this column stays open in it. */
-const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "settings.logo", "dues.reminder_id"];
+const POINTS_AHEAD: readonly string[] = ["people.mandate_id", "dues.reminder_id"];
 /** Days Adminium counts from another day the moment a row is written (the day of a payment, the end of a mandate). It takes made-up rows as they are, so they bring them along. */
 function countedDays(s: Sample): void {
   const rowOf = new Map([...s.tables.values()].flatMap((list) => list.map(({ label, row }) => [label, row] as const)));
@@ -63,6 +64,22 @@ export function sampleRows(): Sample {
   for (const part of [clubRows, officeRows, moneyRows, moneyLinks, meetingsRows, bookRows, sportRows]) part(s);
   countedDays(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
+  return s;
+}
+/**
+ * The club as an operator adds it. Who the club is, its bank, its tax office, its rules and its book year are the owner's to say:
+ * once they had changed one word in a row of the sample, Adminium would keep that row, with an account and a tax number nobody
+ * has. So the file has no settings, and nothing in it that points at them.
+ */
+function fileRows(s = sampleRows()): Sample {
+  s.tables.delete("settings");
+  for (const { row } of s.tables.get("meetings")!) delete row["settings_id"];
+  for (const { row } of s.tables.get("accounts")!) delete row["iban_last4"];
+  for (const { row } of s.tables.get("receipts")!) {
+    row["form"] = "letter";
+    delete row["settings_id"];
+    delete row["printed"];
+  }
   return s;
 }
 const isBoth = (v: Value | undefined, json: boolean): v is readonly [string, string] => !json && Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
@@ -105,8 +122,9 @@ export function memoryRows(locale = "en-US", on: DayMove = (day) => day, s = sam
   return out;
 }
 /** What Adminium has done by itself until this moment is done: the trainings of the weeks ahead, a mandate that ran out. */
-export function sampleWorld(now = SAMPLE_MOMENT, locale = "en-US"): World {
-  const world = new World(memoryRows(locale), { now, zone: SAMPLE_ZONE });
+export const fileWorld = (now = SAMPLE_MOMENT): World => sampleWorld(now, "en-US", fileRows());
+export function sampleWorld(now = SAMPLE_MOMENT, locale = "en-US", s = sampleRows()): World {
+  const world = new World(memoryRows(locale, undefined, s), { now, zone: SAMPLE_ZONE });
   world.tick();
   return world;
 }
@@ -120,14 +138,12 @@ export interface SampleBundle {
 }
 const labelled = (label: string): string => label.normalize("NFD").replace(/[^A-Za-z0-9:._-]/g, "-");
 export function buildSample(): SampleBundle {
-  const s = sampleRows();
+  const s = fileRows();
   const named = new Set([...s.tables.values()].flatMap((list) => list.flatMap(({ row }) => Object.values(row).flatMap((v) => (v instanceof Link ? [v.to] : [])))));
   const tables = ORDER.filter((ref) => s.tables.has(ref)).map((ref) => ({
     ref,
     rows: s.tables.get(ref)!.map(({ label, row }) => {
       const out: Record<string, unknown> = named.has(label) ? { "@label": labelled(label) } : {};
-      // A club that has said who it is keeps its own words.
-      if (ref === "settings") out["@onlyIfEmpty"] = true;
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
         if (POINTS_AHEAD.includes(`${ref}.${key}`)) continue;

@@ -18,7 +18,7 @@ export const MEETINGS: Table = table(
     date("online_decided_on", "Decided to meet online on", { ...opt, rules: askedWhen("way", "online") }),
     choice("state", "State", MEETING_STATES, { default: "planned", tones: { planned: "neutral", invited: "info", held: "pos", signed: "pos", called_off: "danger" } }),
     // The invitation names the club's settings, and may only while the club has said who votes.
-    fk("settings_id", "settings", "Voting rules", true, { rules: { linkable: { where: [{ column: "voting_said", eq: 1 }] }, ...askedWhen("state", "invited", "held", "signed") } }),
+    fk("settings_id", "settings", "Voting rules", true, { rules: { linkable: { where: [{ column: "voting_said", eq: 1 }] }, ...askedWhen("state", "invited", "held") } }),
     text("why", 300, "Why", { ...opt, rules: askedWhen("state", "called_off") }),
     // What the last day was by the rules of that moment: the settings may say something else a year later.
     date("invite_by", "Had to be called by", opt),

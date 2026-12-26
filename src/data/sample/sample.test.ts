@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { num, type Row } from "../rows.ts";
-import { buildSample, memoryRows, SAMPLE_FILE, sampleWorld } from "./index.ts";
+import { buildSample, fileWorld, memoryRows, SAMPLE_FILE, sampleWorld } from "./index.ts";
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const world = sampleWorld();
@@ -35,5 +35,11 @@ describe("the file an operator adds", () => {
     expect([...memoryRows().values()].reduce((n, list) => n + list.length, 0)).toBeLessThanOrEqual(2_500);
     for (const [mail] of text.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) expect(mail.endsWith("example.com"), mail).toBe(true);
     expect(num(memoryRows().get("settings")!.length)).toBe(1);
+  });
+  it("says nothing about the club itself: no name, no account, no tax office, and nothing that would be kept with them", () => {
+    expect(buildSample().tables.map((t) => t.ref)).not.toContain("settings");
+    expect(text).not.toMatch(/"(settings_id|tax_\w+|iban_last4)"|Finanzamt|Kanzlei/);
+    expect(fileWorld().rows.get("settings")).toEqual([]);
+    expect(fileWorld().refused()).toEqual([]);
   });
 });

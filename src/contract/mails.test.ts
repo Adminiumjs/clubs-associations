@@ -9,7 +9,7 @@ import { MAIL_KINDS } from "../manifest/message-kinds.ts";
 import { OUTBOX } from "../manifest/outbox.ts";
 import { KEY } from "../manifest/build.ts";
 import { ABOUT } from "../manifest/tables/messages.ts";
-import { clubOn, ok, until, why, type Row } from "../testing/club.ts";
+import { clubOn, IBANS, ok, until, why, type Row } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const OPEN = /\{\{|\}\}|\bundefined\b|\bnull\b|\[object/;
@@ -53,7 +53,8 @@ for (const [engine, there] of ENGINES)
       }
       for (const ref of new Set(Object.values(ABOUT).map(([, table]) => table as string))) all.set(ref, await co.rows(ref));
       // Adminium sends nothing to an address kept for examples, and a private link only to the address its owner has on file.
-      await co.set("settings", (await co.rows("settings"))[0]!["id"], { mails_on: true, email: co.mailbox("club"), board_email: co.mailbox("board"), office_email: co.mailbox("office"), treasurer_email: co.mailbox("money") });
+      // The made-up club says nothing of itself: who it is, is the owner's to say.
+      await co.make("settings", { club_name: "TSV Ahornfeld 1921", street: "Am Sportplatz 1", zip: "12345", town: "Ahornfeld", country: "DE", phone: "030 0000 42", vote_from_age: 16, guardian_votes: false, creditor_name: "TSV Ahornfeld", creditor_id: "DE98ZZZ09999999999", creditor_iban: IBANS[0], bank_name: "Musterbank", mails_on: true, email: co.mailbox("club"), board_email: co.mailbox("board"), office_email: co.mailbox("office"), treasurer_email: co.mailbox("money") });
     }, 900_000);
 
     it("leaves no word open in any of them", async () => {

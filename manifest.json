@@ -18251,8 +18251,7 @@
                 "column": "state",
                 "in": [
                   "invited",
-                  "held",
-                  "signed"
+                  "held"
                 ]
               }
             }

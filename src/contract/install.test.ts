@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { sampleWorld } from "../data/sample/index.ts";
+import { fileWorld } from "../data/sample/index.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import type { Column } from "../manifest/columns.ts";
 import { TABLES } from "../manifest/tables.ts";
@@ -24,7 +24,7 @@ const OPEN_IN_THE_FILE = "people.has_mandate";
 describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], i) => {
     describe.skipIf(!available)(engine, () => {
-      const said = sampleWorld().rows;
+      const said = fileWorld().rows;
       let server: Server;
       let owner: Caller;
       let connectionId = "";

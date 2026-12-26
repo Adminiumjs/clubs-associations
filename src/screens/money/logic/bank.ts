@@ -134,10 +134,22 @@ export async function readFor(port: StaffPort, bytes: Uint8Array, banks: readonl
   const fits = banks.find((b) => named.includes(str(b["iban_last4"]) ?? "")) ?? (named.length === 0 ? banks[0] : banks.find((b) => str(b["iban_last4"]) === null));
   return fits === undefined ? { stranger: named[0] ?? "" } : { account: fits, read: await read(port, bytes, fits, wish) };
 }
-/** Lines that were kept and still have no place, matched again with what is open today. */
+/** What lies on bills already from these lines of the bank, in hundredths, by the line. */
+async function placedOf(port: StaffPort, lines: readonly unknown[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (lines.length === 0) return out;
+  for (const p of await port.rows("payments", { where: [{ column: "bank_line_id", op: "in", value: [...lines] }] })) if (!yes(p["voided"])) out.set(id(p["bank_line_id"]), (out.get(id(p["bank_line_id"])) ?? 0) + cents(p["amount"]));
+  return out;
+}
+/**
+ * Lines that were kept and still have no place, matched again with what is open today. Of a line whose saving broke off between two
+ * bills only the rest is left to place; one that lies on its bills whole, and only was not marked, is not asked about again.
+ */
 export async function waiting(port: StaffPort, know: Known): Promise<Found[]> {
-  const rows = await port.rows("bank_lines", { where: [{ column: "state", op: "eq", value: "new" }], order: "day.asc" });
-  const bookings = rows.map(bookingOf);
+  const kept = await port.rows("bank_lines", { where: [{ column: "state", op: "eq", value: "new" }], order: "day.asc" });
+  const placed = await placedOf(port, kept.filter((r) => cents(r["amount"]) > 0).map((r) => r["id"]));
+  const rows = kept.filter((r) => cents(r["amount"]) <= 0 || cents(r["amount"]) > (placed.get(id(r["id"])) ?? 0));
+  const bookings = rows.map(bookingOf).map((b, i) => ({ ...b, cents: b.cents - (placed.get(id(rows[i]!["id"])) ?? 0) }));
   const proposals = match(bookings, know.bills, know.files);
   return rows.map((row, i) => ({ booking: bookings[i]!, proposal: proposals[i]!, row, maybe: false }));
 }
@@ -239,6 +251,10 @@ export interface Keep {
  * finds its file booked. Broken off, the rest is still there: a line that has its row and its place is passed over.
  */
 export async function keep(port: StaffPort, lines: readonly { found: Found; answer: Answer }[], { club, account, words, onLine }: Keep): Promise<void> {
+  // Placed whole, and the last step broke off: nothing is left of it but its mark.
+  const open = await port.rows("bank_lines", { where: [{ column: "state", op: "eq", value: "new" }, { column: "amount", op: "gt", value: 0 }] });
+  const placed = await placedOf(port, open.map((r) => r["id"]));
+  for (const r of open) if (placed.get(id(r["id"])) === cents(r["amount"])) await port.update("bank_lines", id(r["id"]), { state: "matched" });
   const rank = { file: 0, debit: 1, returned: 2, pay: 3, noted: 4, ignore: 5, charge: 6, entry: 7, later: 8 } as const;
   const order = [...lines].sort((a, b) => rank[a.answer.do] - rank[b.answer.do]);
   let done = 0;
@@ -272,7 +288,7 @@ async function keepOne(port: StaffPort, found: Found, answer: Answer, club: Row,
   if (row["state"] !== "new" || answer.do === "later") return;
   const { booking } = found;
   if (answer.do === "pay") {
-    await place(port, row, answer.parts, booking.day, account);
+    await place(port, row, answer.parts, booking.day, account, booking.cents);
     if (answer.back !== undefined) {
       const there = await port.rows("refunds", { where: [{ column: "bill_id", op: "eq", value: answer.back.billId }] });
       if (!there.some((r) => r["state"] === "noted")) await noteRefund(port, answer.back.billId, answer.back.cents, words.tooMuch, keyOf("too-much", row["mark"], answer.back.billId, there.length));
@@ -304,12 +320,24 @@ async function closeFile(port: StaffPort, file: string): Promise<void> {
   const row = await port.row("debit_files", file);
   if (row?.["state"] === "sent" && num(row["still_sent"]) === 0) await port.update("debit_files", file, { state: "booked" });
 }
-/** One transfer on the bills it is for. A payment is known by line, bill and turn, so a couple's transfer never lands twice on one of them. */
-export async function place(port: StaffPort, line: Row, parts: readonly Part[], on: string, account: Row): Promise<void> {
+/**
+ * One transfer on the bills it is for. A payment is known by line, bill and turn, so a couple's transfer never lands twice on one of
+ * them. `left` is what the page knew to be left of the line: whatever more lies on bills by now came from this same press, broken off,
+ * and is passed over; a payment that was there before is no reason to pass over another one for the same bill.
+ */
+export async function place(port: StaffPort, line: Row, parts: readonly Part[], on: string, account: Row, left = cents(line["amount"])): Promise<void> {
   const there = await port.rows("payments", { where: [{ column: "bank_line_id", op: "eq", value: line["id"] }] });
-  for (const { billId, cents: sum } of parts) {
+  const stands = there.filter((p) => !yes(p["voided"]));
+  let since = stands.reduce((all, p) => all + cents(p["amount"]), 0) - (cents(line["amount"]) - left);
+  const rest = parts.filter(({ billId, cents: sum }) => {
+    if (since < sum || !stands.some((p) => id(p["bill_id"]) === billId && cents(p["amount"]) === sum)) return true;
+    since -= sum;
+    return false;
+  });
+  // Somebody else has placed it meanwhile, and otherwise.
+  if (since > 0 && rest.length > 0) throw Object.assign(new Error("This line was placed a moment ago."), { status: 409, code: "ROW_CHANGED" });
+  for (const { billId, cents: sum } of rest) {
     const mine = there.filter((p) => id(p["bill_id"]) === billId);
-    if (mine.some((p) => !yes(p["voided"]))) continue;
     await port.save("payments", { bill_id: billId, amount: euros(sum), method: "bank", paid_on: on, paid_at: `${on}T12:00:00.000Z`, account_id: account["id"], bank_line_id: line["id"] }, { clientKey: keyOf("bank-line", line["mark"], billId, mine.length) });
   }
 }

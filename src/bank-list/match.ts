@@ -54,8 +54,11 @@ export interface Part {
 }
 
 export type Proposal =
-  /** a payment for one bill or several; the parts never exceed the booking. `leftCents`: nobody's yet */
-  | { kind: "bills"; sure: boolean; why: Why[]; parts: Part[]; leftCents: number; alsoInFile: boolean }
+  /**
+   * a payment for one bill or several; the parts never exceed the booking. `leftCents`: nobody's yet. `payer`: account or name of
+   * whoever paid is that of each bill's payer, and nobody else's
+   */
+  | { kind: "bills"; sure: boolean; why: Why[]; parts: Part[]; leftCents: number; alsoInFile: boolean; payer: boolean }
   /** the bill it names is paid already */
   | { kind: "paid-already"; sure: false; why: Why[]; billIds: string[]; leftCents: number }
   /** several bills fit, a person chooses */
@@ -119,6 +122,31 @@ const bare = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, 
 const WORDS = [...new Set(BILL_WORDS.flatMap((word) => [word.toLowerCase(), bare(word), word.toLowerCase().normalize("NFD")]))];
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
+
+/**
+ * What stands before a member's number, in the languages the app speaks and without their accents: "Mitglied Nr. 12",
+ * "Mitgliedsnummer", "N° de membre", "členské číslo". The word "member" alone is none: "Mitgliedsbeitrag 1. Halbjahr" and
+ * "Membership 1/2027" name no member.
+ */
+const NO = "(?:nummern?|numbers?|numeros?|nrn?|nos?|n|c)[\\s.:\u00b0\u00ba#-]{0,3}";
+const MEMBER_NUMBER = [
+  `(?:mitglied(?:s|er|schafts)?|mitgl|mgl|membership|members?|medlems?|membres?|adherente?s?|clen)[\\s.-]{0,3}(?:${NO}|id[\\s.:#-]{0,3}|#\\s?)`,
+  "(?:numero|no|n[\u00b0\u00bao]?)[\\s.]{0,2}(?:de |d'|d\u2019)?(?:membre|adherente?)[\\s.:#-]{0,3}",
+  "clenske cislo[\\s.:#-]{0,3}",
+  "cislo clena[\\s.:#-]{0,3}",
+].map((words) => `(?<![\\p{L}\\p{N}])${words}`).concat("(?:رقم العضويه|رقم العضوية|رقم العضو|عضو رقم|عضوية رقم)[\\s.:#-]{0,3}", "(?:会员|會員)(?:编号|編號|号码|號碼|号|號)[\\s.:：#-]{0,3}").join("|");
+// "12, 13 und 14". With a stroke between them it may be a term as well: "12/2027".
+const MEMBERS = new RegExp(`(?:${MEMBER_NUMBER})0*(\\d{1,9})(?![\\d]|[.,]\\d)((?:\\s?(?:,|;|&|\\+|und|and|et|og|a|و|和)\\s?\\d{1,9}(?!\\d)){0,12})`, "giu");
+const YEAR = /^(?:19|20)\d\d$/;
+/** The members' numbers somebody wrote as such. */
+export function memberNumbersIn(text: string): string[] {
+  const found = new Set<string>();
+  for (const hit of bare(text).matchAll(MEMBERS)) {
+    found.add(hit[1]!);
+    for (const more of hit[2]!.match(/\d+/g) ?? []) if (!YEAR.test(more)) found.add(more.replace(/^0+/, ""));
+  }
+  return [...found];
+}
 
 /**
  * Finds bill numbers in what people type: "B-1042", "b 1042", "B1042", "Rechnung 1042", "Rechnung B-1042, 1043", "B–01042".
@@ -202,8 +230,8 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
   const waiting = (): [Booking, number][] =>
     bookings.map((booking, i): [Booking, number] => [booking, i]).filter(([booking, i]) => result[i] === undefined && booking.kind === "in" && booking.cents > 0);
 
-  const pay = (cents: number, chosen: readonly OpenBill[], why: Why[], sure: boolean): Proposal => {
-    let left = cents;
+  const pay = (booking: Booking, chosen: readonly OpenBill[], why: Why[], sure: boolean): Proposal => {
+    let left = booking.cents;
     const parts: Part[] = [];
     for (const bill of [...chosen].sort((a, b) => (a.dueOn < b.dueOn ? -1 : a.dueOn > b.dueOn ? 1 : 0))) {
       const part = Math.min(left, open.get(bill.id) ?? 0);
@@ -213,7 +241,7 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
       left -= part;
     }
     const alsoInFile = chosen.some((bill) => bill.inFile);
-    return { kind: "bills", sure: sure && left === 0 && !alsoInFile, why, parts, leftCents: left, alsoInFile };
+    return { kind: "bills", sure: sure && left === 0 && !alsoInFile, why, parts, leftCents: left, alsoInFile, payer: chosen.every((bill) => isOnlyPayer(booking, bill)) };
   };
   const openOf = (some: readonly OpenBill[]): { bill: OpenBill; open: number }[] =>
     some.map((bill) => ({ bill, open: open.get(bill.id) ?? 0 })).filter((one) => one.open > 0);
@@ -235,13 +263,19 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
   /** Bills of the members whose number stands in the words: "Mitglied Nr. 6042". */
   const membersIn = (text: string): Set<OpenBill> => {
     const mine = new Set<OpenBill>();
-    for (const hit of text.matchAll(/(?:mitglied|member)[a-z]{0,12}[\s.:#-]{0,3}(?:nr|no|nummer)?[\s.:#-]{0,3}(\d{1,12}(?:\s?[,/&+]\s?\d{1,12}){0,12})/gi))
-      for (const number of hit[1]!.match(/\d+/g) ?? []) byMember.get(number.replace(/^0+/, ""))?.forEach((bill) => mine.add(bill));
+    for (const number of memberNumbersIn(text)) byMember.get(number)?.forEach((bill) => mine.add(bill));
     return mine;
   };
   const isPayer = (booking: Booking, bill: OpenBill): Why | null => {
     if (booking.iban !== null && bill.ibans.includes(booking.iban)) return "account";
     return sameName(wordsOf(booking.name), names.get(bill.id)!) ? "name" : null;
+  };
+  /** The account says it, or the name where it can be nobody else's: father and son may have one name, and one of them has a bill. */
+  const isOnlyPayer = (booking: Booking, bill: OpenBill): boolean => {
+    const by = isPayer(booking, bill);
+    if (by !== "name") return by === "account";
+    const others = [...(booking.iban === null ? [] : (byAccount.get(booking.iban) ?? [])), ...ofPayer(booking)];
+    return others.every((one) => one.payerId === bill.payerId);
   };
   /** The payer, or whoever the bill is for: by the account, a name before or in the words, or the member's number. */
   const fits = (booking: Booking, bill: OpenBill): Why | null => {
@@ -268,7 +302,7 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     const exact = [still, wide].find((some) => some.length > 0 && sumOf(some.map((one) => one.open)) === booking.cents);
     const known = exact?.map((one) => fits(booking, one.bill));
     if (exact && known!.every((one) => one !== null)) {
-      result[i] = pay(booking.cents, exact.map((one) => one.bill), [...why, "amount", known![0]!], !broken);
+      result[i] = pay(booking, exact.map((one) => one.bill), [...why, "amount", known![0]!], !broken);
       continue;
     }
     // Somebody else's number, and a bill of their own with this very sum: a person says which of the two was meant.
@@ -278,7 +312,7 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
       continue;
     }
     if (exact) {
-      result[i] = pay(booking.cents, exact.map((one) => one.bill), [...why, "amount"], false);
+      result[i] = pay(booking, exact.map((one) => one.bill), [...why, "amount"], false);
       continue;
     }
     if (still.length === 0) {
@@ -286,8 +320,8 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
       continue;
     }
     const mine = wide.filter((one) => fits(booking, one.bill) !== null);
-    if (mine.length > 0) result[i] = pay(booking.cents, mine.map((one) => one.bill), [...why, fits(booking, mine[0]!.bill)!], false);
-    else result[i] = pay(booking.cents, still.map((one) => one.bill), why, false);
+    if (mine.length > 0) result[i] = pay(booking, mine.map((one) => one.bill), [...why, fits(booking, mine[0]!.bill)!], false);
+    else result[i] = pay(booking, still.map((one) => one.bill), why, false);
   }
 
   // 2. The member's number, then the payer's account, then the name: a proposal, never more. Father and son may share a name, and
@@ -299,18 +333,25 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     const total = sumOf(still.map((one) => one.open));
     const why: Why[] = [reason];
     const payers = new Set(still.map((one) => one.bill.payerId));
-    if (same.length === 1) result[i] = pay(booking.cents, [same[0]!.bill], [...why, "amount"], false);
+    if (same.length === 1) result[i] = pay(booking, [same[0]!.bill], [...why, "amount"], false);
     else if (same.length > 1) result[i] = { kind: "choose", sure: false, why: [...why, "amount"], billIds: same.map((one) => one.bill.id), leftCents: booking.cents };
-    else if (still.length > 1 && total === booking.cents) result[i] = pay(booking.cents, still.map((one) => one.bill), [...why, "amount"], false);
+    else if (still.length > 1 && total === booking.cents) result[i] = pay(booking, still.map((one) => one.bill), [...why, "amount"], false);
     else if (payers.size === 1) {
       const set = onlySum(still, booking.cents);
-      if (set) result[i] = pay(booking.cents, set, [...why, "amount"], false);
-      else if (still.length === 1 || booking.cents >= total) result[i] = pay(booking.cents, still.map((one) => one.bill), why, false);
+      if (set) result[i] = pay(booking, set, [...why, "amount"], false);
+      else if (still.length === 1 || booking.cents >= total) result[i] = pay(booking, still.map((one) => one.bill), why, false);
       else result[i] = { kind: "choose", sure: false, why, billIds: still.map((one) => one.bill.id), leftCents: booking.cents };
     } else result[i] = { kind: "choose", sure: false, why, billIds: still.slice(0, 20).map((one) => one.bill.id), leftCents: booking.cents };
   };
 
-  for (const [booking, i] of waiting()) byPayer(booking, i, [...membersIn(booking.text)], "member-number");
+  for (const [booking, i] of waiting()) {
+    const mine = [...membersIn(booking.text)];
+    // Somebody else's member number, and a bill of their own with this very sum: a person says which was meant.
+    const own = mine.length === 0 || mine.some((bill) => isPayer(booking, bill) !== null) ? [] : openOf(ofPayer(booking)).filter((one) => one.open === booking.cents);
+    const theirs = openOf(mine);
+    if (own.length > 0 && theirs.length > 0) result[i] = { kind: "choose", sure: false, why: ["member-number"], billIds: [...own, ...theirs].slice(0, 5).map((one) => one.bill.id), leftCents: booking.cents };
+    else byPayer(booking, i, mine, "member-number");
+  }
   for (const [booking, i] of waiting()) if (booking.iban !== null) byPayer(booking, i, byAccount.get(booking.iban) ?? [], "account");
   for (const [booking, i] of waiting()) {
     const words = wordsOf(booking.name);
@@ -329,7 +370,7 @@ export function match(bookings: readonly Booking[], bills: readonly OpenBill[], 
     const set = onlySum(near, booking.cents);
     if (set === null || set.length < 2) continue;
     for (const [id, cents] of taken) open.set(id, open.get(id)! + cents);
-    result[i] = pay(booking.cents, set, ["name", "amount"], false);
+    result[i] = pay(booking, set, ["name", "amount"], false);
   }
   // Half a name and the exact sum: "Walter". Whoever fits is shown, and a person says who it was.
   for (const [booking, i] of waiting()) {

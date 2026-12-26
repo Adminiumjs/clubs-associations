@@ -107,6 +107,33 @@ describe("saving", () => {
     expect(await waiting(murat, await known(murat))).toEqual([]);
     expect(await balance(billOf(world, "Claudia Möller"))).toBe(0);
   });
+  it("goes on with a transfer for two whose saving broke off after the first bill, and books no cent more than came", async () => {
+    const eva = line(await list(), "Eva Schäfer");
+    if (eva.proposal.kind !== "bills") throw new Error("two bills");
+    const parts = eva.proposal.parts;
+    await keep(murat, [{ found: eva, answer: { do: "later" } }], { club, account, words });
+    const row = (await murat.rows("bank_lines"))[0]!;
+    await place(murat, row, parts.slice(0, 1), "2027-02-15", account);
+    const sum = async () => (await murat.rows("payments", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).reduce((n, p) => n + cents(p["amount"]), 0);
+    // The page that was open all the time presses again, as it was.
+    const [rest] = await waiting(murat, await known(murat));
+    expect(rest!.booking.cents).toBe(eva.booking.cents - parts[0]!.cents);
+    expect(JSON.stringify(rest!.proposal)).not.toContain(`"${parts[0]!.billId}"`);
+    await keep(murat, [{ found: eva, answer: { do: "pay", parts } }], { club, account, words });
+    expect([await sum(), (await murat.row("bank_lines", String(row["id"])))!["state"]]).toEqual([eva.booking.cents, "matched"]);
+  });
+  it("puts the rest of a line on a bill it has paid a part of already", async () => {
+    const walter = line(await list(), "Walter");
+    const bill = String(billOf(world, "Walter Novak")["id"]);
+    await keep(murat, [{ found: walter, answer: { do: "later" } }], { club, account, words });
+    const row = (await murat.rows("bank_lines"))[0]!;
+    await place(murat, row, [{ billId: bill, cents: 10_00 }], "2027-02-15", account);
+    const [rest] = await waiting(murat, await known(murat));
+    await keep(murat, [{ found: rest!, answer: { do: "pay", parts: [{ billId: bill, cents: rest!.booking.cents }] } }], { club, account, words });
+    const sums = (await murat.rows("payments", { where: [{ column: "bank_line_id", op: "eq", value: row["id"] }] })).map((p) => cents(p["amount"]));
+    expect(sums).toEqual([10_00, walter.booking.cents - 10_00]);
+    await expect(place(murat, row, [{ billId: String(billOf(world, "Walter Pereira")["id"]), cents: walter.booking.cents }], "2027-02-15", account)).rejects.toMatchObject({ code: "ROW_CHANGED" });
+  });
   it("takes a transfer back and gives it to somebody else", async () => {
     const [novak, pereira] = [billOf(world, "Walter Novak"), billOf(world, "Walter Pereira")];
     const owed = await balance(novak);

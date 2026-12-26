@@ -45,7 +45,7 @@ describe("transfers", () => {
   });
   it("knows a bill by the member it is for, when somebody else pays it", () => {
     const some = [bill(1042, { memberNames: ["Mia Berg"] })];
-    for (const text of ["B-1042 Mia Berg", "B-1042 Mitglied 6042"]) expect(one({ text, name: "Oma Krug" }, some), text).toMatchObject({ kind: "bills", sure: true });
+    for (const text of ["B-1042 Mia Berg", "B-1042 Mitglied Nr. 6042"]) expect(one({ text, name: "Oma Krug" }, some), text).toMatchObject({ kind: "bills", sure: true });
     expect(one({ text: "B-1042", name: "Berg, Mia" }, some)).toMatchObject({ sure: true });
   });
   it("doesn't trust a number by chance", () => {

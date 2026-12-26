@@ -13,7 +13,7 @@ import { bareWords } from "../../screens/import/logic/fields.ts";
 import { planPrint, type Plan, type Ref } from "../../screens/import/logic/plan.ts";
 import type { Checked, Here, Said, There } from "../../screens/import/logic/check.ts";
 import { addDays, dueAfterNotice, fileDays } from "../../sepa/index.ts";
-import { refusalOf, today, type StaffPort } from "../port.ts";
+import { dayAt, refusalOf, today, type StaffPort } from "../port.ts";
 import { feeInput, keyOf, sheetOf } from "./money.ts";
 import { club, HERE, intoHousehold } from "./office.ts";
 
@@ -358,7 +358,7 @@ export async function whyNot(port: StaffPort, list: string): Promise<WhyNot | nu
   const [row, mine] = await Promise.all([port.row("imports", list), rowsIn(port, list)]);
   if (row === null) return null;
   const told = mine.runs.find((r) => !["writing", "checked"].includes(String(r["state"])));
-  if (told !== undefined) return { used: "announced", on: day(told["announced_at"]), n: num(told["payers"]) ?? 0 };
+  if (told !== undefined) return { used: "announced", on: dayAt(port, told["announced_at"]), n: num(told["payers"]) ?? 0 };
   const people = new Set(mine.people.map(id));
   const members = new Set(mine.members.map(id));
   const struck = mine.members.filter((m) => !["active", "leaving"].includes(String(m["state"])));
@@ -379,7 +379,7 @@ export async function whyNot(port: StaffPort, list: string): Promise<WhyNot | nu
       if (came[table]?.has(id(r)) === true || below[table]?.(r) === true || (table === "messages" && r["sent_at"] == null)) return false;
       return columns.some((c) => (c === "member_id" ? members : people).has(idOf(r[c]) ?? ""));
     });
-    if (found.length > 0) return { used, on: day(found[0]!["created_at"]), n: found.length };
+    if (found.length > 0) return { used, on: dayAt(port, found[0]!["created_at"]), n: found.length };
   }
   return null;
 }

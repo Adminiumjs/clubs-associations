@@ -1,11 +1,12 @@
 /** What has to be true before a month or a year is closed, each as a question with its answer; and what a closed month means for a day. */
 import { str, yes, type Row } from "../../../data/rows.ts";
+import { dayIn } from "../../../i18n/format.ts";
 import { firstBelow, halves, lastOf, monthOf, monthsOf, type AccountLine, type Entry, type Half } from "./entries.ts";
 import type { Beside, Missing } from "./missing.ts";
 
 /** A month that is closed: on which day, and what the accounts held at its end, in words. Adminium takes nothing into it and lets nothing out. */
 export interface Closing { on: string | null; held: string | null }
-export const closings = (months: readonly Row[]): Map<string, Closing> => new Map(months.filter((m) => m["state"] === "closed").map((m) => [String(m["name"]), { on: str(m["closed_at"])?.slice(0, 10) ?? null, held: str(m["held"]) }]));
+export const closings = (months: readonly Row[], zone: string): Map<string, Closing> => new Map(months.filter((m) => m["state"] === "closed").map((m) => [String(m["name"]), { on: str(m["closed_at"]) === null ? null : dayIn(String(m["closed_at"]), zone), held: str(m["held"]) }]));
 /** The last day that is shut, or null while no month is closed. */
 export const shutUntil = (closed: ReadonlyMap<string, Closing>): string | null => [...closed.keys()].sort().map(lastOf).at(-1) ?? null;
 export const isShut = (day: string, until: string | null): boolean => until !== null && day <= until;

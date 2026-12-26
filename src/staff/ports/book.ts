@@ -93,7 +93,7 @@ export async function readBook(port: StaffPort, which: string | null = null): Pr
   const balances = await livingOpenings(port, year, years, accounts, kept);
   const openings = openingsOf(balances, id(year["id"]));
   const main = mainOf(accounts, settings);
-  const closed = closings(months);
+  const closed = closings(months, port.zone());
   const people = may("people") ? byId(await byIds(port, "people", "id", [...(payments ?? []), ...(returned ?? [])].map((r) => r["payer_id"]).concat((sources.gifts ?? []).map((g) => g["person_id"])))) : new Map<string, Row>();
   return {
     settings, years, year, open, accounts, categories, balances, entries, openings, now: holds(entries, openings), between: betweenIn(categories), bank: bankRows === null ? null : new Map(bankRows.map((l) => [id(l["id"]), bankLineOf(l)])), sources, missing,
@@ -469,7 +469,7 @@ export async function paidIn(port: StaffPort, payer: string, year: string): Prom
   const of = (bill: unknown) => ({ bill: str(bills.find((b) => id(b["id"]) === id(bill))?.["number_seq"]) ?? "–", lines: dues.filter((d) => id(d["bill_id"]) === id(bill)).map((d) => ({ text: str(d["text"]) ?? "", who: str(people.get(id(members.get(id(d["member_id"]))?.["person_id"]))?.["name"]), cents: cents(d["amount"]) })) });
   const all: Paid[] = [
     ...payments.filter((p) => !yes(p["voided"])).flatMap((p): Paid[] => {
-      const on = day(p["paid_on"] ?? p["paid_at"])!;
+      const on = day(p["paid_on"])!;
       return [{ day: on, cents: cents(p["amount"]), way: String(p["method"]) as Paid["way"], ...of(p["bill_id"]) }, ...(cents(p["refunded"]) > 0 ? [{ day: on, cents: -cents(p["refunded"]), way: "refund" as const, ...of(p["bill_id"]) }] : [])];
     }),
     ...debits.filter((d) => d["state"] === "booked").map((d) => ({ day: day(d["due_on"])!, cents: cents(d["amount"]), way: "debit" as const, ...of(d["bill_id"]) })),

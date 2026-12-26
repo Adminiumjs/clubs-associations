@@ -69,7 +69,7 @@ export const waitsForReceipt = (g: Row): boolean => idOf(g["person_id"]) !== nul
 /** "Z-2027-0003": the year is the day's of issue, the number runs on through the years and never skips one. */
 export const paperNumber = (no: number, issued: string): string => `Z-${issued.slice(0, 4)}-${String(no).padStart(4, "0")}`;
 /** A made-up receipt that somebody added to try the app has none. */
-export const numberOf = (receipt: Row, today: string): string => num(receipt["number_seq"]) === null ? "–" : paperNumber(num(receipt["number_seq"])!, day(receipt["issued_on"]) ?? day(receipt["created_at"]) ?? today);
+export const numberOf = (receipt: Row, today: string): string => num(receipt["number_seq"]) === null ? "–" : paperNumber(num(receipt["number_seq"])!, day(receipt["issued_on"]) ?? today);
 export const nextNumber = (receipts: readonly Row[], today: string): string => paperNumber(Math.max(0, ...receipts.map((r) => num(r["number_seq"]) ?? 0)) + 1, today);
 /** The finding that the statutes are in order is another notice than the one that frees from tax, and is quoted in other words. */
 export const isStatutes = (kind: unknown): boolean => kind === "statutes";

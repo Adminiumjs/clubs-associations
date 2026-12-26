@@ -10,7 +10,7 @@ import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { today, type StaffPort } from "../../staff/port.ts";
+import { dayAt, today, type StaffPort } from "../../staff/port.ts";
 import { ageOf, birthdayAt, canTakeBack, checkGuardian, confirmNotice, endGuardian, holds, isHere, mailOf, nameOf, payerOf, seenAgainBy, seenCertificate, stay, told, withdrawNotice, type Register } from "../../staff/ports/office.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -134,13 +134,13 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     ...others.map((m) => ({ key: `old-${String(m["id"])}`, at: day(m["leaves_on"]) ?? day(m["joined_on"])!, what: <To view="member" rest={String(m["id"])}>{isHere(m) ? t("office.past.again", { no: String(m["number_seq"]) }) : t("office.past.before", { no: String(m["number_seq"]), from: day(m["joined_on"])!.slice(0, 4), to: day(m["leaves_on"])?.slice(0, 4) ?? "–" })}</To> })),
     ...(all.inDepartments.get(String(member["id"])) ?? []).flatMap((p) => { const d = str(all.departments.get(String(p["department_id"]))?.["name"]) ?? ""; const end = day(p["to_on"]); return [...(day(p["from_on"]) === joined ? [] : [{ key: `in-${String(p["id"])}`, at: day(p["from_on"])!, what: t("office.past.in", { what: d }) }]), ...(end === null || end > on || end === last ? [] : [{ key: `out-${String(p["id"])}`, at: end, what: t("office.past.out", { what: d }) }])]; }),
     ...more.consents.flatMap((c) => { const what = t(`photos.${String(c["purpose"]).slice(6)}` as "photos.website"); const by = str(c["given_by_id"]) === null ? nameOf(person) : who(c["given_by_id"]); return [{ key: `yes-${String(c["id"])}`, at: String(c["given_at"]), what: t("office.past.yes", { name: by, what }) }, ...(c["state"] === "withdrawn" && c["withdrawn_at"] != null ? [{ key: `no-${String(c["id"])}`, at: String(c["withdrawn_at"]), what: t("office.past.no", { what }) }] : [])]; }),
-    ...more.notices.map((n) => ({ key: `n-${String(n["id"])}`, at: day(n["received_on"]) ?? String(n["created_at"]), what: <>{idOf(n["guardian_id"]) === null ? t("office.past.notice") : t("office.past.noticeBy", { name: who(n["guardian_id"]) })}{str(n["reason"]) === null ? null : <> <bdi>{quote(str(n["reason"])!)}</bdi></>} <StateChip of="notices" state={n["state"]} /></> })),
-    ...more.proofs.map((p) => ({ key: `p-${String(p["id"])}`, at: String(p["created_at"]), what: t(`office.past.${String(p["what"]) as "student"}`, { day: f.date(day(p["valid_until"])!) }) })),
+    ...more.notices.map((n) => ({ key: `n-${String(n["id"])}`, at: day(n["received_on"]) ?? dayAt(port, n["created_at"])!, what: <>{idOf(n["guardian_id"]) === null ? t("office.past.notice") : t("office.past.noticeBy", { name: who(n["guardian_id"]) })}{str(n["reason"]) === null ? null : <> <bdi>{quote(str(n["reason"])!)}</bdi></>} <StateChip of="notices" state={n["state"]} /></> })),
+    ...more.proofs.map((p) => ({ key: `p-${String(p["id"])}`, at: dayAt(port, p["created_at"])!, what: t(`office.past.${String(p["what"]) as "student"}`, { day: f.date(day(p["valid_until"])!) }) })),
     ...more.terms.map((x) => ({ key: `t-${String(x["id"])}`, at: day(x["from_on"])!, what: t("office.past.office", { until: day(x["to_on"]) === null ? "…" : f.date(day(x["to_on"])!) }) })),
     ...(state === "struck" || state === "excluded" ? [{ key: "end", at: last ?? on, what: t(state === "struck" ? "office.past.struck" : "office.past.excluded") }] : state === "left" && last !== null ? [{ key: "end", at: last, what: t("office.past.left") }] : state === "died" && last !== null ? [{ key: "end", at: last, what: t("office.past.died") }] : []),
-    ...(day(member["taken_back_at"]) === null ? [] : [{ key: "taken-back", at: String(member["taken_back_at"]), what: t("office.past.takenBack") }]),
+    ...(dayAt(port, member["taken_back_at"]) === null ? [] : [{ key: "taken-back", at: dayAt(port, member["taken_back_at"])!, what: t("office.past.takenBack") }]),
     ...(day(member["told_on"]) === null ? [] : [{ key: "told", at: day(member["told_on"])!, what: t("office.past.told") }]),
-    ...more.mails.filter((m) => m["sent_at"] != null).slice(-6).map((m) => ({ key: `m-${String(m["id"])}`, at: String(m["sent_at"]), what: t("office.past.mail", { what: t(`office.mail.${String(m["kind"])}` as "office.mail.welcome") }) })),
+    ...more.mails.filter((m) => m["sent_at"] != null).slice(-6).map((m) => ({ key: `m-${String(m["id"])}`, at: dayAt(port, m["sent_at"])!, what: t("office.past.mail", { what: t(`office.mail.${String(m["kind"])}` as "office.mail.welcome") }) })),
   ];
 
   const does = (work: () => Promise<unknown>, words?: ReactNode) => void saving.run(async () => { await work(); saved(words); });
@@ -149,7 +149,7 @@ function One({ port, all, member, more, back }: { port: StaffPort; all: Register
     : act === "menu" ? <Menu {...props} onPick={setAct} /> : act === "person" ? <PersonSheet {...props} /> : act === "membership" ? <Membership {...props} /> : act === "places" ? <Places {...props} /> : act === "photos" ? <Photos {...props} />
       : act === "parent" ? <Parent {...props} /> : act === "notice" ? <Notice {...props} /> : act === "strike" ? <Strike {...props} /> : act === "died" ? <Died {...props} /> : act === "back" ? <Back {...props} /> : act === "takeBack" ? <TakeBack {...props} /> : act === "proof" ? <Proof {...props} /> : act === "signsIn" ? <SignsInAs {...props} /> : open === undefined ? null : <OtherDay {...props} notice={open} />;
 
-  const sentStruck = more.mails.find((m) => (m["kind"] === "struck" || m["kind"] === "struck_child") && String(m["created_at"]).slice(0, 10) >= (last ?? on));
+  const sentStruck = more.mails.find((m) => (m["kind"] === "struck" || m["kind"] === "struck_child") && dayAt(port, m["created_at"])! >= (last ?? on));
   const ended = state === "struck" || state === "excluded";
   if (letter && ended)
     return (

@@ -30,8 +30,8 @@ export function expected(sources: Sources, from: string, to: string): Missing[] 
     if (at !== null && at >= from && at <= to && sum !== 0) out.push({ link, id: String(row["id"]), day: at, cents: sum, accountId: idOf(account), text: str(text) });
   };
   for (const p of sources.payments ?? []) {
-    want("payment_id", p, p["paid_on"] ?? p["paid_at"], p["amount"], p["account_id"], p["till_receipt"]);
-    if (yes(p["voided"])) want("voided_id", p, p["paid_on"] ?? p["paid_at"], p["amount"], p["account_id"], p["till_receipt"], -1);
+    want("payment_id", p, p["paid_on"], p["amount"], p["account_id"], p["till_receipt"]);
+    if (yes(p["voided"])) want("voided_id", p, p["paid_on"], p["amount"], p["account_id"], p["till_receipt"], -1);
   }
   for (const f of sources.files ?? []) if (f["state"] === "booked") want("file_id", f, f["due_on"], f["booked_total"], null, f["bank_ref"]);
   for (const l of sources.returned ?? []) if (l["state"] === "returned") want("line_id", l, l["returned_on"], l["amount"], null, l["end_to_end"], -1);

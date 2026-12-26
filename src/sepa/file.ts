@@ -32,6 +32,8 @@ export interface DebitFile {
   messageId: string;
   /** when it was made; whole seconds count (`madeNow()`) */
   madeAt: string;
+  /** The day of it where the club is, if that is another one than in Greenwich. */
+  madeOn?: string;
   dueOn: string;
   creditorName: string;
   creditorIban: string;
@@ -173,7 +175,7 @@ export function checkFile(file: DebitFile, stored?: { count: number; totalCents:
   if (!isReference(file.messageId, ID_MOST)) wrong("messageId");
   const madeAt = madeTime(file.madeAt);
   if (madeAt === null) wrong("madeAt");
-  const madeOn = madeAt?.slice(0, 10);
+  const madeOn = file.madeOn ?? madeAt?.slice(0, 10);
   if (!isDay(file.dueOn)) wrong("dueOn");
   else if (!isBankDay(file.dueOn)) problems.push({ code: "no-bank-day", field: "dueOn" });
   else if (madeOn !== undefined && file.dueOn <= madeOn) problems.push({ code: "too-soon", field: "dueOn" });

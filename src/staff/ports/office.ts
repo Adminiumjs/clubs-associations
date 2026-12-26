@@ -13,7 +13,7 @@ import { addMonths } from "../../sepa/index.ts";
 import { addDays } from "../../i18n/format.ts";
 import { OBJECT_DAYS } from "../../manifest/states.ts";
 import { PHOTO_PURPOSES } from "../../manifest/tables/people.ts";
-import { today, type StaffPort } from "../port.ts";
+import { dayAt, today, type StaffPort } from "../port.ts";
 import { preview } from "./money.ts";
 import { makeYear } from "./months.ts";
 
@@ -266,7 +266,7 @@ export async function accept(port: StaffPort, application: Row, kind: string, kn
     // One made since the application came is this one, from a press that broke off.
     if (idOf(stands?.["mandate_id"]) === null || known["payer"] !== undefined || known["applicant"] !== undefined) {
       // Adminium copies the account from the application: whoever accepts it never reads it.
-      const mandate = await port.save("mandates", { payer_id: payer["id"], application_id: id, how: "form", signed_on: String(application["typed_at"] ?? application["created_at"]).slice(0, 10) });
+      const mandate = await port.save("mandates", { payer_id: payer["id"], application_id: id, how: "form", signed_on: dayAt(port, application["typed_at"] ?? application["created_at"]) });
       await port.update("people", String(payer["id"]), { mandate_id: mandate["id"] });
     }
   }
@@ -491,7 +491,7 @@ export async function notNeeded(port: StaffPort, all: Register): Promise<NotNeed
     const id = String(person["id"]);
     if (needed.has(id) || person["done_on"] != null || person["user_id"] != null || asked.has(str(person["email"])?.toLowerCase() ?? "-")) return [];
     const mine = [...(of.get(id) ?? [])].sort((a, b) => String(b["leaves_on"] ?? "").localeCompare(String(a["leaves_on"] ?? "")));
-    const since = mine.length === 0 ? day(person["created_at"])! : day(mine[0]!["leaves_on"]);
+    const since = mine.length === 0 ? dayAt(port, person["created_at"])! : day(mine[0]!["leaves_on"]);
     return since === null || since > before ? [] : [{ person, since, member: mine[0] ?? null }];
   }).sort((a, b) => a.since.localeCompare(b.since));
 }

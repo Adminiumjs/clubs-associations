@@ -9,7 +9,7 @@ import type { Format } from "../../i18n/format.ts";
 import { addDays } from "../../i18n/format.ts";
 import type { I18n } from "../../i18n/index.tsx";
 import { mayOpen } from "../../staff/nav.ts";
-import { today, type StaffPort } from "../../staff/port.ts";
+import { dayAt, today, type StaffPort } from "../../staff/port.ts";
 import { openForFile } from "../../staff/ports/money.ts";
 import { namesOf, trainingsFrom, withoutCertificate, type Uncertain } from "../../staff/ports/sport.ts";
 import { birthdayAt, isHere, listOf, nameOf, notNeeded, payerOf, register, type Register } from "../../staff/ports/office.ts";
@@ -51,8 +51,8 @@ export async function readToday(port: StaffPort, all?: Register): Promise<TodayR
     read(money, "debit_files", { where: [{ column: "state", op: "in", value: ["made", "sent"] }] }),
     read(money, "arrears", { order: "id.asc" }),
   ]);
-  const invited = meetings.filter((m) => m["state"] === "invited" && String(m["starts_at"]).slice(0, 10) >= on);
-  const toPost = [...invited, ...meetings.filter((m) => m["state"] === "called_off" && m["invited_at"] != null && String(m["starts_at"]).slice(0, 10) >= on)];
+  const invited = meetings.filter((m) => m["state"] === "invited" && dayAt(port, m["starts_at"])! >= on);
+  const toPost = [...invited, ...meetings.filter((m) => m["state"] === "called_off" && m["invited_at"] != null && dayAt(port, m["starts_at"])! >= on)];
   const inWindow = runs.filter((r) => r["state"] === "announced" && day(r["file_from"])! <= on);
   const [applicants, byPost, notSent, bills, returned, ready] = await Promise.all([
     applications.length === 0 ? [] : port.rows("application_people", { where: [{ column: "application_id", op: "in", value: applications.map((a) => a["id"]) }] }),
@@ -276,7 +276,7 @@ export function nextDay(port: StaffPort, rows: TodayRows): { at: string; what: s
   const now = new Date(port.now()).toISOString();
   const all = [
     ...rows.meetings.filter((m) => String(m["starts_at"]) > now).map((m) => ({ at: String(m["starts_at"]), what: str(m["title"]) ?? "" })),
-    ...rows.closures.filter((c) => yes(c["active"]) && day(c["from_on"])! > now.slice(0, 10) && str(c["reason"]) !== null).map((c) => ({ at: day(c["from_on"])!, what: str(c["reason"])! })),
+    ...rows.closures.filter((c) => yes(c["active"]) && day(c["from_on"])! > today(port) && str(c["reason"]) !== null).map((c) => ({ at: day(c["from_on"])!, what: str(c["reason"])! })),
   ];
   return all.sort((a, b) => a.at.localeCompare(b.at))[0] ?? null;
 }

@@ -147,3 +147,5 @@ export function refusalOf(error: unknown): Refusal | null {
 }
 /** Today on the club's own calendar. */
 export const today = (port: Pick<StaffPort, "now" | "zone">): string => dayIn(new Date(port.now()).toISOString(), port.zone());
+/** The day a moment falls on in the club's zone. Cut out of the moment's own text it would be the day in Greenwich. */
+export const dayAt = (port: Pick<StaffPort, "zone">, moment: unknown): string | null => (moment === null || moment === undefined || moment === "" ? null : dayIn(String(moment), port.zone()));

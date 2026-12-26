@@ -10,7 +10,7 @@ import { Btn, Go, Icon, Say, SelectField, TextField } from "../../components/ui.
 import { idOf, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import type { SignIn, StaffPort } from "../../staff/port.ts";
+import { dayAt, type SignIn, type StaffPort } from "../../staff/port.ts";
 import { day as dayOf } from "../../staff/ports/money.ts";
 import { accountsOf, closeYear, entriesOf, fromAuditors, letRead, openNext, readBook, setCounted, setOpening, toAuditors, writeMissing, yearAtWork, type AccountLine, type Book, type Entry } from "../../staff/ports/book.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -110,7 +110,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
   if (state === "closed")
     return (
       <MoneyPage title={t("yr.of", { year: name })} side={<>{prints}{readers}</>} {...(pager === null ? {} : { top: pager })}>
-        <Head name={t("years.closed")} no={name} size={190} icon="lock" note={t("yr.closedNote")}>{closedLine(t, f.date, dayOf(year["closed_at"]), all.people.find((p) => p.id === year["closed_by"])?.name ?? null)}</Head>
+        <Head name={t("years.closed")} no={name} size={190} icon="lock" note={t("yr.closedNote")}>{closedLine(t, f.date, dayAt(port, year["closed_at"]), all.people.find((p) => p.id === year["closed_by"])?.name ?? null)}</Head>
         <Sect title={t("yr.inOut")}><AreaTable book={book} before={before} brief /></Sect>
         <Sect title={t("yr.accounts", { d: f.date(dayOf(year["to_on"])!) })}><AccountTable book={book} /></Sect>
         {papers}
@@ -136,7 +136,7 @@ function OneYear({ port, all }: { port: StaffPort; all: Read }) {
       <ul className="rule">
         <Check ok={checks.over} title={t("yr.over", { year: name })}>{checks.over ? null : t("yr.notOver", { d: f.date(dayOf(year["to_on"])!) })}</Check>
         {book.years.some((y) => dayOf(y["to_on"])! < dayOf(year["from_on"])!) ? <Check ok={checks.before === null} title={t("yr.beforeClosed")}>{checks.before === null ? null : t("bk.month.beforeSub", { m: str(checks.before["name"]) ?? "" })}</Check> : null}
-        <Check ok={next !== null} title={t("yr.nextOpen", { year: nextName })}>{next === null || dayOf(next["created_at"]) === null ? null : t("yr.since", { d: f.date(dayOf(next["created_at"])!) })}</Check>
+        <Check ok={next !== null} title={t("yr.nextOpen", { year: nextName })}>{next === null || dayAt(port, next["created_at"]) === null ? null : t("yr.since", { d: f.date(dayAt(port, next["created_at"])!) })}</Check>
         <Check ok={checks.unsorted === 0} title={t("bk.month.sorted")}>{checks.unsorted === 0 ? null : t("bk.month.unsorted", { n: checks.unsorted })}</Check>
         <Check ok={checks.missing.length === 0} title={t("bk.month.nothingMissing")}>{checks.missing.length > 0 ? t("bk.month.missing", { n: checks.missing.length }) : checks.unseen ? t("yr.unseen") : null}</Check>
         <Check ok={checks.wrongYear.length === 0} title={t("yr.inYear")}>{checks.wrongYear.length === 0 ? null : t("bk.wrong.say", { n: checks.wrongYear.length })}</Check>

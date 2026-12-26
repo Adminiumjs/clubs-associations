@@ -5,7 +5,6 @@ import { hrefOf } from "../../app/address.ts";
 import { str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { day as dayOf } from "../../staff/ports/money.ts";
 import type { Book } from "../../staff/ports/book.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { MoneyPage, Sect } from "../money/parts.tsx";
@@ -20,7 +19,8 @@ export function ClosedBook({ book }: { book: Book }) {
   const club = str(useStaff((s) => s.club)["club_name"]) ?? "";
   const year = str(book.year["name"]) ?? "";
   const open = str(book.open?.["name"]);
-  const on = dayOf(book.year["closed_at"]);
+  const shut = str(book.year["closed_at"]);
+  const on = shut === null ? null : f.dayOf(shut);
   return (
     <MoneyPage title={t("bk.closed.title", { year })} shown onBack={() => goStaff("book")} actions={<StateChip of="years" state="closed" />}
       side={<><PrintBtn>{t("bk.closed.print", { year })}</PrintBtn><Btn icon="download" onClick={() => handOver(fileName(club, "book", year), csv(entriesRows(t, book, locale, currency, true), locale))}>{t("yr.file")}</Btn></>}

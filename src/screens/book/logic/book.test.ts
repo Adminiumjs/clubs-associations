@@ -160,7 +160,7 @@ describe("a day's count of the cash box", () => {
 describe("a month and its closing", () => {
   const at = (more: Partial<CheckInput> = {}): CheckInput => ({ entries: [line("2027-01-05", 10_00), line("2027-02-05", 10_00)], openings: new Map(), accounts: [{ id: "bank", kind: "bank" }, { id: "box", kind: "cash_box" }], between: BETWEEN, closed: new Map(), missing: [], today: "2027-03-01", from: "2027-01-01", to: "2027-12-31", listUntil: "2027-02-28", beside: () => null, ...more });
   it("shuts its days once its row says so", () => {
-    const closed = closings([{ name: "2027-01", state: "closed", held: "Bank 1.00", closed_at: "2027-02-01T18:00:00Z" }, { name: "2027-02", state: "open", held: "Bank 2.00" }]);
+    const closed = closings([{ name: "2027-01", state: "closed", held: "Bank 1.00", closed_at: "2027-01-31T23:30:00Z" }, { name: "2027-02", state: "open", held: "Bank 2.00" }], "Europe/Berlin");
     expect(closed.get("2027-01")).toEqual({ on: "2027-02-01", held: "Bank 1.00" });
     expect([[...closed.keys()], shutUntil(closed), isShut("2027-01-31", shutUntil(closed)), isShut("2027-02-01", shutUntil(closed)), isShut("2020-01-01", null)]).toEqual([["2027-01"], "2027-01-31", true, false, false]);
   });

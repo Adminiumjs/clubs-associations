@@ -199,7 +199,7 @@ for (const [engine, there] of ENGINES)
       const sees = async () => (await co.rows("group_members", co.staff.trainer.caller)).map((r) => [r["name"], r["photo_website"] === true || r["photo_website"] === 1, Number(r["birth_year"]), r["trainer_phone"]]);
       expect(await sees()).toEqual([["Ben Muster", true, 2017, "0170 0000 11"]]);
       await co.set("members", member["id"], { photo_website: false, trainer_phone: null });
-      await co.set("people", person["id"], { last_name: "Kaya" });
+      await co.set("people", person["id"], { last_name: "Kaya", name: "Ben Kaya" });
       expect(await sees()).toEqual([["Ben Kaya", false, 2017, null]]);
       const listed = await co.find("department_members", (r) => String(r["member_id"]) === String(member["id"]));
       expect([listed["name"], listed["photo_website"] === true || listed["photo_website"] === 1]).toEqual(["Ben Kaya", false]);

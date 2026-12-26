@@ -17,7 +17,7 @@ const OPEN: Record<"stranger" | "member" | "by the bill's link" | "by the mandat
   "by the mandate's link": ["mandate", "mandate_club"],
   "by the decision's link": ["decision", "decision_club"],
 };
-/** What no door says to anybody, whoever asks. */
+/** What no door says to anybody, whoever asks: but for the reason in a decision, and to each member the address they themselves sign in with. */
 const NEVER = ["iban", "typed_iban", "form_iban", "holder", "typed_holder", "sign_in_email", "note", "link_token", "tax_number", "tax_office", "payer_name", "payer_email", "charge_key", "left_reason", "typed_from", "person_email"];
 
 for (const [engine, there] of ENGINES)
@@ -78,7 +78,7 @@ for (const [engine, there] of ENGINES)
           const rows = await pages[name].list(refOf(door));
           const said = new Set(rows.flatMap((r) => Object.keys(r)));
           // Why the board decided so is said at one door, to the one it concerns.
-          expect(NEVER.filter((c) => said.has(c) && !(door === "decision" && c === "left_reason")), `${name} at ${door}`).toEqual([]);
+          expect(NEVER.filter((c) => said.has(c) && !(door === "decision" && c === "left_reason") && !(door === "me" && c === "sign_in_email")), `${name} at ${door}`).toEqual([]);
           expect(JSON.stringify(rows), `${name} at ${door}`).not.toMatch(/Olaf|Hidden Lane|story/);
           // The club's own account stands on the pages where somebody transfers to it, and nowhere else.
           if (!["club_account", "bill_club"].includes(door)) expect(said.has("creditor_iban"), door).toBe(false);

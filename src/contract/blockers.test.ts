@@ -180,6 +180,10 @@ for (const [engine, there] of ENGINES)
 
     it("what was cancelled can be billed again, once its key is free", async () => {
       const cem = await bill(half, who["cem"]!.person);
+      // His 80.00 lie on it: they are given back first.
+      refused(await co.change(tr, "bills", cem["id"], { state: "cancelled", cancel_reason: "Wrong price" }), 409);
+      const back = await co.make("refunds", { bill_id: cem["id"], amount: "80.00", reason: "Wrong price" }, undefined, tr);
+      await co.set("refunds", back["id"], { state: "paid", paid_on: "2027-01-11" }, tr);
       await co.set("bills", cem["id"], { state: "cancelled", cancel_reason: "Wrong price" }, tr);
       refused((await save("2027-H1", [{ payer: who["cem"]!.person, lines: [line("cem", "80.00")] }])).part, 409, "UNIQUE_VIOLATION");
       const due = await co.find("dues", (d) => String(d["bill_id"]) === String(cem["id"]), tr);

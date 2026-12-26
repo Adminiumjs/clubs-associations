@@ -1163,6 +1163,8 @@
   "office.set.receiptsNotSub": "Je k tomu potřeba všechno výše a někdo, kdo znění porovnal se vzorem finančního úřadu.",
   "office.set.receiptsDe": "Potvrzení o darech se vystavují jen pro spolky v Německu.",
   "office.set.bookSay": "Jedním klepnutím vznikne první deník. Názvy se dají později změnit a přidat další.",
+  "office.set.bookSample": "Zdejší deník patří k ukázce",
+  "office.set.bookSampleSub": "Vlastní založíte, až budou ukázková data pryč. Odstraní je ten, kdo se stará o Adminium, na stránce této aplikace. Do té doby by se váš deník držel vymyšlených osob a účtů.",
   "office.set.bookGo": "Založit deník",
   "office.set.book.year": "otevřený účetní rok",
   "office.set.book.bank": "Banka",

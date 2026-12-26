@@ -129,6 +129,7 @@ for (const [engine, there] of ENGINES)
       run = String((await saveRun(murat, days, await preview(murat, days)))["id"]);
       await readyForLook(murat, run);
       await announce(petra, run);
+      await co.left("notice", 1);
       // Card money of another bill: it lies at the pay service, less its fee.
       const extra = await co.make("fee_runs", { title: "Club shirts", term: "2027", due_on: "2027-02-15", file_from: "2027-02-15", file_until: "2027-02-15", payers_wanted: 1, wanted: "24.00" });
       const part = await co.make("fee_run_parts", { run_id: extra["id"], part_no: 1 });
@@ -289,7 +290,7 @@ for (const [engine, there] of ENGINES)
       expect(ran.map((r) => r.status)).toEqual(["failed", "failed"]);
 
       // Money noted now for a day in January: Adminium writes no line there. The book names it, and its line goes on the first open day.
-      const gift = await co.make("donations", { person_id: ada["id"], day: "2027-01-15", amount: "12.00", way: "cash_counted" });
+      const gift = await co.make("donations", { person_id: ada["id"], day: "2027-01-15", amount: "12.00", way: "cash_counted", account_id: box });
       const late = await until(async () => { const now = await book(); return now.missing.length > 0 ? now : null; }, "the gift to be missing in the book", 60_000, 500);
       expect(late.missing.map((m) => [m.link, m.id, m.cents, m.day])).toEqual([["donation_id", String(gift["id"]), 12_00, "2027-01-15"]]);
       expect(await inIt()).toEqual(before);

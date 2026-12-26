@@ -94,6 +94,8 @@ export const BOOK_YEARS: Table = table(
     date("from_on", "From", { rules: { changes: [NO_MONTHS] } }),
     date("to_on", "Until", { rules: { changes: [NO_MONTHS] } }),
     choice("state", "State", { open: "Open", checking: "With the auditors", closed: "Closed" }, { default: "open", tones: { open: "info", checking: "warn", closed: "neutral" } }),
+    // Only the sample writes it: the club's own book is never made on a year that goes again with the sample.
+    bool("example", "From the sample", false),
     count("months", "Months", "book_months", "year_id"),
     int("has_months", "Has its months", { ...opt, rules: { formula: HAS_MONTHS } }),
     count("unsorted", "Still to sort", "entries", "year_id", { where: { column: "sorted", eq: false } }),

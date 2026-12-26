@@ -63,6 +63,7 @@ for (const [engine, there] of ENGINES)
       run = String((await saveRun(murat, H1, await preview(murat, { term: H1.term, dueOn: H1.dueOn })))["id"]);
       await readyForLook(murat, run);
       await announce(petra, run);
+      await co.left("notice", 3);
     }, 600_000);
 
     it("eight members at 60.00, three by debit", async () => {

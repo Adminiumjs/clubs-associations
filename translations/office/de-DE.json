@@ -1102,6 +1102,8 @@
   "office.set.receiptsNotSub": "Dafür braucht es alle Angaben oben und jemanden, der den Wortlaut mit dem Muster des Finanzamts verglichen hat.",
   "office.set.receiptsDe": "Zuwendungsbestätigungen gibt es nur für Vereine in Deutschland.",
   "office.set.bookSay": "Ein Klick legt ein erstes Kassenbuch an. Namen lassen sich später ändern, und du kannst mehr hinzufügen.",
+  "office.set.bookSample": "Hier liegt das Buch des Beispiels",
+  "office.set.bookSampleSub": "Leg dein eigenes an, sobald die Beispieldaten entfernt sind. Das macht, wer Adminium betreut, auf der Seite dieser App. Bis dahin würde dein Buch erfundene Personen und Rechnungen festhalten.",
   "office.set.bookGo": "Kassenbuch anlegen",
   "office.set.book.year": "das offene Jahr",
   "office.set.book.bank": "Bank",

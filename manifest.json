@@ -21922,6 +21922,21 @@
             }
           },
           {
+            "ref": "example",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "From the sample",
+              "de-DE": "Aus den Beispieldaten",
+              "fr-FR": "Issu des données d’exemple",
+              "da-DK": "Fra eksempeldataene",
+              "cs-CZ": "Z ukázkových dat",
+              "ar-EG": "من بيانات المثال",
+              "zh-CN": "来自示例数据",
+              "zh-TW": "來自範例資料"
+            }
+          },
+          {
             "ref": "months",
             "type": "int",
             "default": 0,
@@ -27438,13 +27453,15 @@
             "name",
             "from_on",
             "to_on",
-            "state"
+            "state",
+            "example"
           ],
           "writable": [
             "name",
             "from_on",
             "to_on",
-            "state"
+            "state",
+            "example"
           ]
         },
         "year_balances": {
@@ -28009,7 +28026,8 @@
             "name",
             "from_on",
             "to_on",
-            "state"
+            "state",
+            "example"
           ]
         },
         "fee_rules": {
@@ -31877,13 +31895,15 @@
             "name",
             "from_on",
             "to_on",
-            "state"
+            "state",
+            "example"
           ],
           "writable": [
             "name",
             "from_on",
             "to_on",
-            "state"
+            "state",
+            "example"
           ]
         },
         "book_months": {

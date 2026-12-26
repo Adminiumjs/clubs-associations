@@ -516,10 +516,13 @@ export async function seenCertificate(port: StaffPort, person: string, issued: s
 }
 
 // ── the club's book, made in one press ──
+/** The sample's book stands there: one made on it would hold on to the sample's year, and so to every bill and person in it. */
+export const isSampleBook = (years: readonly Row[]): boolean => years.some((y) => yes(y["example"]));
 /** The open year with one account and the first categories, and the club's settings told of them. What is there already is taken, so a second press goes on. */
 export async function makeBook(port: StaffPort, names: { bank: string; fees: string; gifts: string; costs: string }): Promise<void> {
   const row = await club(port);
   const [years, accounts, categories] = await Promise.all([port.rows("book_years"), port.rows("accounts"), port.rows("categories")]);
+  if (isSampleBook(years)) throw new Error("The sample's book is still there.");
   const start = num(row?.["year_starts_month"]) ?? 1;
   const first = Number(termAt("year", today(port), start));
   const name = start === 1 ? String(first) : `${first}/${String(first + 1).slice(2)}`;

@@ -8,7 +8,7 @@ import { whoIsBehind } from "../screens/money/logic/behind.ts";
 import { readyFor } from "../screens/money/logic/file.ts";
 import { announce, booked, cents, makeFiles, preview, readyForLook, saveRun, textOf, uploaded, withdrawFile } from "../staff/ports/money.ts";
 import type { StaffPort } from "../staff/port.ts";
-import { clubOn, IBANS, until, why } from "../testing/club.ts";
+import { clubOn, IBANS, why } from "../testing/club.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 
 const HEAD = ["Auftragskonto", "Buchungstag", "Valutadatum", "Buchungstext", "Verwendungszweck", "Glaeubiger ID", "Mandatsreferenz", "Kundenreferenz (End-to-End)", "Sammlerreferenz", "Lastschrift Ursprungsbetrag", "Auslagenersatz Ruecklastschrift", "Beguenstigter/Zahlungspflichtiger", "Kontonummer/IBAN", "BIC (SWIFT-Code)", "Betrag", "Waehrung", "Info"];
@@ -62,9 +62,6 @@ for (const [engine, there] of ENGINES)
       expect(answer === null || now[payer] === 60_00).toBe(true);
     });
 
-    /** Every mail about a debit is out, before the clock goes on. */
-    const told = (n: number) => until(async () => ((await co.rows("messages")).filter((m) => m["kind"] === "notice" && m["accepted_at"] != null).length >= n ? true : null), `${n} notices`, 60_000, 500);
-
     it("whoever pays by transfer what is in the bank's file has paid twice, and the club sees whose money it is", async () => {
       const reads = async (day: string, payer: string, bill: Row) => {
         const club = (await murat.rows("settings"))[0]!;
@@ -80,7 +77,7 @@ for (const [engine, there] of ENGINES)
       const next = String((await saveRun(murat, { title: "Second half of 2027", term: "2027-H2", dueOn: "2027-08-16" }, await preview(murat, { term: "2027-H2", dueOn: "2027-08-16" })))["id"]);
       await readyForLook(murat, next);
       await announce(petra, next);
-      await told(2);
+      await co.left("notice", 2);
       await on("2027-07-20");
       const now = (await murat.rows("bills", { where: [{ column: "run_id", op: "eq", value: next }] })).filter((b) => b["way"] === "debit");
       expect(now.map((b) => String(b["payer_id"])).sort()).toEqual([who["Bo"]!, who["Dana"]!].map((p) => String(p["id"])).sort());
@@ -107,7 +104,7 @@ for (const [engine, there] of ENGINES)
       const third = String((await saveRun(murat, { title: "First half of 2028", term: "2028-H1", dueOn: "2028-02-15" }, await preview(murat, { term: "2028-H1", dueOn: "2028-02-15" })))["id"]);
       await readyForLook(murat, third);
       await announce(petra, third);
-      await told(4);
+      await co.left("notice", 4);
       await on("2028-01-31");
       const make = async (due: string) => {
         const ready = (await readyFor(murat, { run: third }))!;

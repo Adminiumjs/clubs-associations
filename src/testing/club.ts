@@ -127,6 +127,8 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
   };
   /** Every message the app queued of a kind, for one row or for all. */
   const told = async (kind: string, link: Row = {}): Promise<Row[]> => (await rows("messages")).filter((m) => m["kind"] === kind && Object.entries(link).every(([k, v]) => String(m[k]) === String(v)));
+  /** So many mails of a kind have left: until then no clock goes on, or a notice is weeks late and its bill in no bank file. */
+  const left = (kind: string, n: number): Promise<true> => until(async () => ((await told(kind)).filter((m) => m["accepted_at"] != null).length >= n ? true : null), `${String(n)} mails: ${kind}`, 120_000, 500);
 
   // ── strangers, members and parents ──
   let keys: Record<string, string> = {};
@@ -365,7 +367,7 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     }
   };
   return {
-    base, server: up, inBrowser, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, visitor, checkout, member, hire, again, portOf, mailbox, join, mandate,
+    base, server: up, inBrowser, root, at, staff, now, iso, later, url, rows, row, find, save, change, make, set, mails, told, left, visitor, checkout, member, hire, again, portOf, mailbox, join, mandate,
     ids: () => ids, connection: () => connectionId, keys: () => keys, until,
   };
 }

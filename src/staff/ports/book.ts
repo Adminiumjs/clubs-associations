@@ -63,8 +63,8 @@ async function byIds(port: StaffPort, table: string, column: string, ids: readon
   return (await Promise.all(parts.map((value) => port.rows(table, { where: [{ column, op: "in", value }] })))).flat();
 }
 export const openYear = (settings: Row, years: readonly Row[]): Row | null => years.find((y) => id(y["id"]) === idOf(settings["open_year_id"]) && y["state"] !== "closed") ?? null;
-/** The oldest year that is not closed: what somebody who opens the year sheet is at. */
-export const yearAtWork = (years: readonly Row[]): Row | null => [...years].sort((a, b) => id(a["from_on"]).localeCompare(id(b["from_on"]))).find((y) => y["state"] !== "closed") ?? null;
+/** The oldest year that is not closed, the club's own before one of the sample: what somebody who opens the year sheet is at. */
+export const yearAtWork = (years: readonly Row[]): Row | null => [...years].sort((a, b) => Number(yes(a["example"])) - Number(yes(b["example"])) || id(a["from_on"]).localeCompare(id(b["from_on"]))).find((y) => y["state"] !== "closed") ?? null;
 
 /** A year of the book with everything its money is known by; null where the club has no book yet. */
 export async function readBook(port: StaffPort, which: string | null = null): Promise<Book | null> {
@@ -330,7 +330,9 @@ export async function openNext(port: StaffPort, book: Book): Promise<Row> {
   const next = yearAfter(book.year);
   const there = (await port.rows("book_years")).find((y) => day(y["from_on"]) === next.from) ?? (await makeYear(port, next.name, next.from, next.to));
   await carry(port, book, id(there["id"]));
-  if (idOf(book.settings["open_year_id"]) !== id(there["id"])) await port.update("settings", id(book.settings["id"]), { open_year_id: there["id"] });
+  const now = idOf(book.settings["open_year_id"]);
+  // A club that added the sample has said nothing of a book yet, and the sample's says nothing for it.
+  if (now !== id(there["id"]) && !(now === null && yes(book.year["example"]))) await port.update("settings", id(book.settings["id"]), { open_year_id: there["id"] });
   return there;
 }
 async function carry(port: StaffPort, book: Book, next: string): Promise<void> {

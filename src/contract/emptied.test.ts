@@ -54,13 +54,20 @@ for (const [engine, there] of ENGINES)
       for (const ref of ["accounts", "bills", "people", "book_years", "debit_files"]) expect(now[ref]?.length ?? 0, ref).toBe(0);
     }, 900_000);
 
-    it("leaves a book made while it was there with the club's own account, and no sum of the sample in it", async () => {
+    it("lets no book of the club's own be made on the sample's, and makes one once the sample is out", async () => {
+      const names = { bank: "Bank", fees: "Fees", gifts: "Gifts", costs: "Costs" };
       await add();
-      await makeBook(await co.portOf("treasurer"), { bank: "Bank", fees: "Fees", gifts: "Gifts", costs: "Costs" });
+      const treasurer = await co.portOf("treasurer");
+      const book = async () => { const now = await left(); return [now["settings"], now["accounts"], now["categories"], now["book_years"]]; };
+      const before = await book();
+      await expect(makeBook(treasurer, names)).rejects.toThrow();
+      expect(await book()).toEqual(before);
       await remove();
+      expect((await left())["book_years"]?.length ?? 0).toBe(0);
+      await makeBook(treasurer, names);
       const now = await left();
+      expect([now["book_years"]?.length, now["accounts"]?.length]).toEqual([1, 1]);
       expect(JSON.stringify(now["settings"])).not.toMatch(MADE_UP);
       for (const ref of ["bills", "people", "payments", "debit_files", "donations"]) expect(now[ref]?.length ?? 0, ref).toBe(0);
-      console.log(engine, "kept with the book:", Object.fromEntries(Object.entries(now).map(([ref, rows]) => [ref, rows.length])));
     }, 900_000);
   });

@@ -1102,6 +1102,8 @@
   "office.set.receiptsNotSub": "Il faut tout ce qui précède, et quelqu’un qui a comparé le texte avec celui du service des impôts.",
   "office.set.receiptsDe": "Les reçus de don ne sont émis que pour des associations en Allemagne.",
   "office.set.bookSay": "Un seul geste crée un premier livre de comptes. Les noms peuvent être changés plus tard, et vous pouvez en ajouter.",
+  "office.set.bookSample": "Le livre de comptes présent ici est celui de l’exemple",
+  "office.set.bookSampleSub": "Créez le vôtre une fois les données d’exemple retirées. La personne qui s’occupe d’Adminium les retire sur la page de cette application. D’ici là, votre livre retiendrait des personnes et des factures inventées.",
   "office.set.bookGo": "Créer le livre de comptes",
   "office.set.book.year": "l’exercice ouvert",
   "office.set.book.bank": "Banque",

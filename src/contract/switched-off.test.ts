@@ -27,7 +27,7 @@ for (const [engine, there] of ENGINES)
     const co = clubOn(engine, "switched-off", { staff: ["treasurer", "board"], online: true, addOns: WITH });
     let murat: StaffPort;
     let petra: StaffPort;
-    let ada: { person: Row };
+    let ada: { person: Row; member: Row };
     let bill: Row;
     const DAY = "2027-05-17";
     const on = async (d: string): Promise<void> => {
@@ -57,10 +57,17 @@ for (const [engine, there] of ENGINES)
       await co.mandate(bo.person);
       await on("");
       await announced("First half of 2027", "2027-H1", "2027-02-15");
-      bill = await co.find("bills", (b) => String(b["payer_id"]) === String(ada.person["id"]));
+      // A bill for a shirt, paid by card.
+      const extra = await co.make("fee_runs", { title: "Club shirts", term: "2027", due_on: "2027-02-15", file_from: "2027-02-15", file_until: "2027-02-15", payers_wanted: 1, wanted: "24.00" });
+      const part = await co.make("fee_run_parts", { run_id: extra["id"], part_no: 1 });
+      const made = await co.make("bills", { part_id: part["id"], payer_id: ada.person["id"], way: "transfer", due_on: "2027-02-15" }, { dues: [{ member_id: ada.member["id"], text: "Club shirt", amount: "24.00" }] });
+      await co.set("fee_runs", extra["id"], { state: "checked" });
+      await announce(petra, String(extra["id"]));
+      bill = await co.row("bills", made["id"]);
       const till = await co.checkout("bill", refOf("bill"), String(bill["id"]), String(bill["link_token"]));
       ok(await till.finish("succeeds"));
-      await until(async () => (cents((await murat.row("bills", String(bill["id"])))!["paid"]) === 60_00 ? true : null), "the bill paid online", 60_000, 500);
+      await until(async () => (cents((await murat.row("bills", String(bill["id"])))!["paid"]) === 24_00 ? true : null), "the bill paid online", 60_000, 500);
+      await until(async () => ((await known()).entries.length > 0 ? true : null), "its line in the book", 60_000, 500);
       let holiday: unknown = null;
       if (holidays) {
         const schema = ok(await co.root.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${co.connection()}/schema`));
@@ -73,7 +80,7 @@ for (const [engine, there] of ENGINES)
 
     it("switched off, they leave every payment, day and line where it was", async () => {
       const before = await known();
-      expect(before).toMatchObject({ bill: ["announced", 60_00, 0], paid: [[expect.any(String), "online", 60_00]], holiday: true });
+      expect(before).toMatchObject({ bill: ["announced", 24_00, 0], paid: [[expect.any(String), "online", 24_00]], holiday: true });
       for (const key of WITH) ok(await co.root.patch(`/api/v1/add-ons/${key}`, { attachedTo: "clubs", enabled: false }));
       ok(await co.root.post("/api/v1/payments/apps/switch", { connectionId: co.connection(), appKey: "clubs", enabled: false }));
       await on("");
@@ -88,8 +95,9 @@ for (const [engine, there] of ENGINES)
       const refund = await noteRefund(murat, String(bill["id"]), 10_00, "Paid too much", crypto.randomUUID());
       await refundPaid(murat, String(refund["id"]), "2027-01-21");
       const after = await until(async () => { const k = await known(); return k.entries.length > before.entries.length ? k : null; }, "the line of the refund", 60_000, 500);
-      expect(after).toMatchObject({ bill: ["announced", 60_00, 0], credits: [], paid: [[expect.any(String), "online", 60_00], ["2027-01-21", "refund", -10_00]] });
+      expect(after).toMatchObject({ bill: ["announced", 24_00, 0], credits: [], paid: [[expect.any(String), "online", 24_00], ["2027-01-21", "refund", -10_00]] });
       const run = await announced("Second half of 2027", "2027-H2", "2027-08-16");
+      await co.left("notice", 2);
       await on("2027-07-30");
       const ready = (await readyFor(murat, { run }))!;
       expect(ready.bills.map((b) => [cents(b["balance"]), num(b["in_file"])])).toEqual([[60_00, 0]]);

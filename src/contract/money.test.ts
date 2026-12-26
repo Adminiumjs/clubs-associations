@@ -109,6 +109,7 @@ for (const [engine, there] of ENGINES)
       await cancelBill(murat, String(ida["id"]), "Left in December");
       expect((await murat.row("bills", String(ida["id"])))!["state"]).toBe("cancelled");
       await co.until(async () => ((await Promise.all(["Ada", "Bo", "Dana", "Eli"].map(async (n) => (await mailsOf(n, ["notice", "owe"])).length))).every((n) => n >= 1) ? true : null), "a mail for each payer", 120_000, 500);
+      await co.left("notice", 4);
       expect(await mailsOf("Ada", ["notice", "owe"])).toHaveLength(1);
     });
 
@@ -203,12 +204,14 @@ for (const [engine, there] of ENGINES)
       // Dana is debited once more, on a day a new mail names in time. A closed account is never asked again.
       const dana = await billOf("Dana");
       expect(String(dana["due_on"]).slice(0, 10) >= addDays(today(murat), 14)).toBe(true);
+      await co.left("try_again", 1);
       expect((await readyFor(murat, { due: String(dana["due_on"]).slice(0, 10) }))!.bills.map((b) => String(b["id"]))).toEqual([String(dana["id"])]);
       expect((await murat.row("mandates", String(debitOf("Hugo")["mandate_id"])))!["state"]).toBe("ended");
       expect((await billOf("Hugo"))["way"]).toBe("transfer");
       await newAccount(murat, await club(), String(who["Hugo"]!.person["id"]), { holder: "Hugo Kern", iban: IBANS[3], signedOn: "2027-02-18" });
       const hugo = await billOf("Hugo");
       expect(hugo["way"]).toBe("debit");
+      await co.left("try_again", 2);
       expect((await readyFor(murat, { due: String(hugo["due_on"]).slice(0, 10) }))!.bills.map((b) => String(b["id"]))).toContain(String(hugo["id"]));
 
       // The transfer for two was for somebody else after all, and then it was not.

@@ -1102,6 +1102,8 @@
   "office.set.receiptsNotSub": "Det kræver alt ovenfor og en, der har sammenlignet teksten med skattemyndighedens egen.",
   "office.set.receiptsDe": "Gavekvitteringer laves kun for foreninger i Tyskland.",
   "office.set.bookSay": "Ét tryk laver den første kassebog. Navne kan ændres senere, og mere kan tilføjes.",
+  "office.set.bookSample": "Kassebogen her hører til eksemplet",
+  "office.set.bookSampleSub": "Lav jeres egen, når eksempeldataene er fjernet. Det gør den, der passer Adminium, på appens side. Indtil da ville jeres kassebog holde fast i opdigtede personer og regninger.",
   "office.set.bookGo": "Lav kassebogen",
   "office.set.book.year": "det åbne år",
   "office.set.book.bank": "Bank",

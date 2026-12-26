@@ -1102,6 +1102,8 @@
   "office.set.receiptsNotSub": "They need everything above, and somebody who has compared the wording with the tax office's own.",
   "office.set.receiptsDe": "Gift receipts are made for clubs in Germany only.",
   "office.set.bookSay": "One press makes a first book. Names can be changed later, and more can be added.",
+  "office.set.bookSample": "The book here is the example’s",
+  "office.set.bookSampleSub": "Make your own once the sample data is out. Whoever looks after Adminium takes it out, on the page of this app. Until then your book would hold on to people and bills that are made up.",
   "office.set.bookGo": "Make the book",
   "office.set.book.year": "the open year",
   "office.set.book.bank": "Bank",

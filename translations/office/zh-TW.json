@@ -919,6 +919,8 @@
   "office.set.receiptsNotSub": "需要填好以上各項，並且有人與稅務機關的官方文字核對過。",
   "office.set.receiptsDe": "只為德國的社團開立捐贈收據。",
   "office.set.bookSay": "按一下就能建好第一本帳。名稱之後可以改，也可以再新增。",
+  "office.set.bookSample": "這裡的帳本屬於範例",
+  "office.set.bookSampleSub": "移除範例資料後再建立您自己的帳本。由管理 Adminium 的人在本應用程式的頁面上移除。在此之前，您的帳本會牽連虛構的人員和帳單。",
   "office.set.bookGo": "建立帳本",
   "office.set.book.year": "目前年度",
   "office.set.book.bank": "銀行",

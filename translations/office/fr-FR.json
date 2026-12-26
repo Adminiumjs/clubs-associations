@@ -1132,7 +1132,7 @@
   "office.set.bookSample": "Le livre de comptes présent ici est celui de l’exemple",
   "office.set.bookSampleSub": "Créez le vôtre une fois les données d’exemple retirées. La personne qui s’occupe d’Adminium les retire sur la page de cette application. D’ici là, votre livre retiendrait des personnes et des factures inventées.",
   "office.example.title": "L’exemple est encore là",
-  "office.example.say": "Essayez tout avec cet exemple, mais n’inscrivez personne de réel. Une entrée à vous liée à un exemple, comme un vérificateur ou un entraîneur, l’empêche de partir, et vos numéros de membre suivraient les siens. La personne qui gère Adminium le retire, sur la page de cette app.",
+  "office.example.say": "Essayez tout avec cet exemple, mais n’inscrivez personne de réel. Une entrée à vous liée à un exemple, comme un vérificateur ou un entraîneur, l’empêche de partir, et vos numéros de membre suivraient les siens. Les mails sur les entrées de l’exemple ne partent pas. La personne qui gère Adminium le retire, sur la page de cette app.",
   "office.set.bookGo": "Créer le livre de comptes",
   "office.set.book.year": "l’exercice ouvert",
   "office.set.book.bank": "Banque",

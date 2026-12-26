@@ -670,7 +670,7 @@
   "mo.file.step1": "Prüfen",
   "mo.file.step2": "Herunterladen, dann bei deiner Bank hochladen",
   "mo.file.step3": "Sagen, dass sie hochgeladen ist",
-  "mo.file.checked": "Alles, worauf die Bank schaut, wurde geprüft.",
+  "mo.file.checked": "Das hat die App geprüft. Die Bank schaut vielleicht auf mehr, darum zuerst eine kleine Datei probieren.",
   "mo.file.checkedBut": "So wie es ist, würde die Bank nicht alles annehmen.",
   "mo.file.sumFits": {
     "one": "Anzahl und Summe stimmen: {n} Lastschrift, {m}.",

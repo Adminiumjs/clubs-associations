@@ -68,7 +68,8 @@ const JOIN: Word = {
 
 // ── signed in ──
 const PURPOSES = Object.keys(PHOTO_PURPOSES);
-const PERSON = ["id", "first_name", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok", "sign_in_email"];
+/** The first is what Adminium calls them by in its own mails: "Hi Selin", not "Hi 1". */
+const PERSON = ["first_name", "id", "last_name", "name", "email", "phone", "street", "zip", "town", "country", "born_on", "birth_year", "gender", "language", "has_mandate", "mandate_id", "help_ok", "sign_in_email"];
 const BILL_OF_MINE = ["id", "number_seq", "way", "due_on", "state", "total", "owed", "paid", "debited", "balance", "to_debit", "is_paid", "can_pay", "in_file"];
 const MEMBER = ["id", "number_seq", "person_id", "person_name", "kind_id", "state", "joined_on", "leaves_on", "hours_open", "trainer_phone", ...PURPOSES, ...PURPOSES.map(noTo)];
 const TRAINING = ["id", "group_id", "starts_at", "ends_at", "place", "state", "why"];

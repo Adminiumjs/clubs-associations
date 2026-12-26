@@ -670,7 +670,7 @@
   "mo.file.step1": "Contrôler",
   "mo.file.step2": "Télécharger, puis déposer à votre banque",
   "mo.file.step3": "Indiquer que le fichier est déposé",
-  "mo.file.checked": "Tout ce que la banque regarde a été contrôlé.",
+  "mo.file.checked": "L’app a contrôlé ces points. La banque peut en regarder d’autres : commencez par un petit fichier.",
   "mo.file.checkedBut": "La banque n’accepterait pas tout en l’état.",
   "mo.file.sumFits": {
     "one": "Le nombre et le total concordent : {n} prélèvement, {m}.",

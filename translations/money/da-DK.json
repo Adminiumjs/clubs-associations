@@ -670,7 +670,7 @@
   "mo.file.step1": "Tjek",
   "mo.file.step2": "Download, og upload derefter hos banken",
   "mo.file.step3": "Sig, at den er uploadet",
-  "mo.file.checked": "Alt, hvad banken ser på, er tjekket.",
+  "mo.file.checked": "Det har appen tjekket. Banken ser måske på mere, så prøv først med en lille fil.",
   "mo.file.checkedBut": "Banken ville ikke tage imod det hele, som det er.",
   "mo.file.sumFits": {
     "one": "Antal og beløb stemmer: {n} debitering, {m}.",

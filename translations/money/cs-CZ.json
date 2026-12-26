@@ -749,7 +749,7 @@
   "mo.file.step1": "Zkontrolovat",
   "mo.file.step2": "Stáhnout a nahrát ve své bance",
   "mo.file.step3": "Zapsat, že je nahraný",
-  "mo.file.checked": "Všechno, na co se banka dívá, je zkontrolované.",
+  "mo.file.checked": "Tohle aplikace zkontrolovala. Banka se může dívat i na další věci, proto nejdřív zkuste malý soubor.",
   "mo.file.checkedBut": "Banka by tak, jak to je, nepřijala všechno.",
   "mo.file.sumFits": {
     "one": "Počet i součet sedí: {n} inkaso, {m}.",

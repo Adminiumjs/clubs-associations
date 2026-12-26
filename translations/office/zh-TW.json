@@ -946,7 +946,7 @@
   "office.set.bookSample": "這裡的帳本屬於範例",
   "office.set.bookSampleSub": "移除範例資料後再建立您自己的帳本。由管理 Adminium 的人在本應用程式的頁面上移除。在此之前，您的帳本會牽連虛構的人員和帳單。",
   "office.example.title": "範例俱樂部仍在",
-  "office.example.say": "可以用它嘗試一切，但不要登錄真實的人。與範例相關聯的自有記錄（如稽核員或教練）會使範例無法刪除，你們的會員編號也會接著範例的編號。由管理 Adminium 的人在此應用程式的頁面上將其移除。",
+  "office.example.say": "可以用它嘗試一切，但不要登錄真實的人。與範例相關聯的自有記錄（如稽核員或教練）會使範例無法刪除，你們的會員編號也會接著範例的編號。關於範例自帶記錄的郵件不會寄出。由管理 Adminium 的人在此應用程式的頁面上將其移除。",
   "office.set.bookGo": "建立帳本",
   "office.set.book.year": "目前年度",
   "office.set.book.bank": "銀行",

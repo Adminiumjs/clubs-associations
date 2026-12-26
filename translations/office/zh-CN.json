@@ -946,7 +946,7 @@
   "office.set.bookSample": "这里的账本属于示例",
   "office.set.bookSampleSub": "移除示例数据后再建立您自己的账本。由管理 Adminium 的人在本应用的页面上移除。在此之前，您的账本会牵连虚构的人员和账单。",
   "office.example.title": "示例俱乐部仍在",
-  "office.example.say": "可以用它尝试一切，但不要录入真实的人。与示例相关联的自有记录（如审计员或教练）会使示例无法删除，你们的会员编号也会接着示例的编号。由管理 Adminium 的人在此应用的页面上将其移除。",
+  "office.example.say": "可以用它尝试一切，但不要录入真实的人。与示例相关联的自有记录（如审计员或教练）会使示例无法删除，你们的会员编号也会接着示例的编号。关于示例自带记录的邮件不会发送。由管理 Adminium 的人在此应用的页面上将其移除。",
   "office.set.bookGo": "建立账本",
   "office.set.book.year": "当前年度",
   "office.set.book.bank": "银行",

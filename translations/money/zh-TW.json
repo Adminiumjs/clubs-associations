@@ -433,7 +433,7 @@
   "mo.file.step1": "檢查",
   "mo.file.step2": "下載，然後上傳到銀行",
   "mo.file.step3": "說明已上傳",
-  "mo.file.checked": "銀行會看的內容都已檢查。",
+  "mo.file.checked": "以下內容已由應用程式檢查。銀行可能還會檢查其他內容，因此請先用小檔案試一次。",
   "mo.file.checkedBut": "照現在這樣，銀行不會全部接受。",
   "mo.file.sumFits": "筆數和金額一致：{n} 筆扣款，{m}。",
   "mo.file.ibans": "{n} 個帳號都完整、正確。",

@@ -35118,8 +35118,8 @@
         "PATCH"
       ],
       "select": [
-        "id",
         "first_name",
+        "id",
         "last_name",
         "name",
         "email",

@@ -670,7 +670,7 @@
   "mo.file.step1": "Check",
   "mo.file.step2": "Download, then upload at your bank",
   "mo.file.step3": "Say that it is uploaded",
-  "mo.file.checked": "Everything the bank looks at was checked.",
+  "mo.file.checked": "The app has checked this. Your bank may look at more, so try a small file first.",
   "mo.file.checkedBut": "The bank would not take everything as it is.",
   "mo.file.sumFits": {
     "one": "Count and sum agree: {n} debit, {m}.",

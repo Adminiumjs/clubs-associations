@@ -1132,7 +1132,7 @@
   "office.set.bookSample": "Kassebogen her hører til eksemplet",
   "office.set.bookSampleSub": "Lav jeres egen, når eksempeldataene er fjernet. Det gør den, der passer Adminium, på appens side. Indtil da ville jeres kassebog holde fast i opdigtede personer og regninger.",
   "office.example.title": "Eksempelforeningen er her stadig",
-  "office.example.say": "Prøv alt af med den, men skriv ingen rigtige personer ind. En egen post, der hænger på et eksempel, fx en revisor eller en træner, holder det fast her, og jeres medlemsnumre ville fortsætte efter dets. Den, der passer Adminium, tager det ud på siden for denne app.",
+  "office.example.say": "Prøv alt af med den, men skriv ingen rigtige personer ind. En egen post, der hænger på et eksempel, fx en revisor eller en træner, holder det fast her, og jeres medlemsnumre ville fortsætte efter dets. Mails om eksemplets egne poster bliver ikke sendt. Den, der passer Adminium, tager det ud på siden for denne app.",
   "office.set.bookGo": "Lav kassebogen",
   "office.set.book.year": "det åbne år",
   "office.set.book.bank": "Bank",

@@ -23,6 +23,11 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `billing` | A fee run worked out twice, two treasurers at once, and who still pays after going |
 | `silent-mail` | A mail server that does not answer, or none at all: nobody is debited who was told nothing |
 | `switched-off` | The suggested add-ons used, switched off and taken away again |
+| `needed-again` | Somebody the club had let go comes back, or pays: the nights leave them alone. What ends with a membership |
+| `parents` | Whom a parent reaches and for how long, and a no to photos against the other's yes |
+| `to-whom` | No mail to the dead or to whoever wants none |
+| `reach` | Past one's own: the tables by hand, former members, days somebody makes up, one's data taken along |
+| `sample-out` | The sample taken out after somebody real was named in it |
 
 | Variable | |
 |---|---|

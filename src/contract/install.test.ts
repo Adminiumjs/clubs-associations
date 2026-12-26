@@ -18,8 +18,6 @@ const NEXT = VERSION.replace(/\d+$/, (n) => String(Number(n) + 1));
 const daysOf = (v: unknown): number => (/^-?\d+$/.test(String(v)) ? Number(v) : Date.parse(String(v).slice(0, 10)) / 86_400_000);
 const weeksApart = (a: unknown, b: unknown): boolean => (a == null || b == null ? a == b : (daysOf(a) - daysOf(b)) % 7 === 0);
 const PREFIX = `${KEY}_`;
-/** A person names their account and the account its person. The file writes people first, so in the added sample nobody has an account yet. */
-const OPEN_IN_THE_FILE = "people.has_mandate";
 
 describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], i) => {
@@ -92,7 +90,7 @@ describe.skipIf(why !== null)(`the install${why === null ? ` (${serverVersion()}
         const wrong: string[] = [];
         for (const table of TABLES) {
           const counted = (c: Column) => typeof (c.rules?.["stamp"] as { set?: unknown } | undefined)?.set === "object" || (c.rules?.["formula"] as { daysBetween?: unknown } | undefined)?.daysBetween !== undefined;
-          const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined)) && `${table.ref}.${c.ref}` !== OPEN_IN_THE_FILE);
+          const worked = table.columns.filter((c) => (counted(c) || ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined)));
           const want = said.get(table.ref) ?? [];
           if (worked.length === 0 || want.length === 0) continue;
           const got = (await rows(table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));

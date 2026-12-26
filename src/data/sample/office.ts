@@ -8,7 +8,7 @@ const HOME = { zip: "99999", town: "Ahornfeld", language: "de-DE" };
 export function officeRows(s: Sample): void {
   // A mother asks for her two children, this afternoon.
   const marie = s.add("applications", {
-    first_name: "Marie", last_name: "Castellan", email: "marie.castellan@example.com", phone: "+49 40 5550 0231", street: "Mühlgasse 14", ...HOME, payer_is: "applicant", payer_promise_at: "2027-03-01 17:18",
+    first_name: "Marie", last_name: "Castellan", email: "marie.castellan@example.com", phone: "+49 40 0000 0231", street: "Mühlgasse 14", ...HOME, payer_is: "applicant", payer_promise_at: "2027-03-01 17:18",
     mandate_wanted: true, iban: madeUpIban(9231), last4: madeUpIban(9231).slice(-4), holder: "Marie Castellan", typed_at: "2027-03-01 17:20", statutes_version: "2025-1", wanted_from: "2027-04-01",
   }, "application:castellan");
   const wants = (first: string, born: string, gender: string, department: string, consents: readonly string[]) =>
@@ -20,7 +20,7 @@ export function officeRows(s: Sample): void {
   const [grace, daniel] = [somebody("Grace Okafor"), somebody("Daniel Okafor")];
   s.add("guardian_links", { guardian_id: named(grace), person_id: named(daniel), state: "active", guardian_proved_at: "2026-09-08 19:12", office_confirmed_at: "2026-09-10 18:30" });
   s.add("notices", { person_id: named(daniel), member_id: member(daniel), received_on: "2027-03-01", from_whom: "guardian", guardian_id: named(grace), wanted_on: "2027-12-31", last_day: "2027-12-31" });
-  s.change("member:Daniel Okafor", { trainer_phone: "+49 40 5550 0166", photo_website: true, photo_press: true });
+  s.change("member:Daniel Okafor", { trainer_phone: "+49 40 0000 0166", photo_website: true, photo_press: true });
   for (const purpose of ["photo_website", "photo_press"]) s.add("consents", { person_id: named(daniel), member_id: member(daniel), purpose, state: "given", given_at: "2026-09-08 19:14", given_by_id: named(grace), text_version: "2026-1" });
 
   // A student's proof has run out, and a grandmother's mails come back.

@@ -45,11 +45,11 @@ for (const [engine, there] of ENGINES)
 
     it("leaves the telephone number the board typed meanwhile, and nothing beside it", async () => {
       await add();
-      await saveClub(await co.portOf("board"), { phone: "+49 351 5550 100" });
+      await saveClub(await co.portOf("board"), { phone: "+49 351 0000 100" });
       await remove();
       const now = await left();
       expect(now["settings"]).toHaveLength(1);
-      expect(now["settings"]![0]).toMatchObject({ phone: "+49 351 5550 100", club_name: null, creditor_iban: null, creditor_id: null, tax_office: null, receipt_wording_checked_by: null, open_year_id: null });
+      expect(now["settings"]![0]).toMatchObject({ phone: "+49 351 0000 100", club_name: null, creditor_iban: null, creditor_id: null, tax_office: null, receipt_wording_checked_by: null, open_year_id: null });
       expect(JSON.stringify(now)).not.toMatch(MADE_UP);
       for (const ref of ["accounts", "bills", "people", "book_years", "debit_files"]) expect(now[ref]?.length ?? 0, ref).toBe(0);
     }, 900_000);

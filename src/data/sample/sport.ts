@@ -54,7 +54,7 @@ export function sportRows(s: Sample): void {
   for (const p of places("dolphins")) {
     const [child, n] = [somebody(p.split(":")[2]!), places("dolphins").indexOf(p)];
     const who = member(child).to;
-    if (s.of(who)["trainer_phone"] === undefined && !SILENT.includes(p.split(":")[2]!)) s.change(who, { trainer_phone: `+49 40 5550 ${String(210 + n).padStart(4, "0")}` });
+    if (s.of(who)["trainer_phone"] === undefined && !SILENT.includes(p.split(":")[2]!)) s.change(who, { trainer_phone: `+49 40 0000 ${String(210 + n).padStart(4, "0")}` });
     if (NO_PHOTOS.includes(p.split(":")[2]!)) {
       const { payer } = HOUSEHOLDS.find((h) => h.people.includes(child))!;
       for (const purpose of ["photo_website", "photo_press", "photo_social"]) s.add("photo_noes", { person_id: named(child), member_id: member(child), purpose, by_id: named(payer), how: "form", since_at: "2026-09-08 18:40" });
@@ -71,8 +71,8 @@ export function sportRows(s: Sample): void {
     s.change(place, { has_pickup: true });
     s.add("pickups", { group_member_id: link(place), written_by: person("ines"), ...row });
   };
-  pickup("place:dolphins:Elias Kaiser", { call_name: ["His father", "Der Vater"], call_phone: "+49 40 5550 0142", goes: "alone", said_by: ["His father", "Der Vater"], said_on: "2027-01-12" });
-  pickup("place:seahorses:Karl Maier", { call_name: ["His mother", "Die Mutter"], call_phone: "+49 40 5550 0127", goes: "named", fetched_by: ["His mother or his grandmother", "Die Mutter oder die Oma"], said_by: ["His mother", "Die Mutter"], said_on: "2027-01-05" });
+  pickup("place:dolphins:Elias Kaiser", { call_name: ["His father", "Der Vater"], call_phone: "+49 40 0000 0142", goes: "alone", said_by: ["His father", "Der Vater"], said_on: "2027-01-12" });
+  pickup("place:seahorses:Karl Maier", { call_name: ["His mother", "Die Mutter"], call_phone: "+49 40 0000 0127", goes: "named", fetched_by: ["His mother or his grandmother", "Die Mutter oder die Oma"], said_by: ["His mother", "Die Mutter"], said_on: "2027-01-05" });
 
   for (const d of PARTY.duties) {
     const label = `duty:${d.what[0]}`;

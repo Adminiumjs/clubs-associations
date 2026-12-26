@@ -25,12 +25,12 @@ import { bankAccounts, keep, readFor, readUntil, type Answer, type Found } from 
 import { answerOf } from "../screens/money/logic/answers.ts";
 import { whoIsBehind } from "../screens/money/logic/behind.ts";
 import { readyFor } from "../screens/money/logic/file.ts";
-import { newKey, type StaffPort } from "../staff/port.ts";
+import { newKey, today, type StaffPort } from "../staff/port.ts";
 import {
   accountsOf, beside, bankShows, checksOf, closeMonth, closeYear, issue, letRead, nameGiver, openNext, paidIn, place, readBook, readGifts, setCounted, sort, sortBetween, sortPayout, toAuditors, writeCharge, writeMissing, type Book,
 } from "../staff/ports/book.ts";
 import { agendaOf, begin, close as closeMeeting, evening, inForce, invite, lock, rulesOf, saveItem, startMinutes, takesOffice, traceOf, writeResult } from "../staff/ports/meetings.ts";
-import { announce, cents, draftSheet, makeFiles, preview, readyForLook, saveRun, saveSheet, sheetOf, textOf, uploaded } from "../staff/ports/money.ts";
+import { announce, cents, draftSheet, lettersPosted, makeFiles, preview, readyForLook, saveRun, saveSheet, sheetOf, textOf, uploaded } from "../staff/ports/money.ts";
 import { confirmNotice } from "../staff/ports/office.ts";
 import { bringUpToDate, countDay, figureInput, giveHours, helping, season } from "../staff/ports/sport.ts";
 import { clubOn, ok, until, why, ZONE } from "../testing/club.ts";
@@ -368,6 +368,9 @@ for (const [engine, there] of ENGINES)
       const figures = figuresOn(input, "2028-01-01");
       expect(figures.total.all + figures.notReported).toBe(input.members.filter((m) => m.leavesOn == null || m.leavesOn >= "2028-01-01").length);
 
+      // No mail goes to an address kept for examples, so nobody has heard yet and nothing may be debited. The treasurer posts letters.
+      expect((await readyFor(murat!, { run }))!.bills).toEqual([]);
+      await lettersPosted(murat!, bills.filter((b) => b["way"] === "debit"), today(murat!));
       const ready = (await readyFor(murat!, { run }))!;
       const whys = (list: readonly { why: string }[]) => [...new Set(list.map((x) => x.why))];
       expect([ready.bills.length, (await co.rows("bills")).filter((b) => id(b["run_id"]) === run && b["way"] === "debit").length]).toEqual([expect.any(Number), ready.bills.length]);

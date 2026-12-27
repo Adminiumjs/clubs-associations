@@ -9,7 +9,9 @@ import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { today } from "../../staff/port.ts";
+import { hasCalendar } from "../../staff/ports/holidays.ts";
 import { change, nameOf, needAgain } from "../../staff/ports/office.ts";
+import { Holidays } from "./Holidays.tsx";
 import { passing } from "./Handover.tsx";
 import type { PaneProps } from "./panes.tsx";
 import { Ask, FindPerson, saved, To, useRegister } from "./parts.tsx";
@@ -322,15 +324,15 @@ export function ClosuresPane({ port, club, go, onSaved }: PaneProps) {
   const { t } = useI18n();
   const f = useFormat();
   const on = today(port);
-  const [open, setOpen] = useState<{ row: Row | null } | null>(null);
+  const [open, setOpen] = useState<{ row: Row | null } | "holidays" | null>(null);
   const rows = (club.tables.closures ?? []).filter((c) => yes(c["active"]) && day(c["to_on"])! >= on).sort((a, b) => String(a["from_on"]).localeCompare(String(b["from_on"])));
   return (
     <div>
       <p>{t("office.set.closedSay")}</p>
       {rows.length === 0 ? null : <ul className="rows" style={{ marginTop: 10 }}>{rows.map((c) => <li key={String(c["id"])} className="row wrap" style={{ paddingBlock: 8 }}><span className="grow"><b>{day(c["from_on"]) === day(c["to_on"]) ? f.dayYear(day(c["from_on"])!) : `${f.dayYear(day(c["from_on"])!)} – ${f.dayYear(day(c["to_on"])!)}`}</b> <bdi className="mut">{str(c["reason"])}</bdi></span><Btn icon="pencil" onClick={() => setOpen({ row: c })}>{t("office.change")}</Btn></li>)}</ul>}
-      <div style={{ paddingTop: 16 }}><Btn icon="plus" onClick={() => setOpen({ row: null })}>{t("office.set.addClosed")}</Btn></div>
+      <div className="row wrap" style={{ paddingTop: 16 }}><Btn icon="plus" onClick={() => setOpen({ row: null })}>{t("office.set.addClosed")}</Btn>{hasCalendar(port) && port.me().can("closures", "create") ? <Btn icon="calendar-plus" onClick={() => setOpen("holidays")}>{t("office.set.hol.title")}</Btn> : null}</div>
       <On go={go} onSaved={onSaved} />
-      {open === null ? null : <ClosedSheet port={port} row={open.row} all={rows} onClose={() => setOpen(null)} />}
+      {open === null ? null : open === "holidays" ? <Holidays port={port} country={str(club.row?.["country"])} closures={rows} onClose={() => setOpen(null)} /> : <ClosedSheet port={port} row={open.row} all={rows} onClose={() => setOpen(null)} />}
     </div>
   );
 }

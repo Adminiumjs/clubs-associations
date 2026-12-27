@@ -329,6 +329,19 @@ describe("the settings", () => {
     expect(rows(world, "office_terms")).toHaveLength(held + 1);
     expect(rows(world, "office_terms").filter((x) => x["office_id"] === rows(world, "office_terms").at(-1)!["office_id"] && String(x["to_on"]).startsWith("2027-02-28"))).toHaveLength(1);
   });
+  it("take over the public holidays that are ticked: none twice, and a training that stays is named", async () => {
+    const { page, world } = await openStaff("settings", { as: "lena", rest: "closures", prepare: (w) => void Object.assign(rows(w, "trainings").find((x) => x["state"] === "planned")!, { starts_at: "2027-03-26T16:00:00Z", slot_id: null }) });
+    await press(control(page, "Add public holidays"));
+    expect(textOf(dialog())).toMatch(/Karfreitag\s*1 training stays planned on this day until somebody calls it off\./);
+    expect(textOf(dialog())).toMatch(/Christi Himmelfahrt\s*Already closed/);
+    await press(control(dialog(), "Tick all"));
+    await press(control(dialog(), "Add days: 7"));
+    const made = rows(world, "closures").filter((c) => c["holiday_id"] != null);
+    expect(made).toHaveLength(7);
+    expect(made[0]).toMatchObject({ from_on: "2027-03-26", to_on: "2027-03-26", reason: "Karfreitag", holiday_id: 1, active: true });
+    expect(rows(world, "trainings").find((x) => String(x["starts_at"]).startsWith("2027-03-26T16"))!["state"]).toBe("planned");
+    expect(has((await openStaff("settings", { as: "lena", rest: "closures", addOns: [] })).page, "Add public holidays")).toBe(false);
+  });
   it("add a department and a group with its years", async () => {
     const { page, world } = await openStaff("settings", { as: "petra", rest: "departments" });
     await press(control(page, "Another department"));

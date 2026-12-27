@@ -6,7 +6,7 @@
  */
 import { l } from "./labels.ts";
 
-export const RANGE = "^1.0.58";
+export const RANGE = "^1.0.59";
 export const HOLIDAYS = "holiday-calendars";
 
 export const ADD_ONS = {

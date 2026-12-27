@@ -1345,5 +1345,25 @@
   "office.paying.signed": "Podepsáno dne",
   "office.paying.future": "Tento den ještě nenastal.",
   "office.paying.old": "Tento formulář je starší než tři roky. Nechte prosím podepsat nový.",
-  "office.paying.done": "Od příštího předpisu platí inkasem: {name}."
+  "office.paying.done": "Od příštího předpisu platí inkasem: {name}.",
+  "office.set.hol.title": "Převzít svátky",
+  "office.set.hol.from": "Zaškrtněte dny bez tréninku. Z doplňku Kalendáře svátků: {where}",
+  "office.set.hol.area": "Oblast",
+  "office.set.hol.alsace": "Alsasko a Mosela",
+  "office.set.hol.england": "Anglie a Wales",
+  "office.set.hol.all": "Zaškrtnout vše",
+  "office.set.hol.no": "Zrušit zaškrtnutí",
+  "office.set.hol.shut": "Už je volno",
+  "office.set.hol.go": "Převzít dny: {n}",
+  "office.set.hol.added": "Přidané volné dny: {n}",
+  "office.set.hol.stay": {
+    "one": "1 trénink zůstává v tento den naplánovaný, dokud ho někdo nezruší.",
+    "few": "{n} tréninky zůstávají v tento den naplánované, dokud je někdo nezruší.",
+    "other": "{n} tréninků zůstává v tento den naplánovaných, dokud je někdo nezruší."
+  },
+  "office.set.hol.whole": "Toto jsou dny platné v celé zemi. Svátky svého regionu přidejte ručně.",
+  "office.set.hol.none": "Doplněk nemá pro tuto zemi žádné nadcházející svátky: {where}",
+  "office.set.hol.nowhere": "V nastavení zatím není uvedena země, svátky proto nelze zobrazit.",
+  "office.start.pageOff": "Stránka pro členy je vypnutá. V Adminiu v části Nastavení serveru zapněte „Veřejné API“.",
+  "office.start.pageUnserved": "Toto Adminium běží bez stránek pro členy. Zapnout je může ten, kdo se stará o server."
 }

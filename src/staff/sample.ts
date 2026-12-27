@@ -35,9 +35,12 @@ function heldNow(person: SamplePerson): SamplePerson {
   const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
   return { ...person, roles: roles.length > 0 ? roles : ["none"] };
 }
+/** What Holiday Calendars would hold for the rest of the sample's year. */
+const HOLIDAYS = [["2027-03-26", "Karfreitag"], ["2027-03-29", "Ostermontag"], ["2027-05-01", "Tag der Arbeit"], ["2027-05-06", "Christi Himmelfahrt"], ["2027-05-17", "Pfingstmontag"], ["2027-10-03", "Tag der Deutschen Einheit"], ["2027-12-25", "Erster Weihnachtstag"], ["2027-12-26", "Zweiter Weihnachtstag"]] as const;
+const beside = (table: string): Row[] => (table === "holiday-calendars/holidays" ? HOLIDAYS.map(([day, name], i) => ({ id: String(i + 1), country: "DE", region: null, day, name })) : []);
 /** What the sample says where Adminium is asked beyond rows: by method and the start of the path (`POST /api/v1/payments/`). */
 export type SampleCall = (at: { path: string; body: unknown; world: World; person: SamplePerson }) => unknown;
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], off = [] as readonly PartKey[], calls = {} as Readonly<Record<string, SampleCall>>, currency: starts = "EUR" as string | null } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["holiday-calendars"] as readonly string[], off = [] as readonly PartKey[], calls = {} as Readonly<Record<string, SampleCall>>, currency: starts = "EUR" as string | null } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = starts;
   const person = heldNow(someone);
@@ -51,7 +54,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     later(() => {
       const [column = "id", way = "asc"] = (query.order ?? "id.asc").split(",")[0]!.split(".");
       if (!table.includes("/")) world.asksBy(person, table, [...(query.where ?? []).map((w) => w.column), column]);
-      const found = (table.includes("/") ? [] : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
+      const found = (table.includes("/") ? beside(table) : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
       return query.limit === undefined ? found : found.slice(0, query.limit);
     });
   return {

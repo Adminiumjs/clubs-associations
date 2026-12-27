@@ -1089,5 +1089,21 @@
   "office.paying.signed": "簽名日期",
   "office.paying.future": "這一天還沒有到。",
   "office.paying.old": "這張表格已超過三年。請重新簽署一份。",
-  "office.paying.done": "從下一次收費批次起，{name}以扣款繳費。"
+  "office.paying.done": "從下一次收費批次起，{name}以扣款繳費。",
+  "office.set.hol.title": "加入國定假日",
+  "office.set.hol.from": "勾選不訓練的日子。來自假期日曆外掛：{where}",
+  "office.set.hol.area": "地區",
+  "office.set.hol.alsace": "阿爾薩斯與摩澤爾",
+  "office.set.hol.england": "英格蘭與威爾斯",
+  "office.set.hol.all": "全部勾選",
+  "office.set.hol.no": "全部取消",
+  "office.set.hol.shut": "已是停課日",
+  "office.set.hol.go": "加入 {n} 天",
+  "office.set.hol.added": "已加入 {n} 個停課日",
+  "office.set.hol.stay": "這一天仍有 {n} 場訓練，取消之前照常進行。",
+  "office.set.hol.whole": "這些是全國通行的假日。你所在地區的假日請自行加入。",
+  "office.set.hol.none": "外掛裡沒有這個國家接下來的假日：{where}",
+  "office.set.hol.nowhere": "設定裡還沒有國家，所以無法顯示假日。",
+  "office.start.pageOff": "會員頁面已關閉。請在 Adminium 的「伺服器設定」裡開啟「公開 API」。",
+  "office.start.pageUnserved": "這個 Adminium 啟動時沒有帶會員頁面。管理伺服器的人可以開啟。"
 }

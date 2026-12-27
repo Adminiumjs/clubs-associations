@@ -1281,5 +1281,24 @@
   "office.paying.signed": "Underskrevet den",
   "office.paying.future": "Den dag er ikke kommet endnu.",
   "office.paying.old": "Blanketten er mere end tre år gammel. Få en ny underskrevet.",
-  "office.paying.done": "{name} betaler via SEPA Direct Debit fra næste kørsel."
+  "office.paying.done": "{name} betaler via SEPA Direct Debit fra næste kørsel.",
+  "office.set.hol.title": "Tilføj helligdage",
+  "office.set.hol.from": "Sæt flueben ved dagene uden træning. Fra tilføjelsen Helligdagskalendere: {where}",
+  "office.set.hol.area": "Område",
+  "office.set.hol.alsace": "Alsace og Moselle",
+  "office.set.hol.england": "England og Wales",
+  "office.set.hol.all": "Sæt flueben ved alle",
+  "office.set.hol.no": "Fjern alle flueben",
+  "office.set.hol.shut": "Allerede en lukkedag",
+  "office.set.hol.go": "Tilføj dage: {n}",
+  "office.set.hol.added": "Lukkedage tilføjet: {n}",
+  "office.set.hol.stay": {
+    "one": "1 træning bliver stående denne dag, til nogen aflyser den.",
+    "other": "{n} træninger bliver stående denne dag, til nogen aflyser dem."
+  },
+  "office.set.hol.whole": "Det er de dage, der gælder i hele landet. Helligdage i din egen region tilføjer du selv.",
+  "office.set.hol.none": "Tilføjelsen har ingen kommende helligdage for dette land: {where}",
+  "office.set.hol.nowhere": "Indstillingerne nævner endnu ikke noget land, så der kan ikke vises helligdage.",
+  "office.start.pageOff": "Medlemmernes side er slået fra. Slå “Offentligt API” til i Adminium under Serverindstillinger.",
+  "office.start.pageUnserved": "Dette Adminium blev startet uden sider til medlemmer. Den, der passer serveren, kan slå dem til."
 }

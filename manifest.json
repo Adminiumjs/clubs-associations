@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "clubs",
   "name": "Clubs & Associations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",
@@ -225,7 +225,7 @@
     "suggests": [
       {
         "key": "payments-stripe",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Bills paid online by card",
@@ -240,7 +240,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Bills paid online through PayPal",
@@ -255,7 +255,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.58",
+        "range": "^1.0.59",
         "checked": false,
         "reason": {
           "en-US": "Public holidays without training",
@@ -28933,7 +28933,16 @@
             "to_on"
           ]
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "holiday-calendars",
+          "table": "holidays",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "treasurer",
@@ -30796,7 +30805,16 @@
             "agenda_item_id"
           ]
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "holiday-calendars",
+          "table": "holidays",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "head",

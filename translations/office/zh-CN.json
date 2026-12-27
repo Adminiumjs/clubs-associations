@@ -1089,5 +1089,21 @@
   "office.paying.signed": "签名日期",
   "office.paying.future": "这一天还没有到。",
   "office.paying.old": "这张表格已超过三年。请重新签署一份。",
-  "office.paying.done": "从下一次收费批次起，{name}通过扣款缴费。"
+  "office.paying.done": "从下一次收费批次起，{name}通过扣款缴费。",
+  "office.set.hol.title": "添加公众假期",
+  "office.set.hol.from": "勾选不训练的日子。来自假期日历插件：{where}",
+  "office.set.hol.area": "地区",
+  "office.set.hol.alsace": "阿尔萨斯和摩泽尔",
+  "office.set.hol.england": "英格兰和威尔士",
+  "office.set.hol.all": "全部勾选",
+  "office.set.hol.no": "全部取消",
+  "office.set.hol.shut": "已是停训日",
+  "office.set.hol.go": "添加 {n} 天",
+  "office.set.hol.added": "已添加 {n} 个停训日",
+  "office.set.hol.stay": "这一天仍有 {n} 场训练，取消之前照常进行。",
+  "office.set.hol.whole": "这些是全国通行的假日。你所在地区的假日请自己添加。",
+  "office.set.hol.none": "插件里没有这个国家接下来的假日：{where}",
+  "office.set.hol.nowhere": "设置里还没有国家，所以无法显示假日。",
+  "office.start.pageOff": "会员页面已关闭。请在 Adminium 的“服务器设置”里开启“公开 API”。",
+  "office.start.pageUnserved": "这个 Adminium 启动时没有带会员页面。管理服务器的人可以开启。"
 }

@@ -1281,5 +1281,24 @@
   "office.paying.signed": "Signé le",
   "office.paying.future": "Ce jour n’est pas encore venu.",
   "office.paying.old": "Ce formulaire a plus de trois ans. Faites-en signer un nouveau.",
-  "office.paying.done": "{name} paie par prélèvement à partir du prochain appel."
+  "office.paying.done": "{name} paie par prélèvement à partir du prochain appel.",
+  "office.set.hol.title": "Ajouter les jours fériés",
+  "office.set.hol.from": "Cochez les jours sans entraînement. Depuis le module Jours fériés : {where}",
+  "office.set.hol.area": "Région",
+  "office.set.hol.alsace": "Alsace et Moselle",
+  "office.set.hol.england": "Angleterre et pays de Galles",
+  "office.set.hol.all": "Tout cocher",
+  "office.set.hol.no": "Tout décocher",
+  "office.set.hol.shut": "Déjà fermé",
+  "office.set.hol.go": "Ajouter les jours : {n}",
+  "office.set.hol.added": "Jours de fermeture ajoutés : {n}",
+  "office.set.hol.stay": {
+    "one": "{n} entraînement reste prévu ce jour-là jusqu’à ce que quelqu’un l’annule.",
+    "other": "{n} entraînements restent prévus ce jour-là jusqu’à ce que quelqu’un les annule."
+  },
+  "office.set.hol.whole": "Ce sont les jours valables dans tout le pays. Ajoutez vous-même ceux de votre région.",
+  "office.set.hol.none": "Le module n’a aucun jour férié à venir pour ce pays : {where}",
+  "office.set.hol.nowhere": "Les réglages n’indiquent pas encore de pays, aucun jour férié ne peut donc être affiché.",
+  "office.start.pageOff": "La page des membres est désactivée. Dans Adminium, sous Paramètres du serveur, activez « API publique ».",
+  "office.start.pageUnserved": "Cet Adminium a été démarré sans pages pour les membres. La personne qui gère le serveur peut les activer."
 }

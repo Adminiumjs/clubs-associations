@@ -7,7 +7,7 @@ import { str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import type { MessageKey } from "../../i18n/en.ts";
 import { BOOK, PART_IDS } from "../../manifest/parts.ts";
-import type { StaffPort } from "../../staff/port.ts";
+import type { PageState, StaffPort } from "../../staff/port.ts";
 import { isExampleClub } from "../../staff/ports/office.ts";
 import { mayOpen } from "../../staff/nav.ts";
 import { PANES } from "./Settings.tsx";
@@ -100,12 +100,14 @@ function Fees({ port, club }: PaneProps) {
   const n = club.tables.fee_rules?.length ?? 0;
   return <div className="col">{n === 0 ? null : <p>{t("office.start.feesN", { n })}</p>}{mayOpen(port.me(), port, "fees") ? <div><ToBtn view="fees" icon="arrow-right">{t("nav.fees")}</ToBtn></div> : <p className="mut">{t("office.start.feesWho")}</p>}</div>;
 }
+/** How the page is opened, where it is not. */
+const PAGE: Partial<Record<PageState, MessageKey>> = { off: "office.start.pageOff", unserved: "office.start.pageUnserved" };
 /** What Adminium itself has to say yes to before a member can open the page. Its own settings are reached from here. */
 function Page({ port, club }: PaneProps) {
   const { t, comma } = useI18n();
   const on = club.page?.state === "on";
   const rows: { ok: boolean | null; what: MessageKey; why: MessageKey; href: string }[] = [
-    { ok: club.page === null || club.page.state === "unknown" ? null : on, what: "office.start.page", why: "office.start.pageSub", href: "/studio/public-api" },
+    { ok: club.page === null || club.page.state === "unknown" ? null : on, what: "office.start.page", why: PAGE[club.page?.state ?? "unknown"] ?? "office.start.pageSub", href: "/studio/public-api" },
     { ok: club.published.includes("privacy"), what: "office.start.privacy", why: "office.start.privacySub", href: "/studio/legal" },
     { ok: club.published.includes("legal_notice"), what: "office.start.notice", why: "office.start.noticeSub", href: "/studio/legal" },
     { ok: club.mails, what: "office.start.mails", why: "office.start.mailsSub", href: "/studio/settings#email" },

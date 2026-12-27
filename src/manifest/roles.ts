@@ -267,11 +267,13 @@ const SET_UP_PERMISSIONS = [
   ...pagesFor(EVERYTHING),
 ];
 
-interface Role { key: string; name: string; secondFactor?: true; modules?: string[]; permissions: string[]; limits: Record<string, Limit> }
+/** The public holidays without training, where that add-on is there. */
+const FROM_THE_CALENDAR = [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }];
+interface Role { key: string; name: string; secondFactor?: true; modules?: string[]; permissions: string[]; limits: Record<string, Limit>; tables?: unknown[] }
 const WRITTEN: Role[] = [
-  { key: BOARD, name: "Board", secondFactor: true, permissions: BOARD_PERMISSIONS, limits: BOARD_LIMITS },
+  { key: BOARD, name: "Board", secondFactor: true, permissions: BOARD_PERMISSIONS, limits: BOARD_LIMITS, tables: FROM_THE_CALENDAR },
   { key: TREASURER, name: "Treasurer", secondFactor: true, permissions: TREASURER_PERMISSIONS, limits: TREASURER_LIMITS },
-  { key: SECRETARY, name: "Secretary", secondFactor: true, permissions: SECRETARY_PERMISSIONS, limits: SECRETARY_LIMITS },
+  { key: SECRETARY, name: "Secretary", secondFactor: true, permissions: SECRETARY_PERMISSIONS, limits: SECRETARY_LIMITS, tables: FROM_THE_CALENDAR },
   { key: HEAD, name: "Head of department", permissions: HEAD_PERMISSIONS, limits: HEAD_LIMITS },
   { key: TRAINER, name: "Trainer", modules: [SPORT], permissions: TRAINER_PERMISSIONS, limits: TRAINER_LIMITS },
   { key: CHILD_PROTECTION, name: "Child protection", secondFactor: true, permissions: CHILD_PERMISSIONS, limits: CHILD_LIMITS },

@@ -1281,5 +1281,24 @@
   "office.paying.signed": "Signed on",
   "office.paying.future": "This day has not come yet.",
   "office.paying.old": "This sheet is more than three years old. Please have a new one signed.",
-  "office.paying.done": "{name} pays by debit from the next run on."
+  "office.paying.done": "{name} pays by debit from the next run on.",
+  "office.set.hol.title": "Add public holidays",
+  "office.set.hol.from": "Tick the days without training. From the Holiday Calendars add-on: {where}",
+  "office.set.hol.area": "Area",
+  "office.set.hol.alsace": "Alsace and Moselle",
+  "office.set.hol.england": "England and Wales",
+  "office.set.hol.all": "Tick all",
+  "office.set.hol.no": "Untick all",
+  "office.set.hol.shut": "Already closed",
+  "office.set.hol.go": "Add days: {n}",
+  "office.set.hol.added": "Closed days added: {n}",
+  "office.set.hol.stay": {
+    "one": "1 training stays planned on this day until somebody calls it off.",
+    "other": "{n} trainings stay planned on this day until somebody calls them off."
+  },
+  "office.set.hol.whole": "These are the days the whole country keeps. Add the holidays of your region by hand.",
+  "office.set.hol.none": "The add-on has no coming holidays for this country: {where}",
+  "office.set.hol.nowhere": "The settings name no country yet, so no holidays can be shown.",
+  "office.start.pageOff": "The members’ page is switched off. In Adminium, under Server settings, switch “Public API” on.",
+  "office.start.pageUnserved": "This Adminium was started without pages for members. Whoever looks after the server can switch them on."
 }

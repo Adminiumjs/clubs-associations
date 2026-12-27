@@ -7,6 +7,7 @@ import { dueAfterNotice } from "../sepa/index.ts";
 import { readToday, waiting } from "../screens/office/today.ts";
 import { newKey, today, type StaffPort } from "../staff/port.ts";
 import { accept, addGuardian, addHousehold, addMember, alike, answer, applicants, askToSign, canTakeBack, change, checkGuardian, comeBack, confirmNotice, countAgain, died, groupFor, intoGroup, join, letGo, listOf, mailOf, makeBook, nameOf, notNeeded, outOfHousehold, paperMandate, payerOf, paysFor, priceByHand, priceOf, quit, refuse, register, savePerson, seenCertificate, signInWith, strike, takeBack, withdrawNotice } from "../staff/ports/office.ts";
+import { closeOn, hasCalendar, holidaysAhead, WHOLE } from "../staff/ports/holidays.ts";
 import { saveGiver } from "../staff/ports/book.ts";
 import { preview } from "../staff/ports/money.ts";
 import { refOf } from "../data/public/doors.ts";
@@ -20,7 +21,7 @@ const keysOf = async (port: StaffPort): Promise<string[]> => waiting(port, await
 
 for (const [engine, there] of ENGINES)
   describe.skipIf(why !== null || !there)(engine, () => {
-    const co = clubOn(engine, "office", { staff: ["board", "secretary", "treasurer", "head", "child", "setup"] });
+    const co = clubOn(engine, "office", { addOns: ["holiday-calendars"], staff: ["board", "secretary", "treasurer", "head", "child", "setup"] });
     let [lena, petra, murat]: StaffPort[] = [];
     const s = () => lena!;
     const b = () => petra!;
@@ -313,6 +314,19 @@ for (const [engine, there] of ENGINES)
       await b().save("department_staff", { department_id: chess["id"], user_id: co.staff.head.id, from_on: today(b()) });
       const closed = await s().save("closures", { from_on: "2027-03-26", to_on: "2027-04-05", reason: "Easter" });
       await change(s(), "closures", closed, { active: false });
+    });
+
+    it("takes public holidays over as closed days: none twice, and a training made by hand stays", async () => {
+      const ahead = (port: StaffPort) => holidaysAhead(port, "de", today(port));
+      expect([hasCalendar(s()), [...(await ahead(s())).keys()]]).toEqual([true, [WHOLE]]);
+      const days = (await ahead(b())).get(WHOLE)!;
+      const [first, second] = [days.find((d) => d.name === "Karfreitag")!, days.find((d) => d.name === "Ostermontag")!];
+      const training = await co.make("trainings", { group_id: (await b().rows("groups"))[0]!["id"], starts_at: `${first.day}T10:00:00.000Z`, ends_at: `${first.day}T11:00:00.000Z` });
+      expect([await closeOn(s(), [first]), await closeOn(b(), [first, second])]).toEqual([1, 1]);
+      const closed = await s().rows("closures", { where: [{ column: "from_on", op: "in", value: [first.day, second.day] }, { column: "holiday_id", op: "not_null" }], order: "from_on.asc" });
+      expect(closed.map((c) => [day(c["from_on"]), day(c["to_on"]), c["reason"], String(c["holiday_id"]), yes(c["active"])])).toEqual([first, second].map((d) => [d.day, d.day, d.name, d.id, true]));
+      expect((await b().row("trainings", String(training["id"])))!["state"]).toBe("planned");
+      expect(await code(ahead(murat!))).not.toBe("taken");
     });
 
     it("shows today what waits, and nothing that is done", async () => {

@@ -1281,5 +1281,24 @@
   "office.paying.signed": "Unterschrieben am",
   "office.paying.future": "Dieser Tag kommt erst noch.",
   "office.paying.old": "Dieses Papier ist mehr als drei Jahre alt. Bitte lass ein neues unterschreiben.",
-  "office.paying.done": "{name} zahlt ab dem nächsten Lauf per Lastschrift."
+  "office.paying.done": "{name} zahlt ab dem nächsten Lauf per Lastschrift.",
+  "office.set.hol.title": "Feiertage übernehmen",
+  "office.set.hol.from": "Hake die Tage ohne Training an. Aus dem Add-on Feiertagskalender: {where}",
+  "office.set.hol.area": "Gebiet",
+  "office.set.hol.alsace": "Elsass und Département Moselle",
+  "office.set.hol.england": "England und Wales",
+  "office.set.hol.all": "Alle anhaken",
+  "office.set.hol.no": "Alle Haken entfernen",
+  "office.set.hol.shut": "Schon eingetragen",
+  "office.set.hol.go": "Tage übernehmen: {n}",
+  "office.set.hol.added": "Schließtage eingetragen: {n}",
+  "office.set.hol.stay": {
+    "one": "1 Training bleibt an diesem Tag geplant, bis es jemand absagt.",
+    "other": "{n} Trainings bleiben an diesem Tag geplant, bis sie jemand absagt."
+  },
+  "office.set.hol.whole": "Das sind die Tage, die im ganzen Land gelten. Feiertage deiner Region trägst du selbst ein.",
+  "office.set.hol.none": "Das Add-on hat für dieses Land keine kommenden Feiertage: {where}",
+  "office.set.hol.nowhere": "In den Einstellungen steht noch kein Land, deshalb gibt es hier keine Feiertage.",
+  "office.start.pageOff": "Die Seite für Mitglieder ist ausgeschaltet. Schalte in Adminium unter „Server-Einstellungen“ die „Öffentliche API“ ein.",
+  "office.start.pageUnserved": "Dieses Adminium wurde ohne Seiten für Mitglieder gestartet. Wer den Server betreut, kann sie einschalten."
 }

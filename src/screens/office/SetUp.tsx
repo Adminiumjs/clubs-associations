@@ -107,7 +107,7 @@ function Page({ port, club }: PaneProps) {
   const { t, comma } = useI18n();
   const on = club.page?.state === "on";
   const rows: { ok: boolean | null; what: MessageKey; why: MessageKey; href: string }[] = [
-    { ok: club.page === null || club.page.state === "unknown" ? null : on, what: "office.start.page", why: PAGE[club.page?.state ?? "unknown"] ?? "office.start.pageSub", href: "/studio/public-api" },
+    { ok: club.page === null || club.page.state === "unknown" ? null : on, what: "office.start.page", why: PAGE[club.page?.state ?? "unknown"] ?? "office.start.pageSub", href: club.page?.state === "off" ? "/studio/settings" : "/studio/public-api" },
     { ok: club.published.includes("privacy"), what: "office.start.privacy", why: "office.start.privacySub", href: "/studio/legal" },
     { ok: club.published.includes("legal_notice"), what: "office.start.notice", why: "office.start.noticeSub", href: "/studio/legal" },
     { ok: club.mails, what: "office.start.mails", why: "office.start.mailsSub", href: "/studio/settings#email" },

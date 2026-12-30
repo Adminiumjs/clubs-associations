@@ -20,6 +20,15 @@ const rule = (key: string, name: string, trigger: Word, title: string, action: W
   trigger,
   graph: { version: 1, nodes: [node("t", "trigger", name), node("a", "action", title, { action })] },
 });
+/**
+ * A rule by the clock that looks again before it acts. Its rows are found at the tick and acted on a moment later: whoever
+ * changed the row in between is never overruled by it.
+ */
+const stillSo = (key: string, name: string, trigger: Word, again: Word, title: string, action: Word) => {
+  const one = rule(key, name, trigger, title, action);
+  const [first, last] = [one.graph.nodes[0]!, one.graph.nodes[1]!];
+  return { ...one, graph: { version: 1, nodes: [first, node("still", "condition", name, { condition: again }), last] } };
+};
 /** A name or a number reads the same in every language, and Adminium wants title and message in the same ones. */
 const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
 const tell = (roles: string[], title: string, body: string, urgent = false) => ({ kind: "notification", to: { roles }, title: l(title), body: inEach(l(title), body), ...(urgent ? { urgent: true } : {}) });
@@ -44,9 +53,11 @@ const NOW_ON = [empty("to_on"), soon("to_on", 3650)];
 const trainsNobody = ["group_staff", "department_staff"].flatMap((table) => NOW_ON.map((where) => many(table, "user_id", "user_id", "is", where)));
 
 const OFFICE = [SECRETARY, BOARD];
+/** The last day in the department is over. */
+const ENDED = { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } };
 export const AUTOMATIONS = [
   // A trainer sees nobody any more who has left the department.
-  rule("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), { left: { field: "ends_on" }, op: "more_than_ago", right: { amount: 1, unit: "days" } }], once: "per-spell" } }, "End the place", { kind: "record.update", values: { active: "false", left_on: { now: true } } }),
+  stillSo("end-places", "Places in groups end with the department", { kind: "schedule", schedule: { kind: "interval", everyMinutes: "60" }, forEach: { table: "group_members", where: [is("active", "true"), ENDED], once: "per-spell" } }, ENDED, "End the place", { kind: "record.update", values: { active: "false", left_on: { now: true } } }),
   rule("left-group", "Somebody leaves a group", updated("group_members", "active", is("active", "false"), empty("left_on")), "Write down the day", write({ left_on: { now: true } })),
   // Back in the group: whom to call for the child is not deleted because of the day they once left.
   rule("back-in-group", "Back in a group", updated("group_members", "active", is("active", "true")), "Empty the day they left", write({ left_on: NONE })),
@@ -58,10 +69,11 @@ export const AUTOMATIONS = [
   // Asked as it stands when the rule runs: whoever was typed in so and may be written to again a moment later is left alone.
   onlyIf("no-mail-new", "Somebody new gets no letters", created("people", filled("no_mail_since")), [many("people", "id", "id", "gt", filled("no_mail_since"))], "Send no mail either", write({ gets_mail: "false" })),
   rule("mail-again", "Somebody gets letters again", updated("people", "no_mail_since", empty("no_mail_since")), "Send mail again", write({ gets_mail: "true" })),
-  rule("consents-end", "A yes to photos ends with the membership", eachHour("consents", is("state", "given"), is("still_here", 0)), "End it", write({ state: "withdrawn" })),
+  // Both are for good: a member taken back in between keeps the answer they gave.
+  stillSo("consents-end", "A yes to photos ends with the membership", eachHour("consents", is("state", "given"), is("still_here", 0)), is("still_here", 0), "End it", write({ state: "withdrawn" })),
   rule("photos-end", "Nobody is shown who has left", updated("members", "state", is("stands", 0)), "Take the answers back", write({ photo_website: "false", photo_press: "false", photo_social: "false" })),
   // Not before the last day a strike can be taken back: a no that ended with it would let the other parent's yes count again.
-  rule("noes-end", "A no to photos ends with the membership", eachHour("photo_noes", is("state", "stands"), is("still_here", 0), { left: { field: "left_on" }, op: "more_than_ago", right: { amount: OBJECT_DAYS, unit: "days" } }), "End it", write({ state: "taken_back" })),
+  stillSo("noes-end", "A no to photos ends with the membership", eachHour("photo_noes", is("state", "stands"), is("still_here", 0), { left: { field: "left_on" }, op: "more_than_ago", right: { amount: OBJECT_DAYS, unit: "days" } }), is("still_here", 0), "End it", write({ state: "taken_back" })),
   ...Object.keys(PHOTO_PURPOSES).map((ref) => rule(`no-before-yes-${ref.replace("photo_", "")}`, "A no to photos counts before a yes", updated("members", heldBack(ref), is(heldBack(ref), 1)), "Take the yes back", write({ [ref]: "false" }))),
   onlyIf("certificate-ends", "Somebody trains no children any more", eachDay("certificate_notes", empty("last_duty_on"), filled("user_id")), [...trainsNobody, many("group_staff", "user_id", "user_id", "gt")], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),
   onlyIf("certificate-leaves", "Somebody with a certificate has left the club", eachDay("certificate_notes", empty("last_duty_on")), [...trainsNobody, many("members", "person_id", "person_id", "gt"), many("members", "person_id", "person_id", "is", is("stands", 1))], "Write down the last day", write({ last_duty_on: { now: true }, by_itself: "true" })),

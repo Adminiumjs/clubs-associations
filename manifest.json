@@ -54982,6 +54982,30 @@
             }
           },
           {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "Places in groups end with the department",
+              "de-DE": "Plätze in Gruppen enden mit der Abteilung",
+              "fr-FR": "Les places dans les groupes prennent fin avec la section",
+              "da-DK": "Pladser på hold slutter med afdelingen",
+              "cs-CZ": "Místa ve skupinách končí s oddílem",
+              "ar-EG": "ينتهي المكان في المجموعات مع القسم",
+              "zh-CN": "离开分部时小组名额一并结束",
+              "zh-TW": "離開分部時小組名額一併結束"
+            },
+            "condition": {
+              "left": {
+                "field": "ends_on"
+              },
+              "op": "more_than_ago",
+              "right": {
+                "amount": 1,
+                "unit": "days"
+              }
+            }
+          },
+          {
             "id": "a",
             "kind": "action",
             "title": {
@@ -55648,6 +55672,27 @@
             }
           },
           {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "A yes to photos ends with the membership",
+              "de-DE": "Ein Ja zu Fotos endet mit der Mitgliedschaft",
+              "fr-FR": "Un oui aux photos prend fin avec l’adhésion",
+              "da-DK": "Et ja til fotos slutter med medlemskabet",
+              "cs-CZ": "Ano fotkám končí s členstvím",
+              "ar-EG": "تنتهي الموافقة على الصور بانتهاء العضوية",
+              "zh-CN": "对照片的同意随会员资格结束",
+              "zh-TW": "對照片的同意隨會員資格結束"
+            },
+            "condition": {
+              "left": {
+                "field": "still_here"
+              },
+              "op": "is",
+              "right": 0
+            }
+          },
+          {
             "id": "a",
             "kind": "action",
             "title": {
@@ -55805,6 +55850,27 @@
               "ar-EG": "ينتهي رفض الصور بانتهاء العضوية",
               "zh-CN": "对照片的不同意随会员资格结束",
               "zh-TW": "對照片的不同意隨會員資格結束"
+            }
+          },
+          {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "A no to photos ends with the membership",
+              "de-DE": "Ein Nein zu Fotos endet mit der Mitgliedschaft",
+              "fr-FR": "Un non aux photos prend fin avec l’adhésion",
+              "da-DK": "Et nej til fotos slutter med medlemskabet",
+              "cs-CZ": "Ne fotkám končí s členstvím",
+              "ar-EG": "ينتهي رفض الصور بانتهاء العضوية",
+              "zh-CN": "对照片的不同意随会员资格结束",
+              "zh-TW": "對照片的不同意隨會員資格結束"
+            },
+            "condition": {
+              "left": {
+                "field": "still_here"
+              },
+              "op": "is",
+              "right": 0
             }
           },
           {

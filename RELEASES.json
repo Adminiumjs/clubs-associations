@@ -12,6 +12,12 @@
       "version": "0.1.1",
       "integrity": "sha512-RXQZaLyItRQzxneGqNAupFRV6zdsv63EwaaCwEVVuEcO3uf9H4bfqgkrQKAUeIHN+UDTTy3z5e6u0MLLOxLJXw==",
       "publishedAt": "2026-12-27T02:09:16.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-clubs",
+      "version": "0.1.2",
+      "integrity": "sha512-y6fm23eIF6GxbnhVuDTaulHtEQd2lxCNa4rOAjmbmEq5bI6Lrx0Pnvxndb1vujy7yvTnd0WP8XxRZx+wMkCE3Q==",
+      "publishedAt": "2026-12-31T23:35:25.000Z"
     }
   ]
 }

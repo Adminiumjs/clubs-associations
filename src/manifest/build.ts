@@ -23,7 +23,7 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 export const KEY = "clubs";
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
 export const MIN_ADMINIUM = "0.4.17";
 /** What a club's own skin package is written for: `public/skin-contract.json`, served beside the members' page. */

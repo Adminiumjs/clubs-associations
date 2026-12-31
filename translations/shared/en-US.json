@@ -245,5 +245,12 @@
   "legal.noneSub": "The club has not published it yet. Please ask them.",
   "legal.version": "Version {n}, published {day}",
   "legal.notTranslated": "This text is written in {language}. Nobody has translated it.",
-  "state.noSignal": "No signal."
+  "state.noSignal": "No signal.",
+  "cur.title": "Two currencies are set",
+  "cur.text": "Your fees are shown in {a}, but online payments would ask for {b}. Members cannot pay online until one is chosen.",
+  "cur.ask": "Which one did you type your fees in?",
+  "cur.stays": "The numbers stay as they are, and so does what is already paid.",
+  "cur.whole": "{b} would then hold for all of this Adminium.",
+  "cur.admin": "If it is {b}, whoever looks after your Adminium has to set it there.",
+  "cur.board": "The board can choose the right one here."
 }

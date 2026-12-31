@@ -41,7 +41,8 @@ export const club = async (port: StaffPort): Promise<Row | null> => (await port.
 /** Adminium keeps one row of settings; whoever sets the club up makes it, everybody after that changes it. */
 export async function saveClub(port: StaffPort, patch: Row): Promise<Row> {
   const row = await club(port);
-  return row === null ? port.save("settings", patch) : port.update("settings", String(row["id"]), patch);
+  // Members pay in the currency of this row. Every fee is typed under Adminium's own, so the club's first row takes that one.
+  return row === null ? port.save("settings", { currency: port.currency(), ...patch }) : port.update("settings", String(row["id"]), patch);
 }
 /** Changes only what was changed, and only while nobody else changed the same meanwhile (`ROW_CHANGED`). */
 export async function change(port: StaffPort, table: string, row: Row, patch: Row): Promise<Row> {

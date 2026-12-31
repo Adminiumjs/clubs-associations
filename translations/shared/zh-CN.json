@@ -242,5 +242,12 @@
   "legal.noneSub": "社团还没有发布。请向他们询问。",
   "legal.version": "第 {n} 版，{day} 发布",
   "legal.notTranslated": "这份文字用{language}写成，还没有译文。",
-  "state.noSignal": "没有信号。"
+  "state.noSignal": "没有信号。",
+  "cur.title": "设置了两种货币",
+  "cur.text": "你们的会费以{a}显示，但在线付款会按{b}收取。选定一种之前，会员无法在线付款。",
+  "cur.ask": "你填写会费时用的是哪一种？",
+  "cur.stays": "数字不变，已付的款项也不变。",
+  "cur.whole": "之后{b}将适用于整个 Adminium。",
+  "cur.admin": "如果是{b}，需要由管理你们 Adminium 的人在那里设置。",
+  "cur.board": "理事会可以在这里选择正确的货币。"
 }

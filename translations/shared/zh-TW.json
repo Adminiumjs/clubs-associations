@@ -242,5 +242,12 @@
   "legal.noneSub": "社團還沒有公布。請向他們詢問。",
   "legal.version": "第 {n} 版，{day} 公布",
   "legal.notTranslated": "這份文字以{language}寫成，還沒有譯文。",
-  "state.noSignal": "沒有訊號。"
+  "state.noSignal": "沒有訊號。",
+  "cur.title": "設定了兩種貨幣",
+  "cur.text": "你們的會費以{a}顯示，但線上付款會以{b}收取。選定一種之前，會員無法線上付款。",
+  "cur.ask": "你填寫會費時用的是哪一種？",
+  "cur.stays": "數字不變，已付的款項也不變。",
+  "cur.whole": "之後{b}會適用於整個 Adminium。",
+  "cur.admin": "如果是{b}，需要由管理你們 Adminium 的人在那裡設定。",
+  "cur.board": "理事會可以在這裡選擇正確的貨幣。"
 }

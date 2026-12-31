@@ -245,5 +245,12 @@
   "legal.noneSub": "Der Verein hat ihn noch nicht veröffentlicht. Bitte fragen Sie dort nach.",
   "legal.version": "Fassung {n}, veröffentlicht am {day}",
   "legal.notTranslated": "Dieser Text ist auf {language} geschrieben. Niemand hat ihn übersetzt.",
-  "state.noSignal": "Kein Empfang."
+  "state.noSignal": "Kein Empfang.",
+  "cur.title": "Zwei Währungen sind eingestellt",
+  "cur.text": "Eure Beiträge stehen in {a} da, online würde aber in {b} kassiert. Bis eine gewählt ist, können Mitglieder nicht online zahlen.",
+  "cur.ask": "In welcher hast du die Beiträge eingetragen?",
+  "cur.stays": "Die Zahlen bleiben, wie sie sind, und was schon bezahlt ist, auch.",
+  "cur.whole": "{b} gilt dann für dieses ganze Adminium.",
+  "cur.admin": "Ist es {b}, muss es einstellen, wer euer Adminium betreut.",
+  "cur.board": "Der Vorstand kann hier die richtige wählen."
 }

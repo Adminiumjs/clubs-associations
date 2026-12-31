@@ -52,6 +52,10 @@ export interface ClubOptions {
   page?: boolean;
   /** Paid online on the service that is only rehearsed. */
   online?: boolean;
+  /** Adminium's own currency, where it isn't the euro. */
+  currency?: string;
+  /** The app as it is installed; without it, this checkout's. */
+  app?: Bundle;
   /** Whom this file needs signed in; everybody when left out. */
   staff?: readonly StaffKey[];
 }
@@ -289,14 +293,14 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     await root.signIn(ADMIN.email, ADMIN.password);
     await later(NOW);
     connectionId = ok(await root.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
-    ok(await root.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+    ok(await root.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: options.currency ?? "EUR" }));
     const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
       const reply = await root.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
       expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 1500)}`).toContain(reply.status);
     };
     const beside = (options.addOns ?? []).map(addOnBundle);
     for (const b of beside) await upload("add-ons", b);
-    const app = appBundle();
+    const app = options.app ?? appBundle();
     await upload("apps", app);
     const body = { key: app.key, version: app.version, connectionId };
     const { plan } = ok(await root.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", body));
@@ -355,14 +359,14 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
-  /** The port of the members' page itself, in a tab of its own. */
-  const inBrowser = async (run: (page: PublicPort) => Promise<void>): Promise<void> => {
+  /** The port of the members' page itself, in a tab of its own; `rehearses`: of somebody who may try a payment. */
+  const inBrowser = async (run: (page: PublicPort) => Promise<void>, { rehearses = false } = {}): Promise<void> => {
     const tab = new Map<string, string>();
     const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
     vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(base) });
     try {
       const { publishableKey, publicKeys = {} } = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
-      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), origin: base } }) }))!);
+      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...(rehearses ? root.sessionHeaders(init?.method ?? "GET") : {}), origin: base } }) }))!);
     } finally {
       vi.unstubAllGlobals();
     }

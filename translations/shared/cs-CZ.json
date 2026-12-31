@@ -246,5 +246,12 @@
   "legal.noneSub": "Spolek ho ještě nezveřejnil. Zeptejte se prosím ve spolku.",
   "legal.version": "Verze {n}, zveřejněná {day}",
   "legal.notTranslated": "Tento text je napsaný v jazyce {language}. Nikdo ho nepřeložil.",
-  "state.noSignal": "Bez signálu."
+  "state.noSignal": "Bez signálu.",
+  "cur.title": "Jsou nastavené dvě měny",
+  "cur.text": "Vaše příspěvky se ukazují v měně {a}, ale platba online by žádala {b}. Dokud jednu nevyberete, členové nemohou platit online.",
+  "cur.ask": "Ve které jste příspěvky zapsali?",
+  "cur.stays": "Čísla zůstanou, jak jsou, a co už je zaplacené, také.",
+  "cur.whole": "{b} pak bude platit pro celé toto Adminium.",
+  "cur.admin": "Pokud je to {b}, musí ji tam nastavit ten, kdo se stará o vaše Adminium.",
+  "cur.board": "Správnou tu může vybrat výbor."
 }

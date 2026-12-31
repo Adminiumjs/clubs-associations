@@ -245,5 +245,12 @@
   "legal.noneSub": "Foreningen har ikke offentliggjort den endnu. Spørg dem.",
   "legal.version": "Version {n}, offentliggjort {day}",
   "legal.notTranslated": "Teksten er skrevet på {language}. Ingen har oversat den.",
-  "state.noSignal": "Intet signal."
+  "state.noSignal": "Intet signal.",
+  "cur.title": "Der er valgt to valutaer",
+  "cur.text": "Jeres kontingenter vises i {a}, men onlinebetaling ville kræve {b}. Medlemmer kan ikke betale online, før én er valgt.",
+  "cur.ask": "Hvilken skrev du kontingenterne i?",
+  "cur.stays": "Tallene bliver, som de er, og det samme gør det, der allerede er betalt.",
+  "cur.whole": "{b} gælder så for hele dette Adminium.",
+  "cur.admin": "Er det {b}, skal den, der passer jeres Adminium, vælge den dér.",
+  "cur.board": "Bestyrelsen kan vælge den rigtige her."
 }

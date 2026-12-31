@@ -27,6 +27,7 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `parents` | Whom a parent reaches and for how long, and a no to photos against the other's yes |
 | `to-whom` | No mail to the dead or to whoever wants none |
 | `reach` | Past one's own: the tables by hand, former members, days somebody makes up, one's data taken along |
+| `currency` | What members are asked to pay stands in the currency their page shows; where Adminium and the club name two, nothing is paid until one is chosen; the last release updated in place |
 | `sample-out` | The sample taken out after somebody real was named in it |
 
 | Variable | |
@@ -36,3 +37,4 @@ Each file opens a club of its own with `clubOn(engine, file)` from `src/testing/
 | `CONTRACT_PORT_BASE` | The first port (7241) |
 | `CONTRACT_PAGES=1` | Packs the built pages (`npm run build:surface` first), for a walk in a browser |
 | `CONTRACT_WAITING=all` | Also runs what waits for a later Adminium (`src/manifest/pending.ts`) |
+| `CONTRACT_LAST_TARBALL` | The last release as published (`downloads.adminium.dev/apps/clubs/clubs-<version>.tgz`): `currency` updates it in place |

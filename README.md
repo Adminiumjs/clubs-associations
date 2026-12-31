@@ -39,6 +39,21 @@ The address it prints opens the members' page. `/today?side=staff` is the office
 | `translations/<part>/` | The words, in eight languages. One that is not written yet shows English |
 | `src/contract/` | The app on a real Adminium, on SQLite, PostgreSQL and MySQL, as each person at each door |
 
+## Updating to 0.1.2
+
+It updates a club in place, changes no table and keeps every row.
+
+- **One currency.** The club's settings started with the euro, whatever currency your Adminium is set to. The members' page
+  showed Adminium's, and an online payment asked for the one in the settings. A new club now starts with Adminium's.
+- **If the two differ in your club,** the office says so on top, and members cannot pay online until the board has chosen
+  one. The numbers stay as they are. Bank debits need the euro.
+- **Does Bookings use the same database, with memberships that run?** Then choose only the currency Adminium already has.
+  The other choice changes Adminium's too, and Bookings' next membership payments would be taken but not written down. If
+  your fees are not in Adminium's, choose neither for now.
+- **Choose when nobody is paying.** A payment begun before the choice and finished after it is taken, but not written down in
+  the club. It stands under Payments › Activity in Adminium, and you can give it back there.
+- **What was really charged** stands in the currency column of Payments › Activity.
+
 ## Checks
 
 ```sh

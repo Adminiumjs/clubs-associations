@@ -248,8 +248,8 @@ export async function livePublic(config: Pick<CustomerConfig, "baseUrl" | "publi
     },
     canPay: async () => asksAsShown(company) && (await client(clients.has("bill") ? "bill" : "customer").payments.available().catch(() => ({ online: false }))).online,
     pay: async (door, id) => {
-      // Read again: the settings may have changed since this page was opened.
-      if (!asksAsShown((await rows("settings"))[0])) throw new Refused(409, "OTHER_CURRENCY", "Payments are asked in another currency than this page shows.");
+      // Read anew, never from what the page keeps: the settings may have changed since it was opened.
+      if (!asksAsShown((await read("settings"))[0])) throw new Refused(409, "OTHER_CURRENCY", "Payments are asked in another currency than this page shows.");
       return (await fresh(still(door, null, (at) => at.payments.start(refOf(door), id)))).payUrl;
     },
     payment: async (door, id) => (await fresh(still(door, null, (at) => at.payments.state(refOf(door), id)))).state,

@@ -360,13 +360,13 @@ export function clubOn(engine: Engine, file: FileName, options: ClubOptions = {}
     await booted?.stop();
   });
   /** The port of the members' page itself, in a tab of its own; `rehearses`: of somebody who may try a payment. */
-  const inBrowser = async (run: (page: PublicPort) => Promise<void>, { rehearses = false } = {}): Promise<void> => {
+  const inBrowser = async (run: (page: PublicPort) => Promise<void>, { rehearses = false, keep = 0 } = {}): Promise<void> => {
     const tab = new Map<string, string>();
     const store = { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) };
     vi.stubGlobal("window", { sessionStorage: store, localStorage: store, location: new URL(base) });
     try {
       const { publishableKey, publicKeys = {} } = ok(await new Caller(base).get<{ publishableKey: string; publicKeys?: Record<string, string> }>(`/apps/${KEY}/customer/surface-config.json`));
-      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...(rehearses ? root.sessionHeaders(init?.method ?? "GET") : {}), origin: base } }) }))!);
+      await run((await livePublic({ baseUrl: base, publishableKey, publicKeys }, { fetchImpl: (input, init) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers)), ...(rehearses ? root.sessionHeaders(init?.method ?? "GET") : {}), origin: base } }), keep }))!);
     } finally {
       vi.unstubAllGlobals();
     }

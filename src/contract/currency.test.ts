@@ -45,11 +45,11 @@ for (const [engine, there] of ENGINES) {
     };
     const token = async (id: string) => String((await co.row("bills", id))["link_token"]);
     /** The page behind a bill's link. */
-    const opens = (id: string, run: (page: PublicPort) => Promise<void>) =>
+    const opens = (id: string, run: (page: PublicPort) => Promise<void>, keep = 0) =>
       co.inBrowser(async (page) => {
         expect(await page.open("bill", await token(id))).toBe(true);
         await run(page);
-      }, { rehearses: true });
+      }, { rehearses: true, keep });
     const pays = async (id: string) => {
       ok(await (await co.checkout("bill", refOf("bill"), id, await token(id))).finish());
       await co.until(async () => (await co.rows("payments")).some((p) => String(p["bill_id"]) === id), "the payment to be written down", 60_000, 250);
@@ -99,10 +99,10 @@ for (const [engine, there] of ENGINES) {
     });
     it("stops a page that was open while the settings changed", async () => {
       await opens(bills[2]!, async (page) => {
-        expect(await page.canPay()).toBe(true);
+        expect([(await page.rows("settings"))[0]!["currency"], await page.canPay()]).toEqual(["GBP", true]);
         await saveClub(await co.portOf("board"), { currency: "EUR" });
         await expect(page.pay("bill", bills[2]!)).rejects.toMatchObject({ code: "OTHER_CURRENCY" });
-      });
+      }, 60_000);
       expect(await asked(co)).toHaveLength(2);
     });
     it("may choose the other one too, where somebody looks after Adminium: both say it then", async () => {
